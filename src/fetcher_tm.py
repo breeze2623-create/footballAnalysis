@@ -22,7 +22,8 @@ def sync_tm_injuries(conn, club_id: int, slug: str) -> int:
         return 0
 
     soup = BeautifulSoup(resp.text, "html.parser")
-    rows = soup.select("table.items > tbody > tr")
+    tbl = soup.select_one("table.items")
+    rows = tbl.select("tbody > tr") if tbl else []
     count = 0
     now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
     section = "injuries"

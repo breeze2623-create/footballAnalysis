@@ -1,0 +1,467 @@
+{
+  "fixture": "AC Milan (H) vs Parma (A)",
+  "kickoff_utc": "2026-12-06T19:45:00",
+  "inputs_decomposition": {
+    "serie_a_avg_smoothed_xg_pm": 1.485,
+    "league_mu_npxg": 1.38,
+    "blended_npxg_home_att_def": [
+      1.521,
+      1.246
+    ],
+    "blended_npxg_away_att_def": [
+      0.958,
+      1.706
+    ],
+    "neutral_npxg_home_away": [
+      1.88,
+      0.865
+    ],
+    "penalty_xg_home_away": [
+      0.105,
+      0.105
+    ],
+    "empirical_venue_shrink_mult": [
+      1.015,
+      0.974
+    ],
+    "finishing_shrink_delta": [
+      0.042,
+      -0.024
+    ],
+    "active_gk_shrink_delta_on_opp": {
+      "daffara_on_milan": -0.099,
+      "maignan_on_parma": 0.004
+    },
+    "engine2_rest_injury_mult": [
+      0.999,
+      1.051
+    ]
+  },
+  "model_1_structural_baseline": {
+    "lambda_home": 2.154,
+    "lambda_away": 0.892,
+    "expected_goals_home": 2.15,
+    "expected_goals_away": 0.89,
+    "expected_total_goals": 3.05,
+    "probs_1x2_pct": {
+      "home_win": 65.5,
+      "draw": 20.8,
+      "away_win": 13.7
+    },
+    "fair_decimal_odds": {
+      "home_win": 1.53,
+      "draw": 4.81,
+      "away_win": 7.32
+    },
+    "markets_pct": {
+      "over_1_5": 81.5,
+      "over_2_5": 58.7,
+      "over_3_5": 36.3,
+      "btts_yes": 52.9,
+      "home_clean_sheet": 41.0,
+      "away_clean_sheet": 11.6,
+      "home_win_by_1": 23.1,
+      "home_win_by_2_plus": 42.5
+    },
+    "top_10_scorelines": [
+      {
+        "score": "2-0",
+        "prob_pct": 11.03
+      },
+      {
+        "score": "1-1",
+        "prob_pct": 9.87
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 9.84
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 9.51
+      },
+      {
+        "score": "3-0",
+        "prob_pct": 7.92
+      },
+      {
+        "score": "3-1",
+        "prob_pct": 7.06
+      },
+      {
+        "score": "0-0",
+        "prob_pct": 5.48
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 4.39
+      },
+      {
+        "score": "4-0",
+        "prob_pct": 4.26
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 4.08
+      }
+    ]
+  },
+  "model_2_dual_engine_main": {
+    "lambda_home": 2.125,
+    "lambda_away": 0.891,
+    "expected_goals_home": 2.13,
+    "expected_goals_away": 0.89,
+    "expected_total_goals": 3.02,
+    "probs_1x2_pct": {
+      "home_win": 65.0,
+      "draw": 21.1,
+      "away_win": 13.9
+    },
+    "fair_decimal_odds": {
+      "home_win": 1.54,
+      "draw": 4.74,
+      "away_win": 7.19
+    },
+    "markets_pct": {
+      "over_1_5": 81.1,
+      "over_2_5": 58.0,
+      "over_3_5": 35.6,
+      "btts_yes": 52.7,
+      "home_clean_sheet": 41.0,
+      "away_clean_sheet": 11.9,
+      "home_win_by_1": 23.2,
+      "home_win_by_2_plus": 41.8
+    },
+    "top_10_scorelines": [
+      {
+        "score": "2-0",
+        "prob_pct": 11.07
+      },
+      {
+        "score": "1-1",
+        "prob_pct": 10.02
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 9.86
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 9.67
+      },
+      {
+        "score": "3-0",
+        "prob_pct": 7.84
+      },
+      {
+        "score": "3-1",
+        "prob_pct": 6.98
+      },
+      {
+        "score": "0-0",
+        "prob_pct": 5.64
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 4.39
+      },
+      {
+        "score": "4-0",
+        "prob_pct": 4.17
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 4.13
+      }
+    ]
+  },
+  "scenario_a_daffara_lowblock": {
+    "lambda_home": 1.658,
+    "lambda_away": 0.846,
+    "expected_goals_home": 1.66,
+    "expected_goals_away": 0.85,
+    "expected_total_goals": 2.5,
+    "probs_1x2_pct": {
+      "home_win": 55.7,
+      "draw": 26.2,
+      "away_win": 18.1
+    },
+    "fair_decimal_odds": {
+      "home_win": 1.8,
+      "draw": 3.82,
+      "away_win": 5.52
+    },
+    "markets_pct": {
+      "over_1_5": 72.3,
+      "over_2_5": 45.7,
+      "over_3_5": 24.3,
+      "btts_yes": 47.1,
+      "home_clean_sheet": 42.9,
+      "away_clean_sheet": 19.1,
+      "home_win_by_1": 24.6,
+      "home_win_by_2_plus": 31.1
+    },
+    "top_10_scorelines": [
+      {
+        "score": "1-0",
+        "prob_pct": 12.64
+      },
+      {
+        "score": "1-1",
+        "prob_pct": 12.39
+      },
+      {
+        "score": "2-0",
+        "prob_pct": 11.24
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 9.51
+      },
+      {
+        "score": "0-0",
+        "prob_pct": 9.09
+      },
+      {
+        "score": "3-0",
+        "prob_pct": 6.21
+      },
+      {
+        "score": "0-1",
+        "prob_pct": 6.0
+      },
+      {
+        "score": "3-1",
+        "prob_pct": 5.25
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 4.85
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 4.02
+      }
+    ]
+  },
+  "scenario_b_early_breakthrough": {
+    "lambda_home": 2.657,
+    "lambda_away": 0.98,
+    "expected_goals_home": 2.66,
+    "expected_goals_away": 0.98,
+    "expected_total_goals": 3.64,
+    "probs_1x2_pct": {
+      "home_win": 72.5,
+      "draw": 16.6,
+      "away_win": 11.0
+    },
+    "fair_decimal_odds": {
+      "home_win": 1.38,
+      "draw": 6.03,
+      "away_win": 9.12
+    },
+    "markets_pct": {
+      "over_1_5": 88.3,
+      "over_2_5": 70.4,
+      "over_3_5": 49.2,
+      "btts_yes": 58.6,
+      "home_clean_sheet": 37.5,
+      "away_clean_sheet": 7.0,
+      "home_win_by_1": 20.5,
+      "home_win_by_2_plus": 52.0
+    },
+    "top_10_scorelines": [
+      {
+        "score": "2-0",
+        "prob_pct": 9.3
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 9.11
+      },
+      {
+        "score": "3-0",
+        "prob_pct": 8.24
+      },
+      {
+        "score": "3-1",
+        "prob_pct": 8.07
+      },
+      {
+        "score": "1-1",
+        "prob_pct": 7.41
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 6.45
+      },
+      {
+        "score": "4-0",
+        "prob_pct": 5.47
+      },
+      {
+        "score": "4-1",
+        "prob_pct": 5.36
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 4.46
+      },
+      {
+        "score": "3-2",
+        "prob_pct": 3.95
+      }
+    ]
+  },
+  "empirical_15min_tempo": {
+    "ac_milan": {
+      "01-15": {
+        "npxg_for_pm": 0.223,
+        "npxg_ag_pm": 0.258,
+        "goals_for_total": 8,
+        "goals_ag_total": 3
+      },
+      "16-30": {
+        "npxg_for_pm": 0.183,
+        "npxg_ag_pm": 0.172,
+        "goals_for_total": 3,
+        "goals_ag_total": 3
+      },
+      "31-45+": {
+        "npxg_for_pm": 0.3,
+        "npxg_ag_pm": 0.155,
+        "goals_for_total": 4,
+        "goals_ag_total": 1
+      },
+      "46-60": {
+        "npxg_for_pm": 0.304,
+        "npxg_ag_pm": 0.186,
+        "goals_for_total": 6,
+        "goals_ag_total": 3
+      },
+      "61-75": {
+        "npxg_for_pm": 0.385,
+        "npxg_ag_pm": 0.31,
+        "goals_for_total": 10,
+        "goals_ag_total": 4
+      },
+      "76-90+": {
+        "npxg_for_pm": 0.223,
+        "npxg_ag_pm": 0.261,
+        "goals_for_total": 1,
+        "goals_ag_total": 4
+      }
+    },
+    "parma": {
+      "01-15": {
+        "npxg_for_pm": 0.103,
+        "npxg_ag_pm": 0.199,
+        "goals_for_total": 0,
+        "goals_ag_total": 3
+      },
+      "16-30": {
+        "npxg_for_pm": 0.166,
+        "npxg_ag_pm": 0.277,
+        "goals_for_total": 1,
+        "goals_ag_total": 2
+      },
+      "31-45+": {
+        "npxg_for_pm": 0.247,
+        "npxg_ag_pm": 0.295,
+        "goals_for_total": 3,
+        "goals_ag_total": 4
+      },
+      "46-60": {
+        "npxg_for_pm": 0.1,
+        "npxg_ag_pm": 0.296,
+        "goals_for_total": 4,
+        "goals_ag_total": 4
+      },
+      "61-75": {
+        "npxg_for_pm": 0.091,
+        "npxg_ag_pm": 0.359,
+        "goals_for_total": 0,
+        "goals_ag_total": 6
+      },
+      "76-90+": {
+        "npxg_for_pm": 0.171,
+        "npxg_ag_pm": 0.379,
+        "goals_for_total": 3,
+        "goals_ag_total": 6
+      }
+    }
+  },
+  "monte_carlo_timeline": {
+    "n_simulations": 100000,
+    "segments": [
+      {
+        "segment": "01-15",
+        "exp_goals_home": 0.19,
+        "exp_goals_away": 0.128,
+        "p_home_scores_in_seg_pct": 17.0,
+        "p_away_scores_in_seg_pct": 12.1,
+        "p_home_leading_at_end_pct": 15.2,
+        "p_level_at_end_pct": 74.7,
+        "p_away_leading_at_end_pct": 10.1
+      },
+      {
+        "segment": "16-30",
+        "exp_goals_home": 0.217,
+        "exp_goals_away": 0.138,
+        "p_home_scores_in_seg_pct": 19.5,
+        "p_away_scores_in_seg_pct": 12.8,
+        "p_home_leading_at_end_pct": 26.7,
+        "p_level_at_end_pct": 56.8,
+        "p_away_leading_at_end_pct": 16.5
+      },
+      {
+        "segment": "31-45+",
+        "exp_goals_home": 0.379,
+        "exp_goals_away": 0.184,
+        "p_home_scores_in_seg_pct": 31.7,
+        "p_away_scores_in_seg_pct": 16.9,
+        "p_home_leading_at_end_pct": 40.4,
+        "p_level_at_end_pct": 40.1,
+        "p_away_leading_at_end_pct": 19.5
+      },
+      {
+        "segment": "46-60",
+        "exp_goals_home": 0.385,
+        "exp_goals_away": 0.09,
+        "p_home_scores_in_seg_pct": 31.9,
+        "p_away_scores_in_seg_pct": 8.7,
+        "p_home_leading_at_end_pct": 51.5,
+        "p_level_at_end_pct": 31.3,
+        "p_away_leading_at_end_pct": 17.2
+      },
+      {
+        "segment": "61-75",
+        "exp_goals_home": 0.592,
+        "exp_goals_away": 0.136,
+        "p_home_scores_in_seg_pct": 44.7,
+        "p_away_scores_in_seg_pct": 12.6,
+        "p_home_leading_at_end_pct": 63.4,
+        "p_level_at_end_pct": 22.7,
+        "p_away_leading_at_end_pct": 13.9
+      },
+      {
+        "segment": "76-90+",
+        "exp_goals_home": 0.362,
+        "exp_goals_away": 0.215,
+        "p_home_scores_in_seg_pct": 30.5,
+        "p_away_scores_in_seg_pct": 19.3,
+        "p_home_leading_at_end_pct": 65.7,
+        "p_level_at_end_pct": 19.6,
+        "p_away_leading_at_end_pct": 14.7
+      }
+    ],
+    "conditional_scripts_pct": {
+      "p_home_wins_given_leading_at_30": 89.1,
+      "p_home_wins_given_level_at_60": 49.5,
+      "p_draw_given_level_at_60": 37.3,
+      "p_home_avoids_loss_given_trailing_ht": 53.0,
+      "p_home_scores_in_61_75_kill_zone": 44.7,
+      "p_first_goal_home_among_non_0_0": 67.8
+    }
+  }
+}
