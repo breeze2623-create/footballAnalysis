@@ -1,0 +1,150 @@
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from src.db import get_conn, upsert_row
+from src.fetcher_fotmob import (
+    FotMobFetcher, extract_fixtures, parse_and_store_league_baselines,
+    parse_and_store_match, _parse_utc, _to_int,
+)
+from src.fetcher_tm import sync_tm_injuries
+from src.engine1_talent import run_engine1
+from src.engine2_fatigue import run_engine2
+
+OUT_DIR = Path("outputs")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+def load_cfg(team_key: str) -> dict:
+    return json.loads(Path(f"config/{team_key}.json").read_text(encoding="utf-8"))
+
+def cmd_sync(cfg: dict, limit: int, headed: bool) -> None:
+    conn = get_conn()
+    tid = cfg["fotmob_team_id"]
+    with FotMobFetcher(headless=not headed) as fetcher:
+        print(f"[1/4] 拉取 {cfg['team_name']} 全赛事赛程...")
+        team_raw = fetcher.fetch_team_overview(tid, cfg["fotmob_team_slug"])
+        finished, nxt = extract_fixtures(team_raw)
+        target_fx = finished[-limit:]
+
+        # 存储下一场赛程与对手上次完赛时间（计算 Rest Differential）
+        if nxt:
+            h_id = _to_int(nxt.get("home", {}).get("id"), 0)
+            a_id = _to_int(nxt.get("away", {}).get("id"), 0)
+            is_h = (h_id == tid)
+            opp_id = a_id if is_h else h_id
+            opp_name = str(nxt.get("away" if is_h else "home", {}).get("name", ""))
+            opp_last_ko = None
+            if opp_id > 0:
+                try:
+                    opp_raw = fetcher.fetch_team_overview(opp_id, "opp")
+                    opp_fin, _ = extract_fixtures(opp_raw)
+                    if opp_fin:
+                        opp_last_ko = _parse_utc(opp_fin[-1].get("status", {}).get("utcTime"))
+                except Exception:
+                    pass
+            upsert_row(conn, "meta_upcoming_fixture", {
+                "team_id": tid, "next_match_id": _to_int(nxt.get("id"), 0),
+                "next_opponent_id": opp_id, "next_opponent_name": opp_name,
+                "next_competition": str(nxt.get("tournament", {}).get("name", "")),
+                "next_kickoff_utc": _parse_utc(nxt.get("status", {}).get("utcTime")),
+                "next_is_home": is_h, "opp_last_kickoff_utc": opp_last_ko,
+                "updated_utc": datetime.now(timezone.utc).replace(tzinfo=None),
+            })
+
+        print(f"[2/4] 拉取联赛对手 xG 基准表 (league_id={cfg['fotmob_league_id']})...")
+        lg_raw = fetcher.fetch_league_table(cfg["fotmob_league_id"], cfg["fotmob_league_slug"])
+        b_cnt = parse_and_store_league_baselines(conn, lg_raw, cfg)
+        print(f"  ✓ 写入对手基准：{b_cnt} 支球队")
+
+        print(f"[3/4] 增量拉取最近 {len(target_fx)} 场完赛详情...")
+        ok = 0
+        for fx in target_fx:
+            mid = _to_int(fx.get("id"), 0)
+            raw = fetcher.fetch_match_details(mid, page_url=fx.get("pageUrl"))
+            if raw and parse_and_store_match(conn, raw, tid):
+                ok += 1
+                print(f"  ✓ match_id={mid}")
+        print(f"  ✓ FotMob 完赛入库：{ok}/{len(target_fx)} 场")
+
+    print("[4/4] 同步 Transfermarkt 伤病表...")
+    tm_n = sync_tm_injuries(conn, cfg["transfermarkt_club_id"], cfg["transfermarkt_slug"])
+    print(f"  ✓ TM 伤病更新：{tm_n} 条")
+
+def cmd_verify(cfg: dict) -> None:
+    """确定性数据完整性自检，供 Cursor 判断是否需要修补字段映射。"""
+    conn = get_conn()
+    tid = cfg["fotmob_team_id"]
+    m_df = conn.execute("SELECT * FROM fact_matches_all_comps WHERE team_id = ?", [tid]).df()
+    s_df = conn.execute("SELECT * FROM fact_shot_events").df()
+    p_df = conn.execute("SELECT * FROM fact_player_match WHERE team_id = ? AND minutes_played > 0", [tid]).df()
+    opp_n = conn.execute("SELECT COUNT(*) FROM dim_opponent_baselines").fetchone()[0]
+
+    issues = []
+    if m_df.empty:
+        issues.append("fact_matches_all_comps 为空")
+    else:
+        valid = m_df[m_df["imputed_flag"] == 0]
+        if valid.empty:
+            issues.append("所有场次均未抓到 xG（检查 _flatten_team_stats 字段名）")
+        else:
+            for col in ["xg_for", "xgot_for", "own_half_passes_for", "opp_half_passes_for", "def_actions_for"]:
+                if (valid[col] > 0).mean() < 0.5:
+                    issues.append(f"球队字段 {col} 非零覆盖率 <50%，请检查 data/raw/match_*.json 映射")
+
+    if p_df.empty:
+        issues.append("fact_player_match 无出场记录")
+    else:
+        for col in ["rating", "passes_total", "dribbled_past", "possession_lost"]:
+            if (p_df[col] > 0).sum() == 0:
+                issues.append(f"球员字段 {col} 全为 0，请核对 playerStats 键名")
+
+    bounds = {}
+    if not s_df.empty:
+        bounds = {
+            "x_min_max": [round(float(s_df["x"].min()), 1), round(float(s_df["x"].max()), 1)],
+            "y_min_max": [round(float(s_df["y"].min()), 1), round(float(s_df["y"].max()), 1)],
+        }
+
+    result = {
+        "STATUS": "PASS" if not issues else "NEEDS_FIELD_PATCH",
+        "counts": {
+            "matches": len(m_df), "shots": len(s_df),
+            "player_appearances": len(p_df), "opponent_baselines": int(opp_n),
+        },
+        "shot_coord_bounds": bounds,
+        "issues": issues,
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+def cmd_analyze(cfg: dict) -> None:
+    conn = get_conn()
+    report = {
+        "team": cfg["team_name"],
+        "engine1": run_engine1(conn, cfg),
+        "engine2": run_engine2(conn, cfg),
+        "manual_gate_reminder": "第10项人工一票否决闸门（更衣室关系/续约心态/主帅信任度）严禁入模，须结合线下信息人工核验。",
+    }
+    out_file = OUT_DIR / f"{cfg['team_key']}_report.json"
+    out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"✅ 双引擎报告已生成：{out_file}")
+
+def main():
+    ap = argparse.ArgumentParser(description="Football Quant Dual-Engine CLI")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("sync", "verify", "analyze"):
+        p = sub.add_parser(name)
+        p.add_argument("--team", default="ac_milan")
+        if name == "sync":
+            p.add_argument("--limit", type=int, default=15)
+            p.add_argument("--headed", action="store_true")
+    args = ap.parse_args()
+    cfg = load_cfg(args.team)
+    if args.cmd == "sync":
+        cmd_sync(cfg, args.limit, args.headed)
+    elif args.cmd == "verify":
+        cmd_verify(cfg)
+    elif args.cmd == "analyze":
+        cmd_analyze(cfg)
+
+if __name__ == "__main__":
+    main()
