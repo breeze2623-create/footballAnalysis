@@ -1,0 +1,951 @@
+{
+  "experiment": "BLIND PRE-MATCH SIMULATION (ZERO LEAKAGE OF 2026-12-05 MATCH 5795548)",
+  "fixture": "Chelsea (H) vs Liverpool (A)",
+  "simulated_pre_kickoff_utc": "2026-12-05T12:30:00",
+  "excluded_match_id": 5795548,
+  "rating_comparison": {
+    "liverpool": {
+      "all_core": {
+        "count": 18,
+        "simple_mean_rating": 7.382,
+        "minute_weighted_rating": 7.414,
+        "median_rating": 7.4,
+        "top_11_mean_rating": 7.586,
+        "avg_cv": 0.1111,
+        "count_ge_7_50": 6,
+        "count_ge_7_20": 14,
+        "count_lt_7_00": 3,
+        "total_errors_led_shot": 6
+      },
+      "healthy_core_only": {
+        "count": 16,
+        "simple_mean_rating": 7.409,
+        "minute_weighted_rating": 7.432,
+        "median_rating": 7.4,
+        "top_11_mean_rating": 7.574,
+        "avg_cv": 0.1121,
+        "count_ge_7_50": 6,
+        "count_ge_7_20": 13,
+        "count_lt_7_00": 2,
+        "total_errors_led_shot": 5
+      },
+      "by_line": {
+        "GK": {
+          "all_core_count": 1,
+          "all_core_min_weighted_rating": 6.92,
+          "healthy_core_min_weighted_rating": 6.92,
+          "healthy_top_players": [
+            {
+              "name": "Alisson Becker",
+              "rating": 6.92,
+              "mins": 900,
+              "cv": 0.1621,
+              "on_off": 0.75
+            }
+          ]
+        },
+        "DEF": {
+          "all_core_count": 6,
+          "all_core_min_weighted_rating": 7.313,
+          "healthy_core_min_weighted_rating": 7.313,
+          "healthy_top_players": [
+            {
+              "name": "Konstantinos Tsimikas",
+              "rating": 7.54,
+              "mins": 420,
+              "cv": 0.1143,
+              "on_off": 0.14
+            },
+            {
+              "name": "Miloš Kerkez",
+              "rating": 7.45,
+              "mins": 930,
+              "cv": 0.0768,
+              "on_off": -0.14
+            },
+            {
+              "name": "Ronald Araujo",
+              "rating": 7.35,
+              "mins": 943,
+              "cv": 0.0789,
+              "on_off": -0.38
+            }
+          ]
+        },
+        "MID": {
+          "all_core_count": 5,
+          "all_core_min_weighted_rating": 7.652,
+          "healthy_core_min_weighted_rating": 7.762,
+          "healthy_top_players": [
+            {
+              "name": "Florian Wirtz",
+              "rating": 8.06,
+              "mins": 941,
+              "cv": 0.1215,
+              "on_off": 0.83
+            },
+            {
+              "name": "Dominik Szoboszlai",
+              "rating": 7.88,
+              "mins": 692,
+              "cv": 0.1033,
+              "on_off": 0.56
+            },
+            {
+              "name": "Alexis Mac Allister",
+              "rating": 7.72,
+              "mins": 940,
+              "cv": 0.1104,
+              "on_off": -0.34
+            }
+          ]
+        },
+        "FWD": {
+          "all_core_count": 6,
+          "all_core_min_weighted_rating": 7.412,
+          "healthy_core_min_weighted_rating": 7.398,
+          "healthy_top_players": [
+            {
+              "name": "Bradley Barcola",
+              "rating": 7.61,
+              "mins": 955,
+              "cv": 0.1286,
+              "on_off": 0.9
+            },
+            {
+              "name": "Alexander Isak",
+              "rating": 7.54,
+              "mins": 827,
+              "cv": 0.1106,
+              "on_off": 0.23
+            },
+            {
+              "name": "Rio Ngumoha",
+              "rating": 7.46,
+              "mins": 730,
+              "cv": 0.1334,
+              "on_off": 0.06
+            }
+          ]
+        }
+      },
+      "injured_core": [
+        {
+          "name": "Cody Gakpo",
+          "line": "FWD",
+          "rating": 7.49,
+          "injury": "Muscle injury"
+        },
+        {
+          "name": "Ryan Gravenberch",
+          "line": "MID",
+          "rating": 6.85,
+          "injury": "Heel injury"
+        }
+      ]
+    },
+    "chelsea": {
+      "all_core": {
+        "count": 20,
+        "simple_mean_rating": 7.153,
+        "minute_weighted_rating": 7.144,
+        "median_rating": 7.075,
+        "top_11_mean_rating": 7.38,
+        "avg_cv": 0.1047,
+        "count_ge_7_50": 2,
+        "count_ge_7_20": 8,
+        "count_lt_7_00": 8,
+        "total_errors_led_shot": 7
+      },
+      "healthy_core_only": {
+        "count": 17,
+        "simple_mean_rating": 7.209,
+        "minute_weighted_rating": 7.186,
+        "median_rating": 7.14,
+        "top_11_mean_rating": 7.38,
+        "avg_cv": 0.1085,
+        "count_ge_7_50": 2,
+        "count_ge_7_20": 8,
+        "count_lt_7_00": 5,
+        "total_errors_led_shot": 6
+      },
+      "by_line": {
+        "GK": {
+          "all_core_count": 2,
+          "all_core_min_weighted_rating": 6.845,
+          "healthy_core_min_weighted_rating": 6.845,
+          "healthy_top_players": [
+            {
+              "name": "Emiliano Martínez",
+              "rating": 6.87,
+              "mins": 795,
+              "cv": 0.1317,
+              "on_off": -0.32
+            },
+            {
+              "name": "Mike Penders",
+              "rating": 6.81,
+              "mins": 555,
+              "cv": 0.1316,
+              "on_off": 0.32
+            }
+          ]
+        },
+        "DEF": {
+          "all_core_count": 7,
+          "all_core_min_weighted_rating": 6.919,
+          "healthy_core_min_weighted_rating": 6.967,
+          "healthy_top_players": [
+            {
+              "name": "Wesley Fofana",
+              "rating": 7.14,
+              "mins": 745,
+              "cv": 0.0919,
+              "on_off": -0.44
+            },
+            {
+              "name": "Josh Acheampong",
+              "rating": 7.06,
+              "mins": 947,
+              "cv": 0.1343,
+              "on_off": 0.15
+            },
+            {
+              "name": "Malo Gusto",
+              "rating": 6.97,
+              "mins": 490,
+              "cv": 0.0782,
+              "on_off": 0.48
+            }
+          ]
+        },
+        "MID": {
+          "all_core_count": 6,
+          "all_core_min_weighted_rating": 7.335,
+          "healthy_core_min_weighted_rating": 7.367,
+          "healthy_top_players": [
+            {
+              "name": "Valentín Barco",
+              "rating": 7.99,
+              "mins": 327,
+              "cv": 0.0995,
+              "on_off": -0.05
+            },
+            {
+              "name": "Moisés Caicedo",
+              "rating": 7.45,
+              "mins": 712,
+              "cv": 0.0485,
+              "on_off": 0.61
+            },
+            {
+              "name": "Cole Palmer",
+              "rating": 7.43,
+              "mins": 932,
+              "cv": 0.1245,
+              "on_off": null
+            }
+          ]
+        },
+        "FWD": {
+          "all_core_count": 5,
+          "all_core_min_weighted_rating": 7.399,
+          "healthy_core_min_weighted_rating": 7.399,
+          "healthy_top_players": [
+            {
+              "name": "João Pedro",
+              "rating": 7.59,
+              "mins": 448,
+              "cv": 0.1266,
+              "on_off": 0.53
+            },
+            {
+              "name": "Morgan Rogers",
+              "rating": 7.47,
+              "mins": 984,
+              "cv": 0.1224,
+              "on_off": null
+            },
+            {
+              "name": "Pedro Neto",
+              "rating": 7.45,
+              "mins": 923,
+              "cv": 0.1122,
+              "on_off": 0.67
+            }
+          ]
+        }
+      },
+      "injured_core": [
+        {
+          "name": "Jorrel Hato",
+          "line": "DEF",
+          "rating": 6.77,
+          "injury": "Back problems"
+        },
+        {
+          "name": "Maxence Lacroix",
+          "line": "DEF",
+          "rating": 6.75,
+          "injury": "Hamstring injury"
+        },
+        {
+          "name": "Reece James",
+          "line": "MID",
+          "rating": 6.98,
+          "injury": "Knee surgery"
+        }
+      ]
+    }
+  },
+  "pre_match_fatigue_dec5": {
+    "chelsea": {
+      "rest_hours": 65.0,
+      "under_72h_red_zone": true,
+      "games_in_14d": 3,
+      "matches_14d": [
+        {
+          "match_id": 5795518,
+          "kickoff_utc": "2026-11-21T15:00:00",
+          "competition": "Premier League",
+          "is_home": true,
+          "opponent": "Leeds United"
+        },
+        {
+          "match_id": 5795533,
+          "kickoff_utc": "2026-11-27T20:00:00",
+          "competition": "Premier League",
+          "is_home": false,
+          "opponent": "Nottingham Forest"
+        },
+        {
+          "match_id": 5795538,
+          "kickoff_utc": "2026-12-02T19:30:00",
+          "competition": "Premier League",
+          "is_home": true,
+          "opponent": "Crystal Palace"
+        }
+      ],
+      "red_high_risk_players": [],
+      "amber_watch_players": [
+        {
+          "player_name": "Emiliano Martínez",
+          "mins_14d": 270,
+          "games_14d": 3,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Morgan Rogers",
+          "mins_14d": 270,
+          "games_14d": 3,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Cole Palmer",
+          "mins_14d": 270,
+          "games_14d": 3,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Roméo Lavia",
+          "mins_14d": 256,
+          "games_14d": 3,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Pep Chavarría",
+          "mins_14d": 247,
+          "games_14d": 3,
+          "load_light": "AMBER_WATCH"
+        }
+      ],
+      "prev_match_drain": {
+        "prev_opp_proxy_ppda": 7.08,
+        "prev_duel_event_density": 138,
+        "extra_time_120m": false,
+        "played_down_a_man_mins": 0,
+        "low_possession_exhaustion": false,
+        "imputed_from_10m_median": false
+      }
+    },
+    "liverpool": {
+      "rest_hours": 65.0,
+      "under_72h_red_zone": true,
+      "games_in_14d": 4,
+      "matches_14d": [
+        {
+          "match_id": 5795521,
+          "kickoff_utc": "2026-11-22T16:30:00",
+          "competition": "Premier League",
+          "is_home": true,
+          "opponent": "Manchester United"
+        },
+        {
+          "match_id": 6106294,
+          "kickoff_utc": "2026-11-25T20:00:00",
+          "competition": "Champions League",
+          "is_home": false,
+          "opponent": "Club Brugge"
+        },
+        {
+          "match_id": 5795528,
+          "kickoff_utc": "2026-11-29T12:00:00",
+          "competition": "Premier League",
+          "is_home": false,
+          "opponent": "Everton"
+        },
+        {
+          "match_id": 5795541,
+          "kickoff_utc": "2026-12-02T19:30:00",
+          "competition": "Premier League",
+          "is_home": true,
+          "opponent": "Sunderland"
+        }
+      ],
+      "red_high_risk_players": [
+        {
+          "player_name": "Alisson Becker",
+          "mins_14d": 360,
+          "games_14d": 4,
+          "load_light": "RED_HIGH_RISK"
+        },
+        {
+          "player_name": "Dominik Szoboszlai",
+          "mins_14d": 360,
+          "games_14d": 4,
+          "load_light": "RED_HIGH_RISK"
+        },
+        {
+          "player_name": "Jérémy Jacquet",
+          "mins_14d": 360,
+          "games_14d": 4,
+          "load_light": "RED_HIGH_RISK"
+        },
+        {
+          "player_name": "Florian Wirtz",
+          "mins_14d": 359,
+          "games_14d": 4,
+          "load_light": "RED_HIGH_RISK"
+        },
+        {
+          "player_name": "Alexander Isak",
+          "mins_14d": 351,
+          "games_14d": 4,
+          "load_light": "RED_HIGH_RISK"
+        }
+      ],
+      "amber_watch_players": [
+        {
+          "player_name": "Miloš Kerkez",
+          "mins_14d": 297,
+          "games_14d": 4,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Virgil van Dijk",
+          "mins_14d": 287,
+          "games_14d": 4,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Ronald Araujo",
+          "mins_14d": 276,
+          "games_14d": 4,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Bradley Barcola",
+          "mins_14d": 259,
+          "games_14d": 4,
+          "load_light": "AMBER_WATCH"
+        },
+        {
+          "player_name": "Rio Ngumoha",
+          "mins_14d": 248,
+          "games_14d": 4,
+          "load_light": "AMBER_WATCH"
+        }
+      ],
+      "prev_match_drain": {
+        "prev_opp_proxy_ppda": 4.14,
+        "prev_duel_event_density": 170,
+        "extra_time_120m": false,
+        "played_down_a_man_mins": 0,
+        "low_possession_exhaustion": false,
+        "imputed_from_10m_median": false
+      }
+    }
+  },
+  "inputs_decomposition": {
+    "pl_other_18_avg_smoothed_xg": 1.428,
+    "mu_npxg": 1.323,
+    "pre_dec5_npxg_chelsea_att_def": [
+      1.32,
+      1.37
+    ],
+    "pre_dec5_npxg_liverpool_att_def": [
+      1.85,
+      1.28
+    ],
+    "neutral_npxg_che_liv": [
+      1.277,
+      1.916
+    ],
+    "pen_xg_pm_che_liv": [
+      0.158,
+      0.053
+    ],
+    "venue_split_che_home_att_def": [
+      1.593,
+      1.378
+    ],
+    "venue_split_liv_away_att_def": [
+      2.111,
+      1.32
+    ],
+    "emp_venue_shrink_mult_che_liv": [
+      1.047,
+      1.004
+    ],
+    "finishing_shrink_delta_che_liv": [
+      0.041,
+      -0.066
+    ],
+    "gk_shrink_delta_che_liv": [
+      -0.017,
+      0.008
+    ],
+    "engine2_fatigue_injury_mult_che_liv": [
+      1.05,
+      0.988
+    ]
+  },
+  "model_1_pure_engine1_structural": {
+    "lambda_home_chelsea": 1.55,
+    "lambda_away_liverpool": 1.797,
+    "expected_goals_chelsea": 1.55,
+    "expected_goals_liverpool": 1.8,
+    "expected_total_goals": 3.35,
+    "probs_1x2_pct": {
+      "chelsea_home_win": 32.7,
+      "draw": 24.2,
+      "liverpool_away_win": 43.0
+    },
+    "fair_decimal_odds": {
+      "chelsea_home_win": 3.05,
+      "draw": 4.13,
+      "liverpool_away_win": 2.32
+    },
+    "markets_pct": {
+      "over_1_5": 85.5,
+      "over_2_5": 65.0,
+      "over_3_5": 43.0,
+      "btts_yes": 66.5,
+      "chelsea_clean_sheet": 16.6,
+      "liverpool_clean_sheet": 21.2,
+      "chelsea_win_2_plus": 16.0,
+      "liverpool_win_2_plus": 23.5
+    },
+    "top_10_scorelines_che_liv": [
+      {
+        "score": "1-1",
+        "prob_pct": 10.59
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 8.81
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 7.6
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 6.83
+      },
+      {
+        "score": "0-2",
+        "prob_pct": 5.68
+      },
+      {
+        "score": "0-1",
+        "prob_pct": 5.54
+      },
+      {
+        "score": "1-3",
+        "prob_pct": 5.27
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 4.67
+      },
+      {
+        "score": "0-0",
+        "prob_pct": 4.3
+      },
+      {
+        "score": "2-0",
+        "prob_pct": 4.23
+      }
+    ]
+  },
+  "model_2_dual_engine_blind_main": {
+    "lambda_home_chelsea": 1.713,
+    "lambda_away_liverpool": 1.725,
+    "expected_goals_chelsea": 1.71,
+    "expected_goals_liverpool": 1.73,
+    "expected_total_goals": 3.44,
+    "probs_1x2_pct": {
+      "chelsea_home_win": 37.7,
+      "draw": 24.0,
+      "liverpool_away_win": 38.2
+    },
+    "fair_decimal_odds": {
+      "chelsea_home_win": 2.65,
+      "draw": 4.16,
+      "liverpool_away_win": 2.61
+    },
+    "markets_pct": {
+      "over_1_5": 86.5,
+      "over_2_5": 66.8,
+      "over_3_5": 45.0,
+      "btts_yes": 68.1,
+      "chelsea_clean_sheet": 17.8,
+      "liverpool_clean_sheet": 18.0,
+      "chelsea_win_2_plus": 19.7,
+      "liverpool_win_2_plus": 20.1
+    },
+    "top_10_scorelines_che_liv": [
+      {
+        "score": "1-1",
+        "prob_pct": 10.25
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 8.19
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 8.13
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 7.01
+      },
+      {
+        "score": "0-1",
+        "prob_pct": 4.78
+      },
+      {
+        "score": "0-2",
+        "prob_pct": 4.78
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 4.74
+      },
+      {
+        "score": "2-0",
+        "prob_pct": 4.71
+      },
+      {
+        "score": "1-3",
+        "prob_pct": 4.71
+      },
+      {
+        "score": "3-1",
+        "prob_pct": 4.64
+      }
+    ]
+  },
+  "scenario_a_liverpool_finishing_rebounds": {
+    "lambda_home_chelsea": 1.507,
+    "lambda_away_liverpool": 2.036,
+    "expected_goals_chelsea": 1.51,
+    "expected_goals_liverpool": 2.04,
+    "expected_total_goals": 3.54,
+    "probs_1x2_pct": {
+      "chelsea_home_win": 27.9,
+      "draw": 22.8,
+      "liverpool_away_win": 49.3
+    },
+    "fair_decimal_odds": {
+      "chelsea_home_win": 3.58,
+      "draw": 4.38,
+      "liverpool_away_win": 2.03
+    },
+    "markets_pct": {
+      "over_1_5": 87.6,
+      "over_2_5": 68.7,
+      "over_3_5": 47.3,
+      "btts_yes": 68.4,
+      "chelsea_clean_sheet": 13.1,
+      "liverpool_clean_sheet": 22.2,
+      "chelsea_win_2_plus": 13.1,
+      "liverpool_win_2_plus": 29.0
+    },
+    "top_10_scorelines_che_liv": [
+      {
+        "score": "1-1",
+        "prob_pct": 9.59
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 9.03
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 6.81
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 6.69
+      },
+      {
+        "score": "1-3",
+        "prob_pct": 6.13
+      },
+      {
+        "score": "0-2",
+        "prob_pct": 5.99
+      },
+      {
+        "score": "0-1",
+        "prob_pct": 5.18
+      },
+      {
+        "score": "2-3",
+        "prob_pct": 4.62
+      },
+      {
+        "score": "0-3",
+        "prob_pct": 4.07
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 3.65
+      }
+    ]
+  },
+  "scenario_b_fatigue_and_finishing_trap": {
+    "lambda_home_chelsea": 2.09,
+    "lambda_away_liverpool": 1.38,
+    "expected_goals_chelsea": 2.09,
+    "expected_goals_liverpool": 1.38,
+    "expected_total_goals": 3.47,
+    "probs_1x2_pct": {
+      "chelsea_home_win": 53.1,
+      "draw": 22.5,
+      "liverpool_away_win": 24.4
+    },
+    "fair_decimal_odds": {
+      "chelsea_home_win": 1.88,
+      "draw": 4.45,
+      "liverpool_away_win": 4.1
+    },
+    "markets_pct": {
+      "over_1_5": 86.8,
+      "over_2_5": 67.4,
+      "over_3_5": 45.7,
+      "btts_yes": 66.3,
+      "chelsea_clean_sheet": 25.2,
+      "liverpool_clean_sheet": 12.4,
+      "chelsea_win_2_plus": 32.2,
+      "liverpool_win_2_plus": 10.8
+    },
+    "top_10_scorelines_che_liv": [
+      {
+        "score": "1-1",
+        "prob_pct": 9.69
+      },
+      {
+        "score": "2-1",
+        "prob_pct": 9.38
+      },
+      {
+        "score": "2-0",
+        "prob_pct": 6.79
+      },
+      {
+        "score": "3-1",
+        "prob_pct": 6.53
+      },
+      {
+        "score": "2-2",
+        "prob_pct": 6.47
+      },
+      {
+        "score": "1-2",
+        "prob_pct": 6.19
+      },
+      {
+        "score": "1-0",
+        "prob_pct": 5.78
+      },
+      {
+        "score": "3-0",
+        "prob_pct": 4.73
+      },
+      {
+        "score": "3-2",
+        "prob_pct": 4.51
+      },
+      {
+        "score": "0-0",
+        "prob_pct": 3.83
+      }
+    ]
+  },
+  "empirical_15min_tempo": {
+    "chelsea": {
+      "01-15": {
+        "npxg_for_pm": 0.159,
+        "npxg_ag_pm": 0.123,
+        "goals_for_total": 6,
+        "goals_ag_total": 1
+      },
+      "16-30": {
+        "npxg_for_pm": 0.117,
+        "npxg_ag_pm": 0.288,
+        "goals_for_total": 1,
+        "goals_ag_total": 4
+      },
+      "31-45+": {
+        "npxg_for_pm": 0.197,
+        "npxg_ag_pm": 0.234,
+        "goals_for_total": 1,
+        "goals_ag_total": 2
+      },
+      "46-60": {
+        "npxg_for_pm": 0.294,
+        "npxg_ag_pm": 0.258,
+        "goals_for_total": 7,
+        "goals_ag_total": 5
+      },
+      "61-75": {
+        "npxg_for_pm": 0.175,
+        "npxg_ag_pm": 0.189,
+        "goals_for_total": 6,
+        "goals_ag_total": 3
+      },
+      "76-90+": {
+        "npxg_for_pm": 0.396,
+        "npxg_ag_pm": 0.34,
+        "goals_for_total": 7,
+        "goals_ag_total": 6
+      }
+    },
+    "liverpool": {
+      "01-15": {
+        "npxg_for_pm": 0.22,
+        "npxg_ag_pm": 0.084,
+        "goals_for_total": 5,
+        "goals_ag_total": 1
+      },
+      "16-30": {
+        "npxg_for_pm": 0.294,
+        "npxg_ag_pm": 0.237,
+        "goals_for_total": 6,
+        "goals_ag_total": 4
+      },
+      "31-45+": {
+        "npxg_for_pm": 0.406,
+        "npxg_ag_pm": 0.228,
+        "goals_for_total": 4,
+        "goals_ag_total": 2
+      },
+      "46-60": {
+        "npxg_for_pm": 0.226,
+        "npxg_ag_pm": 0.112,
+        "goals_for_total": 4,
+        "goals_ag_total": 0
+      },
+      "61-75": {
+        "npxg_for_pm": 0.445,
+        "npxg_ag_pm": 0.306,
+        "goals_for_total": 8,
+        "goals_ag_total": 6
+      },
+      "76-90+": {
+        "npxg_for_pm": 0.436,
+        "npxg_ag_pm": 0.302,
+        "goals_for_total": 6,
+        "goals_ag_total": 4
+      }
+    }
+  },
+  "monte_carlo_timeline": {
+    "n_simulations": 100000,
+    "segments": [
+      {
+        "segment": "01-15",
+        "exp_goals_chelsea": 0.078,
+        "exp_goals_liverpool": 0.094,
+        "p_chelsea_scores_pct": 7.5,
+        "p_liverpool_scores_pct": 9.0,
+        "p_chelsea_leading_end_pct": 6.9,
+        "p_level_end_pct": 84.7,
+        "p_liverpool_leading_end_pct": 8.4
+      },
+      {
+        "segment": "16-30",
+        "exp_goals_chelsea": 0.163,
+        "exp_goals_liverpool": 0.294,
+        "p_chelsea_scores_pct": 15.2,
+        "p_liverpool_scores_pct": 25.4,
+        "p_chelsea_leading_end_pct": 15.4,
+        "p_level_end_pct": 58.2,
+        "p_liverpool_leading_end_pct": 26.4
+      },
+      {
+        "segment": "31-45+",
+        "exp_goals_chelsea": 0.263,
+        "exp_goals_liverpool": 0.33,
+        "p_chelsea_scores_pct": 22.9,
+        "p_liverpool_scores_pct": 28.1,
+        "p_chelsea_leading_end_pct": 22.6,
+        "p_level_end_pct": 41.2,
+        "p_liverpool_leading_end_pct": 36.1
+      },
+      {
+        "segment": "46-60",
+        "exp_goals_chelsea": 0.193,
+        "exp_goals_liverpool": 0.202,
+        "p_chelsea_scores_pct": 17.5,
+        "p_liverpool_scores_pct": 18.5,
+        "p_chelsea_leading_end_pct": 26.1,
+        "p_level_end_pct": 34.8,
+        "p_liverpool_leading_end_pct": 39.1
+      },
+      {
+        "segment": "61-75",
+        "exp_goals_chelsea": 0.314,
+        "exp_goals_liverpool": 0.292,
+        "p_chelsea_scores_pct": 27.2,
+        "p_liverpool_scores_pct": 25.4,
+        "p_chelsea_leading_end_pct": 30.7,
+        "p_level_end_pct": 28.6,
+        "p_liverpool_leading_end_pct": 40.7
+      },
+      {
+        "segment": "76-90+",
+        "exp_goals_chelsea": 0.701,
+        "exp_goals_liverpool": 0.514,
+        "p_chelsea_scores_pct": 50.2,
+        "p_liverpool_scores_pct": 39.8,
+        "p_chelsea_leading_end_pct": 38.6,
+        "p_level_end_pct": 22.4,
+        "p_liverpool_leading_end_pct": 39.0
+      }
+    ],
+    "conditional_scripts_pct": {
+      "p_chelsea_scores_first_non_0_0": 43.3,
+      "p_liverpool_scores_first_non_0_0": 56.7,
+      "p_chelsea_wins_given_leading_ht": 74.4,
+      "p_liverpool_wins_given_leading_ht": 67.0,
+      "p_liverpool_wins_given_level_ht": 30.6,
+      "p_chelsea_wins_given_level_ht": 40.8,
+      "p_draw_given_level_ht": 28.6
+    }
+  }
+}

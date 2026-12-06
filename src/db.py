@@ -1,0 +1,164 @@
+from pathlib import Path
+from typing import Any, Dict
+import duckdb
+
+DB_PATH = Path("data/quant.duckdb")
+
+def get_conn() -> duckdb.DuckDBPyConnection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = duckdb.connect(str(DB_PATH))
+    init_schema(conn)
+    return conn
+
+def upsert_row(conn: duckdb.DuckDBPyConnection, table: str, row: Dict[str, Any]) -> None:
+    """显式列名幂等写入，彻底消除列错位风险。"""
+    cols = list(row.keys())
+    placeholders = ",".join(["?"] * len(cols))
+    col_sql = ",".join(cols)
+    conn.execute(f"INSERT OR REPLACE INTO {table} ({col_sql}) VALUES ({placeholders})", list(row.values()))
+
+def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS dim_opponent_baselines (
+        team_id BIGINT PRIMARY KEY,
+        team_name VARCHAR,
+        league_id INT,
+        matches_played INT,
+        season_xg_for DOUBLE,
+        season_xg_against DOUBLE,
+        smoothed_xg_for_pm DOUBLE,
+        smoothed_xg_against_pm DOUBLE,
+        updated_utc TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS meta_upcoming_fixture (
+        team_id BIGINT PRIMARY KEY,
+        next_match_id BIGINT,
+        next_opponent_id BIGINT,
+        next_opponent_name VARCHAR,
+        next_competition VARCHAR,
+        next_kickoff_utc TIMESTAMP,
+        next_is_home BOOLEAN,
+        opp_last_kickoff_utc TIMESTAMP,
+        updated_utc TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_matches_all_comps (
+        match_id BIGINT PRIMARY KEY,
+        team_id BIGINT,
+        opponent_id BIGINT,
+        opponent_name VARCHAR,
+        competition VARCHAR,
+        kickoff_utc TIMESTAMP,
+        is_home BOOLEAN,
+        goals_for INT,
+        goals_against INT,
+        xg_for DOUBLE,
+        xg_against DOUBLE,
+        npxg_for DOUBLE,
+        npxg_against DOUBLE,
+        open_play_xg_for DOUBLE,
+        open_play_xg_against DOUBLE,
+        set_play_xg_for DOUBLE,
+        set_play_xg_against DOUBLE,
+        xgot_for DOUBLE,
+        xgot_against DOUBLE,
+        possession_pct DOUBLE,
+        own_half_passes_for INT,
+        opp_half_passes_for INT,
+        own_half_passes_against INT,
+        opp_half_passes_against INT,
+        box_touches_for INT,
+        box_touches_against INT,
+        poss_won_final3rd_for INT,
+        def_actions_for INT,
+        def_actions_against INT,
+        total_duels_density INT,
+        is_extra_time BOOLEAN,
+        red_card_mins_for INT,
+        red_card_mins_against INT,
+        close_game_mins INT,
+        total_mins INT,
+        imputed_flag INT DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_shot_events (
+        shot_id VARCHAR PRIMARY KEY,
+        match_id BIGINT,
+        team_id BIGINT,
+        player_id BIGINT,
+        player_name VARCHAR,
+        minute INT,
+        x DOUBLE,
+        y DOUBLE,
+        xg DOUBLE,
+        xgot DOUBLE,
+        is_goal BOOLEAN,
+        is_penalty BOOLEAN,
+        situation VARCHAR,
+        shot_type VARCHAR,
+        goal_diff_at_shot INT,
+        is_11v11 BOOLEAN
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_player_match (
+        match_id BIGINT,
+        team_id BIGINT,
+        player_id BIGINT,
+        player_name VARCHAR,
+        position_line VARCHAR,
+        in_matchday_squad BOOLEAN,
+        is_starter BOOLEAN,
+        minutes_played INT,
+        sub_on_min INT,
+        sub_off_min INT,
+        rating DOUBLE,
+        goals INT,
+        assists INT,
+        xg DOUBLE,
+        xgot DOUBLE,
+        xa DOUBLE,
+        shots_in_box INT,
+        shots_out_box INT,
+        big_chances_missed INT,
+        chances_created INT,
+        passes_accurate INT,
+        passes_total INT,
+        passes_final3rd INT,
+        line_breaking_passes INT,
+        long_balls_acc INT,
+        crosses_acc INT,
+        dribbles_succ INT,
+        dribbles_att INT,
+        fouls_drawn INT,
+        possession_lost INT,
+        tackles_won INT,
+        dribbled_past INT,
+        interceptions INT,
+        blocks INT,
+        duels_won INT,
+        duels_total INT,
+        aerials_won INT,
+        aerials_total INT,
+        errors_led_shot INT,
+        yellow_cards INT,
+        red_cards INT,
+        fouls_committed INT,
+        saves INT,
+        goals_prevented DOUBLE,
+        high_claims INT,
+        sweeper_actions INT,
+        distance_km DOUBLE,
+        sprints INT,
+        PRIMARY KEY (match_id, player_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_injuries_meta (
+        player_name_norm VARCHAR PRIMARY KEY,
+        club_id INT,
+        muscle_injury_flag INT,
+        impact_injury_flag INT,
+        current_injury VARCHAR,
+        updated_utc TIMESTAMP
+    );
+    """)
