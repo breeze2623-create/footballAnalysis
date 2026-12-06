@@ -472,6 +472,9 @@ def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int)
         if usual_pos is None:
             usual_pos = (starters_map.get(pid) or subs_map.get(pid) or {}).get("usual_pos")
 
+        raw_dist = _to_float(_pstat_val(_pget(flat_p, ["distance covered", "physical_metrics_distance_covered", "distance_covered"])), 0.0)
+        dist_km = round(raw_dist / 1000.0, 3) if raw_dist > 100.0 else raw_dist
+
         upsert_row(conn, "fact_player_match", {
             "match_id": mid, "team_id": target_team_id, "player_id": pid,
             "player_name": str(pdata.get("name", "")),
@@ -512,8 +515,8 @@ def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int)
             "goals_prevented": _to_float(_pstat_val(_pget(flat_p, ["goals prevented", "goals_prevented"]))),
             "high_claims": _to_int(_pstat_val(_pget(flat_p, ["high claim", "keeper_high_claim"]))),
             "sweeper_actions": _to_int(_pstat_val(_pget(flat_p, ["acted as sweeper", "keeper_sweeper"]))),
-            "distance_km": _to_float(_pstat_val(_pget(flat_p, ["distance covered", "distance_covered"])), 0.0),
-            "sprints": _to_int(_pstat_val(_pget(flat_p, ["number of sprints", "sprints"])), 0),
+            "distance_km": dist_km,
+            "sprints": _to_int(_pstat_val(_pget(flat_p, ["number of sprints", "physical_metrics_number_of_sprints", "sprints"])), 0),
         })
         stored_pids.add(pid)
 

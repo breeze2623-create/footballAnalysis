@@ -17,13 +17,22 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 def load_cfg(team_key: str) -> dict:
     return json.loads(Path(f"config/{team_key}.json").read_text(encoding="utf-8"))
 
-def cmd_sync(cfg: dict, limit: int, headed: bool) -> None:
+def cmd_sync(cfg: dict, limit: int, headed: bool, exclude_match_ids: list[int] | None = None) -> None:
     conn = get_conn()
     tid = cfg["fotmob_team_id"]
+    exclude_set = set(exclude_match_ids or [])
+    for ex_mid in exclude_set:
+        conn.execute("DELETE FROM fact_shot_events WHERE match_id = ?", [ex_mid])
+        conn.execute("DELETE FROM fact_player_match WHERE match_id = ? AND team_id = ?", [ex_mid, tid])
+        conn.execute("DELETE FROM fact_matches_all_comps WHERE match_id = ? AND team_id = ?", [ex_mid, tid])
+
     with FotMobFetcher(headless=not headed) as fetcher:
         print(f"[1/4] 拉取 {cfg['team_name']} 全赛事赛程...")
         team_raw = fetcher.fetch_team_overview(tid, cfg["fotmob_team_slug"])
         finished, nxt = extract_fixtures(team_raw)
+        if exclude_set:
+            finished = [f for f in finished if _to_int(f.get("id"), 0) not in exclude_set]
+            print(f"  ✓ 已排除指定场次 match_id={sorted(exclude_set)}")
         target_fx = finished[-limit:]
 
         # 存储下一场赛程与对手上次完赛时间（计算 Rest Differential）
@@ -137,10 +146,11 @@ def main():
         if name == "sync":
             p.add_argument("--limit", type=int, default=15)
             p.add_argument("--headed", action="store_true")
+            p.add_argument("--exclude-match-id", type=int, action="append", default=[])
     args = ap.parse_args()
     cfg = load_cfg(args.team)
     if args.cmd == "sync":
-        cmd_sync(cfg, args.limit, args.headed)
+        cmd_sync(cfg, args.limit, args.headed, args.exclude_match_id)
     elif args.cmd == "verify":
         cmd_verify(cfg)
     elif args.cmd == "analyze":
