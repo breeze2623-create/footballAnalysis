@@ -23,9 +23,15 @@ def _to_int(val: Any, default: int = 0) -> int:
     return int(round(_to_float(val, float(default))))
 
 def _parse_ratio(val: Any) -> Tuple[int, int]:
-    """解析类似 '28/34 (82%)' 的字段 -> (28, 34)"""
+    """解析类似 '28/34 (82%)' 或 {'value': 28, 'total': 34} 的字段 -> (28, 34)"""
     if val is None:
         return 0, 0
+    if isinstance(val, dict):
+        if "total" in val and val.get("total") is not None:
+            return _to_int(val.get("value"), 0), _to_int(val.get("total"), 0)
+        val = val.get("value")
+        if val is None:
+            return 0, 0
     m = re.search(r"(\d+)\s*/\s*(\d+)", str(val))
     if m:
         return int(m.group(1)), int(m.group(2))
@@ -85,7 +91,10 @@ class FotMobFetcher:
                     pass
         page.on("response", on_resp)
         try:
-            page.goto(url, wait_until="networkidle", timeout=45000)
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            deadline = time.time() + 15.0
+            while "api" not in captured and time.time() < deadline:
+                page.wait_for_timeout(300)
             if "api" not in captured:
                 nd = page.evaluate("() => window.__NEXT_DATA__?.props?.pageProps || null")
                 if nd:
@@ -199,7 +208,7 @@ def _flatten_team_stats(match_json: Dict[str, Any]) -> Dict[str, Tuple[Any, Any]
     for group in periods.get("All", {}).get("stats", []):
         for item in group.get("stats", []):
             vals = item.get("stats")
-            if isinstance(vals, list) and len(vals) == 2:
+            if isinstance(vals, list) and len(vals) == 2 and (vals[0] is not None or vals[1] is not None):
                 for k in (item.get("key"), item.get("title")):
                     if k:
                         out[str(k).strip().lower()] = (vals[0], vals[1])
@@ -221,11 +230,19 @@ def _extract_squad_and_subs(match_json: Dict[str, Any], target_team_id: int, is_
     for p in team_side.get("starters", []) or []:
         pid = _to_int(p.get("id"), 0)
         if pid > 0:
-            starters_map[pid] = {"name": str(p.get("name", "")), "pos_id": _to_int(p.get("positionId"), 0)}
+            starters_map[pid] = {
+                "name": str(p.get("name", "")),
+                "pos_id": _to_int(p.get("positionId"), 0),
+                "usual_pos": p.get("usualPlayingPositionId"),
+            }
     for p in team_side.get("subs", []) or []:
         pid = _to_int(p.get("id"), 0)
         if pid > 0:
-            subs_map[pid] = {"name": str(p.get("name", "")), "pos_id": _to_int(p.get("positionId"), 0)}
+            subs_map[pid] = {
+                "name": str(p.get("name", "")),
+                "pos_id": _to_int(p.get("positionId"), 0),
+                "usual_pos": p.get("usualPlayingPositionId"),
+            }
 
     sub_on: Dict[int, int] = {pid: 0 for pid in starters_map}
     sub_off: Dict[int, int] = {pid: total_mins for pid in starters_map}
@@ -245,14 +262,38 @@ def _extract_squad_and_subs(match_json: Dict[str, Any], target_team_id: int, is_
                     sub_off[p_out] = t_min
     return starters_map, subs_map, sub_on, sub_off
 
-def _map_pos_line(is_gk: bool, pos_id: int) -> str:
+def _map_pos_line(is_gk: bool, pos_id: int, usual_pos: Optional[int] = None) -> str:
     if is_gk or pos_id == 11:
         return "GK"
-    if pos_id in (32, 33, 34, 35, 36, 37, 38, 51, 59):
-        return "DEF"
-    if pos_id >= 80:
-        return "FWD"
+    if pos_id > 0:
+        if pos_id in (32, 33, 34, 35, 36, 37, 38, 51, 59):
+            return "DEF"
+        if pos_id >= 80:
+            return "FWD"
+        return "MID"
+    if usual_pos is not None:
+        u = _to_int(usual_pos, -1)
+        if u == 0:
+            return "GK"
+        if u == 1:
+            return "DEF"
+        if u == 3:
+            return "FWD"
+        if u == 2:
+            return "MID"
     return "MID"
+
+def _pget(flat_p: Dict[str, Any], keys: List[str]) -> Any:
+    for k in keys:
+        v = flat_p.get(k.lower())
+        if v is not None:
+            return v
+    return None
+
+def _pstat_val(val: Any) -> Any:
+    if isinstance(val, dict):
+        return val.get("value")
+    return val
 
 def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int) -> bool:
     gen = match_json["general"]
@@ -276,24 +317,33 @@ def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int)
     is_et = ("AET" in reason) or ("PEN" in reason)
     total_mins = 120 if is_et else 90
 
-    # 进球与红牌时间轴
+    # 进球与红黄牌时间轴
     events = match_json.get("content", {}).get("matchFacts", {}).get("events", {}).get("events", []) or []
     red_for, red_ag = 0, 0
     goal_timeline: List[Tuple[int, int]] = []
     red_times: List[int] = []
+    player_yellows: Dict[int, int] = {}
+    player_reds: Dict[int, int] = {}
     for ev in events:
         etype = str(ev.get("type", "")).lower()
         t_min = _to_int(ev.get("time"), 0)
         ev_for = (bool(ev.get("isHome")) == is_home)
+        card_str = str(ev.get("card", "")).lower()
         if "goal" in etype and "missed" not in etype:
             goal_timeline.append((t_min, 1 if ev_for else -1))
-        elif "red" in etype or (etype == "card" and "red" in str(ev.get("card", "")).lower()):
-            rem = max(total_mins - t_min, 0)
-            if ev_for:
-                red_for += rem
-            else:
-                red_ag += rem
-            red_times.append(t_min)
+        elif etype == "card" or "red" in etype:
+            ev_pid = _to_int(ev.get("playerId") or (ev.get("player") or {}).get("id"), 0)
+            if "red" in etype or "red" in card_str:
+                rem = max(total_mins - t_min, 0)
+                if ev_for:
+                    red_for += rem
+                    if ev_pid > 0:
+                        player_reds[ev_pid] = player_reds.get(ev_pid, 0) + 1
+                else:
+                    red_ag += rem
+                red_times.append(t_min)
+            elif "yellow" in card_str and ev_for and ev_pid > 0:
+                player_yellows[ev_pid] = player_yellows.get(ev_pid, 0) + 1
 
     goal_timeline.sort(key=lambda x: x[0])
     close_mins = sum(1 for m in range(1, total_mins + 1) if abs(sum(d for t, d in goal_timeline if t < m)) <= 1)
@@ -355,17 +405,26 @@ def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int)
         "close_game_mins": close_mins, "total_mins": total_mins, "imputed_flag": imputed_flag,
     })
 
-    # 射门事件级落盘
+    # 射门事件级落盘（同时累计球员禁区内/外射门）
     first_red = min(red_times) if red_times else 999
     shots = match_json.get("content", {}).get("shotmap", {}).get("shots", []) or []
+    player_shots_in_box: Dict[int, int] = {}
+    player_shots_out_box: Dict[int, int] = {}
     for idx, sh in enumerate(shots):
         s_min = _to_int(sh.get("min"), 0)
         diff_now = sum(d for t, d in goal_timeline if t < s_min)
         sit = str(sh.get("situation", ""))
+        sh_tid = _to_int(sh.get("teamId"), 0)
+        sh_pid = _to_int(sh.get("playerId"), 0)
+        if sh_tid == target_team_id and sh_pid > 0:
+            if sh.get("isFromInsideBox"):
+                player_shots_in_box[sh_pid] = player_shots_in_box.get(sh_pid, 0) + 1
+            else:
+                player_shots_out_box[sh_pid] = player_shots_out_box.get(sh_pid, 0) + 1
         upsert_row(conn, "fact_shot_events", {
             "shot_id": f"{mid}_{sh.get('id', idx)}", "match_id": mid,
-            "team_id": _to_int(sh.get("teamId"), 0),
-            "player_id": _to_int(sh.get("playerId"), 0),
+            "team_id": sh_tid,
+            "player_id": sh_pid,
             "player_name": str(sh.get("playerName", "")),
             "minute": s_min, "x": _to_float(sh.get("x")), "y": _to_float(sh.get("y")),
             "xg": _to_float(sh.get("expectedGoals")),
@@ -388,61 +447,75 @@ def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int)
         flat_p: Dict[str, Any] = {}
         for sec in pdata.get("stats", []) or []:
             for k, v in (sec.get("stats") or {}).items():
-                val = v.get("stat", {}).get("value") if isinstance(v, dict) else v
-                flat_p[k.strip().lower()] = val
+                if isinstance(v, dict):
+                    stat_obj = v.get("stat")
+                    val = stat_obj if (isinstance(stat_obj, dict) and "total" in stat_obj) else (stat_obj.get("value") if isinstance(stat_obj, dict) else v)
+                    flat_p[k.strip().lower()] = val
+                    if v.get("key"):
+                        flat_p[str(v["key"]).strip().lower()] = val
+                else:
+                    flat_p[k.strip().lower()] = v
 
-        mins = _to_int(flat_p.get("minutes played"), 0)
+        mins = _to_int(_pstat_val(_pget(flat_p, ["minutes played", "minutes_played"])), 0)
         is_starter = pid in starters_map or bool(pdata.get("isStarter", False))
         s_on = sub_on_map.get(pid, 0 if is_starter else max(total_mins - mins, 0))
         s_off = sub_off_map.get(pid, min(s_on + mins, total_mins))
         if mins == 0 and (s_off > s_on):
             mins = s_off - s_on
 
-        p_acc, p_tot = _parse_ratio(flat_p.get("accurate passes"))
-        d_succ, d_att = _parse_ratio(flat_p.get("successful dribbles"))
-        du_w, du_t = _parse_ratio(flat_p.get("ground duels won"))
-        ae_w, ae_t = _parse_ratio(flat_p.get("aerial duels won"))
-        lb_acc, _ = _parse_ratio(flat_p.get("accurate long balls"))
-        cr_acc, _ = _parse_ratio(flat_p.get("accurate crosses"))
+        p_acc, p_tot = _parse_ratio(_pget(flat_p, ["accurate passes", "accurate_passes"]))
+        d_succ, d_att = _parse_ratio(_pget(flat_p, ["successful dribbles", "dribbles_succeeded"]))
+        du_w, du_t = _parse_ratio(_pget(flat_p, ["ground duels won", "ground_duels_won"]))
+        ae_w, ae_t = _parse_ratio(_pget(flat_p, ["aerial duels won", "aerials_won"]))
+        lb_acc, _ = _parse_ratio(_pget(flat_p, ["accurate long balls", "long_balls_accurate"]))
+        cr_acc, _ = _parse_ratio(_pget(flat_p, ["accurate crosses", "accurate_crosses"]))
+
+        usual_pos = pdata.get("usualPosition")
+        if usual_pos is None:
+            usual_pos = (starters_map.get(pid) or subs_map.get(pid) or {}).get("usual_pos")
 
         upsert_row(conn, "fact_player_match", {
             "match_id": mid, "team_id": target_team_id, "player_id": pid,
             "player_name": str(pdata.get("name", "")),
-            "position_line": _map_pos_line(bool(pdata.get("isGoalkeeper")), _to_int(pdata.get("positionId"), 0)),
+            "position_line": _map_pos_line(bool(pdata.get("isGoalkeeper")), _to_int(pdata.get("positionId"), 0), usual_pos),
             "in_matchday_squad": True, "is_starter": is_starter,
             "minutes_played": mins, "sub_on_min": s_on, "sub_off_min": s_off,
-            "rating": _to_float(flat_p.get("fotmob rating"), 0.0),
-            "goals": _to_int(flat_p.get("goals")), "assists": _to_int(flat_p.get("assists")),
-            "xg": _to_float(flat_p.get("expected goals (xg)")),
-            "xgot": _to_float(flat_p.get("xg on target (xgot)")),
-            "xa": _to_float(flat_p.get("expected assists (xa)")),
-            "shots_in_box": _to_int(flat_p.get("shots inside box")),
-            "shots_out_box": _to_int(flat_p.get("shots outside box")),
-            "big_chances_missed": _to_int(flat_p.get("big chances missed")),
-            "chances_created": _to_int(flat_p.get("chances created")),
+            "rating": _to_float(_pstat_val(_pget(flat_p, ["fotmob rating", "rating_title"])), 0.0),
+            "goals": _to_int(_pstat_val(_pget(flat_p, ["goals"]))),
+            "assists": _to_int(_pstat_val(_pget(flat_p, ["assists"]))),
+            "xg": _to_float(_pstat_val(_pget(flat_p, ["expected goals (xg)", "expected_goals"]))),
+            "xgot": _to_float(_pstat_val(_pget(flat_p, ["expected goals on target (xgot)", "expected_goals_on_target_variant", "xg on target (xgot)"]))),
+            "xa": _to_float(_pstat_val(_pget(flat_p, ["expected assists (xa)", "expected_assists"]))),
+            "shots_in_box": player_shots_in_box.get(pid, _to_int(_pstat_val(_pget(flat_p, ["shots inside box", "shots_inside_box"])))),
+            "shots_out_box": player_shots_out_box.get(pid, _to_int(_pstat_val(_pget(flat_p, ["shots outside box", "shots_outside_box"])))),
+            "big_chances_missed": _to_int(_pstat_val(_pget(flat_p, ["big chances missed", "big_chance_missed_title"]))),
+            "chances_created": _to_int(_pstat_val(_pget(flat_p, ["chances created", "chances_created"]))),
             "passes_accurate": p_acc, "passes_total": p_tot,
-            "passes_final3rd": _to_int(flat_p.get("passes into final third")),
-            "line_breaking_passes": _to_int(flat_p.get("line-breaking passes")),
+            "passes_final3rd": _to_int(_pstat_val(_pget(flat_p, ["passes into final third", "passes_into_final_third"]))),
+            "line_breaking_passes": _to_int(_pstat_val(_pget(flat_p, ["line breaking passes", "line_breaking_passes", "line-breaking passes"]))),
             "long_balls_acc": lb_acc, "crosses_acc": cr_acc,
             "dribbles_succ": d_succ, "dribbles_att": d_att,
-            "fouls_drawn": _to_int(flat_p.get("was fouled")),
-            "possession_lost": _to_int(flat_p.get("dispossessed")) + _to_int(flat_p.get("possession lost")),
-            "tackles_won": _to_int(flat_p.get("tackles won") or flat_p.get("tackles")),
-            "dribbled_past": _to_int(flat_p.get("dribbled past")),
-            "interceptions": _to_int(flat_p.get("interceptions")),
-            "blocks": _to_int(flat_p.get("blocks")),
+            "fouls_drawn": _to_int(_pstat_val(_pget(flat_p, ["was fouled", "was_fouled"]))),
+            "possession_lost": _to_int(_pstat_val(_pget(flat_p, ["dispossessed"]))) + _to_int(_pstat_val(_pget(flat_p, ["possession lost"]))),
+            "tackles_won": _to_int(_pstat_val(_pget(flat_p, ["tackles won", "tackles", "matchstats.headers.tackles"]))),
+            "dribbled_past": _to_int(_pstat_val(_pget(flat_p, ["dribbled past", "dribbled_past"]))),
+            "interceptions": _to_int(_pstat_val(_pget(flat_p, ["interceptions"]))),
+            "blocks": _to_int(_pstat_val(_pget(flat_p, ["blocks", "shot_blocks"]))),
             "duels_won": du_w + ae_w, "duels_total": du_t + ae_t,
             "aerials_won": ae_w, "aerials_total": ae_t,
-            "errors_led_shot": _to_int(flat_p.get("error led to shot")) + _to_int(flat_p.get("error led to goal")),
-            "yellow_cards": _to_int(flat_p.get("yellow cards")),
-            "red_cards": _to_int(flat_p.get("red cards")),
-            "fouls_committed": _to_int(flat_p.get("fouls committed")),
-            "saves": _to_int(flat_p.get("saves")),
-            "goals_prevented": _to_float(flat_p.get("goals prevented")),
-            "high_claims": _to_int(flat_p.get("high claim")),
-            "sweeper_actions": _to_int(flat_p.get("acted as sweeper")),
-            "distance_km": _to_float(flat_p.get("distance covered"), 0.0),
-            "sprints": _to_int(flat_p.get("number of sprints"), 0),
+            "errors_led_shot": (
+                _to_int(_pstat_val(_pget(flat_p, ["errors led to shot", "error led to shot", "errors_led_to_shot"])))
+                + _to_int(_pstat_val(_pget(flat_p, ["error led to goal", "errors led to goal", "errors_led_to_goal"])))
+            ),
+            "yellow_cards": player_yellows.get(pid, _to_int(_pstat_val(_pget(flat_p, ["yellow cards", "yellow_cards"])))),
+            "red_cards": player_reds.get(pid, _to_int(_pstat_val(_pget(flat_p, ["red cards", "red_cards"])))),
+            "fouls_committed": _to_int(_pstat_val(_pget(flat_p, ["fouls committed", "fouls"]))),
+            "saves": _to_int(_pstat_val(_pget(flat_p, ["saves"]))),
+            "goals_prevented": _to_float(_pstat_val(_pget(flat_p, ["goals prevented", "goals_prevented"]))),
+            "high_claims": _to_int(_pstat_val(_pget(flat_p, ["high claim", "keeper_high_claim"]))),
+            "sweeper_actions": _to_int(_pstat_val(_pget(flat_p, ["acted as sweeper", "keeper_sweeper"]))),
+            "distance_km": _to_float(_pstat_val(_pget(flat_p, ["distance covered", "distance_covered"])), 0.0),
+            "sprints": _to_int(_pstat_val(_pget(flat_p, ["number of sprints", "sprints"])), 0),
         })
         stored_pids.add(pid)
 
@@ -451,7 +524,7 @@ def parse_and_store_match(conn, match_json: Dict[str, Any], target_team_id: int)
         if pid not in stored_pids:
             upsert_row(conn, "fact_player_match", {
                 "match_id": mid, "team_id": target_team_id, "player_id": pid,
-                "player_name": info["name"], "position_line": _map_pos_line(False, info["pos_id"]),
+                "player_name": info["name"], "position_line": _map_pos_line(False, info["pos_id"], info.get("usual_pos")),
                 "in_matchday_squad": True, "is_starter": False,
                 "minutes_played": 0, "sub_on_min": 0, "sub_off_min": 0,
                 "rating": 0.0, "goals": 0, "assists": 0, "xg": 0.0, "xgot": 0.0, "xa": 0.0,

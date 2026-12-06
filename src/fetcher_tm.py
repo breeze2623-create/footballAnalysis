@@ -10,8 +10,8 @@ def normalize_name(name: str) -> str:
     return re.sub(r"[^a-z]", "", name.lower())
 
 def sync_tm_injuries(conn, club_id: int, slug: str) -> int:
-    url = f"https://www.transfermarkt.com/{slug}/verletztespieler/verein/{club_id}"
-    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+    url = f"https://www.transfermarkt.com/{slug}/sperrenundverletzungen/verein/{club_id}"
+    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
     try:
         resp = httpx.get(url, headers=headers, timeout=15.0, follow_redirects=True)
         if resp.status_code != 200:
@@ -25,13 +25,19 @@ def sync_tm_injuries(conn, club_id: int, slug: str) -> int:
     rows = soup.select("table.items > tbody > tr")
     count = 0
     now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    section = "injuries"
     for tr in rows:
+        direct_tds = tr.find_all("td", recursive=False)
+        if len(direct_tds) == 1:
+            section = direct_tds[0].get_text(strip=True).lower()
+            continue
+        if "suspension" in section:
+            continue
         name_el = tr.select_one("td.hauptlink a")
-        tds = tr.select("td")
-        if not name_el or len(tds) < 4:
+        if not name_el or len(direct_tds) < 3:
             continue
         pname = name_el.get_text(strip=True)
-        injury_txt = tds[-2].get_text(strip=True) if len(tds) >= 5 else tds[-1].get_text(strip=True)
+        injury_txt = direct_tds[2].get_text(strip=True)
         is_muscle = any(k in injury_txt.lower() for k in MUSCLE_KEYWORDS)
         upsert_row(conn, "fact_injuries_meta", {
             "player_name_norm": normalize_name(pname),
