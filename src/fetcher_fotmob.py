@@ -265,12 +265,6 @@ def _extract_squad_and_subs(match_json: Dict[str, Any], target_team_id: int, is_
 def _map_pos_line(is_gk: bool, pos_id: int, usual_pos: Optional[int] = None) -> str:
     if is_gk or pos_id == 11:
         return "GK"
-    if pos_id > 0:
-        if pos_id in (32, 33, 34, 35, 36, 37, 38, 51, 59):
-            return "DEF"
-        if pos_id >= 80:
-            return "FWD"
-        return "MID"
     if usual_pos is not None:
         u = _to_int(usual_pos, -1)
         if u == 0:
@@ -281,6 +275,10 @@ def _map_pos_line(is_gk: bool, pos_id: int, usual_pos: Optional[int] = None) -> 
             return "FWD"
         if u == 2:
             return "MID"
+    if pos_id in (32, 33, 34, 35, 36, 37, 38, 51, 59):
+        return "DEF"
+    if pos_id >= 80:
+        return "FWD"
     return "MID"
 
 def _pget(flat_p: Dict[str, Any], keys: List[str]) -> Any:
