@@ -10,7 +10,7 @@ Response to independent design audit ([Independent design audit](bc-e964aaa8-590
    - live: Long + Expected + provisional Actual (+ elapsed minutes)  
    - post: Long + Expected + Actual (participants) + UpdatedLong only when Actual observed
 3. **Nonparticipants.** No FT row / no observation ⇒ `updated_long=null`, `missing_reason=not_observed` — never identity-update as if seen.
-4. **UpdatedLong naming.** Offline blend is `minute_weighted_blend` (reproducible prior+observation mix). Do **not** label it Bayesian unless a real posterior exists. Full re-analyze remains the preferred overwrite path.
+4. **UpdatedLong naming.** Offline update is a reproducible approximation, never labelled Bayesian unless a real posterior exists; full re-analyze remains the preferred overwrite path. The rule depends on what the metric is (`src/briefing/post.py::_updated_long`): rates and ratings use `minute_weighted_blend`; running totals (`finishing_xgot_minus_xg`, `gk_goals_prevented`) use `cumulative_add`, because averaging a multi-match total with a single-match value shrinks it and can move it the wrong way; the average rating is left unchanged by an appearance under 45 minutes, which is outside its definition.
 5. **Delivery approval.** `APPROVED` requires validation `STATUS=PASS` (zero FAIL **and** zero unresolved NEEDS_REVIEW). `NEEDS_REVIEW` may generate artifacts but cannot be shipped as approved.
 6. **Evidence.** Insight evidence must include at least one numeric anchor and a `source` path/field. Empty `{}` is FAIL.
 7. **Crosscheck.** `weak` ⇒ NEEDS_REVIEW; `conflict` ⇒ blocks APPROVED; placeholder opponent text is not evidence.
@@ -42,6 +42,9 @@ Detailed reports (`document_kind == "detailed_report"`, the only kind the CLI bu
 - `audience_views.{fan,coach,director}.items[]`: at least 3 findings each; every finding carries numeric evidence and a `source`, same contract as insights. Missing view, thin view, or evidence-free finding ⇒ FAIL.
 - `player_notes[<team_key>:<player_name>]`: one note per reader for every carded player. Missing ⇒ FAIL.
 - The audience layer is built last from the finished document and never adds data; a number that is missing drops its sentence.
+- Missing is not zero on match day either: `live_half_analyzer` lists the stats the provider did not publish in `starters[].missing_stats`, and the live report leaves those cells empty instead of reading the placeholder 0.
+- Expected values scale the magnitude (`long + |long| × (multiplier − 1)`), so an injury or fatigue reduction makes a negative value more negative rather than closer to zero.
+- Both rows of the matchup table use `common.matchup_edge` (mean of attack created and defence conceded against the 1.32 baseline); the caption states the same rule.
 - Reader text uses `src/core/glossary.py` only: no field names, status codes or English state names in the rendered report; missing values render as “—”. Number-to-word mappings (rating bands, strengths/weaknesses, favourite, core asset) follow `glossary.READING_RULES` and are printed in the report.
 - `STATUS == FAIL` hides all three reader sections in the rendered report (rule: FAIL 禁止交付解读); data tables remain for debugging.
 - Offline acceptance runs (`offline_fixture_acceptance=True`, veto ticked by `offline_acceptance_bot`) write to `outputs/acceptance/` and render as “离线验收样本”. They never share a path with `outputs/reports/` or `outputs/briefs/`; previously the test harness overwrote the production report with an APPROVED sample.
@@ -49,7 +52,11 @@ Detailed reports (`document_kind == "detailed_report"`, the only kind the CLI bu
 Known data-contract gaps surfaced to readers (flagged in the report, not fixed here):
 
 - Match-day `progression_passes_p90` counts only passes into the final third and `possession_lost_p90` counts only dispossessions; the long-term values also include line-breaking passes and “possession lost”. The match snapshots do not publish those fields.
-- `finishing_xgot_minus_xg` and `gk_goals_prevented` are window sums long-term but single-match values on match day, so `minute_weighted_blend` mixes two scales for these two metrics.
+- `finishing_xgot_minus_xg` and `gk_goals_prevented` are window sums long-term but single-match values on match day; the two are not comparable cell to cell, and UpdatedLong adds the match value without dropping matches that left the window.
+- Match-day pass accuracy, aerials (half-time only) and discipline exist in the snapshots but are not read by the report pipeline; the report says so in the remark column instead of claiming the data is absent.
+- A stat the provider omits for a player is shown as “—” in both live and post, although many of these are provable zeros (no shot ⇒ xG 0). Proving them from the shot map is not implemented.
+- Per-90 match values from very short appearances are printed with a warning below 30 minutes, not suppressed.
+- `src/post_match_audit.py` (legacy appendix) still coerces missing xG/xA to 0 and names this fixture's players in code; the report renders its zeros as “—”.
 - Radar context axes fall back to neutral values when unmeasured (`stability` 55 without CV, `load_health` 50 without a 14-day record); the report labels them as such.
 - Rotation lists, 60-minute substitution warnings and Plan B/C from the agent rule's template item ④ are not generated by code.
 
