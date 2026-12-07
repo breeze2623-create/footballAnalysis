@@ -7,49 +7,93 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from src.briefing.common import assemble_brief, write_brief
 from src.core.expectancy import build_expected_roster
 from src.core.metric_card import MetricValue
 
 
-def _load_ht_player_actuals(ht_path: Path) -> Tuple[Dict[str, Dict[str, float]], str, Dict[str, Any]]:
-    """Map HT analyzer output or raw match HT into provisional actual stubs."""
+def _parse_dribbles_succ(raw: Any) -> float:
+    if raw is None:
+        return 0.0
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    s = str(raw)
+    if "/" in s:
+        try:
+            return float(s.split("/", 1)[0])
+        except ValueError:
+            return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def _starter_row_from_ht(p: Dict[str, Any]) -> Dict[str, float]:
+    row = {
+        "gs_weighted_xg_p90": float(p.get("xg_1h") or 0) * 2.0,
+        "gs_weighted_xa_p90": float(p.get("xa_1h") or 0) * 2.0,
+        "chances_created_p90": float(p.get("chances_created_1h") or 0) * 2.0,
+        "def_actions_p90": float(p.get("def_actions_1h") or 0) * 2.0,
+        "dribbled_past_p90": float(p.get("dribbled_past_1h") or 0) * 2.0,
+        "possession_lost_p90": float(p.get("dispossessed_1h") or 0) * 2.0,
+        "dribbles_succ_p90": _parse_dribbles_succ(p.get("dribbles_succ_att")) * 2.0,
+        "fouls_drawn_p90": float(p.get("fouls_drawn_1h") or 0) * 2.0,
+        "progression_passes_p90": float(p.get("passes_final3rd_1h") or 0) * 2.0,
+    }
+    ht_rating = p.get("ht_rating")
+    if ht_rating is not None:
+        try:
+            hr = float(ht_rating)
+        except (TypeError, ValueError):
+            hr = None
+        if hr is not None and 5.0 <= hr <= 10.0:
+            row["rating_avg_15m"] = hr
+    return row
+
+
+def _load_ht_player_actuals(
+    ht_path: Path,
+    home_key: str = "ac_milan",
+    away_key: str = "parma",
+) -> Tuple[Dict[str, Dict[str, float]], str, Dict[str, Any], List[str], List[str]]:
+    """Map HT analyzer output or raw match HT into provisional actual stubs.
+
+    Returns actuals, source_kind, legacy_appendix, home_starter_names, away_starter_names.
+    """
     data = json.loads(ht_path.read_text(encoding="utf-8"))
     out: Dict[str, Dict[str, float]] = {}
-    legacy_appendix: Dict[str, Any] = {}
+    home_starters: List[str] = []
+    away_starters: List[str] = []
 
     players_block = data.get("engine1_live_1h_players_4lines")
     if players_block:
-        for side in players_block.values():
-            for p in side.get("starters", []) or []:
-                name = p["player_name"]
-                row = {
-                    "gs_weighted_xg_p90": float(p.get("xg_1h") or 0) * 2.0,
-                    "gs_weighted_xa_p90": float(p.get("xa_1h") or 0) * 2.0,
-                    "chances_created_p90": float(p.get("chances_created_1h") or 0) * 2.0,
-                    "def_actions_p90": float(p.get("def_actions_1h") or 0) * 2.0,
-                    "dribbled_past_p90": float(p.get("dribbled_past_1h") or 0) * 2.0,
-                    "possession_lost_p90": float(p.get("dispossessed_1h") or 0) * 2.0,
-                }
-                ht_rating = p.get("ht_rating")
-                if ht_rating is not None:
-                    try:
-                        hr = float(ht_rating)
-                    except (TypeError, ValueError):
-                        hr = None
-                    if hr is not None and 5.0 <= hr <= 10.0:
-                        row["rating_avg_15m"] = hr
-                out[name] = row
-        # Appendix-only excerpts from legacy live analyzer (not main narrative).
+        home_side = players_block.get(home_key) or {}
+        away_side = players_block.get(away_key) or {}
+        if not home_side or not away_side:
+            # Fallback to first two side blocks in insertion order.
+            side_vals = list(players_block.values())
+            if not home_side and side_vals:
+                home_side = side_vals[0]
+            if not away_side and len(side_vals) > 1:
+                away_side = side_vals[1]
+        for p in home_side.get("starters", []) or []:
+            home_starters.append(p["player_name"])
+            out[p["player_name"]] = _starter_row_from_ht(p)
+        for p in away_side.get("starters", []) or []:
+            away_starters.append(p["player_name"])
+            out[p["player_name"]] = _starter_row_from_ht(p)
         legacy_appendix = {
             "source": "live_half_analyzer",
             "team_funnel_keys": list((data.get("engine1_live_1h_team_funnel") or {}).keys())[:12],
             "fatigue_sim_note": "engine2_live_fatigue_and_2h_sim 仅附录；能力解读以 Long/Expected/Actual 为准",
             "manual_gate_reminder": data.get("manual_gate_reminder"),
+            "home_starters": home_starters,
+            "away_starters": away_starters,
         }
-        return out, "live_half_analyzer", legacy_appendix
+        return out, "live_half_analyzer", legacy_appendix, home_starters, away_starters
 
     pstats = data.get("content", {}).get("playerStats", {}) or {}
     for _, pdata in pstats.items():
@@ -66,7 +110,7 @@ def _load_ht_player_actuals(ht_path: Path) -> Tuple[Dict[str, Dict[str, float]],
         if rating is None:
             continue
         out[name] = {"rating_avg_15m": float(rating)}
-    return out, "raw_match_ht", {"source": "raw_fotmob_ht", "note": "缺少 live_half_analyzer 结构时的降级路径"}
+    return out, "raw_match_ht", {"source": "raw_fotmob_ht", "note": "缺少 live_half_analyzer 结构时的降级路径"}, [], []
 
 
 def build_live_brief(
@@ -76,7 +120,15 @@ def build_live_brief(
 ) -> Dict[str, Any]:
     home_players = build_expected_roster(home_key, away_key)
     away_players = build_expected_roster(away_key, home_key)
-    actuals, source_kind, legacy = _load_ht_player_actuals(Path(snapshot_path))
+    actuals, source_kind, legacy, home_starters, away_starters = _load_ht_player_actuals(
+        Path(snapshot_path), home_key=home_key, away_key=away_key
+    )
+
+    if not home_starters or not away_starters:
+        home_names = {c.player_name for c in home_players}
+        away_names = {c.player_name for c in away_players}
+        home_starters = [n for n in actuals if n in home_names]
+        away_starters = [n for n in actuals if n in away_names]
 
     for card in home_players + away_players:
         act = actuals.get(card.player_name)
@@ -98,8 +150,19 @@ def build_live_brief(
         "legacy_live_half_analyzer": legacy,
         "role": "按需快照解读，非实时运维",
         "sim_and_scripts_policy": "2H 条件概率/换人剧本仅附录",
+        "match_xi": {"home_starters": home_starters, "away_starters": away_starters},
+        "selection_policy": "live uses HT starters from snapshot, not season-minutes XI",
     }
-    brief = assemble_brief("live", home_key, away_key, home_players, away_players, extras=appendix)
+    brief = assemble_brief(
+        "live",
+        home_key,
+        away_key,
+        home_players,
+        away_players,
+        extras=appendix,
+        home_priority_names=home_starters,
+        away_priority_names=away_starters,
+    )
     path = write_brief(brief, home_key, away_key, "live")
     brief["output_path"] = str(path)
     val_path = Path("outputs/briefs") / f"_validate_live_{home_key}_vs_{away_key}.json"

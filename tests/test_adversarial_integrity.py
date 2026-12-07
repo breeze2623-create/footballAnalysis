@@ -114,6 +114,21 @@ def test_fake_zero_rating_is_fail():
     assert any(i["code"] == "fake_zero_rating_actual" and i["level"] == "FAIL" for i in issues)
 
 
+def test_fake_zero_rating_long_is_fail():
+    card = {
+        "player_name": "Zero Long",
+        "metrics": {
+            "rating_avg_15m": {
+                "long": 0.0,
+                "expected": 0.0,
+                "source_long": "x",
+            }
+        },
+    }
+    issues = validate_metric_card_payload(card, phase="pre")
+    assert any(i["code"] == "fake_zero_rating_long" and i["level"] == "FAIL" for i in issues)
+
+
 def test_require_actual_is_enforced():
     card = {
         "player_name": "No Actual",

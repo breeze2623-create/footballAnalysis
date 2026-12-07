@@ -117,18 +117,25 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             delta = rating.actual - rating.expected
             if abs(delta) >= 0.35:
                 direction = "positive" if delta > 0 else "negative"
+                # Live/post deviations must outrank stale long-term talking points.
+                gap_conf = min(0.99, max(card.confidence, 0.75) + min(abs(delta) / 2.0, 0.2))
+                if phase == "live":
+                    gap_conf = min(0.99, gap_conf + 0.08)
                 out.append(_insight(
                     "delivery_gap",
                     card.player_name,
                     direction,
-                    f"{card.player_name} 本场评分 Actual={rating.actual} vs Expected={rating.expected}（Δ={delta:+.2f}）。",
+                    f"{card.player_name} 本场评分 Actual={rating.actual} vs Expected={rating.expected}（Δ={delta:+.2f}）"
+                    + ("；半场 provisional，勿改写长期能力。" if phase == "live" else "。"),
                     {
                         "rating_actual": rating.actual,
                         "rating_expected": rating.expected,
                         "delta": round(delta, 3),
                         "phase": phase,
+                        "provisional": phase == "live",
+                        "source": f"metric_card.rating_avg_15m:{phase}",
                     },
-                    card.confidence,
+                    gap_conf,
                 ))
 
     if phase == "post" and rating and rating.updated_long is not None and rating.long is not None:
@@ -206,5 +213,14 @@ def collect_brief_insights(
         k = f"{it['kind']}::{it['subject']}"
         if k not in best or it["confidence"] > best[k]["confidence"]:
             best[k] = it
-    ranked = sorted(best.values(), key=lambda x: (-x["confidence"], x["kind"], x["subject"]))
+
+    def _rank_key(it: Dict[str, Any]):
+        # Phase-sensitive: largest delivery gaps first for live/post coach briefings.
+        gap = 0.0
+        if it.get("kind") == "delivery_gap":
+            gap = abs(float((it.get("evidence") or {}).get("delta") or 0.0))
+        kind_boost = 1 if it.get("kind") == "delivery_gap" and phase in ("live", "post") else 0
+        return (-kind_boost, -gap, -it["confidence"], it["kind"], it["subject"])
+
+    ranked = sorted(best.values(), key=_rank_key)
     return ranked[:limit]

@@ -261,6 +261,18 @@ def build_player_card(
         act_v = None
         if actual_overrides and k in actual_overrides:
             act_v = actual_overrides[k]
+        missing_reason = ""
+        quality = "ok"
+        # Ratings: missing ≠ 0.0 (engine1 sometimes stores absent as literal zero).
+        if k == "rating_avg_15m":
+            if long_v is not None and (long_v <= 0.0 or long_v > 10.0):
+                long_v = None
+                missing_reason = "noncredible_long_rating"
+                quality = "missing"
+            if act_v is not None and (act_v <= 0.0 or act_v > 10.0):
+                act_v = None
+            if upd_v is not None and (upd_v <= 0.0 or upd_v > 10.0):
+                upd_v = None
         # Skip empty shells that only create validation noise.
         if long_v is None and exp_v is None and act_v is None and upd_v is None:
             continue
@@ -282,6 +294,9 @@ def build_player_card(
             if long_v is not None
             else ""
         )
+        if long_v is None and not missing_reason:
+            missing_reason = "absent_in_engine1_row"
+            quality = "missing"
         metrics[k] = MetricValue(
             long=long_v,
             expected=exp_v,
@@ -293,8 +308,8 @@ def build_player_card(
             source_actual="match_snapshot" if act_v is not None else "",
             source_updated_long="minute_weighted_blend" if upd_v is not None else "",
             kind=kind,
-            quality="ok" if long_v is not None else "missing",
-            missing_reason="" if long_v is not None else "absent_in_engine1_row",
+            quality=quality,
+            missing_reason=missing_reason,
         )
 
     return PlayerCard(

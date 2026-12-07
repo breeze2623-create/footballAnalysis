@@ -31,9 +31,11 @@ def validate_metric_card_payload(
             issues.append(_issue("FAIL", "missing_expected", f"{mk} 有 long 但缺 expected", mk))
         if require_actual and mv.get("actual") is None and mv.get("long") is not None:
             issues.append(_issue("FAIL", "missing_actual", f"{mk} 要求 Actual 但缺失", mk))
-        # Fake zero rating Actual is always FAIL (missing must stay null).
+        # Fake zero rating is always FAIL (missing must stay null) — Long and Actual.
         if mk == "rating_avg_15m" and mv.get("actual") == 0.0:
             issues.append(_issue("FAIL", "fake_zero_rating_actual", "rating Actual=0.0 视为数据腐蚀（缺评分不得填0）", mk))
+        if mk == "rating_avg_15m" and mv.get("long") == 0.0:
+            issues.append(_issue("FAIL", "fake_zero_rating_long", "rating Long=0.0 视为数据腐蚀（缺评分不得填0）", mk))
         if require_updated and mv.get("actual") is not None and mv.get("updated_long") is None and mv.get("long") is not None:
             issues.append(_issue("FAIL", "missing_updated_after_actual", f"{mk} 有 actual 却缺 updated_long", mk))
         if phase == "post" and mv.get("updated_long") is not None and mv.get("actual") is None:

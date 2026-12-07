@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from src.briefing.common import assemble_brief, write_brief
 from src.core.expectancy import build_expected_roster
@@ -113,6 +113,79 @@ def _minute_weighted_blend(long_v: Optional[float], actual_v: Optional[float], w
     return round((long_v * w + actual_v * m) / (w + m), 4)
 
 
+def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
+    data = json.loads(ft_path.read_text(encoding="utf-8"))
+    content = data.get("content") or {}
+    lineup = content.get("lineup") or {}
+    home_lu = lineup.get("homeTeam") or {}
+    away_lu = lineup.get("awayTeam") or {}
+    home_starters = [p.get("name") for p in (home_lu.get("starters") or []) if p.get("name")]
+    away_starters = [p.get("name") for p in (away_lu.get("starters") or []) if p.get("name")]
+    events = (((content.get("matchFacts") or {}).get("events") or {}).get("events")) or []
+    goals: List[Dict[str, Any]] = []
+    cards: List[Dict[str, Any]] = []
+    final_home = final_away = None
+    for e in events:
+        if e.get("type") == "Goal":
+            ns = e.get("newScore")
+            score_obj: Dict[str, Any]
+            if isinstance(ns, dict):
+                score_obj = {"home": ns.get("home"), "away": ns.get("away")}
+            elif isinstance(ns, (list, tuple)) and len(ns) >= 2:
+                score_obj = {"home": ns[0], "away": ns[1]}
+            else:
+                score_obj = {"home": e.get("homeScore"), "away": e.get("awayScore")}
+            goals.append({
+                "minute": e.get("time"),
+                "player": (e.get("player") or {}).get("name") or e.get("fullName"),
+                "is_home": e.get("isHome"),
+                "description": e.get("goalDescription"),
+                "score": score_obj,
+            })
+            # Prefer newScore; FotMob often leaves homeScore/awayScore stuck at 0 on Goal events.
+            if score_obj.get("home") is not None:
+                final_home = score_obj["home"]
+            if score_obj.get("away") is not None:
+                final_away = score_obj["away"]
+        if e.get("type") == "Card" or e.get("card"):
+            cards.append({
+                "minute": e.get("time"),
+                "player": (e.get("player") or {}).get("name"),
+                "card": e.get("card"),
+                "is_home": e.get("isHome"),
+            })
+    # played minutes order for priority (starters first, then subs with minutes)
+    actuals = _parse_ft_actuals(ft_path)
+    played = sorted(
+        ((n, float(v.get("_minutes") or 0)) for n, v in actuals.items()),
+        key=lambda x: -x[1],
+    )
+    return {
+        "home_team": home_lu.get("name"),
+        "away_team": away_lu.get("name"),
+        "home_formation": home_lu.get("formation"),
+        "away_formation": away_lu.get("formation"),
+        "home_starters": home_starters,
+        "away_starters": away_starters,
+        "score": {"home": final_home, "away": final_away},
+        "goals": goals,
+        "cards": cards,
+        "played_by_minutes": [{"player_name": n, "minutes": m} for n, m in played],
+        "source": str(ft_path),
+    }
+
+
+def _priority_from_story(story: Dict[str, Any], side: str) -> List[str]:
+    starters = list(story.get(f"{side}_starters") or [])
+    starter_set = set(starters)
+    extras = [
+        row["player_name"]
+        for row in story.get("played_by_minutes") or []
+        if row["player_name"] not in starter_set and float(row.get("minutes") or 0) >= 10
+    ]
+    return starters + extras
+
+
 def build_post_brief(
     home_key: str,
     away_key: str,
@@ -122,6 +195,22 @@ def build_post_brief(
     home_players = build_expected_roster(home_key, away_key)
     away_players = build_expected_roster(away_key, home_key)
     actuals = _parse_ft_actuals(Path(ft_snapshot_path))
+    story = _parse_match_story(Path(ft_snapshot_path))
+    home_priority = _priority_from_story(story, "home")
+    away_priority = _priority_from_story(story, "away")
+    # If lineup names missing, fall back to observed FT minutes on each roster.
+    if not home_priority:
+        home_names = {c.player_name for c in home_players}
+        home_priority = [n for n, _ in sorted(
+            ((n, float(v.get("_minutes") or 0)) for n, v in actuals.items() if n in home_names),
+            key=lambda x: -x[1],
+        )]
+    if not away_priority:
+        away_names = {c.player_name for c in away_players}
+        away_priority = [n for n, _ in sorted(
+            ((n, float(v.get("_minutes") or 0)) for n, v in actuals.items() if n in away_names),
+            key=lambda x: -x[1],
+        )]
 
     for card in home_players + away_players:
         act = actuals.get(card.player_name)
@@ -171,6 +260,8 @@ def build_post_brief(
         "role": "赛后能力兑现与长期修正",
         "legacy_post_match_audit": "可选附录；Brier/LogLoss 等模型自检不得压过四态主叙事",
         "design_amendments": "docs/DESIGN_AMENDMENTS_V2.2.md",
+        "selection_policy": "post uses FT starters + significant-minute subs, not season-minutes XI",
+        "match_xi": {"home": home_priority, "away": away_priority},
     }
     if audit_path and Path(audit_path).exists():
         audit = json.loads(Path(audit_path).read_text(encoding="utf-8"))
@@ -185,7 +276,35 @@ def build_post_brief(
             "key_players_ht_vs_ft": audit.get("key_players_ht_vs_ft_audit"),
         }
 
-    brief = assemble_brief("post", home_key, away_key, home_players, away_players, extras=appendix)
+    brief = assemble_brief(
+        "post",
+        home_key,
+        away_key,
+        home_players,
+        away_players,
+        extras=appendix,
+        home_priority_names=home_priority,
+        away_priority_names=away_priority,
+    )
+    # Match story belongs in main sections (coach-facing), not only appendix.
+    brief["sections"]["2b_match_story"] = {
+        "score": story.get("score"),
+        "goals": story.get("goals"),
+        "cards": story.get("cards"),
+        "formations": {
+            "home": story.get("home_formation"),
+            "away": story.get("away_formation"),
+        },
+        "home_starters": story.get("home_starters"),
+        "away_starters": story.get("away_starters"),
+        "note": "赛果/进球/红黄牌是兑现语境；能力主轴仍看四态 MetricCard + 雷达。",
+        "source_path": story.get("source"),
+    }
+    brief["match_story"] = brief["sections"]["2b_match_story"]
+    # Re-validate after section injection.
+    from src.core.validate import validate_brief
+
+    brief["validation"] = validate_brief(brief, phase="post")
     path = write_brief(brief, home_key, away_key, "post")
     brief["output_path"] = str(path)
     val_path = Path("outputs/briefs") / f"_validate_post_{home_key}_vs_{away_key}.json"

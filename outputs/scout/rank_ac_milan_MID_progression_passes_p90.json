@@ -4,6 +4,7 @@
   "line": "MID",
   "by": "progression_passes_p90",
   "lower_better": false,
+  "min_minutes_policy": "prefer sample_tier=core or window_mins>=270",
   "rows": [
     {
       "player_name": "Luka Modrić",
@@ -16,20 +17,8 @@
       "confidence": 0.82,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Luka Modrić].progression_passes_p90",
       "score_0_100": 100.0,
-      "cohort_n": 11
-    },
-    {
-      "player_name": "Alexis Saelemaekers",
-      "line": "MID",
-      "metric": "progression_passes_p90",
-      "value": 20.79,
-      "window_mins": 102,
-      "sample_tier": "small_sample",
-      "load_light_14d": "UNKNOWN",
-      "confidence": 0.23,
-      "source": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Alexis Saelemaekers].progression_passes_p90",
-      "score_0_100": 72.6,
-      "cohort_n": 11
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Ardon Jashari",
@@ -41,8 +30,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.82,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Ardon Jashari].progression_passes_p90",
-      "score_0_100": 60.5,
-      "cohort_n": 11
+      "score_0_100": 49.5,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Adrien Rabiot",
@@ -54,8 +44,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.9,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].progression_passes_p90",
-      "score_0_100": 42.3,
-      "cohort_n": 11
+      "score_0_100": 26.2,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Yunus Musah",
@@ -67,8 +58,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.9,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].progression_passes_p90",
-      "score_0_100": 41.7,
-      "cohort_n": 11
+      "score_0_100": 25.4,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Davide Bartesaghi",
@@ -80,8 +72,9 @@
       "load_light_14d": "UNKNOWN",
       "confidence": 0.62,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Davide Bartesaghi].progression_passes_p90",
-      "score_0_100": 40.3,
-      "cohort_n": 11
+      "score_0_100": 23.6,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Pervis Estupiñán",
@@ -93,8 +86,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.7,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Pervis Estupiñán].progression_passes_p90",
-      "score_0_100": 39.1,
-      "cohort_n": 11
+      "score_0_100": 22.2,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Samuel Chukwueze",
@@ -106,8 +100,23 @@
       "load_light_14d": "UNKNOWN",
       "confidence": 0.58,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Samuel Chukwueze].progression_passes_p90",
-      "score_0_100": 24.4,
-      "cohort_n": 11
+      "score_0_100": 3.4,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
+    },
+    {
+      "player_name": "Alphadjo Cissè",
+      "line": "MID",
+      "metric": "progression_passes_p90",
+      "value": 6.24,
+      "window_mins": 647,
+      "sample_tier": "core",
+      "load_light_14d": "GREEN_OK",
+      "confidence": 0.74,
+      "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Alphadjo Cissè].progression_passes_p90",
+      "score_0_100": 0.0,
+      "cohort_n": 8,
+      "ranking_pool": "core_or_270m"
     }
   ],
   "validation": {

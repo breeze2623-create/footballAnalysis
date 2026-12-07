@@ -173,7 +173,7 @@ def main():
     p_sim.add_argument("--home", default="ac_milan")
     p_sim.add_argument("--away", default="parma")
     p_sim.add_argument("--ht", default="outputs/ac_milan_vs_parma_ht_20261206.json")
-    p_sim.add_argument("--ft", default="data/raw/match_5749770_ft.json")
+    p_sim.add_argument("--ft", default="data/fixtures/match_5749770_ft.json")
     p_sim.add_argument("--audit", default="outputs/ac_milan_vs_parma_audit_20261206.json")
 
     sub.add_parser("accept", help="真人级硬验收（human-grade pytest）")
@@ -220,7 +220,7 @@ def main():
             res = build_live_brief(args.home, args.away, snap)
         else:
             from src.briefing.post import build_post_brief
-            snap = args.snapshot or "data/raw/match_5749770_ft.json"
+            snap = args.snapshot or "data/fixtures/match_5749770_ft.json"
             res = build_post_brief(args.home, args.away, snap, audit_path=args.audit)
         print(json.dumps({"phase": res.get("phase"), "validation": res.get("validation"), "output_path": res.get("output_path"), "insights": len(res.get("insights", []))}, ensure_ascii=False, indent=2))
         return

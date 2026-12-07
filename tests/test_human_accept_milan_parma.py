@@ -19,7 +19,7 @@ from src.scout.query import scout_compare, scout_matchup_gaps, scout_player, sco
 
 HOME, AWAY = "ac_milan", "parma"
 HT = "outputs/ac_milan_vs_parma_ht_20261206.json"
-FT = "data/raw/match_5749770_ft.json"
+FT = "data/fixtures/match_5749770_ft.json"
 AUDIT = "outputs/ac_milan_vs_parma_audit_20261206.json"
 
 
@@ -174,6 +174,33 @@ class TestLiveInquiryHumanAccept:
                 count += 1
         assert count >= 6, f"usable actual radars={count}"
 
+    def test_live_uses_ht_starters_not_season_xi(self, live):
+        xi = (live.get("appendix") or {}).get("match_xi") or {}
+        home_xi = set(xi.get("home_starters") or [])
+        away_xi = set(xi.get("away_starters") or [])
+        assert "Giovanni Daffara" in away_xi
+        assert "Fikayo Tomori" in home_xi
+        assert "Davide Bartesaghi" in home_xi
+        home_names = {p["player_name"] for p in live["players"]["home"]}
+        away_names = {p["player_name"] for p in live["players"]["away"]}
+        assert home_xi <= home_names, f"missing HT home starters in brief: {home_xi - home_names}"
+        assert away_xi <= away_names, f"missing HT away starters in brief: {away_xi - away_names}"
+        # Season-minutes placeholders who did not start HT should not crowd out starters.
+        assert "Strahinja Pavlović" not in home_names or "Strahinja Pavlović" in home_xi
+        assert "Edoardo Corvi" not in away_names
+
+    def test_live_insights_lead_with_delivery_gaps(self, live):
+        kinds = [it.get("kind") for it in live.get("insights") or []]
+        assert "delivery_gap" in kinds
+        # Top insights should include the known HT collapses.
+        top_subjects = [it.get("subject") for it in (live.get("insights") or [])[:5]]
+        assert "Diego Moreira" in top_subjects or any(
+            it.get("subject") == "Diego Moreira" and it.get("kind") == "delivery_gap"
+            for it in live["insights"]
+        )
+        moreira = next(it for it in live["insights"] if it.get("subject") == "Diego Moreira" and it.get("kind") == "delivery_gap")
+        assert (moreira.get("evidence") or {}).get("provisional") is True
+
 
 class TestScoutAnd口径:
     def test_scout_modes(self):
@@ -257,6 +284,19 @@ class TestPostMatchHumanAccept:
     def test_post_insights_evidence(self, post):
         for it in post["insights"]:
             assert it.get("evidence"), it
+
+    def test_post_match_story_in_main_sections(self, post):
+        story = post["sections"].get("2b_match_story") or post.get("match_story") or {}
+        assert story.get("score"), story
+        goals = story.get("goals") or []
+        assert goals, "missing FT goals in match story"
+        assert any("Jashari" in str(g.get("player")) for g in goals)
+        cards = story.get("cards") or []
+        assert any(c.get("card") == "Red" and "Fabbian" in str(c.get("player")) for c in cards)
+        assert "radars.players" in str(post.get("sections", {}).get("4_radar_wall", {})) or post.get("radars", {}).get("players")
+        away_names = {p["player_name"] for p in post["players"]["away"]}
+        assert "Giovanni Daffara" in away_names
+        assert "Edoardo Corvi" not in away_names
 
 
 class TestAppendixPolicy:

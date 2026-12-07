@@ -119,26 +119,31 @@ def scout_rank(team_key: str, line: Optional[str] = None, by: str = "rating_avg_
         })
     # Higher is better by default; known risk metrics sort ascending.
     lower_better = by in ("possession_lost_p90", "dribbled_past_p90", "cards_p90", "consistency_cv")
-    rows.sort(key=lambda r: r["value"], reverse=not lower_better)
+    # Prefer core / adequate minutes so tiny samples do not own the #1 slot.
+    core_rows = [r for r in rows if r["sample_tier"] == "core" or int(r.get("window_mins") or 0) >= 270]
+    ranking_pool = core_rows if core_rows else rows
+    ranking_pool.sort(key=lambda r: r["value"], reverse=not lower_better)
     # Percentile vs full filtered cohort BEFORE limit truncation (avoid limit-dependent scores).
-    if rows:
-        vals = [r["value"] for r in rows]
+    if ranking_pool:
+        vals = [r["value"] for r in ranking_pool]
         lo, hi = min(vals), max(vals)
-        for r in rows:
+        for r in ranking_pool:
             if hi == lo:
                 r["score_0_100"] = 50.0
             elif lower_better:
                 r["score_0_100"] = round(100.0 * (hi - r["value"]) / (hi - lo), 1)
             else:
                 r["score_0_100"] = round(100.0 * (r["value"] - lo) / (hi - lo), 1)
-            r["cohort_n"] = len(rows)
-    rows = rows[:limit]
+            r["cohort_n"] = len(ranking_pool)
+            r["ranking_pool"] = "core_or_270m" if core_rows else "all_available"
+    rows = ranking_pool[:limit]
     payload = {
         "mode": "rank",
         "team_key": team_key,
         "line": line,
         "by": by,
         "lower_better": lower_better,
+        "min_minutes_policy": "prefer sample_tier=core or window_mins>=270",
         "rows": rows,
     }
     payload["validation"] = validate_scout_payload(payload)

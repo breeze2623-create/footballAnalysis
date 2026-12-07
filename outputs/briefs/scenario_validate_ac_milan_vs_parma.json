@@ -78,7 +78,7 @@
         "fixture": "ac_milan vs parma"
       },
       "path": "outputs/briefs/live_ac_milan_vs_parma_20261207.json",
-      "actual_metric_count": 91
+      "actual_metric_count": 220
     },
     {
       "id": "B3_post_brief",
@@ -92,8 +92,8 @@
         "fixture": "ac_milan vs parma"
       },
       "path": "outputs/briefs/post_ac_milan_vs_parma_20261207.json",
-      "updated_metric_count": 233,
-      "four_state_player_count": 18
+      "updated_metric_count": 364,
+      "four_state_player_count": 28
     },
     {
       "id": "B4_口径一致",
@@ -113,10 +113,10 @@
       "id": "D1_human_accept",
       "STATUS": "PASS",
       "returncode": 0,
-      "stdout_tail": "..................                                                       [100%]\n18 passed in 0.08s\n",
+      "stdout_tail": ".....................                                                    [100%]\n21 passed in 0.10s\n",
       "stderr_tail": ""
     }
   ],
-  "generated_utc": "2026-12-07T04:19:13.999829",
+  "generated_utc": "2026-12-07T04:22:52.904389",
   "fixture": "ac_milan vs parma"
 }

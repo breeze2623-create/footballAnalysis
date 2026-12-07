@@ -66,6 +66,34 @@ def _top_players(cards, n: int = 11) -> List:
     return (core + rest)[:n]
 
 
+def select_match_players(cards, observed_names: List[str], n: int = 14) -> List:
+    """Prefer actual match participants (HT/FT) over season-minutes defaults.
+
+    Order follows `observed_names`. Missing observed names are skipped (cannot invent
+    cards). Remaining slots filled from season core minutes so thin samples still fail
+    closed rather than silently dropping below radar gates.
+    """
+    by_name = {c.player_name: c for c in cards}
+    selected: List = []
+    seen = set()
+    for name in observed_names:
+        card = by_name.get(name)
+        if not card or name in seen:
+            continue
+        selected.append(card)
+        seen.add(name)
+        if len(selected) >= n:
+            return selected
+    for card in _top_players(cards, n=max(n, 11)):
+        if card.player_name in seen:
+            continue
+        selected.append(card)
+        seen.add(card.player_name)
+        if len(selected) >= n:
+            break
+    return selected
+
+
 def _provenance(home_key: str, away_key: str, home_team, away_team) -> Dict[str, Any]:
     home_rep = load_team_report(home_key)
     away_rep = load_team_report(away_key)
@@ -206,6 +234,8 @@ def assemble_brief(
     extras: Optional[Dict[str, Any]] = None,
     *,
     clear_manual_veto_for_offline: bool = True,
+    home_priority_names: Optional[List[str]] = None,
+    away_priority_names: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     home_team = build_team_card(home_key)
     away_team = build_team_card(away_key)
@@ -220,8 +250,20 @@ def assemble_brief(
             mv.expected = a_exp["metrics"][k].get("expected")
             mv.source_expected = a_exp["metrics"][k].get("source_expected", "")
 
-    home_top = _top_players(home_players, 11)
-    away_top = _top_players(away_players, 11)
+    # Live: prefer exact HT XI (typically 11). Post: starters + impactful subs.
+    match_n = 14 if phase == "post" else (max(11, len(home_priority_names or [])) if home_priority_names else 11)
+    away_n = 14 if phase == "post" else (max(11, len(away_priority_names or [])) if away_priority_names else 11)
+    if phase == "live":
+        match_n = len(home_priority_names) if home_priority_names else 11
+        away_n = len(away_priority_names) if away_priority_names else 11
+    if home_priority_names:
+        home_top = select_match_players(home_players, home_priority_names, n=match_n)
+    else:
+        home_top = _top_players(home_players, 11)
+    if away_priority_names:
+        away_top = select_match_players(away_players, away_priority_names, n=away_n)
+    else:
+        away_top = _top_players(away_players, 11)
     insights = collect_brief_insights(home_top, away_top, home_team, away_team, phase=phase, limit=12)
     cross = build_crosscheck(home_team, away_team, home_top, away_top)
 

@@ -43,7 +43,7 @@ def run_plan_checklist(
     home_key: str = "ac_milan",
     away_key: str = "parma",
     ht_path: str = "outputs/ac_milan_vs_parma_ht_20261206.json",
-    ft_path: str = "data/raw/match_5749770_ft.json",
+    ft_path: str = "data/fixtures/match_5749770_ft.json",
     audit_path: str = "outputs/ac_milan_vs_parma_audit_20261206.json",
 ) -> Dict[str, Any]:
     checks: List[Dict[str, Any]] = []

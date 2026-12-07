@@ -21,7 +21,7 @@ from src.sim.scenario_validate import run_simulation
 
 HOME, AWAY = "ac_milan", "parma"
 HT = "outputs/ac_milan_vs_parma_ht_20261206.json"
-FT = "data/raw/match_5749770_ft.json"
+FT = "data/fixtures/match_5749770_ft.json"
 AUDIT = "outputs/ac_milan_vs_parma_audit_20261206.json"
 OUT = Path("outputs/briefs")
 

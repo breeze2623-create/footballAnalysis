@@ -4,20 +4,8 @@
   "line": "FWD",
   "by": "gs_weighted_xg_p90",
   "lower_better": false,
+  "min_minutes_policy": "prefer sample_tier=core or window_mins>=270",
   "rows": [
-    {
-      "player_name": "Francesco Camarda",
-      "line": "FWD",
-      "metric": "gs_weighted_xg_p90",
-      "value": 0.81,
-      "window_mins": 119,
-      "sample_tier": "small_sample",
-      "load_light_14d": "UNKNOWN",
-      "confidence": 0.35,
-      "source": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].gs_weighted_xg_p90",
-      "score_0_100": 100.0,
-      "cohort_n": 5
-    },
     {
       "player_name": "Christian Pulisic",
       "line": "FWD",
@@ -28,8 +16,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.82,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].gs_weighted_xg_p90",
-      "score_0_100": 31.7,
-      "cohort_n": 5
+      "score_0_100": 100.0,
+      "cohort_n": 4,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Gonçalo Ramos",
@@ -41,8 +30,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.9,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].gs_weighted_xg_p90",
-      "score_0_100": 31.7,
-      "cohort_n": 5
+      "score_0_100": 100.0,
+      "cohort_n": 4,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Diego Moreira",
@@ -54,8 +44,9 @@
       "load_light_14d": "GREEN_OK",
       "confidence": 0.82,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Diego Moreira].gs_weighted_xg_p90",
-      "score_0_100": 16.7,
-      "cohort_n": 5
+      "score_0_100": 52.6,
+      "cohort_n": 4,
+      "ranking_pool": "core_or_270m"
     },
     {
       "player_name": "Omari Hutchinson",
@@ -68,7 +59,8 @@
       "confidence": 0.74,
       "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Omari Hutchinson].gs_weighted_xg_p90",
       "score_0_100": 0.0,
-      "cohort_n": 5
+      "cohort_n": 4,
+      "ranking_pool": "core_or_270m"
     }
   ],
   "validation": {

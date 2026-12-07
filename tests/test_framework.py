@@ -62,7 +62,7 @@ def test_pre_and_post_brief_share_rating_long():
     post = build_post_brief(
         "ac_milan",
         "parma",
-        "data/raw/match_5749770_ft.json",
+        "data/fixtures/match_5749770_ft.json",
         audit_path="outputs/ac_milan_vs_parma_audit_20261206.json",
     )
     assert post["validation"]["fail_count"] == 0
@@ -128,7 +128,7 @@ def test_post_has_updated_long_board():
     post = build_post_brief(
         "ac_milan",
         "parma",
-        "data/raw/match_5749770_ft.json",
+        "data/fixtures/match_5749770_ft.json",
         audit_path="outputs/ac_milan_vs_parma_audit_20261206.json",
     )
     assert post.get("updated_long_board")
