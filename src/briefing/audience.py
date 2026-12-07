@@ -1,0 +1,1863 @@
+"""Three readers, one report: fan, coach, sporting director.
+
+Builds the audience layer of a detailed report from the assembled document:
+findings per reader (each carrying numeric evidence and a source path — the
+same contract as insights) and one note per reader for every player.
+
+Nothing here adds data. Each sentence restates numbers already present in the
+document, and a number that is missing drops its sentence instead of being
+filled in.
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional, Tuple
+
+from src.core.glossary import (
+    CARD_LABELS,
+    CHANNEL_LABELS,
+    CHANNEL_ORDER,
+    GOAL_DESCRIPTION_LABELS,
+    LINE_ORDER,
+    RADAR_STRENGTH_MIN,
+    RADAR_WEAKNESS_MAX,
+    SHOT_OUTCOME_LABELS,
+    SHOT_SITUATION_LABELS,
+    TIER_LABELS,
+    UNAVAILABLE_TYPE_LABELS,
+    confidence_band,
+    fmt_num,
+    has_injury,
+    is_number,
+    line_label,
+    load_label,
+    rating_band,
+    team_display,
+)
+
+AUDIENCES = ("fan", "coach", "director")
+AUDIENCE_LABELS = {"fan": "球迷", "coach": "教练", "director": "体育总监"}
+AUDIENCE_QUESTIONS = {
+    "fan": "这场比赛怎么看、该看谁、结果意味着什么？",
+    "coach": "对手哪里强、哪里能打、我的人能不能用？",
+    "director": "哪些球员是可靠资产、风险在哪、这些数据能信到什么程度？",
+}
+
+# Thresholds shared with src/core/insights.py and stated to the reader in
+# glossary.READING_RULES. Change them in both places together.
+FAVOURITE_GAP = 0.3
+DELIVERY_GAP = 0.35
+VOLATILITY_CV = 0.12
+CORE_ASSET_RATING = 7.0
+SYSTEM_VALUE_ON_OFF = 0.4
+SYSTEM_VALUE_MAX_XG = 0.25
+FINISHING_LOW = -0.15
+GK_PREVENTED_BAND = 0.8
+TEAM_ATTACK_STRONG = 1.45
+TEAM_ATTACK_WEAK = 1.15
+TEAM_DEFENCE_LOOSE = 1.55
+TEAM_DEFENCE_TIGHT = 1.15
+TEAM_FINISHING_BAND = 1.0
+TILT_HIGH = 0.55
+TILT_LOW = 0.45
+
+# (strength, weakness) wording per radar axis: plain restatements of the metric.
+AXIS_PHRASES: Dict[str, Tuple[str, str]] = {
+    "aerials_won_p90": ("争顶赢得多", "争顶赢得少"),
+    "def_actions_p90": ("抢断拦截活跃", "抢断拦截少"),
+    "dribbled_past_p90": ("一对一很少被过", "一对一容易被过"),
+    "progression_passes_p90": ("向前推进的传球多", "向前推进的传球少"),
+    "errors_proxy": ("被过和丢球都少", "被过和丢球合计偏多"),
+    "chances_created_p90": ("创造机会多", "创造机会少"),
+    "possession_lost_p90": ("护球稳，很少丢球权", "容易丢球权"),
+    "stability": ("发挥稳定", "发挥起伏大"),
+    "gs_weighted_xg_p90": ("能拿到高质量的射门机会", "个人射门机会少"),
+    "finishing_xgot_minus_xg": ("射门质量好于机会质量", "射门转化偏低"),
+    "dribbles_succ_p90": ("持球过人多", "很少持球过人"),
+    "fouls_drawn_p90": ("善于造犯规", "很少造犯规"),
+    "gk_goals_prevented": ("扑救贡献为正", "扑救贡献为负"),
+}
+# Axes that describe context rather than a skill, so they are never called a strength or weakness.
+_PROFILE_SKIP = {"rating_avg_15m", "load_health"}
+# Goalkeepers share the outfield scale on these two axes, where every keeper lands at an extreme.
+_PROFILE_SKIP_BY_LINE = {"GK": {"def_actions_p90", "errors_proxy"}}
+
+
+def _f(v: Any, digits: int = 2, signed: bool = False) -> str:
+    return fmt_num(v, digits, signed)
+
+
+def _num(v: Any) -> Optional[float]:
+    return float(v) if is_number(v) else None
+
+
+def _mv(card: Dict[str, Any], key: str, state: str = "long") -> Optional[float]:
+    return _num(((card.get("metrics") or {}).get(key) or {}).get(state))
+
+
+def _rating(card: Dict[str, Any], state: str = "long") -> Optional[float]:
+    return _mv(card, "rating_avg_15m", state)
+
+
+def _injured(card: Dict[str, Any]) -> bool:
+    return bool(card.get("is_muscle_injury")) or has_injury(card.get("current_tm_injury"))
+
+
+def _ev(source: str, **nums: Any) -> Optional[Dict[str, Any]]:
+    """Evidence block; ``None`` when no number backs the statement, so the statement is dropped."""
+    ev: Dict[str, Any] = {k: v for k, v in nums.items() if is_number(v)}
+    if not ev:
+        return None
+    ev["source"] = source
+    return ev
+
+
+def _item(
+    item_id: str,
+    title: str,
+    text: str,
+    evidence: Optional[Dict[str, Any]],
+    bullets: Optional[List[str]] = None,
+    see: str = "",
+) -> Optional[Dict[str, Any]]:
+    bullets = [b for b in (bullets or []) if b]
+    if evidence is None or not (text or bullets):
+        return None
+    return {"id": item_id, "title": title, "text": text, "bullets": bullets, "evidence": evidence, "see": see}
+
+
+class _Doc:
+    """Read-only view over the assembled document with reader-facing names."""
+
+    def __init__(self, doc: Dict[str, Any]) -> None:
+        self.doc = doc
+        self.phase = str(doc.get("phase") or "")
+        teams = doc.get("teams") or {}
+        self.teams = {"home": teams.get("home") or {}, "away": teams.get("away") or {}}
+        self.hn = team_display(self.teams["home"], "主队")
+        self.an = team_display(self.teams["away"], "客队")
+        players = doc.get("players") or {}
+        self.players = {s: list(players.get(s) or []) for s in ("home", "away")}
+        self.radars = ((doc.get("radars") or {}).get("players")) or {}
+        sec = doc.get("sections") or {}
+        self.ability = sec.get("2_ability_gap") or {}
+        self.context = sec.get("1b_team_context") or {}
+        self.live = sec.get("2c_live_state") or {}
+        self.story = sec.get("2b_match_story") or {}
+        self.watch = sec.get("3b_small_sample_watch") or {}
+        self.board = sec.get("5b_updated_long_board") or []
+        self.appendix = doc.get("appendix") or {}
+        self.veto = ((doc.get("manual_veto") or {}).get("checklist")) or []
+        self.cross = doc.get("crosscheck") or {}
+
+    def name(self, side: str) -> str:
+        return self.hn if side == "home" else self.an
+
+    def everyone(self) -> List[Tuple[str, Dict[str, Any]]]:
+        return [(s, c) for s in ("home", "away") for c in self.players[s]]
+
+    def side_of(self, team_key: Any) -> str:
+        return "home" if team_key == self.teams["home"].get("team_key") else "away"
+
+    def tm(self, side: str, key: str, state: str = "long") -> Optional[float]:
+        return _num(((self.teams[side].get("metrics") or {}).get(key) or {}).get(state))
+
+    def live_team(self, side: str, key: str) -> Optional[float]:
+        return _num(((self.live.get("teams") or {}).get(side) or {}).get(key))
+
+    def stat(self, key: str) -> Tuple[Any, Any]:
+        for grp in self.story.get("team_stats") or []:
+            for row in grp.get("rows") or []:
+                if row.get("key") == key:
+                    return row.get("home"), row.get("away")
+        return None, None
+
+    def who(self, side: str, card: Dict[str, Any]) -> str:
+        return f"{card.get('player_name')}（{self.name(side)}，{line_label(card.get('line'))}）"
+
+    def team_label(self, provider_name: Any) -> str:
+        """Map a data-provider team string ("Milan") to the reader-facing name; unknown strings pass through."""
+        raw = str(provider_name or "").strip()
+        low = raw.lower()
+        if not low:
+            return ""
+        for side in ("home", "away"):
+            name = str(self.teams[side].get("team_name") or "").lower()
+            if name and (low == name or low in name or name in low):
+                return self.name(side)
+        return raw
+
+
+def _leading_number(v: Any) -> Optional[float]:
+    """'557 (89%)' -> 557.0; plain numbers pass through; anything else is unknown."""
+    if is_number(v):
+        return float(v)
+    if isinstance(v, str):
+        try:
+            return float(v.split()[0])
+        except (ValueError, IndexError):
+            return None
+    return None
+
+
+def radar_profile(radars: Dict[str, Any], card: Dict[str, Any]) -> Dict[str, Any]:
+    """Strengths (>=70) and weaknesses (<=30) on the long-term radar, plus the relative best/lowest axis."""
+    key = f"{card.get('team_key')}:{card.get('player_name')}"
+    axes = ((((radars.get(key) or {}).get("overlays") or {}).get("long") or {}).get("axes")) or []
+    skip = set(_PROFILE_SKIP) | _PROFILE_SKIP_BY_LINE.get(str(card.get("line")), set())
+    usable: List[Tuple[str, str, float]] = []
+    for a in axes:
+        k = a.get("key")
+        if k in skip or not is_number(a.get("score_0_100")):
+            continue
+        # The stability axis falls back to a neutral value when no volatility exists: not a measurement.
+        if k == "stability" and _mv(card, "consistency_cv") is None:
+            continue
+        usable.append((str(a.get("label")), str(k), float(a["score_0_100"])))
+    return {
+        "strengths": sorted((x for x in usable if x[2] >= RADAR_STRENGTH_MIN), key=lambda x: -x[2]),
+        "weaknesses": sorted((x for x in usable if x[2] <= RADAR_WEAKNESS_MAX), key=lambda x: x[2]),
+        "best": max(usable, key=lambda x: x[2]) if usable else None,
+        "low": min(usable, key=lambda x: x[2]) if usable else None,
+    }
+
+
+def _gaps(d: _Doc) -> List[Dict[str, Any]]:
+    """Match rating against the pre-match expectation, biggest shortfall first."""
+    rows = []
+    for side, card in d.everyone():
+        a, e = _rating(card, "actual"), _rating(card, "expected")
+        if a is None or e is None:
+            continue
+        rows.append({"side": side, "card": card, "actual": a, "expected": e, "delta": a - e})
+    rows.sort(key=lambda r: r["delta"])
+    return rows
+
+
+def _gap_line(d: _Doc, r: Dict[str, Any]) -> str:
+    word = "高" if r["delta"] > 0 else "低"
+    label = "半场评分" if d.phase == "live" else "本场评分"
+    return (
+        f"{d.who(r['side'], r['card'])}：{label} {_f(r['actual'])}，赛前预期 {_f(r['expected'])}，"
+        f"{word} {_f(abs(r['delta']))}。"
+    )
+
+
+def _favourite(d: _Doc) -> Tuple[str, Optional[float]]:
+    h, a = _num(d.ability.get("home_attack_expected")), _num(d.ability.get("away_attack_expected"))
+    if h is None or a is None:
+        return "", None
+    diff = h - a
+    if diff >= FAVOURITE_GAP:
+        return "home", diff
+    if diff <= -FAVOURITE_GAP:
+        return "away", diff
+    return "even", diff
+
+
+def _unavailable_lines(d: _Doc, block: Dict[str, Any]) -> List[str]:
+    lines = []
+    for side in ("home", "away"):
+        for row in (block or {}).get(side) or []:
+            if not row.get("name"):
+                continue
+            kind = UNAVAILABLE_TYPE_LABELS.get(str(row.get("type")), "缺阵")
+            back = f"，数据商给出的回归时间：{row.get('return')}" if row.get("return") else ""
+            lines.append(f"{row.get('name')}（{d.name(side)}）：{kind}{back}。")
+    return lines
+
+
+def _release_item(d: _Doc, item_id: str) -> Optional[Dict[str, Any]]:
+    total = len(d.veto)
+    unchecked = sum(1 for v in d.veto if v.get("status") == "unchecked")
+    vetoed = sum(1 for v in d.veto if v.get("status") == "vetoed")
+    cleared = [v for v in d.veto if v.get("status") == "cleared"]
+    by_script = bool(cleared) and all(str(v.get("reviewer")) == "offline_acceptance_bot" for v in cleared)
+    if vetoed:
+        text = f"人工核查清单 {total} 项里有 {vetoed} 项被否决，这份报告不能使用。"
+    elif unchecked:
+        text = (
+            f"人工核查清单共 {total} 项，还有 {unchecked} 项没有核查。清单里是数据看不到的因素："
+            "更衣室状态、合同与转会、主帅意图、隐藏伤病、裁判尺度、天气与旅行等。"
+            "核查完成之前，这份报告只代表数据侧的结论，不能当作最终放行的依据。"
+        )
+    elif by_script:
+        text = f"人工核查清单 {total} 项是由离线验收脚本代为勾选的，不是真人核查。这份报告只能当作流程验收样本，不能当作正式结论。"
+    else:
+        text = f"人工核查清单 {total} 项已全部由人核查通过。"
+    summ = d.cross.get("summary") or {}
+    if is_number(summ.get("total")):
+        text += (
+            f"两队数据交叉验证共 {int(summ['total'])} 条：互相印证 {int(summ.get('consistent') or 0)} 条，"
+            f"证据偏弱 {int(summ.get('weak') or 0)} 条，互相矛盾 {int(summ.get('conflict') or 0)} 条。"
+        )
+    ev = _ev(
+        "manual_veto.checklist",
+        veto_total=total,
+        veto_unchecked=unchecked,
+        veto_vetoed=vetoed,
+        crosscheck_total=summ.get("total"),
+    )
+    return _item(item_id, "这份报告现在能不能用", text, ev, see="veto")
+
+
+# --------------------------------------------------------------------------- fan
+
+
+def _fan_favourite(d: _Doc, background: bool = False) -> Optional[Dict[str, Any]]:
+    side, _ = _favourite(d)
+    if not side:
+        return None
+    ab = d.ability
+    verdict = f"{d.hn}和{d.an}势均力敌" if side == "even" else f"{d.name(side)}更被看好"
+    text = f"{'赛前数据上，' if background else '数据上，'}{verdict}。"
+    longs = [_num(ab.get(k)) for k in ("home_attack_long", "home_defense_long", "away_attack_long", "away_defense_long")]
+    if all(v is not None for v in longs):
+        text += (
+            f"按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），"
+            f"{d.hn}平均每场创造 {_f(longs[0])} 个预期进球、放给对手 {_f(longs[1])} 个；"
+            f"{d.an}平均每场创造 {_f(longs[2])} 个、放给对手 {_f(longs[3])} 个。"
+        )
+    text += (
+        f"把两队放在一起推算，本场{d.hn}能创造约 {_f(ab.get('home_attack_expected'))} 个预期进球，"
+        f"{d.an}约 {_f(ab.get('away_attack_expected'))} 个。这个推算没有计入主场优势。"
+    )
+    probs = (d.appendix.get("matchup_sim_summary") or {}).get("probs_1x2_pct") or {}
+    if all(is_number(probs.get(k)) for k in ("home_win", "draw", "away_win")):
+        text += (
+            f"参考模型推算的胜平负概率是：{d.hn}胜 {_f(probs['home_win'], 1)}%、平局 {_f(probs['draw'], 1)}%、"
+            f"{d.an}胜 {_f(probs['away_win'], 1)}%。这只是模型推算，不是比赛结果。"
+        )
+    ev = _ev(
+        "sections.2_ability_gap",
+        home_attack_expected=ab.get("home_attack_expected"),
+        away_attack_expected=ab.get("away_attack_expected"),
+        home_attack_long=ab.get("home_attack_long"),
+        away_attack_long=ab.get("away_attack_long"),
+    )
+    return _item("fan.favourite", "赛前谁更被看好" if background else "谁更被看好", text, ev, see="teams")
+
+
+def _highlight(profile: Dict[str, Any]) -> str:
+    if profile["strengths"]:
+        return "强项是" + "、".join(f"{lab}（{_f(sc, 0)}分）" for lab, _, sc in profile["strengths"][:2])
+    if profile["best"]:
+        return f"相对最好的一项是{profile['best'][0]}（{_f(profile['best'][2], 0)}分）"
+    return ""
+
+
+def _fan_key_players(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    best: Optional[float] = None
+    for side in ("home", "away"):
+        cands = [c for c in d.players[side] if _rating(c) is not None and not _injured(c)]
+        cands.sort(key=lambda c: -(_rating(c) or 0.0))
+        for c in cands[:3]:
+            r = _rating(c)
+            best = r if best is None else max(best, r)
+            hl = _highlight(radar_profile(d.radars, c))
+            bullets.append(f"{d.who(side, c)}：平均评分 {_f(r)}，属于{rating_band(r)}" + (f"；{hl}" if hl else "") + "。")
+    text = (
+        "两队长期评分最高、且没有伤病标签的各三名球员。名单来自近期出场数据，不是预测首发；"
+        "括号里的分数是雷达图上的统一刻度，满分100。"
+    )
+    return _item(
+        "fan.key_players",
+        "值得关注的球员",
+        text,
+        _ev("players[*].metrics.rating_avg_15m.long", listed=len(bullets), top_rating=best),
+        bullets,
+        see="players",
+    )
+
+
+def _fan_fitness(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    injured = [(s, c) for s, c in d.everyone() if _injured(c)]
+    loaded = [(s, c) for s, c in d.everyone() if c.get("load_light_14d") in ("AMBER_WATCH", "RED_HIGH_RISK")]
+    for s, c in injured:
+        r = _rating(c)
+        lead = f"平均评分 {_f(r)}，" if r is not None else ""
+        bullets.append(f"{d.who(s, c)}：{lead}带伤病标签「{c.get('current_tm_injury')}」，能否出场待确认。")
+    for s, c in loaded:
+        bullets.append(
+            f"{d.who(s, c)}：近14天出场 {int(c.get('mins_14d') or 0)} 分钟，负荷{load_label(c.get('load_light_14d'))}。"
+        )
+    unavailable = _unavailable_lines(d, d.live.get("unavailable") or d.story.get("unavailable") or {})
+    if unavailable:
+        bullets.append("本场缺阵名单（来自数据商的阵容信息）：")
+        bullets.extend(unavailable)
+    carded = len(d.everyone())
+    # Load lights are computed before kickoff; after the match they no longer describe the players.
+    when = "赛前" if d.phase in ("live", "post") else "近期"
+    if injured or loaded:
+        text = (
+            f"报告列出的 {carded} 名球员里，{len(injured)} 人带伤病标签，{len(loaded)} 人{when}负荷偏高。"
+            "伤病标签来自公开转会网站，只说明“有记录”，不等于确定缺阵。"
+        )
+    elif d.phase == "post":
+        text = f"报告列出的 {carded} 名出场球员都没有伤病标签。负荷灯是赛前算的，没有计入这场比赛的出场时间。"
+    else:
+        text = f"报告列出的 {carded} 名球员都没有伤病标签，{'赛前' if d.phase == 'live' else ''}近14天的出场负荷也都正常。"
+    return _item(
+        "fan.fitness",
+        "缺阵与伤病" if d.phase == "post" else "伤病与体能",
+        text,
+        _ev("players[*].current_tm_injury", carded=carded, injured=len(injured), high_load=len(loaded)),
+        bullets,
+        see="lines",
+    )
+
+
+def _style_line(d: _Doc, side: str) -> str:
+    att, dn = d.tm(side, "bayesian_smoothed_npxg_pm"), d.tm(side, "bayesian_smoothed_npxga_pm")
+    fin, tilt = d.tm(side, "finishing_xgot_minus_xg"), d.tm(side, "avg_half_pitch_tilt")
+    parts: List[str] = []
+    if att is not None:
+        if att >= TEAM_ATTACK_STRONG:
+            word = "创造机会的能力强"
+        elif att <= TEAM_ATTACK_WEAK:
+            word = "创造机会的能力偏弱"
+        else:
+            word = "创造机会的能力中等"
+        parts.append(f"{word}（场均 {_f(att)} 个预期进球）")
+    if dn is not None:
+        if dn >= TEAM_DEFENCE_LOOSE:
+            word = "防守放给对手的机会偏多"
+        elif dn <= TEAM_DEFENCE_TIGHT:
+            word = "防守放给对手的机会很少"
+        else:
+            word = "防守放给对手的机会处于中等水平"
+        parts.append(f"{word}（场均 {_f(dn)} 个）")
+    if fin is not None:
+        if fin >= TEAM_FINISHING_BAND:
+            word = "把握机会好"
+        elif fin <= -TEAM_FINISHING_BAND:
+            word = "把握机会偏弱"
+        else:
+            word = "把握机会中规中矩"
+        parts.append(f"{word}（全队射术累计 {_f(fin, signed=True)}）")
+    if tilt is not None:
+        if tilt >= TILT_HIGH:
+            word = "多数时间把球压在对方半场"
+        elif tilt <= TILT_LOW:
+            word = "多数时间被压在自己半场"
+        else:
+            word = "攻守两个半场的时间比较均衡"
+        parts.append(f"{word}（控场 {_f(tilt * 100, 1)}%）")
+    return f"{d.name(side)}：" + "；".join(parts) + "。" if parts else ""
+
+
+def _fan_style(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = [_style_line(d, "home"), _style_line(d, "away")]
+    ph, pa = d.tm("home", "avg_proxy_ppda"), d.tm("away", "avg_proxy_ppda")
+    if ph is not None and pa is not None and ph != pa:
+        fiercer = "home" if ph < pa else "away"
+        bullets.append(
+            f"逼抢：{d.name(fiercer)}更凶。逼抢强度这个数越低越凶，{d.hn}是 {_f(ph)}，{d.an}是 {_f(pa)}。"
+        )
+    ev = _ev(
+        "teams.*.metrics",
+        home_npxg=d.tm("home", "bayesian_smoothed_npxg_pm"),
+        away_npxg=d.tm("away", "bayesian_smoothed_npxg_pm"),
+        home_tilt=d.tm("home", "avg_half_pitch_tilt"),
+        away_tilt=d.tm("away", "avg_half_pitch_tilt"),
+    )
+    return _item("fan.style", "两队平时怎么踢", "下面是两队近期比赛表现出来的特点，不是这一场的数据。", ev, bullets, see="teams")
+
+
+def _fan_scorelines(d: _Doc) -> Optional[Dict[str, Any]]:
+    sim = d.appendix.get("matchup_sim_summary") or {}
+    tops = [t for t in sim.get("top_scorelines") or [] if is_number(t.get("prob_pct"))]
+    if not tops:
+        return None
+    lead = "、".join(f"{t.get('score')}（{_f(t['prob_pct'], 1)}%）" for t in tops[:3])
+    text = (
+        f"参考模型认为最可能的三个比分是 {lead}，主场球队的进球数写在前面。"
+        f"即便是最可能的比分，概率也只有 {_f(tops[0]['prob_pct'], 1)}%，所以它只是参考。完整的比分概率表在附录。"
+    )
+    return _item(
+        "fan.scorelines",
+        "比分参考",
+        text,
+        _ev("appendix.matchup_sim_summary.top_scorelines", top_prob_pct=tops[0]["prob_pct"], listed=len(tops)),
+        see="appendix",
+    )
+
+
+def _fan_live_state(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    sc = d.live.get("score") or {}
+    text = ""
+    if is_number(sc.get("home")) and is_number(sc.get("away")):
+        text += f"半场比分：{d.hn} {int(sc['home'])} 比 {int(sc['away'])} {d.an}。"
+    for side in ("home", "away"):
+        poss, shots, sot = d.live_team(side, "possession_pct"), d.live_team(side, "shots_total"), d.live_team(side, "shots_on_target")
+        if poss is not None and shots is not None and sot is not None:
+            text += f"{d.name(side)}控球 {_f(poss, 0)}%，射门 {_f(shots, 0)} 次，其中射正 {_f(sot, 0)} 次。"
+    xh, xa = d.live_team("home", "xg"), d.live_team("away", "xg")
+    if xh is not None and xa is not None:
+        text += f"按机会质量算，上半场{d.hn}的预期进球是 {_f(xh)}，{d.an}是 {_f(xa)}。"
+    bh, ba = d.live_team("home", "big_chances"), d.live_team("away", "big_chances")
+    mh, ma = d.live_team("home", "big_chances_missed"), d.live_team("away", "big_chances_missed")
+    if None not in (bh, ba, mh, ma):
+        text += f"绝佳机会：{d.hn} {_f(bh, 0)} 次（错失 {_f(mh, 0)} 次），{d.an} {_f(ba, 0)} 次（错失 {_f(ma, 0)} 次）。"
+    text += "这些是半场时的临时数据，赛后可能被数据商修正。"
+    ev = _ev(
+        "sections.2c_live_state",
+        score_home=sc.get("home"),
+        score_away=sc.get("away"),
+        home_xg=xh,
+        away_xg=xa,
+        home_possession_pct=d.live_team("home", "possession_pct"),
+    )
+    return _item("fan.live_state", "半场战况", text, ev, see="match")
+
+
+def _fan_ratings_board(d: _Doc, live: bool) -> Optional[Dict[str, Any]]:
+    rated = [(s, c, _rating(c, "actual")) for s, c in d.everyone() if _rating(c, "actual") is not None]
+    if not rated:
+        return None
+    rated.sort(key=lambda x: -x[2])
+    label = "半场评分" if live else "本场评分"
+    bullets = ["评分最高的三人："]
+    bullets += [f"{d.who(s, c)}：{label} {_f(r)}。" for s, c, r in rated[:3]]
+    bullets.append("评分最低的三人：")
+    bullets += [f"{d.who(s, c)}：{label} {_f(r)}。" for s, c, r in rated[-3:][::-1]]
+    text = f"共有 {len(rated)} 名球员拿到了{label}。" + ("半场评分波动很大，只能当作参考。" if live else "")
+    return _item(
+        "fan.ratings",
+        "谁踢得好，谁踢得不好",
+        text,
+        _ev("players[*].metrics.rating_avg_15m.actual", rated=len(rated), top=rated[0][2], bottom=rated[-1][2]),
+        bullets,
+        see="players",
+    )
+
+
+def _fan_surprises(d: _Doc, live: bool) -> Optional[Dict[str, Any]]:
+    gaps = _gaps(d)
+    if not gaps:
+        return None
+    under = [r for r in gaps if r["delta"] <= -DELIVERY_GAP]
+    over = [r for r in gaps if r["delta"] >= DELIVERY_GAP][::-1]
+    bullets: List[str] = []
+    if over:
+        bullets.append("明显高于赛前预期的（差距最大的三人）：")
+        bullets += [_gap_line(d, r) for r in over[:3]]
+    if under:
+        bullets.append("明显低于赛前预期的（差距最大的三人）：")
+        bullets += [_gap_line(d, r) for r in under[:3]]
+    text = (
+        f"拿{'半场' if live else '本场'}评分和赛前预期比较：{len(over)} 人明显高于预期，{len(under)} 人明显低于预期"
+        f"（相差达到 {_f(DELIVERY_GAP)} 分才算）。"
+    )
+    text += "只是半场，一时的起伏不代表球员水平变了。" if live else "一场比赛的起伏不代表球员水平变了，完整名单在教练视角里。"
+    return _item(
+        "fan.surprises",
+        "谁让人意外",
+        text,
+        _ev("players[*].metrics.rating_avg_15m", compared=len(gaps), over=len(over), under=len(under)),
+        bullets,
+        see="lens-coach",
+    )
+
+
+def _fan_second_half(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    bullets: List[str] = []
+    listed = 0
+    for side in ("home", "away"):
+        bench = [b for b in (d.live.get("bench") or {}).get(side) or [] if is_number(b.get("pre_rating_avg_15m"))]
+        bench.sort(key=lambda b: -float(b["pre_rating_avg_15m"]))
+        for b in bench[:3]:
+            listed += 1
+            bullets.append(
+                f"{b.get('player_name')}（{d.name(side)}，{line_label(b.get('line'))}）：平均评分 {_f(b['pre_rating_avg_15m'])}。"
+            )
+    text = "板凳上长期评分最高的球员（每队三人）。" if bullets else ""
+    main = next(
+        (m for m in (d.live.get("second_half_models") or {}).get("models") or [] if m.get("id") == "model_b_bayesian_live_posterior"),
+        None,
+    )
+    probs = (main or {}).get("probs_1x2_pct") or {}
+    if all(is_number(probs.get(k)) for k in ("home_win", "draw", "away_win")):
+        text += (
+            f"推演模型结合上半场表现后认为：{d.hn}最终获胜 {_f(probs['home_win'], 1)}%、打平 {_f(probs['draw'], 1)}%、"
+            f"{d.an}获胜 {_f(probs['away_win'], 1)}%。这只是推演，仅供参考。"
+        )
+    return _item(
+        "fan.second_half",
+        "下半场看点",
+        text,
+        _ev("sections.2c_live_state", bench_listed=listed, home_win_pct=probs.get("home_win")),
+        bullets,
+        see="match",
+    )
+
+
+def _fan_result(d: _Doc) -> Optional[Dict[str, Any]]:
+    sc = d.story.get("score") or {}
+    if not (is_number(sc.get("home")) and is_number(sc.get("away"))):
+        return None
+    h, a = int(sc["home"]), int(sc["away"])
+    if h > a:
+        outcome = f"{d.hn}获胜"
+    elif a > h:
+        outcome = f"{d.an}获胜"
+    else:
+        outcome = "两队打平"
+    text = f"终场比分：{d.hn} {h} 比 {a} {d.an}，{outcome}。"
+    ctx = d.story.get("context") or {}
+    place = "，".join(str(x) for x in (ctx.get("stadium"), ctx.get("city")) if x)
+    if place:
+        text += f"比赛地点：{place}"
+        text += f"，现场观众 {int(ctx['attendance'])} 人。" if is_number(ctx.get("attendance")) else "。"
+    bullets: List[str] = []
+    for g in d.story.get("goals") or []:
+        how = GOAL_DESCRIPTION_LABELS.get(str(g.get("description")), str(g.get("description") or ""))
+        side = "home" if g.get("is_home") else "away"
+        bullets.append(f"进球：第 {g.get('minute')} 分钟，{g.get('player')}（{d.name(side)}）" + (f"，{how}。" if how else "。"))
+    for c in d.story.get("cards") or []:
+        if c.get("card") == "Yellow":
+            continue
+        side = "home" if c.get("is_home") else "away"
+        bullets.append(f"{CARD_LABELS.get(str(c.get('card')), '罚牌')}：第 {c.get('minute')} 分钟，{c.get('player')}（{d.name(side)}）。")
+    potm = d.story.get("player_of_the_match") or {}
+    if potm.get("player_name"):
+        tail = f"，评分 {_f(potm.get('rating'), 1)}" if is_number(potm.get("rating")) else ""
+        bullets.append(f"数据商评出的全场最佳：{potm.get('player_name')}（{d.team_label(potm.get('team_name'))}）{tail}。")
+    return _item(
+        "fan.result",
+        "比赛结果",
+        text,
+        _ev("sections.2b_match_story", score_home=h, score_away=a, goals=len(d.story.get("goals") or [])),
+        bullets,
+        see="match",
+    )
+
+
+def _fan_match_stats(d: _Doc) -> Optional[Dict[str, Any]]:
+    poss, shots, sot = d.stat("BallPossesion"), d.stat("total_shots"), d.stat("ShotsOnTarget")
+    xg, corners = d.stat("expected_goals"), d.stat("corners")
+    if shots[0] is None:
+        return None
+    text = ""
+    if poss[0] is not None:
+        text += f"控球率：{d.hn} {poss[0]}%，{d.an} {poss[1]}%。"
+    text += f"射门：{d.hn} {shots[0]} 次，{d.an} {shots[1]} 次"
+    text += f"；其中射正 {sot[0]} 次和 {sot[1]} 次。" if sot[0] is not None else "。"
+    if xg[0] is not None:
+        text += f"按机会质量算，{d.hn}的预期进球是 {xg[0]}，{d.an}是 {xg[1]}。"
+    if corners[0] is not None:
+        text += f"角球 {corners[0]} 比 {corners[1]}。"
+    ev = _ev(
+        "sections.2b_match_story.team_stats",
+        home_shots=_leading_number(shots[0]),
+        away_shots=_leading_number(shots[1]),
+        home_xg=_leading_number(xg[0]),
+        away_xg=_leading_number(xg[1]),
+    )
+    return _item("fan.match_stats", "场面数据", text, ev, see="match")
+
+
+def _fan_long_changes(d: _Doc) -> Optional[Dict[str, Any]]:
+    rows = [r for r in d.board if is_number(r.get("delta"))]
+    if not rows:
+        return None
+    ups = sorted((r for r in rows if r["delta"] > 0), key=lambda r: -r["delta"])
+    downs = sorted((r for r in rows if r["delta"] < 0), key=lambda r: r["delta"])
+
+    def _line(r: Dict[str, Any]) -> str:
+        side = d.side_of(r.get("team_key"))
+        return (
+            f"{r.get('player_name')}（{d.name(side)}，{line_label(r.get('line'))}）："
+            f"长期评分 {_f(r.get('long'))} 调整为 {_f(r.get('updated_long'))}（{_f(r['delta'], signed=True)}）。"
+        )
+
+    bullets: List[str] = []
+    if ups:
+        bullets.append("上调最多的三人：")
+        bullets += [_line(r) for r in ups[:3]]
+    if downs:
+        bullets.append("下调最多的三人：")
+        bullets += [_line(r) for r in downs[:3]]
+    text = (
+        f"这场比赛之后，{len(rows)} 名球员的长期评分有了调整：上调 {len(ups)} 人，下调 {len(downs)} 人。"
+        "一场比赛只占长期数据的一小部分，所以调整幅度都不大。完整榜单在后文。"
+    )
+    return _item(
+        "fan.long_changes",
+        "这场比赛改变了对谁的评价",
+        text,
+        _ev("sections.5b_updated_long_board", adjusted=len(rows), up=len(ups), down=len(downs)),
+        bullets,
+        see="board",
+    )
+
+
+def _fan_items(d: _Doc) -> List[Optional[Dict[str, Any]]]:
+    if d.phase == "live":
+        return [
+            _fan_live_state(d),
+            _fan_ratings_board(d, live=True),
+            _fan_surprises(d, live=True),
+            _fan_second_half(d),
+            _fan_favourite(d, background=True),
+            _fan_fitness(d),
+            _fan_style(d),
+        ]
+    if d.phase == "post":
+        return [
+            _fan_result(d),
+            _fan_match_stats(d),
+            _fan_ratings_board(d, live=False),
+            _fan_surprises(d, live=False),
+            _fan_long_changes(d),
+            _fan_favourite(d, background=True),
+            _fan_fitness(d),
+        ]
+    return [_fan_favourite(d), _fan_key_players(d), _fan_fitness(d), _fan_style(d), _fan_scorelines(d)]
+
+
+# ------------------------------------------------------------------------- coach
+
+
+def _coach_matchup(d: _Doc) -> Optional[Dict[str, Any]]:
+    ab = d.ability
+    bullets = []
+    if all(is_number(ab.get(k)) for k in ("home_attack_long", "away_defense_long", "home_attack_expected")):
+        bullets.append(
+            f"{d.hn}进攻对{d.an}防守：{d.hn}长期场均创造 {_f(ab['home_attack_long'])} 个预期进球，"
+            f"{d.an}长期场均放给对手 {_f(ab['away_defense_long'])} 个，推算本场{d.hn}能创造 {_f(ab['home_attack_expected'])} 个。"
+        )
+    if all(is_number(ab.get(k)) for k in ("away_attack_long", "home_defense_long", "away_attack_expected")):
+        bullets.append(
+            f"{d.an}进攻对{d.hn}防守：{d.an}长期场均创造 {_f(ab['away_attack_long'])} 个，"
+            f"{d.hn}长期场均放给对手 {_f(ab['home_defense_long'])} 个，推算本场{d.an}能创造 {_f(ab['away_attack_expected'])} 个。"
+        )
+    for side in ("home", "away"):
+        att, dfn = d.tm(side, "opp_adjusted_attack_excess_pm"), d.tm(side, "opp_adjusted_defense_excess_pm")
+        if att is not None and dfn is not None:
+            bullets.append(
+                f"{d.name(side)}按对手强弱修正后：进攻每场比对手平时多打出 {_f(att, signed=True)} 个预期进球，"
+                f"防守每场把对手压低 {_f(dfn, signed=True)} 个（正数为好）。"
+            )
+    text = "先看长期水平，再看按对手推算的本场预期。本场预期没有计入主场优势，也不依赖预测首发。"
+    ev = _ev(
+        "sections.2_ability_gap",
+        home_attack_expected=ab.get("home_attack_expected"),
+        away_attack_expected=ab.get("away_attack_expected"),
+        home_attack_long=ab.get("home_attack_long"),
+        away_defense_long=ab.get("away_defense_long"),
+    )
+    return _item("coach.matchup", "对位结论", text, ev, bullets, see="teams")
+
+
+def _coach_sources(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    nums: Dict[str, Any] = {}
+    for side in ("home", "away"):
+        ctx = d.context.get(side) or {}
+        op, sp = _num(ctx.get("open_play_xg_diff_total")), _num(ctx.get("set_play_xg_diff_total"))
+        n = ctx.get("matches_with_xg")
+        if op is not None and sp is not None:
+            nums[f"{side}_open_play_diff"] = op
+            nums[f"{side}_set_play_diff"] = sp
+            span = f"近 {int(n)} 场累计，" if is_number(n) else ""
+            bullets.append(
+                f"{d.name(side)}：{span}运动战机会净差 {_f(op, signed=True)}，定位球机会净差 {_f(sp, signed=True)}"
+                "（创造的预期进球减去放给对手的，正数为占优）。"
+            )
+        ch = ctx.get("five_channels") or {}
+        total_for = sum(v for v in (_num((ch.get(c) or {}).get("npxg_for")) for c in CHANNEL_ORDER) if v is not None)
+        total_ag = sum(v for v in (_num((ch.get(c) or {}).get("npxg_against")) for c in CHANNEL_ORDER) if v is not None)
+        lh, rh = ch.get("Left_HalfSpace") or {}, ch.get("Right_HalfSpace") or {}
+        centre = ch.get("Center") or {}
+        if total_for > 0 and total_ag > 0 and is_number(centre.get("npxg_for")):
+            bullets.append(
+                f"{d.name(side)}的射门位置：{_f(100 * float(centre['npxg_for']) / total_for, 0)}% 的预期进球来自中路位置的射门，"
+                f"左肋 {_f(lh.get('npxg_for'))}、右肋 {_f(rh.get('npxg_for'))}；"
+                f"防守端对手在左肋打出 {_f(lh.get('npxg_against'))}、右肋 {_f(rh.get('npxg_against'))}、中路 {_f(centre.get('npxg_against'))}。"
+            )
+    text = "机会净差看的是运动战和定位球各自占不占便宜；射门位置按射门发生时的横向位置分成五条通道，统计的是射门地点，不是进攻发起的路线。"
+    return _item("coach.sources", "机会从哪里来", text, _ev("sections.1b_team_context", **nums), bullets, see="teams")
+
+
+def _coach_press(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    for side in ("home", "away"):
+        ppda, tilt = d.tm(side, "avg_proxy_ppda"), d.tm(side, "avg_half_pitch_tilt")
+        if ppda is not None and tilt is not None:
+            bullets.append(
+                f"{d.name(side)}：对手在自己半场每传 {_f(ppda)} 脚球，{d.name(side)}就做出一次防守动作；"
+                f"双方进攻半场的传球里{d.name(side)}占 {_f(tilt * 100, 1)}%。"
+            )
+    text = "逼抢强度的数值越低，逼抢越凶；控场比例高于50%，说明更多时间把球压在对方半场。"
+    ev = _ev(
+        "teams.*.metrics",
+        home_ppda=d.tm("home", "avg_proxy_ppda"),
+        away_ppda=d.tm("away", "avg_proxy_ppda"),
+        home_tilt=d.tm("home", "avg_half_pitch_tilt"),
+        away_tilt=d.tm("away", "avg_half_pitch_tilt"),
+    )
+    return _item("coach.press", "逼抢与控场", text, ev, bullets, see="teams")
+
+
+def _leader(
+    cards: List[Dict[str, Any]],
+    key: str,
+    lines: Optional[Tuple[str, ...]] = None,
+    highest: bool = True,
+) -> Optional[Tuple[Dict[str, Any], float]]:
+    pool = [(c, _mv(c, key)) for c in cards if (lines is None or c.get("line") in lines)]
+    pool = [(c, v) for c, v in pool if v is not None]
+    if not pool:
+        return None
+    return max(pool, key=lambda x: x[1]) if highest else min(pool, key=lambda x: x[1])
+
+
+def _tagged(card: Dict[str, Any]) -> str:
+    return f"{card.get('player_name')}（{line_label(card.get('line'))}" + ("，带伤病标签）" if _injured(card) else "）")
+
+
+def _coach_threats(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    found = 0
+    top: Optional[float] = None
+    outfield = ("DEF", "MID", "FWD")
+    specs = [
+        ("gs_weighted_xg_p90", "预期进球最高", "每90分钟 {v} 个", outfield),
+        ("chances_created_p90", "创造机会最多", "每90分钟 {v} 次", outfield),
+        ("dribbles_succ_p90", "成功过人最多", "每90分钟 {v} 次", outfield),
+        ("progression_passes_p90", "推进传球最多", "每90分钟 {v} 次", outfield),
+        ("on_off_npxg_diff_p90", "在场影响最大", "他在场时球队每90分钟的机会净差高 {v}", outfield),
+    ]
+    for side in ("home", "away"):
+        parts = []
+        for key, label, tmpl, lines in specs:
+            hit = _leader(d.players[side], key, lines)
+            # A "leader" at or below zero is not a threat worth naming.
+            if not hit or hit[1] <= 0:
+                continue
+            found += 1
+            if key == "gs_weighted_xg_p90":
+                top = hit[1] if top is None else max(top, hit[1])
+            parts.append(f"{label}：{_tagged(hit[0])}，{tmpl.format(v=_f(hit[1]))}")
+        if parts:
+            bullets.append(f"{d.name(side)}的威胁点——" + "；".join(parts) + "。")
+    text = "每支球队在报告所列球员中各项长期数据最高的人。站在对手教练的角度，这些人需要重点盯防。"
+    return _item(
+        "coach.threats",
+        "要重点盯防的人",
+        text,
+        _ev("players[*].metrics.*.long", leaders_listed=found, top_xg_p90=top),
+        bullets,
+        see="players",
+    )
+
+
+def _coach_targets(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    found = 0
+    worst: Optional[float] = None
+    for side in ("home", "away"):
+        parts = []
+        hit = _leader(d.players[side], "dribbled_past_p90", ("DEF",))
+        if hit and hit[1] > 0:
+            found += 1
+            worst = hit[1] if worst is None else max(worst, hit[1])
+            parts.append(f"后卫里被过最多：{_tagged(hit[0])}，每90分钟被过 {_f(hit[1])} 次")
+        hit = _leader(d.players[side], "possession_lost_p90", ("MID", "FWD"))
+        if hit and hit[1] > 0:
+            found += 1
+            parts.append(f"中前场丢失球权最多：{_tagged(hit[0])}，每90分钟 {_f(hit[1])} 次")
+        for c in d.players[side]:
+            gp = _mv(c, "gk_goals_prevented")
+            if c.get("line") == "GK" and gp is not None and gp <= -GK_PREVENTED_BAND:
+                found += 1
+                parts.append(f"门将 {c.get('player_name')} 的扑救贡献明显为负，按对手射正质量算累计多丢 {_f(abs(gp))} 球")
+        low_fin = [c for c in d.players[side] if c.get("line") == "FWD" and (_mv(c, "finishing_xgot_minus_xg") or 0.0) <= FINISHING_LOW]
+        if low_fin:
+            found += len(low_fin)
+            parts.append(
+                "射门转化偏低的前锋："
+                + "、".join(f"{c.get('player_name')}（射术累计 {_f(_mv(c, 'finishing_xgot_minus_xg'), signed=True)}）" for c in low_fin)
+            )
+        if parts:
+            bullets.append(f"{d.name(side)}可以被针对的点——" + "；".join(parts) + "。")
+    text = "同样取自报告所列球员的长期数据。“最多”只是队内比较，不代表绝对水平差，要结合后文球员档案一起看。"
+    return _item(
+        "coach.targets",
+        "可以针对的点",
+        text,
+        _ev("players[*].metrics.*.long", points_listed=found, max_dribbled_past_p90=worst),
+        bullets,
+        see="players",
+    )
+
+
+def _drain_notes(drain: Dict[str, Any]) -> List[str]:
+    notes = []
+    if drain.get("extra_time_120m"):
+        notes.append("上一场踢了加时")
+    if is_number(drain.get("played_down_a_man_mins")) and drain["played_down_a_man_mins"] > 0:
+        notes.append(f"上一场有 {int(drain['played_down_a_man_mins'])} 分钟少一人作战")
+    if drain.get("low_possession_exhaustion"):
+        notes.append("上一场控球率很低，防守消耗大")
+    if is_number(drain.get("prev_opp_proxy_ppda")):
+        notes.append(f"上一场对手的逼抢强度是 {_f(drain['prev_opp_proxy_ppda'])}（越低越凶）")
+    return notes
+
+
+def _coach_availability(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    nums: Dict[str, Any] = {}
+    confirmed = bool((d.context.get("kickoff") or {}).get("confirmed_by"))
+    for side in ("home", "away"):
+        ctx = d.context.get(side) or {}
+        injured = [c for c in d.players[side] if _injured(c)]
+        loaded = [c for c in d.players[side] if c.get("load_light_14d") in ("AMBER_WATCH", "RED_HIGH_RISK")]
+        nums[f"{side}_injured"] = len(injured)
+        nums[f"{side}_high_load"] = len(loaded)
+        parts = []
+        if injured:
+            parts.append(
+                "带伤病标签（先确认能否出场）："
+                + "、".join(f"{c.get('player_name')}「{c.get('current_tm_injury')}」" for c in injured)
+            )
+        else:
+            parts.append("没有球员带伤病标签")
+        if loaded:
+            parts.append(
+                "负荷偏高："
+                + "、".join(f"{c.get('player_name')}（近14天 {int(c.get('mins_14d') or 0)} 分钟，{load_label(c.get('load_light_14d'))}）" for c in loaded)
+            )
+        else:
+            parts.append("没有球员负荷亮黄灯或红灯")
+        up = ctx.get("upcoming") or {}
+        if confirmed and d.phase != "post" and is_number(up.get("rest_hours_before_next_match")):
+            nums[f"{side}_rest_hours"] = up["rest_hours_before_next_match"]
+            rest = f"赛前休息 {_f(up['rest_hours_before_next_match'], 0)} 小时"
+            if up.get("under_72h_red_zone"):
+                rest += "（不足72小时，恢复时间偏紧）"
+            parts.append(rest)
+            if is_number(ctx.get("travel_km_last_7d")):
+                if ctx["travel_km_last_7d"] > 0:
+                    parts.append(f"近7天客场往返的直线距离约 {_f(ctx['travel_km_last_7d'], 0)} 公里")
+                else:
+                    parts.append("近7天没有客场旅行")
+            parts.extend(_drain_notes(ctx.get("prev_match_drain") or {}))
+        bullets.append(f"{d.name(side)}：" + "；".join(parts) + "。")
+    diff = _num(((d.context.get("home") or {}).get("upcoming") or {}).get("rest_diff_vs_opponent_hours"))
+    if confirmed and d.phase != "post" and diff is not None and diff != 0:
+        fewer = d.hn if diff < 0 else d.an
+        bullets.append(f"休息时间差：{fewer}比对手少休息 {_f(abs(diff), 0)} 小时。")
+    text = "伤病标签来自公开转会网站，只说明“有记录”，是否能上场必须由队医和官方名单确认。负荷灯按近14天出场分钟划分。"
+    return _item("coach.availability", "人员可用性", text, _ev("players[*] + sections.1b_team_context", **nums), bullets, see="lines")
+
+
+def _coach_volatility(d: _Doc) -> Optional[Dict[str, Any]]:
+    rows = [(s, c, _mv(c, "consistency_cv")) for s, c in d.everyone()]
+    rows = [(s, c, cv) for s, c, cv in rows if cv is not None and cv >= VOLATILITY_CV]
+    small = [(s, c) for s, c in d.everyone() if c.get("sample_tier") != "core"]
+    rows.sort(key=lambda x: -x[2])
+    bullets = [f"{d.who(s, c)}：评分波动率 {_f(cv, 3)}。" for s, c, cv in rows]
+    bullets += [f"{d.who(s, c)}：近期只出场 {int(c.get('window_mins') or 0)} 分钟，属于小样本。" for s, c in small]
+    text = (
+        f"{len(rows)} 名球员发挥起伏偏大（评分波动率达到 {_f(VOLATILITY_CV)}），{len(small)} 名球员属于小样本。"
+        "这些人的单场表现更可能偏离平时水平，排兵时要留有余地。"
+    )
+    return _item(
+        "coach.volatility",
+        "不稳定因素",
+        text,
+        _ev("players[*].metrics.consistency_cv.long", volatile=len(rows), small_sample=len(small), carded=len(d.everyone())),
+        bullets,
+        see="players",
+    )
+
+
+def _coach_live_vs_plan(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    bullets = []
+    nums: Dict[str, Any] = {}
+    for side in ("home", "away"):
+        xg, exp, dlt = d.live_team(side, "xg"), d.live_team(side, "pre_match_expected_1h_xg"), d.live_team(side, "xg_vs_pre_match_1h_delta")
+        tilt, tilt_avg = d.live_team(side, "half_pitch_tilt_1h"), d.live_team(side, "pre_match_avg_half_pitch_tilt")
+        ppda, ppda_avg = d.live_team(side, "proxy_ppda_1h"), d.live_team(side, "pre_match_avg_proxy_ppda")
+        parts = []
+        if None not in (xg, exp, dlt):
+            nums[f"{side}_xg_1h"] = xg
+            parts.append(f"上半场预期进球 {_f(xg)}，赛前预期的上半场水平是 {_f(exp)}（{_f(dlt, signed=True)}）")
+        if None not in (tilt, tilt_avg):
+            parts.append(f"控场 {_f(tilt * 100, 1)}%，长期平均 {_f(tilt_avg * 100, 1)}%")
+        if None not in (ppda, ppda_avg):
+            parts.append(f"逼抢强度 {_f(ppda)}，长期平均 {_f(ppda_avg)}（数值变大表示逼抢变松）")
+        if parts:
+            bullets.append(f"{d.name(side)}：" + "；".join(parts) + "。")
+    text = "把上半场的球队数据和赛前的长期水平放在一起看，判断比赛是不是按预期在走。"
+    return _item("coach.live_vs_plan", "半场态势对照赛前", text, _ev("sections.2c_live_state.teams", **nums), bullets, see="match")
+
+
+def _coach_tempo(d: _Doc) -> Optional[Dict[str, Any]]:
+    segs = d.live.get("tempo") or []
+    if not segs:
+        return None
+    bullets = []
+    for s in segs:
+        bullets.append(
+            f"第 {s.get('segment')} 分钟：{d.hn}射门 {_f(s.get('home_shots'), 0)} 次、预期进球 {_f(s.get('home_xg'))}"
+            f"（赛前预期 {_f(s.get('pre_exp_home_xg'))}）；{d.an}射门 {_f(s.get('away_shots'), 0)} 次、预期进球 {_f(s.get('away_xg'))}"
+            f"（赛前预期 {_f(s.get('pre_exp_away_xg'))}）。"
+        )
+    shots = [s for s in d.live.get("shots") or [] if is_number(s.get("xg"))]
+    shots.sort(key=lambda s: -float(s["xg"]))
+    if shots:
+        bullets.append("上半场机会质量最高的三脚射门：")
+        for s in shots[:3]:
+            sit = SHOT_SITUATION_LABELS.get(str(s.get("situation")), str(s.get("situation") or ""))
+            out = SHOT_OUTCOME_LABELS.get(str(s.get("event_type")), str(s.get("event_type") or ""))
+            bullets.append(f"第 {s.get('minute')} 分钟，{s.get('player')}：预期进球 {_f(s['xg'])}，{sit}，{out}。")
+    text = "按15分钟一段看上半场的节奏，以及最大的几次机会。完整的逐脚射门表在后文。"
+    return _item(
+        "coach.tempo",
+        "分时段节奏与最大机会",
+        text,
+        _ev("sections.2c_live_state.tempo", segments=len(segs), shots=len(shots), top_shot_xg=shots[0]["xg"] if shots else None),
+        bullets,
+        see="match",
+    )
+
+
+def _coach_delivery(d: _Doc, live: bool) -> Optional[Dict[str, Any]]:
+    gaps = _gaps(d)
+    if not gaps:
+        return None
+    bullets: List[str] = []
+    counts = {"over": 0, "under": 0}
+    for side in ("home", "away"):
+        mine = [r for r in gaps if r["side"] == side]
+        under = [r for r in mine if r["delta"] <= -DELIVERY_GAP]
+        over = [r for r in mine if r["delta"] >= DELIVERY_GAP][::-1]
+        counts["over"] += len(over)
+        counts["under"] += len(under)
+        bullets.append(f"{d.name(side)}低于预期 {len(under)} 人，高于预期 {len(over)} 人：")
+        bullets += [_gap_line(d, r) for r in under]
+        bullets += [_gap_line(d, r) for r in over]
+    text = f"{'半场' if live else '本场'}评分和赛前预期相差达到 {_f(DELIVERY_GAP)} 分的全部球员。"
+    text += "半场评分波动大，用来提示“谁需要关注”，不用来下结论。" if live else "用来复盘谁兑现了水平、谁没有。"
+    return _item(
+        "coach.delivery",
+        "球员兑现偏差" + ("（半场临时数据）" if live else ""),
+        text,
+        _ev("players[*].metrics.rating_avg_15m", compared=len(gaps), over=counts["over"], under=counts["under"]),
+        bullets,
+        see="players",
+    )
+
+
+def _coach_bench(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    bullets: List[str] = []
+    listed = 0
+    for side in ("home", "away"):
+        bench = list((d.live.get("bench") or {}).get(side) or [])
+        bench.sort(key=lambda b: -(float(b["pre_rating_avg_15m"]) if is_number(b.get("pre_rating_avg_15m")) else -1.0))
+        if bench:
+            bullets.append(f"{d.name(side)}板凳 {len(bench)} 人：")
+        for b in bench:
+            listed += 1
+            mins = b.get("pre_window_mins")
+            rating = f"平均评分 {_f(b.get('pre_rating_avg_15m'))}" if is_number(b.get("pre_rating_avg_15m")) else "没有可信的评分"
+            sample = f"近期样本 {int(mins)} 分钟" + ("（小样本）" if mins < 270 else "") if is_number(mins) else "近期样本未知"
+            bullets.append(
+                f"{b.get('player_name')}（{line_label(b.get('line'))}）：{rating}；每90分钟预期进球 {_f(b.get('pre_xg_p90'))}、"
+                f"创造机会 {_f(b.get('pre_chances_created_p90'))}、成功过人 {_f(b.get('pre_dribbles_succ_p90'))}、"
+                f"防守动作 {_f(b.get('pre_def_actions_p90'))}；{sample}。"
+            )
+    text = "板凳球员的长期数据，按平均评分从高到低排列。小样本球员的数据只能当线索。"
+    return _item("coach.bench", "板凳上的选择", text, _ev("sections.2c_live_state.bench", bench_listed=listed), bullets, see="match")
+
+
+def _projection_lines(d: _Doc) -> Tuple[List[str], int, int]:
+    lines: List[str] = []
+    flagged = total = 0
+    for side in ("home", "away"):
+        for p in (d.live.get("load_projection") or {}).get(side) or []:
+            total += 1
+            if p.get("projected_ft_load_light") not in ("AMBER_WATCH", "RED_HIGH_RISK"):
+                continue
+            flagged += 1
+            lines.append(
+                f"{p.get('player_name')}（{d.name(side)}，{line_label(p.get('line'))}）：赛前近14天出场 {_f(p.get('pre_14d_mins'), 0)} 分钟，"
+                f"踢满全场将达到 {_f(p.get('projected_ft_14d_mins'), 0)} 分钟，负荷变为{load_label(p.get('projected_ft_load_light'))}。"
+            )
+    return lines, flagged, total
+
+
+def _coach_load_projection(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    lines, flagged, total = _projection_lines(d)
+    text = (
+        f"{total} 名首发里，有 {flagged} 人如果踢满全场，近14天的出场时间会进入黄灯或红灯区间。"
+        "换人时可以优先考虑这些人。"
+    )
+    return _item(
+        "coach.load_projection",
+        "踢满全场后的体能负荷",
+        text,
+        _ev("sections.2c_live_state.load_projection", starters=total, flagged=flagged),
+        lines,
+        see="match",
+    )
+
+
+def _coach_second_half(d: _Doc) -> Optional[Dict[str, Any]]:
+    models = (d.live.get("second_half_models") or {}).get("models") or []
+    main = next((m for m in models if m.get("id") == "model_b_bayesian_live_posterior"), None)
+    if not main:
+        return None
+    probs = main.get("probs_1x2_pct") or {}
+    text = (
+        f"推演模型结合上半场表现后，预计终场进球数为{d.hn} {_f(main.get('expected_ft_home'))} 个、{d.an} {_f(main.get('expected_ft_away'))} 个；"
+        f"{d.hn}获胜 {_f(probs.get('home_win'), 1)}%、打平 {_f(probs.get('draw'), 1)}%、{d.an}获胜 {_f(probs.get('away_win'), 1)}%。"
+        "推演只是附录，不能压过上面对球员和球队的判断；其余情景和分时段概率见附录。"
+    )
+    return _item(
+        "coach.second_half",
+        "下半场推演（仅供参考）",
+        text,
+        _ev("sections.2c_live_state.second_half_models", home_win_pct=probs.get("home_win"), draw_pct=probs.get("draw")),
+        see="appendix",
+    )
+
+
+def _coach_live_caveats(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = [f"数据源的原始备注：{n}" for n in d.live.get("data_notes") or []]
+    unavailable = _unavailable_lines(d, d.live.get("unavailable") or {})
+    if unavailable:
+        bullets.append(f"本场缺阵 {len(unavailable)} 人：")
+        bullets += unavailable
+    rated = sum(1 for _, c in d.everyone() if _rating(c, "actual") is not None)
+    text = (
+        f"本报告里 {rated} 名球员的本场数据都是半场时的临时数据，赛后可能被数据商修正。"
+        "半场数值乘以2折算成每90分钟，样本只有45分钟，偏差会很大。"
+        "另外，本场的“推进传球”和“丢失球权”两项与长期值的统计口径不完全一致，不宜直接相减。"
+    )
+    return _item("coach.live_caveats", "读数提醒与缺阵名单", text, _ev("appendix.provisional", players_with_actual=rated), bullets, see="glossary")
+
+
+def _coach_result(d: _Doc) -> Optional[Dict[str, Any]]:
+    sc = d.story.get("score") or {}
+    if not (is_number(sc.get("home")) and is_number(sc.get("away"))):
+        return None
+    text = f"终场 {d.hn} {int(sc['home'])} 比 {int(sc['away'])} {d.an}。"
+    bullets: List[str] = []
+    for key, label in (
+        ("expected_goals", "预期进球"),
+        ("total_shots", "射门"),
+        ("ShotsOnTarget", "射正"),
+        ("touches_opp_box", "对方禁区内触球"),
+        ("corners", "角球"),
+        ("BallPossesion", "控球率（%）"),
+    ):
+        h, a = d.stat(key)
+        if h is not None and a is not None:
+            bullets.append(f"{label}：{d.hn} {h}，{d.an} {a}。")
+    np_h, np_a = d.stat("expected_goals_non_penalty")
+    eh, ea = _num(d.ability.get("home_attack_expected")), _num(d.ability.get("away_attack_expected"))
+    if None not in (_leading_number(np_h), _leading_number(np_a), eh, ea):
+        bullets.append(
+            f"对照赛前推算：{d.hn}赛前预期创造 {_f(eh)} 个非点球预期进球，实际 {np_h} 个；"
+            f"{d.an}赛前预期 {_f(ea)} 个，实际 {np_a} 个。"
+        )
+    ev = _ev(
+        "sections.2b_match_story",
+        score_home=sc.get("home"),
+        score_away=sc.get("away"),
+        home_npxg_actual=_leading_number(np_h),
+        away_npxg_actual=_leading_number(np_a),
+    )
+    return _item("coach.result", "结果与过程", text, ev, bullets, see="match")
+
+
+def _coach_subs(d: _Doc) -> Optional[Dict[str, Any]]:
+    subs = d.story.get("substitutions") or []
+    if not subs:
+        return None
+    by_name = {c.get("player_name"): c for _, c in d.everyone()}
+    scorers: Dict[str, List[Any]] = {}
+    for g in d.story.get("goals") or []:
+        scorers.setdefault(str(g.get("player")), []).append(g.get("minute"))
+    minutes = d.story.get("minutes_by_player") or {}
+    bullets = []
+    for s in subs:
+        side = "home" if s.get("is_home") else "away"
+        line = f"第 {s.get('minute')} 分钟，{d.name(side)}：{s.get('player_in')} 换下 {s.get('player_out')}。"
+        card = by_name.get(s.get("player_in"))
+        extra = []
+        if is_number(minutes.get(s.get("player_in"))):
+            extra.append(f"出场 {_f(minutes[s.get('player_in')], 0)} 分钟")
+        if card is not None and _rating(card, "actual") is not None:
+            extra.append(f"本场评分 {_f(_rating(card, 'actual'))}")
+        if s.get("player_in") in scorers:
+            extra.append("第 " + "、".join(str(m) for m in scorers[s.get("player_in")]) + " 分钟进球")
+        if extra:
+            line += f"{s.get('player_in')}：" + "，".join(extra) + "。"
+        bullets.append(line)
+    text = f"两队共换人 {len(subs)} 次。替补球员出场时间短，评分和数据的偶然性更大。"
+    return _item("coach.subs", "换人及效果", text, _ev("sections.2b_match_story.substitutions", substitutions=len(subs)), bullets, see="match")
+
+
+def _coach_lines_delivery(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    n_total = 0
+    for side in ("home", "away"):
+        parts = []
+        for line in LINE_ORDER:
+            pairs = [
+                (_rating(c, "actual"), _rating(c, "expected"))
+                for c in d.players[side]
+                if c.get("line") == line and _rating(c, "actual") is not None and _rating(c, "expected") is not None
+            ]
+            if not pairs:
+                continue
+            n_total += len(pairs)
+            act = sum(p[0] for p in pairs) / len(pairs)
+            exp = sum(p[1] for p in pairs) / len(pairs)
+            parts.append(f"{line_label(line)} {len(pairs)} 人，平均本场评分 {_f(act)}，平均赛前预期 {_f(exp)}（{_f(act - exp, signed=True)}）")
+        if parts:
+            bullets.append(f"{d.name(side)}：" + "；".join(parts) + "。")
+    if not bullets:
+        return None
+    text = "按位置把有评分的球员平均一下，看哪条线兑现了水平、哪条线没有。人数少的位置平均值波动大。"
+    return _item("coach.lines", "各条线的兑现情况", text, _ev("players[*].metrics.rating_avg_15m", players_compared=n_total), bullets, see="lines")
+
+
+def _coach_discipline(d: _Doc) -> Optional[Dict[str, Any]]:
+    cards = d.story.get("cards") or []
+    if not cards:
+        return None
+    bullets = []
+    for c in cards:
+        side = "home" if c.get("is_home") else "away"
+        bullets.append(f"第 {c.get('minute')} 分钟，{c.get('player')}（{d.name(side)}）：{CARD_LABELS.get(str(c.get('card')), '罚牌')}。")
+    reds = sum(1 for c in cards if c.get("card") in ("Red", "YellowRed"))
+    text = f"全场共出示 {len(cards)} 张牌，其中红牌 {reds} 张。后续是否停赛以官方通报为准，数据里没有这项信息。"
+    return _item("coach.discipline", "纪律", text, _ev("sections.2b_match_story.cards", cards=len(cards), reds=reds), bullets, see="match")
+
+
+def _coach_post_caveats(d: _Doc) -> Optional[Dict[str, Any]]:
+    rated = sum(1 for _, c in d.everyone() if _rating(c, "actual") is not None)
+    unavailable = _unavailable_lines(d, d.story.get("unavailable") or {})
+    bullets = [f"本场缺阵 {len(unavailable)} 人："] + unavailable if unavailable else []
+    text = (
+        f"{rated} 名球员有本场评分。球员的本场数据按实际出场分钟折算成每90分钟，出场时间越短，数值越容易失真。"
+        "本场的“推进传球”和“丢失球权”与长期值的统计口径不完全一致；“射术”和“扑救贡献”的长期值是多场累计、本场值是单场。"
+        "这四项不宜直接拿本场减长期。报告里的负荷灯是赛前算的，没有计入这场比赛的出场时间。"
+    )
+    return _item(
+        "coach.post_caveats",
+        "读数提醒与缺阵名单",
+        text,
+        _ev("players[*].metrics.*.actual", players_with_actual=rated, unavailable=len(unavailable)),
+        bullets,
+        see="glossary",
+    )
+
+
+def _coach_items(d: _Doc) -> List[Optional[Dict[str, Any]]]:
+    if d.phase == "live":
+        return [
+            _coach_live_vs_plan(d),
+            _coach_tempo(d),
+            _coach_delivery(d, live=True),
+            _coach_bench(d),
+            _coach_load_projection(d),
+            _coach_second_half(d),
+            _coach_matchup(d),
+            _coach_threats(d),
+            _coach_targets(d),
+            _coach_availability(d),
+            _coach_live_caveats(d),
+            _release_item(d, "coach.release"),
+        ]
+    if d.phase == "post":
+        return [
+            _coach_result(d),
+            _coach_subs(d),
+            _coach_delivery(d, live=False),
+            _coach_lines_delivery(d),
+            _coach_discipline(d),
+            _coach_matchup(d),
+            _coach_post_caveats(d),
+            _release_item(d, "coach.release"),
+        ]
+    return [
+        _coach_matchup(d),
+        _coach_sources(d),
+        _coach_press(d),
+        _coach_threats(d),
+        _coach_targets(d),
+        _coach_availability(d),
+        _coach_volatility(d),
+        _release_item(d, "coach.release"),
+    ]
+
+
+# ---------------------------------------------------------------------- director
+
+
+def _is_core_asset(card: Dict[str, Any]) -> bool:
+    r, cv = _rating(card), _mv(card, "consistency_cv")
+    return (
+        card.get("sample_tier") == "core"
+        and r is not None
+        and r >= CORE_ASSET_RATING
+        and cv is not None
+        and cv < VOLATILITY_CV
+        and not _injured(card)
+    )
+
+
+def _dir_core_assets(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    n = 0
+    for side in ("home", "away"):
+        assets = sorted((c for c in d.players[side] if _is_core_asset(c)), key=lambda c: -(_rating(c) or 0.0))
+        n += len(assets)
+        bullets.append(f"{d.name(side)} {len(assets)} 人：" if assets else f"{d.name(side)}：没有球员同时满足这四个条件。")
+        for c in assets:
+            avail = c.get("availability_squad_pct")
+            bullets.append(
+                f"{c.get('player_name')}（{line_label(c.get('line'))}）：平均评分 {_f(_rating(c))}，评分波动率 {_f(_mv(c, 'consistency_cv'), 3)}，"
+                f"近期样本 {int(c.get('window_mins') or 0)} 分钟"
+                + (f"，大名单出勤率 {_f(avail, 1)}%。" if is_number(avail) else "。")
+            )
+    text = (
+        f"同时满足四个条件的球员共 {n} 人：核心样本、平均评分不低于 {_f(CORE_ASSET_RATING, 1)}、"
+        f"评分波动率低于 {_f(VOLATILITY_CV)}、没有伤病标签。这是“水平高而且稳定可用”的名单。"
+    )
+    return _item(
+        "director.core_assets",
+        "可靠的核心资产",
+        text,
+        _ev("players[*].metrics", core_assets=n, carded=len(d.everyone())),
+        bullets,
+        see="players",
+    )
+
+
+def _dir_hidden_value(d: _Doc) -> Optional[Dict[str, Any]]:
+    rows = []
+    for side, c in d.everyone():
+        on_off, xg = _mv(c, "on_off_npxg_diff_p90"), _mv(c, "gs_weighted_xg_p90")
+        if on_off is not None and on_off >= SYSTEM_VALUE_ON_OFF and (xg or 0.0) < SYSTEM_VALUE_MAX_XG:
+            rows.append((side, c, on_off, xg or 0.0))
+    rows.sort(key=lambda x: -x[2])
+    bullets = []
+    for s, c, v, xg in rows:
+        line = f"{d.who(s, c)}：他在场时球队每90分钟的机会净差高 {_f(v, signed=True)}"
+        # Low personal xG is only informative for players whose job includes scoring.
+        if c.get("line") in ("MID", "FWD"):
+            line += f"，而个人预期进球每90分钟只有 {_f(xg)}"
+        bullets.append(line + f"；近期样本 {int(c.get('window_mins') or 0)} 分钟。")
+    text = (
+        f"{len(rows)} 名球员在场时球队整体明显更好（在场影响不低于 {_f(SYSTEM_VALUE_ON_OFF)}），而这在个人进球和助攻数据里看不出来。"
+        "只看个人数据会低估这类球员。在场影响受队友和对手强弱影响较大，样本分钟少的球员尤其需要更长时间验证。"
+    )
+    with_on_off = sum(1 for _, c in d.everyone() if _mv(c, "on_off_npxg_diff_p90") is not None)
+    return _item(
+        "director.hidden_value",
+        "在场时球队明显更好的球员",
+        text,
+        _ev("players[*].metrics.on_off_npxg_diff_p90.long", system_value=len(rows), with_on_off=with_on_off),
+        bullets,
+        see="players",
+    )
+
+
+def _dir_risks(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets: List[str] = []
+    injured = [(s, c) for s, c in d.everyone() if _injured(c)]
+    volatile = [(s, c) for s, c in d.everyone() if (_mv(c, "consistency_cv") or 0.0) >= VOLATILITY_CV]
+    loaded = [(s, c) for s, c in d.everyone() if c.get("load_light_14d") in ("AMBER_WATCH", "RED_HIGH_RISK")]
+    bullets.append(f"伤病 {len(injured)} 人" + ("：" if injured else "。"))
+    for s, c in injured:
+        kind = "肌肉伤" if c.get("is_muscle_injury") else "非肌肉伤"
+        bullets.append(f"{d.who(s, c)}：伤病标签「{c.get('current_tm_injury')}」（{kind}），平均评分 {_f(_rating(c))}。")
+    bullets.append(f"发挥起伏偏大 {len(volatile)} 人" + ("：" if volatile else "。"))
+    for s, c in sorted(volatile, key=lambda x: -(_mv(x[1], "consistency_cv") or 0.0)):
+        bullets.append(f"{d.who(s, c)}：评分波动率 {_f(_mv(c, 'consistency_cv'), 3)}，平均评分 {_f(_rating(c))}。")
+    bullets.append(f"负荷偏高 {len(loaded)} 人" + ("：" if loaded else "。"))
+    for s, c in loaded:
+        bullets.append(f"{d.who(s, c)}：近14天出场 {int(c.get('mins_14d') or 0)} 分钟，{load_label(c.get('load_light_14d'))}。")
+    text = "三类风险分别统计：伤病标签、发挥起伏、近期负荷。同一名球员可能出现在不止一类里。"
+    return _item(
+        "director.risks",
+        "风险台账",
+        text,
+        _ev("players[*]", injured=len(injured), volatile=len(volatile), high_load=len(loaded), carded=len(d.everyone())),
+        bullets,
+        see="players",
+    )
+
+
+def _dir_depth(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    nums: Dict[str, Any] = {}
+    for side in ("home", "away"):
+        ctx = d.context.get(side) or {}
+        by_line = ctx.get("core_by_line") or {}
+        if not by_line:
+            continue
+        nums[f"{side}_core"] = ctx.get("core_n")
+        nums[f"{side}_small_sample"] = ctx.get("small_sample_n")
+        counts = "、".join(f"{line_label(line)} {int(by_line.get(line) or 0)} 人" for line in LINE_ORDER)
+        thin = [line_label(line) for line in LINE_ORDER if int(by_line.get(line) or 0) <= 1]
+        line = f"{d.name(side)}：核心样本球员 {int(ctx.get('core_n') or 0)} 人（{counts}），另有 {int(ctx.get('small_sample_n') or 0)} 名小样本球员。"
+        if thin:
+            line += f"{'、'.join(thin)}位置的核心样本球员不超过 1 人，深度偏薄。"
+        bullets.append(line)
+    text = "按近期出场时间统计各位置有多少名核心样本球员（至少270分钟）。这反映的是谁在踢，不等同于注册名单。"
+    return _item("director.depth", "阵容深度", text, _ev("sections.1b_team_context", **nums), bullets, see="lines")
+
+
+def _dir_watch(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    n = 0
+    for side in ("home", "away"):
+        rows = d.watch.get(side) or []
+        n += len(rows)
+        if rows:
+            bullets.append(f"{d.name(side)} {len(rows)} 人：")
+        for c in rows:
+            r = _rating(c)
+            rating = f"平均评分 {_f(r)}" if r is not None else "没有可信的评分"
+            inj = f"，带伤病标签「{c.get('current_tm_injury')}」" if _injured(c) else ""
+            bullets.append(f"{c.get('player_name')}（{line_label(c.get('line'))}）：近期出场 {int(c.get('window_mins') or 0)} 分钟，{rating}{inj}。")
+    if not n:
+        return None
+    text = f"{n} 名球员近期出场不足270分钟，数据只能当线索。他们的完整长期数据列在“小样本观察区”，没有画雷达图，以免把不稳定的数据看成结论。"
+    return _item("director.watch", "小样本观察名单", text, _ev("sections.3b_small_sample_watch", small_sample=n), bullets, see="watch")
+
+
+def _dir_data_trust(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    nums: Dict[str, Any] = {}
+    for side in ("home", "away"):
+        team = d.teams[side]
+        n, imp = team.get("matches_with_xg"), team.get("imputed_cup_matches")
+        asof = (team.get("provenance") or {}).get("engine2_as_of_utc")
+        if is_number(n):
+            nums[f"{side}_matches"] = n
+            line = f"{d.name(side)}：基于 {int(n)} 场有完整机会数据的比赛"
+            if is_number(imp):
+                line += f"，其中 {int(imp)} 场杯赛数据是用中位数补的"
+            line += f"；数据截至 {str(asof)[:16].replace('T', ' ')}（协调世界时）。" if asof else "。"
+            bullets.append(line)
+    bands = {"高": 0, "中": 0, "低": 0}
+    for _, c in d.everyone():
+        band = confidence_band(c.get("confidence"))
+        if band in bands:
+            bands[band] += 1
+    nums["confidence_high"] = bands["高"]
+    bullets.append(f"球员数据可信度：高 {bands['高']} 人，中 {bands['中']} 人，低 {bands['低']} 人。")
+    bullets.append("本场预期是按体能、伤病、对手强弱做的经验调整，不是按预测首发校准的模型，也没有计入主场优势。")
+    bullets.append("雷达图的分数按固定上下限换算，不是联赛排名百分位；门将沿用场上球员的刻度，“防守动作”和“少失误”两项对门将参考意义有限。")
+    if d.phase in ("live", "post"):
+        bullets.append("本场的“推进传球”“丢失球权”与长期值统计口径不完全一致；“射术”“扑救贡献”的长期值是多场累计、本场值是单场。")
+    if d.phase == "live":
+        bullets.append("赛中数据是临时数据，可信度已统一打八五折。")
+        bullets += [f"数据源的原始备注：{n}" for n in d.live.get("data_notes") or []]
+    if d.phase == "post":
+        bullets.append("赛后更新是把本场数据按出场分钟并入长期值的简单加权，不是统计意义上的后验估计；重新同步全量数据后应以重新计算的结果为准。")
+    text = "下面是使用这份报告前需要知道的数据边界。"
+    return _item("director.data_trust", "数据能信到什么程度", text, _ev("teams.*.matches_with_xg", **nums), bullets, see="appendix")
+
+
+def _dir_live_policy(d: _Doc) -> Optional[Dict[str, Any]]:
+    gaps = _gaps(d)
+    if not gaps:
+        return None
+    under = [r for r in gaps if r["delta"] <= -DELIVERY_GAP]
+    over = [r for r in gaps if r["delta"] >= DELIVERY_GAP][::-1]
+    bullets = [_gap_line(d, r) for r in under] + [_gap_line(d, r) for r in over]
+    text = (
+        f"半场时 {len(under)} 人明显低于赛前预期，{len(over)} 人明显高于预期。"
+        "这些只是45分钟的临时数据：长期评分在赛中不会改动，也不应据此调整对球员的评价，等赛后数据确认再看。"
+    )
+    return _item(
+        "director.live_policy",
+        "半场表现不改写长期评价",
+        text,
+        _ev("players[*].metrics.rating_avg_15m", compared=len(gaps), over=len(over), under=len(under)),
+        bullets,
+        see="players",
+    )
+
+
+def _dir_live_load(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    lines, flagged, total = _projection_lines(d)
+    unavailable = _unavailable_lines(d, d.live.get("unavailable") or {})
+    bullets = list(lines)
+    if unavailable:
+        bullets.append(f"本场缺阵 {len(unavailable)} 人：")
+        bullets += unavailable
+    text = (
+        f"{total} 名首发里有 {flagged} 人踢满全场后近14天负荷会进入黄灯或红灯区间，后续赛程的轮换需要提前安排。"
+        f"两队本场共有 {len(unavailable)} 人缺阵。"
+    )
+    return _item(
+        "director.live_load",
+        "负荷与人员",
+        text,
+        _ev("sections.2c_live_state", starters=total, flagged=flagged, unavailable=len(unavailable)),
+        bullets,
+        see="match",
+    )
+
+
+def _dir_bench_assets(d: _Doc) -> Optional[Dict[str, Any]]:
+    if not d.live.get("available"):
+        return None
+    bullets = []
+    total = small = 0
+    for side in ("home", "away"):
+        for b in (d.live.get("bench") or {}).get(side) or []:
+            total += 1
+            mins = b.get("pre_window_mins")
+            if is_number(mins) and mins < 270:
+                small += 1
+                rating = f"平均评分 {_f(b.get('pre_rating_avg_15m'))}" if is_number(b.get("pre_rating_avg_15m")) else "没有可信的评分"
+                bullets.append(f"{b.get('player_name')}（{d.name(side)}，{line_label(b.get('line'))}）：近期只出场 {int(mins)} 分钟，{rating}。")
+    text = f"两队板凳共 {total} 人，其中 {small} 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。"
+    return _item("director.bench_assets", "板凳上的小样本球员", text, _ev("sections.2c_live_state.bench", bench=total, small_sample=small), bullets, see="match")
+
+
+def _dir_long_updates(d: _Doc) -> Optional[Dict[str, Any]]:
+    rows = [r for r in d.board if is_number(r.get("delta"))]
+    if not rows:
+        return None
+    ups = sorted((r for r in rows if r["delta"] > 0), key=lambda r: -r["delta"])
+    downs = sorted((r for r in rows if r["delta"] < 0), key=lambda r: r["delta"])
+
+    def _line(r: Dict[str, Any]) -> str:
+        side = d.side_of(r.get("team_key"))
+        return (
+            f"{r.get('player_name')}（{d.name(side)}，{line_label(r.get('line'))}）：长期评分 {_f(r.get('long'))} 调整为 {_f(r.get('updated_long'))}"
+            f"（{_f(r['delta'], signed=True)}），本场评分 {_f(r.get('actual'))}，赛前预期 {_f(r.get('expected'))}。"
+        )
+
+    bullets = [f"上调 {len(ups)} 人："] + [_line(r) for r in ups] + [f"下调 {len(downs)} 人："] + [_line(r) for r in downs]
+    biggest = max(abs(r["delta"]) for r in rows)
+    text = (
+        f"本场之后 {len(rows)} 名球员的长期评分变动达到0.01。变动最大的一人也只有 {_f(biggest)} 分，"
+        "因为一场比赛只按出场分钟占长期数据的一小部分。这是简单加权，不是统计意义上的后验估计。"
+    )
+    return _item(
+        "director.long_updates",
+        "长期评价修正",
+        text,
+        _ev("sections.5b_updated_long_board", adjusted=len(rows), up=len(ups), down=len(downs), max_abs_delta=biggest),
+        bullets,
+        see="board",
+    )
+
+
+def _dir_events(d: _Doc) -> Optional[Dict[str, Any]]:
+    bullets = []
+    goals = d.story.get("goals") or []
+    for g in goals:
+        side = "home" if g.get("is_home") else "away"
+        bullets.append(f"进球：{g.get('player')}（{d.name(side)}），第 {g.get('minute')} 分钟。")
+    reds = [c for c in d.story.get("cards") or [] if c.get("card") in ("Red", "YellowRed")]
+    for c in reds:
+        side = "home" if c.get("is_home") else "away"
+        bullets.append(f"红牌：{c.get('player')}（{d.name(side)}），第 {c.get('minute')} 分钟。是否停赛以官方通报为准。")
+    potm = d.story.get("player_of_the_match") or {}
+    if potm.get("player_name"):
+        bullets.append(f"数据商评出的全场最佳：{potm.get('player_name')}（{d.team_label(potm.get('team_name'))}）。")
+    unavailable = _unavailable_lines(d, d.story.get("unavailable") or {})
+    if unavailable:
+        bullets.append(f"本场缺阵 {len(unavailable)} 人：")
+        bullets += unavailable
+    if not bullets:
+        return None
+    text = "本场与球员资产直接相关的事件。"
+    return _item(
+        "director.events",
+        "资产相关事件",
+        text,
+        _ev("sections.2b_match_story", goals=len(goals), reds=len(reds), unavailable=len(unavailable)),
+        bullets,
+        see="match",
+    )
+
+
+def _dir_model_review(d: _Doc) -> Optional[Dict[str, Any]]:
+    audit = d.appendix.get("audit_summary") or {}
+    rules = audit.get("scoring_rules_excerpt") or {}
+    pre = rules.get("pre_match_model_2_dual_engine") or {}
+    ht = rules.get("ht_model_b_bayesian_posterior") or {}
+    if not is_number(pre.get("p_actual_outcome_pct")):
+        return None
+    text = (
+        f"赛前模型给实际赛果的概率是 {_f(pre['p_actual_outcome_pct'], 1)}%"
+        + (f"（布莱尔分数 {_f(pre.get('brier_score'), 4)}，越低越准）" if is_number(pre.get("brier_score")) else "")
+        + "。"
+    )
+    if is_number(ht.get("p_actual_outcome_pct")):
+        text += f"半场时的推演给实际赛果的概率是 {_f(ht['p_actual_outcome_pct'], 1)}%。"
+    text += "单场比赛不足以评价模型好坏，需要多场累计。"
+    bullets = []
+    for row in _xg_drift_rows(d):
+        bullets.append(
+            f"{row['team']}上半场预期进球：半场时的临时数据是 {_f(row['live'])}，赛后数据商修正为 {_f(row['post'])}"
+            f"（{_f(row['post'] - row['live'], signed=True)}）。"
+        )
+    if bullets:
+        bullets.append("这说明赛中数据确实会被事后修正，赛中报告只能当临时参考。")
+    return _item(
+        "director.model_review",
+        "模型与数据复盘",
+        text,
+        _ev("appendix.audit_summary", pre_p_actual_pct=pre.get("p_actual_outcome_pct"), ht_p_actual_pct=ht.get("p_actual_outcome_pct")),
+        bullets,
+        see="appendix",
+    )
+
+
+def _xg_drift_rows(d: _Doc) -> List[Dict[str, Any]]:
+    """Half-time vs post-match first-half xG per team, matched by team token in the audit keys."""
+    drift = (d.appendix.get("audit_summary") or {}).get("opta_live_vs_post_xg_drift") or {}
+    rows = []
+    for side in ("home", "away"):
+        team = d.teams[side]
+        tokens = {str(team.get("team_key") or "").lower(), str(team.get("team_name") or "").lower().replace(" ", "_")}
+        for key, live in drift.items():
+            if not key.endswith("_1h_live_xg") or not is_number(live):
+                continue
+            prefix = key[: -len("_1h_live_xg")]
+            post = drift.get(f"{prefix}_1h_post_audit_xg")
+            if is_number(post) and any(prefix and prefix in t for t in tokens):
+                rows.append({"side": side, "team": d.name(side), "live": float(live), "post": float(post)})
+    return rows
+
+
+def _dir_post_delivery(d: _Doc) -> Optional[Dict[str, Any]]:
+    gaps = _gaps(d)
+    if not gaps:
+        return None
+    under = [r for r in gaps if r["delta"] <= -DELIVERY_GAP]
+    over = [r for r in gaps if r["delta"] >= DELIVERY_GAP][::-1]
+    bullets = [f"高于预期 {len(over)} 人："] + [_gap_line(d, r) for r in over]
+    bullets += [f"低于预期 {len(under)} 人："] + [_gap_line(d, r) for r in under]
+    text = (
+        f"{len(gaps)} 名有本场评分的球员里，{len(over)} 人明显高于赛前预期，{len(under)} 人明显低于预期。"
+        "单场偏差是噪声和状态的混合，要连续多场同向才值得调整对球员的评价。"
+    )
+    return _item(
+        "director.delivery",
+        "单场兑现与预期的差距",
+        text,
+        _ev("players[*].metrics.rating_avg_15m", compared=len(gaps), over=len(over), under=len(under)),
+        bullets,
+        see="players",
+    )
+
+
+def _director_items(d: _Doc) -> List[Optional[Dict[str, Any]]]:
+    if d.phase == "live":
+        return [
+            _dir_live_policy(d),
+            _dir_live_load(d),
+            _dir_bench_assets(d),
+            _dir_core_assets(d),
+            _dir_risks(d),
+            _dir_data_trust(d),
+            _release_item(d, "director.release"),
+        ]
+    if d.phase == "post":
+        return [
+            _dir_long_updates(d),
+            _dir_post_delivery(d),
+            _dir_events(d),
+            _dir_model_review(d),
+            _dir_core_assets(d),
+            _dir_risks(d),
+            _dir_data_trust(d),
+            _release_item(d, "director.release"),
+        ]
+    return [
+        _dir_core_assets(d),
+        _dir_hidden_value(d),
+        _dir_risks(d),
+        _dir_depth(d),
+        _dir_watch(d),
+        _dir_data_trust(d),
+        _release_item(d, "director.release"),
+    ]
+
+
+# ------------------------------------------------------------------ player notes
+
+
+def _match_sentence(card: Dict[str, Any], phase: str) -> str:
+    if phase not in ("live", "post"):
+        return ""
+    a, e = _rating(card, "actual"), _rating(card, "expected")
+    label = "半场评分" if phase == "live" else "本场评分"
+    if a is None:
+        return "本场没有评分数据。"
+    if e is None:
+        return f"{label} {_f(a)}。"
+    delta = a - e
+    if delta >= DELIVERY_GAP:
+        return f"{label} {_f(a)}，高于赛前预期的 {_f(e)}。"
+    if delta <= -DELIVERY_GAP:
+        return f"{label} {_f(a)}，低于赛前预期的 {_f(e)}。"
+    return f"{label} {_f(a)}，和赛前预期的 {_f(e)} 接近。"
+
+
+def _keeper_sentence(card: Dict[str, Any]) -> str:
+    gp = _mv(card, "gk_goals_prevented")
+    if gp is None:
+        return ""
+    if gp > 0:
+        return f"扑救贡献累计 {_f(gp, signed=True)}：按对手射正质量算，少丢了 {_f(gp)} 球。"
+    if gp < 0:
+        return f"扑救贡献累计 {_f(gp, signed=True)}：按对手射正质量算，多丢了 {_f(abs(gp))} 球。"
+    return "扑救贡献累计为零：丢球数和对手射正质量相符。"
+
+
+def _fan_note(card: Dict[str, Any], profile: Dict[str, Any], phase: str) -> str:
+    r = _rating(card)
+    parts = [f"平均评分 {_f(r)}，属于{rating_band(r)}。" if r is not None else "近期没有可信的评分数据。"]
+    if card.get("line") == "GK":
+        # Keepers have too few skill axes for a "best/lowest" comparison to mean anything.
+        parts.append(_keeper_sentence(card))
+        if _injured(card):
+            parts.append(f"目前带伤病标签「{card.get('current_tm_injury')}」，能否出场待确认。")
+        if card.get("sample_tier") != "core":
+            parts.append("近期出场时间少，这些数据只能当参考。")
+        parts.append(_match_sentence(card, phase))
+        return "".join(p for p in parts if p)
+    if profile["strengths"]:
+        parts.append("强项：" + "、".join(f"{lab}（{_f(sc, 0)}分）" for lab, _, sc in profile["strengths"]) + "。")
+    elif profile["best"]:
+        parts.append(f"相对最好的一项是{profile['best'][0]}（{_f(profile['best'][2], 0)}分）。")
+    if profile["weaknesses"]:
+        parts.append("短板：" + "、".join(f"{lab}（{_f(sc, 0)}分）" for lab, _, sc in profile["weaknesses"]) + "。")
+    elif profile["low"] and profile["low"] != profile["best"]:
+        parts.append(f"相对最低的一项是{profile['low'][0]}（{_f(profile['low'][2], 0)}分）。")
+    if _injured(card):
+        parts.append(f"目前带伤病标签「{card.get('current_tm_injury')}」，能否出场待确认。")
+    if card.get("sample_tier") != "core":
+        parts.append("近期出场时间少，这些数据只能当参考。")
+    parts.append(_match_sentence(card, phase))
+    return "".join(p for p in parts if p)
+
+
+def _coach_note(card: Dict[str, Any], profile: Dict[str, Any], phase: str) -> str:
+    parts = []
+    load, mins = card.get("load_light_14d"), int(card.get("mins_14d") or 0)
+    # The load light is computed before kickoff and does not include this match.
+    pre = "赛前" if phase in ("live", "post") else ""
+    if load in ("AMBER_WATCH", "RED_HIGH_RISK"):
+        parts.append(f"{pre}体能{load_label(load)}（近14天出场 {mins} 分钟），需要控制出场时间。")
+    elif load == "GREEN_OK":
+        parts.append(f"{pre}体能负荷正常（近14天出场 {mins} 分钟）。")
+    else:
+        parts.append(f"{pre}近14天没有出场记录。")
+    if _injured(card):
+        parts.append(f"带伤病标签「{card.get('current_tm_injury')}」，先确认能否出场。")
+    long_r, exp_r = _rating(card), _rating(card, "expected")
+    if long_r is not None and exp_r is not None and exp_r < long_r - 1e-9:
+        parts.append(f"本场预期评分由 {_f(long_r)} 下调到 {_f(exp_r)}。")
+    if card.get("line") == "GK":
+        parts.append(_keeper_sentence(card))
+    if profile["strengths"]:
+        parts.append("可以依靠：" + "、".join(AXIS_PHRASES.get(k, (lab, lab))[0] for lab, k, _ in profile["strengths"]) + "。")
+    if profile["weaknesses"]:
+        parts.append("要留意的短板：" + "、".join(AXIS_PHRASES.get(k, (lab, lab))[1] for lab, k, _ in profile["weaknesses"]) + "。")
+    if not profile["strengths"] and not profile["weaknesses"] and card.get("line") != "GK":
+        parts.append("各项数据都在中间区间，没有突出的强项或短板。")
+    cv = _mv(card, "consistency_cv")
+    if cv is not None and cv >= VOLATILITY_CV:
+        parts.append("发挥起伏偏大，准备好替代方案。")
+    if card.get("sample_tier") != "core":
+        parts.append("近期样本不足270分钟，数据谨慎使用。")
+    parts.append(_match_sentence(card, phase))
+    return "".join(p for p in parts if p)
+
+
+def _director_note(card: Dict[str, Any], phase: str) -> str:
+    conf = card.get("confidence")
+    tier = TIER_LABELS.get(str(card.get("sample_tier")), "小样本")
+    discount = "，赛中临时数据已打八五折" if phase == "live" and _rating(card, "actual") is not None else ""
+    parts = [f"近期样本 {int(card.get('window_mins') or 0)} 分钟（{tier}），数据可信度{confidence_band(conf)}（{_f(conf)}{discount}）。"]
+    if is_number(card.get("availability_squad_pct")):
+        parts.append(f"大名单出勤率 {_f(card.get('availability_squad_pct'), 1)}%。")
+    cv = _mv(card, "consistency_cv")
+    if cv is None:
+        parts.append("有评分的场次太少，算不出评分波动率。")
+    else:
+        parts.append(f"评分波动率 {_f(cv, 3)}，{'起伏偏大' if cv >= VOLATILITY_CV else '发挥稳定'}。")
+    on_off = _mv(card, "on_off_npxg_diff_p90")
+    if on_off is None:
+        parts.append("在场或不在场的时间不足180分钟，算不出在场影响。")
+    else:
+        if on_off > 0:
+            verdict = "他在场时球队的机会净差更高"
+        elif on_off < 0:
+            verdict = "他在场时球队的机会净差反而更低"
+        else:
+            verdict = "有他没他差别不大"
+        parts.append(f"在场影响 {_f(on_off, signed=True)}：{verdict}。")
+    if _injured(card):
+        parts.append(f"带伤病标签「{card.get('current_tm_injury')}」，属于资产风险项。")
+    if phase == "post":
+        long_r, upd = _rating(card), _rating(card, "updated_long")
+        if long_r is not None and upd is not None:
+            parts.append(f"本场之后长期评分由 {_f(long_r)} 调整为 {_f(upd)}（{_f(upd - long_r, signed=True)}）。")
+        elif _rating(card, "actual") is None:
+            parts.append("本场没有评分，长期评分不作调整。")
+    return "".join(p for p in parts if p)
+
+
+def build_player_notes(doc: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
+    d = _Doc(doc)
+    notes: Dict[str, Dict[str, str]] = {}
+    for _, card in d.everyone():
+        profile = radar_profile(d.radars, card)
+        notes[f"{card.get('team_key')}:{card.get('player_name')}"] = {
+            "fan": _fan_note(card, profile, d.phase),
+            "coach": _coach_note(card, profile, d.phase),
+            "director": _director_note(card, d.phase),
+        }
+    return notes
+
+
+def build_audience_views(doc: Dict[str, Any]) -> Dict[str, Any]:
+    d = _Doc(doc)
+    builders = {"fan": _fan_items, "coach": _coach_items, "director": _director_items}
+    views: Dict[str, Any] = {}
+    for aud in AUDIENCES:
+        views[aud] = {
+            "label": AUDIENCE_LABELS[aud],
+            "question": AUDIENCE_QUESTIONS[aud],
+            "items": [it for it in builders[aud](d) if it],
+        }
+    return views
+
+
+# Shared with the report view so both layers resolve names and sections the same way.
+DocView = _Doc

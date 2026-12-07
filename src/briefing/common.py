@@ -1,4 +1,9 @@
-"""Shared briefing helpers — Framework brief structure per 定稿 V2.1."""
+"""Shared report assembly — Framework document structure per 定稿 V2.1.
+
+One document per match phase (pre / live / post). The same document feeds the
+JSON, the HTML report and the Markdown report, and carries an audience layer so
+a fan, a coach and a sporting director can each read it.
+"""
 from __future__ import annotations
 
 import json
@@ -6,30 +11,35 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from src.briefing.audience import build_audience_views, build_player_notes
+from src.briefing.context import build_small_sample_watch, build_team_context
 from src.core.crosscheck import build_crosscheck
 from src.core.expectancy import team_expected_metrics
+from src.core.glossary import fmt_num
 from src.core.insights import collect_brief_insights
 from src.core.metric_card import build_team_card, load_team_report
 from src.core.radar import overlay_player_radar, team_radar
 from src.core.validate import validate_brief
 
+# Production deliverables. Offline acceptance runs (manual veto ticked by a
+# script, not a person) write to OUT_ACCEPTANCE so they can never replace a
+# report a human is going to read.
 OUT_BRIEFS = Path("outputs/briefs")
 OUT_REPORTS = Path("outputs/reports")
-OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
-OUT_REPORTS.mkdir(parents=True, exist_ok=True)
+OUT_ACCEPTANCE = Path("outputs/acceptance")
 
 def _veto_items(status: str = "unchecked", reviewer: str = "", note: str = "") -> List[Dict[str, Any]]:
     base = [
-        "更衣室化学反应 / 核心球员心态是否异常",
-        "合同谈判 / 转会传闻是否影响投入度",
-        "主帅信任度 / 排兵意图是否与数据画像冲突",
-        "隐藏伤病体感（队医/边线信息，未入 TM）",
-        "裁判尺度与红黄牌风险环境",
-        "天气 / 球场 / 旅行异常（数据未覆盖）",
-        "杯赛轮换政治与联赛优先级",
-        "对手针对性变阵（赛前情报 vs 模型假设）",
-        "点球/定位球专项人员临场变更",
-        "媒体/球迷舆论压力对年轻球员的额外方差",
+        "更衣室气氛和核心球员的心态有没有异常",
+        "合同谈判或转会传闻有没有影响球员的投入度",
+        "主教练对球员的信任度和排兵意图，是否和数据画像相矛盾",
+        "有没有数据里看不到的伤病（队医或场边已经发现、但还没有公开的）",
+        "主裁判的判罚尺度和红黄牌风险",
+        "天气、场地、旅途有没有异常情况",
+        "杯赛轮换安排和联赛的优先级",
+        "对手有没有针对性的变阵（赛前情报和模型假设是否一致）",
+        "点球和定位球的主罚人有没有临时变动",
+        "媒体和球迷的舆论压力对年轻球员的额外影响",
     ]
     return [
         {
@@ -258,13 +268,15 @@ def _executive_summary(
 
     home_ranked = sorted(home_players, key=lambda p: (_rating(p) is None, -(_rating(p) or 0)))
     away_ranked = sorted(away_players, key=lambda p: (_rating(p) is None, -(_rating(p) or 0)))
+    hn = home_team.team_name_zh or home_team.team_name
+    an = away_team.team_name_zh or away_team.team_name
     return {
-        "purpose": "可读性汇总；完整雷达/MetricCard/洞察仍在后文，禁止用本段替代明细。",
+        "purpose": "一句话概览和索引；完整的雷达图、指标表和洞察都在后文，本段不能替代明细。",
         "phase": phase,
         "ability_one_liner": (
-            f"{home_team.team_name} 攻击 Long={ability.get('home_attack_long')}→Expected={ability.get('home_attack_expected')}；"
-            f"{away_team.team_name} 失守 Long={ability.get('away_defense_long')}；"
-            f"射术 {ability.get('home_finishing_long')} vs {ability.get('away_finishing_long')}"
+            f"{hn}长期场均创造 {fmt_num(ability.get('home_attack_long'))} 个预期进球，本场预期 {fmt_num(ability.get('home_attack_expected'))} 个；"
+            f"{an}长期场均放给对手 {fmt_num(ability.get('away_defense_long'))} 个；"
+            f"全队射术累计 {fmt_num(ability.get('home_finishing_long'), signed=True)} 对 {fmt_num(ability.get('away_finishing_long'), signed=True)}。"
         ),
         "roster_counts": {"home": len(home_players), "away": len(away_players)},
         "insight_count": len(insights),
@@ -296,12 +308,19 @@ def assemble_brief(
     home_priority_names: Optional[List[str]] = None,
     away_priority_names: Optional[List[str]] = None,
     document_kind: str = "detailed_report",
+    extra_sections: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Assemble a match document.
 
-    Default ``document_kind`` is ``detailed_report`` (full core roster + dense
-    insights + coach HTML). Legacy ``brief`` kind keeps the old 11-cap surface
-    for compatibility tests only — production CLI uses detailed reports.
+    Default ``document_kind`` is ``detailed_report``: full core roster, every
+    insight, and an audience layer (fan / coach / sporting director) that the
+    validation gate requires. Legacy ``brief`` kind keeps the old 11-cap
+    surface for compatibility callers only — the CLI always builds detailed
+    reports.
+
+    ``extra_sections`` are phase-specific facts (half-time state, match story)
+    merged before the audience layer is built, so every reader's summary can
+    cite them and validation sees the final document.
     """
     home_team = build_team_card(home_key)
     away_team = build_team_card(away_key)
@@ -435,19 +454,49 @@ def assemble_brief(
         brief["sections"]["5b_updated_long_board"] = board
         brief["updated_long_board"] = board
 
+    brief["sections"]["1b_team_context"] = build_team_context(home_key, away_key)
+    if detailed and phase == "pre":
+        brief["sections"]["3b_small_sample_watch"] = {
+            "home": build_small_sample_watch(home_key, {c.player_name for c in home_top}),
+            "away": build_small_sample_watch(away_key, {c.player_name for c in away_top}),
+            "policy": "近期出场不足270分钟的球员只列长期数据，不画雷达图，不作稳定水平结论。",
+        }
+    for key, value in (extra_sections or {}).items():
+        brief["sections"][key] = value
+
+    if detailed:
+        # Built last: the audience layer restates the finished document, it never adds data.
+        brief["audience_views"] = build_audience_views(brief)
+        brief["sections"]["0_audience_views"] = brief["audience_views"]
+        brief["player_notes"] = build_player_notes(brief)
+
     brief["validation"] = validate_brief(brief, phase=phase)
     return brief
 
 
+def is_offline_acceptance(brief: Dict[str, Any]) -> bool:
+    return bool((brief.get("appendix") or {}).get("offline_fixture_acceptance"))
+
+
+def output_dirs(brief: Dict[str, Any]) -> Dict[str, Path]:
+    """Where this document's artifacts go. Acceptance samples never share a path with deliverables."""
+    if is_offline_acceptance(brief):
+        return {"json": OUT_ACCEPTANCE, "report": OUT_ACCEPTANCE}
+    return {"json": OUT_BRIEFS, "report": OUT_REPORTS}
+
+
 def write_brief(brief: Dict[str, Any], home_key: str, away_key: str, phase: str) -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-    OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
-    path = OUT_BRIEFS / f"{phase}_{home_key}_vs_{away_key}_{stamp}.json"
+    dirs = output_dirs(brief)
+    dirs["json"].mkdir(parents=True, exist_ok=True)
+    path = dirs["json"] / f"{phase}_{home_key}_vs_{away_key}_{stamp}.json"
     path.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
-    # Primary coach surface is the detailed HTML report (JSON alone is not deliverable).
+    val_path = dirs["json"] / f"_validate_{phase}_{home_key}_vs_{away_key}.json"
+    val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")
+    # The human deliverable is the rendered report; JSON alone is not readable.
     from src.briefing.render import write_coach_artifacts
 
-    artifacts = write_coach_artifacts(brief, home_key, away_key, phase)
+    artifacts = write_coach_artifacts(brief, home_key, away_key, phase, out_dir=dirs["report"])
     brief["coach_artifacts"] = artifacts
     brief["output_path"] = artifacts.get("html") or str(path)
     brief["json_path"] = str(path)

@@ -23,10 +23,13 @@ def build_pre_brief(
     sim_path = Path(f"outputs/{home_key}_vs_{away_key}_sim.json")
     if include_sim_appendix and sim_path.exists():
         sim = json.loads(sim_path.read_text(encoding="utf-8"))
+        main = sim.get("model_2_dual_engine_main") or {}
         appendix["matchup_sim_summary"] = {
             "source": str(sim_path),
-            "probs_1x2_pct": sim.get("model_2_dual_engine_main", {}).get("probs_1x2_pct"),
-            "top_scorelines": sim.get("model_2_dual_engine_main", {}).get("top_10_scorelines", [])[:5],
+            "probs_1x2_pct": main.get("probs_1x2_pct"),
+            "expected_goals_home": main.get("expected_goals_home"),
+            "expected_goals_away": main.get("expected_goals_away"),
+            "top_scorelines": main.get("top_10_scorelines", []),
             "disclaimer": "概率附录，不替代球员能力解读",
         }
 
@@ -40,7 +43,4 @@ def build_pre_brief(
         clear_manual_veto_for_offline=offline_fixture_acceptance,
     )
     write_brief(brief, home_key, away_key, "pre")
-    # also write validation sidecar
-    val_path = Path("outputs/briefs") / f"_validate_pre_{home_key}_vs_{away_key}.json"
-    val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")
     return brief

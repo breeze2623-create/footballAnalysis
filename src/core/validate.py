@@ -182,6 +182,64 @@ def validate_manual_veto(brief: Dict[str, Any]) -> List[Dict[str, Any]]:
     return issues
 
 
+AUDIENCES = ("fan", "coach", "director")
+MIN_AUDIENCE_ITEMS = 3
+
+
+def validate_audience_layer(brief: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A detailed report must be readable by a fan, a coach and a sporting director.
+
+    Each reader needs their own findings, every finding needs numeric evidence
+    and a source (same contract as insights), and every carded player needs a
+    note for each reader. Missing any of these is a FAIL, not a review item: a
+    report that only one audience can read is not the deliverable.
+    """
+    issues: List[Dict[str, Any]] = []
+    views = brief.get("audience_views")
+    if not isinstance(views, dict) or not views:
+        return [_issue("FAIL", "audience_views_missing", "详细报告缺少三视角（球迷/教练/体育总监）解读层")]
+    for aud in AUDIENCES:
+        view = views.get(aud)
+        items = (view or {}).get("items") if isinstance(view, dict) else None
+        if not isinstance(items, list) or len(items) < MIN_AUDIENCE_ITEMS:
+            n = len(items) if isinstance(items, list) else 0
+            issues.append(_issue("FAIL", "audience_view_thin", f"{aud} 视角要点不足: {n} < {MIN_AUDIENCE_ITEMS}", f"audience_views.{aud}"))
+            continue
+        for i, it in enumerate(items):
+            path = f"audience_views.{aud}.items[{i}]"
+            if not isinstance(it, dict):
+                issues.append(_issue("FAIL", "audience_item_incomplete", "视角要点不是对象", path))
+                continue
+            has_body = bool(str(it.get("text") or "").strip()) or bool(it.get("bullets"))
+            if not str(it.get("title") or "").strip() or not has_body:
+                issues.append(_issue("FAIL", "audience_item_incomplete", "视角要点缺标题或正文", path))
+            ev = it.get("evidence")
+            if not isinstance(ev, dict) or not ev:
+                issues.append(_issue("FAIL", "audience_item_no_evidence", f"视角要点缺 evidence: {it.get('title')}", path))
+                continue
+            if not any(_is_number(v) for v in ev.values()):
+                issues.append(_issue("FAIL", "audience_item_no_numeric", f"视角要点 evidence 缺数值锚点: {it.get('title')}", path))
+            if not str(ev.get("source") or "").strip():
+                issues.append(_issue("FAIL", "audience_item_no_source", f"视角要点 evidence 缺 source: {it.get('title')}", path))
+
+    notes = brief.get("player_notes") or {}
+    missing = []
+    for side in ("home", "away"):
+        for p in (brief.get("players") or {}).get(side) or []:
+            key = f"{p.get('team_key')}:{p.get('player_name')}"
+            note = notes.get(key) or {}
+            if not all(str(note.get(aud) or "").strip() for aud in AUDIENCES):
+                missing.append(key)
+    if missing:
+        issues.append(_issue(
+            "FAIL",
+            "player_notes_missing",
+            f"{len(missing)} 名球员缺三视角说明: {', '.join(missing[:5])}",
+            "player_notes",
+        ))
+    return issues
+
+
 def summarize(issues: List[Dict[str, Any]]) -> Dict[str, Any]:
     fail = [x for x in issues if x["level"] == "FAIL"]
     review = [x for x in issues if x["level"] == "NEEDS_REVIEW"]
@@ -310,6 +368,9 @@ def validate_brief(brief: Dict[str, Any], phase: str) -> Dict[str, Any]:
     for key in ("1_provenance", "2_ability_gap", "4_radar_wall", "5_insights", "6_crosscheck", "8_manual_veto"):
         if key not in sections:
             issues.append(_issue("FAIL", "section_missing", f"缺定稿章节 {key}"))
+
+    if brief.get("document_kind") == "detailed_report":
+        issues.extend(validate_audience_layer(brief))
 
     result = summarize(issues)
     result["phase"] = phase

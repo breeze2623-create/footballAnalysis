@@ -6,3 +6,6 @@ data/raw/
 data/*.duckdb
 data/*.duckdb.wal
 data/*.duckdb.tmp
+
+# Offline acceptance samples (manual veto ticked by a script) — never a deliverable
+outputs/acceptance/

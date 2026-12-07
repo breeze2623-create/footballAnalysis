@@ -141,11 +141,23 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
     away_lu = lineup.get("awayTeam") or {}
     home_starters = [p.get("name") for p in (home_lu.get("starters") or []) if p.get("name")]
     away_starters = [p.get("name") for p in (away_lu.get("starters") or []) if p.get("name")]
-    events = (((content.get("matchFacts") or {}).get("events") or {}).get("events")) or []
+    match_facts = content.get("matchFacts") or {}
+    events = ((match_facts.get("events") or {}).get("events")) or []
     goals: List[Dict[str, Any]] = []
     cards: List[Dict[str, Any]] = []
+    substitutions: List[Dict[str, Any]] = []
     final_home = final_away = None
     for e in events:
+        if e.get("type") == "Substitution":
+            swap = e.get("swap") or []
+            # FotMob lists the player coming on first, then the player going off.
+            if len(swap) >= 2 and swap[0].get("name") and swap[1].get("name"):
+                substitutions.append({
+                    "minute": e.get("time"),
+                    "is_home": e.get("isHome"),
+                    "player_in": swap[0].get("name"),
+                    "player_out": swap[1].get("name"),
+                })
         if e.get("type") == "Goal":
             ns = e.get("newScore")
             score_obj: Dict[str, Any]
@@ -180,7 +192,17 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
         ((n, float(v.get("_minutes") or 0)) for n, v in actuals.items()),
         key=lambda x: -x[1],
     )
+    # The match header is the authoritative score (it also covers 0-0, where no
+    # goal event exists). Goal events are the fallback, never an assumed 0-0.
+    header_teams = (data.get("header") or {}).get("teams") or []
+    score_source = "goal_events"
+    if len(header_teams) >= 2:
+        hs, as_ = header_teams[0].get("score"), header_teams[1].get("score")
+        if isinstance(hs, int) and isinstance(as_, int):
+            final_home, final_away, score_source = hs, as_, "match_header"
+
     return {
+        "score_source": score_source,
         "home_team": home_lu.get("name"),
         "away_team": away_lu.get("name"),
         "home_formation": home_lu.get("formation"),
@@ -190,9 +212,77 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
         "score": {"home": final_home, "away": final_away},
         "goals": goals,
         "cards": cards,
+        "substitutions": substitutions,
+        "team_stats": _parse_team_stats(content),
+        "context": _parse_match_context(data),
+        "player_of_the_match": _parse_potm(match_facts),
+        "coaches": {
+            "home": (home_lu.get("coach") or {}).get("name"),
+            "away": (away_lu.get("coach") or {}).get("name"),
+        },
+        "unavailable": {
+            "home": _parse_unavailable(home_lu),
+            "away": _parse_unavailable(away_lu),
+        },
         "played_by_minutes": [{"player_name": n, "minutes": m} for n, m in played],
         "source": str(ft_path),
     }
+
+
+def _parse_team_stats(content: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Full-match team stats exactly as published: one group per stat family, values untouched."""
+    periods = (content.get("stats") or {}).get("Periods") or {}
+    groups = []
+    for grp in (periods.get("All") or {}).get("stats") or []:
+        rows = []
+        for s in grp.get("stats") or []:
+            vals = s.get("stats") or []
+            if s.get("type") == "title" or len(vals) < 2 or (vals[0] is None and vals[1] is None):
+                continue
+            rows.append({"key": s.get("key"), "title": s.get("title"), "home": vals[0], "away": vals[1]})
+        if rows:
+            groups.append({"key": grp.get("key"), "title": grp.get("title"), "rows": rows})
+    return groups
+
+
+def _parse_match_context(data: Dict[str, Any]) -> Dict[str, Any]:
+    general = data.get("general") or {}
+    info = ((data.get("content") or {}).get("matchFacts") or {}).get("infoBox") or {}
+    stadium = info.get("Stadium") or {}
+    referee = info.get("Referee") or {}
+    weather = (data.get("content") or {}).get("weather") or {}
+    status = (data.get("header") or {}).get("status") or {}
+    return {
+        "competition": general.get("leagueName"),
+        "round": general.get("leagueRoundName") or general.get("matchRound"),
+        "kickoff_utc": general.get("matchTimeUTCDate"),
+        "finished": status.get("finished"),
+        "stadium": stadium.get("name"),
+        "city": stadium.get("city"),
+        "attendance": info.get("Attendance"),
+        "referee": referee.get("text"),
+        "weather": {
+            "temperature_c": weather.get("temperature"),
+            "description": weather.get("description"),
+        } if weather else {},
+    }
+
+
+def _parse_potm(match_facts: Dict[str, Any]) -> Dict[str, Any]:
+    potm = match_facts.get("playerOfTheMatch") or {}
+    name = (potm.get("name") or {}).get("fullName") if isinstance(potm.get("name"), dict) else potm.get("name")
+    if not name:
+        return {}
+    rating = _num_or_none(((potm.get("rating") or {}).get("num")))
+    return {"player_name": name, "team_name": potm.get("teamName"), "rating": rating}
+
+
+def _parse_unavailable(lineup_side: Dict[str, Any]) -> List[Dict[str, Any]]:
+    rows = []
+    for p in lineup_side.get("unavailable") or []:
+        un = p.get("unavailability") or {}
+        rows.append({"name": p.get("name"), "type": un.get("type"), "return": un.get("expectedReturn")})
+    return rows
 
 
 def _priority_from_story(
@@ -305,6 +395,29 @@ def build_post_brief(
             "key_players_ht_vs_ft": audit.get("key_players_ht_vs_ft_audit"),
         }
 
+    minutes_by_player = {row["player_name"]: row["minutes"] for row in story.get("played_by_minutes") or []}
+    # Match story belongs in main sections (every reader starts from the result), not only appendix.
+    match_story = {
+        "score": story.get("score"),
+        "score_source": story.get("score_source"),
+        "goals": story.get("goals"),
+        "cards": story.get("cards"),
+        "substitutions": story.get("substitutions"),
+        "team_stats": story.get("team_stats"),
+        "context": story.get("context"),
+        "player_of_the_match": story.get("player_of_the_match"),
+        "coaches": story.get("coaches"),
+        "unavailable": story.get("unavailable"),
+        "formations": {
+            "home": story.get("home_formation"),
+            "away": story.get("away_formation"),
+        },
+        "home_starters": story.get("home_starters"),
+        "away_starters": story.get("away_starters"),
+        "minutes_by_player": minutes_by_player,
+        "note": "赛果、进球、红黄牌是解读球员表现的背景；能力判断仍以四种数据状态和雷达图为准。",
+        "source_path": story.get("source"),
+    }
     brief = assemble_brief(
         "post",
         home_key,
@@ -315,27 +428,8 @@ def build_post_brief(
         clear_manual_veto_for_offline=offline_fixture_acceptance,
         home_priority_names=home_priority,
         away_priority_names=away_priority,
+        extra_sections={"2b_match_story": match_story},
     )
-    # Match story belongs in main sections (coach-facing), not only appendix.
-    brief["sections"]["2b_match_story"] = {
-        "score": story.get("score"),
-        "goals": story.get("goals"),
-        "cards": story.get("cards"),
-        "formations": {
-            "home": story.get("home_formation"),
-            "away": story.get("away_formation"),
-        },
-        "home_starters": story.get("home_starters"),
-        "away_starters": story.get("away_starters"),
-        "note": "赛果/进球/红黄牌是兑现语境；能力主轴仍看四态 MetricCard + 雷达。",
-        "source_path": story.get("source"),
-    }
     brief["match_story"] = brief["sections"]["2b_match_story"]
-    # Re-validate after section injection.
-    from src.core.validate import validate_brief
-
-    brief["validation"] = validate_brief(brief, phase="post")
     write_brief(brief, home_key, away_key, "post")
-    val_path = Path("outputs/briefs") / f"_validate_post_{home_key}_vs_{away_key}.json"
-    val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")
     return brief

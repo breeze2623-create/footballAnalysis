@@ -1,492 +1,465 @@
-"""Coach-facing HTML / Markdown renderer for dual-engine detailed reports.
+"""HTML and Markdown renderers for detailed match reports.
 
-JSON alone is not a deliverable: this module materializes radar polygons,
-axis raw/score tables, and player MetricCard detail so a sporting director
-can read the full report. An executive summary may lead for readability, but
-body content is never abridged.
+Both renderers draw the same view model (``src/briefing/report_view.py``), so
+the two files always carry the same sections, numbers and wording. JSON alone
+is not a deliverable: the HTML report is what a fan, a coach or a sporting
+director actually opens.
+
+The HTML is one self-contained file (inline CSS, inline SVG radar charts, a few
+lines of script for the optional reading-mode switch). With scripting off, or
+on paper, every section is visible.
 """
 from __future__ import annotations
 
 import html
-import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence
 
-OUT_BRIEFS = Path("outputs/briefs")
+from src.briefing.audience import AUDIENCE_LABELS
+from src.briefing.report_view import build_report_view
+
 OUT_REPORTS = Path("outputs/reports")
 
 
 def _esc(v: Any) -> str:
-    return html.escape("" if v is None else str(v))
+    return html.escape("" if v is None else str(v), quote=True)
 
 
-def _fmt(v: Any, digits: int = 2) -> str:
-    if v is None:
-        return "—"
-    if isinstance(v, bool):
-        return str(v)
-    if isinstance(v, (int, float)):
-        if not math.isfinite(float(v)):
-            return "—"
-        if abs(float(v) - round(float(v))) < 1e-9:
-            return str(int(round(float(v))))
-        return f"{float(v):.{digits}f}"
-    return str(v)
+# ---------------------------------------------------------------------- radar SVG
 
 
-def _radar_points(scores: Sequence[Optional[float]], cx: float, cy: float, r: float) -> str:
+def _radar_points(scores: Sequence[Any], cx: float, cy: float, r: float) -> str:
     n = len(scores)
-    if n < 3:
-        return ""
     pts = []
     for i, sc in enumerate(scores):
-        # missing axis collapses to center (explicit hole), never invented 50
-        t = 0.0 if sc is None or not math.isfinite(float(sc)) else max(0.0, min(100.0, float(sc))) / 100.0
+        # A missing axis collapses to the centre: an explicit hole, never an invented mid value.
+        ok = isinstance(sc, (int, float)) and not isinstance(sc, bool) and math.isfinite(float(sc))
+        t = max(0.0, min(100.0, float(sc))) / 100.0 if ok else 0.0
         ang = -math.pi / 2 + (2 * math.pi * i / n)
-        x = cx + r * t * math.cos(ang)
-        y = cy + r * t * math.sin(ang)
-        pts.append(f"{x:.2f},{y:.2f}")
+        pts.append(f"{cx + r * t * math.cos(ang):.1f},{cy + r * t * math.sin(ang):.1f}")
     return " ".join(pts)
 
 
-def _radar_svg(
-    labels: Sequence[str],
-    series: Sequence[Tuple[str, Sequence[Optional[float]], str]],
-    size: int = 280,
-) -> str:
-    """series: list of (name, scores_0_100, stroke_color)."""
-    if not labels:
-        return "<p class='muted'>无雷达轴</p>"
-    cx = cy = size / 2
-    r = size * 0.34
+def _radar_svg(block: Dict[str, Any]) -> str:
+    labels: List[str] = block.get("labels") or []
     n = len(labels)
-    rings = []
+    if n < 3:
+        return "<p class='muted'>没有可画的雷达图。</p>"
+    size = int(block.get("size") or 300)
+    width = size + 120  # room for axis labels on both sides
+    cx, cy, r = width / 2, size / 2, size * 0.34
+    parts = []
     for frac in (0.25, 0.5, 0.75, 1.0):
         pts = _radar_points([100 * frac] * n, cx, cy, r)
-        rings.append(f'<polygon points="{pts}" fill="none" stroke="#c9cdd4" stroke-width="1" />')
-    spokes = []
-    label_nodes = []
+        parts.append(f'<polygon points="{pts}" fill="none" stroke="#d5d9e0" stroke-width="1"/>')
     for i, lab in enumerate(labels):
         ang = -math.pi / 2 + (2 * math.pi * i / n)
-        x = cx + r * math.cos(ang)
-        y = cy + r * math.sin(ang)
-        lx = cx + (r + 22) * math.cos(ang)
-        ly = cy + (r + 22) * math.sin(ang)
-        spokes.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.2f}" y2="{y:.2f}" stroke="#c9cdd4" stroke-width="1" />')
-        anchor = "middle"
-        if math.cos(ang) > 0.25:
-            anchor = "start"
-        elif math.cos(ang) < -0.25:
-            anchor = "end"
-        label_nodes.append(
-            f'<text x="{lx:.2f}" y="{ly:.2f}" text-anchor="{anchor}" font-size="11" fill="#444">{_esc(lab)}</text>'
-        )
-    polys = []
+        x, y = cx + r * math.cos(ang), cy + r * math.sin(ang)
+        lx, ly = cx + (r + 16) * math.cos(ang), cy + (r + 16) * math.sin(ang) + 4
+        anchor = "start" if math.cos(ang) > 0.25 else "end" if math.cos(ang) < -0.25 else "middle"
+        parts.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="#d5d9e0" stroke-width="1"/>')
+        parts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" font-size="12" fill="#3b4350">{_esc(lab)}</text>')
     legend = []
-    for name, scores, color in series:
+    for s in block.get("series") or []:
+        scores = s.get("scores") or []
         if len(scores) != n:
             continue
-        pts = _radar_points(scores, cx, cy, r)
-        polys.append(
-            f'<polygon points="{pts}" fill="{color}" fill-opacity="0.18" stroke="{color}" stroke-width="2" />'
+        color = _esc(s.get("color") or "#555")
+        dash = ' stroke-dasharray="6 4"' if s.get("dash") else ""
+        fill = "0.06" if s.get("dash") else "0.16"
+        parts.append(
+            f'<polygon points="{_radar_points(scores, cx, cy, r)}" fill="{color}" fill-opacity="{fill}" '
+            f'stroke="{color}" stroke-width="2"{dash}/>'
         )
-        legend.append(
-            f'<span style="display:inline-block;margin-right:12px"><span style="display:inline-block;width:10px;height:10px;background:{color};margin-right:4px"></span>{_esc(name)}</span>'
+        swatch = (
+            f'<svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="{color}" '
+            f'stroke-width="3"{dash}/></svg>'
         )
-    return (
-        f'<div class="radar-wrap"><svg viewBox="0 0 {size} {size}" width="{size}" height="{size}" role="img">'
-        + "".join(rings + spokes + polys + label_nodes)
-        + "</svg>"
-        + f'<div class="legend">{"".join(legend)}</div></div>'
+        legend.append(f'<span class="lg">{swatch}{_esc(s.get("name"))}</span>')
+    names = "、".join(str(s.get("name")) for s in block.get("series") or [])
+    out = (
+        f'<figure class="radar"><svg viewBox="0 0 {width} {size}" role="img" aria-label="雷达图：{_esc(names)}">'
+        + "".join(parts)
+        + f'</svg><div class="legend">{"".join(legend)}</div>'
     )
+    if block.get("caption"):
+        out += f"<figcaption>{_esc(block['caption'])}</figcaption>"
+    return out + "</figure>"
 
 
-def _axis_table(labels: Sequence[str], rows: Sequence[Tuple[str, Sequence[Any]]]) -> str:
-    head = "".join(f"<th>{_esc(h)}</th>" for h, _ in [("轴", None)] + [(n, None) for n, _ in rows])
-    body = []
-    for i, lab in enumerate(labels):
-        cells = [f"<td>{_esc(lab)}</td>"]
-        for _, vals in rows:
-            cells.append(f"<td>{_esc(_fmt(vals[i] if i < len(vals) else None))}</td>")
-        body.append("<tr>" + "".join(cells) + "</tr>")
-    return f'<table class="axis"><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table>'
+# -------------------------------------------------------------------- HTML blocks
 
 
-def _player_metric_table(metrics: Dict[str, Any]) -> str:
-    rows = []
-    for key, mv in sorted(metrics.items()):
-        if not isinstance(mv, dict):
-            continue
-        long_v = mv.get("long")
-        exp_v = mv.get("expected")
-        act_v = mv.get("actual")
-        upd_v = mv.get("updated_long")
-        if all(v is None for v in (long_v, exp_v, act_v, upd_v)):
-            continue
-        quality = mv.get("quality") or ""
-        missing = mv.get("missing_reason") or ""
-        note = missing if quality == "missing" else quality
-        rows.append(
-            "<tr>"
-            f"<td>{_esc(key)}</td>"
-            f"<td>{_esc(_fmt(long_v))}</td>"
-            f"<td>{_esc(_fmt(exp_v))}</td>"
-            f"<td>{_esc(_fmt(act_v))}</td>"
-            f"<td>{_esc(_fmt(upd_v))}</td>"
-            f"<td>{_esc(mv.get('unit') or '')}</td>"
-            f"<td>{_esc(note)}</td>"
-            "</tr>"
-        )
-    if not rows:
-        return "<p class='muted'>无可用 MetricCard 数值</p>"
-    return (
-        '<table class="metrics"><thead><tr>'
-        "<th>指标</th><th>Long</th><th>Expected</th><th>Actual</th><th>UpdatedLong</th><th>单位</th><th>质量</th>"
-        "</tr></thead><tbody>"
-        + "".join(rows)
-        + "</tbody></table>"
-    )
+def _aud_attr(aud: Sequence[str]) -> str:
+    return f' data-aud="{_esc(" ".join(aud))}"' if aud else ""
 
 
-def _overlay_scores(overlay: Optional[Dict[str, Any]]) -> Tuple[List[str], List[Optional[float]], List[Any]]:
-    if not overlay:
-        return [], [], []
-    axes = overlay.get("axes") or []
-    labels = [a.get("label") or a.get("key") or "?" for a in axes]
-    scores = [a.get("score_0_100") for a in axes]
-    raws = [a.get("raw") for a in axes]
-    return labels, scores, raws
+def _cell_html(c: Dict[str, Any], tag: str = "td") -> str:
+    cls = f' class="t-{_esc(c["tone"])}"' if c.get("tone") else ""
+    tip = f' title="{_esc(c["tip"])}"' if c.get("tip") else ""
+    body = f"<code>{_esc(c.get('v'))}</code>" if c.get("raw") else _esc(c.get("v"))
+    if c.get("sub"):
+        body += f'<small>{_esc(c["sub"])}</small>'
+    return f"<{tag}{cls}{tip}>{body}</{tag}>"
 
 
-def render_brief_html(brief: Dict[str, Any]) -> str:
-    phase = brief.get("phase") or "?"
-    fixture = brief.get("fixture") or "?"
-    kind = brief.get("document_kind") or "detailed_report"
-    val = brief.get("validation") or {}
-    ability = (brief.get("sections") or {}).get("2_ability_gap") or {}
-    summary = brief.get("executive_summary") or (brief.get("sections") or {}).get("0_executive_summary") or {}
-    insights = brief.get("insights") or []
-    players = brief.get("players") or {}
-    radars = brief.get("radars") or {}
-    wall = ((brief.get("sections") or {}).get("4_radar_wall") or {})
-    team_wall = wall.get("teams") or radars.get("teams") or {}
-    player_radars = (wall.get("players") or radars.get("players") or {})
-    appendix = brief.get("appendix") or {}
-    sim = appendix.get("matchup_sim_summary") or {}
-    n_home = len(players.get("home") or [])
-    n_away = len(players.get("away") or [])
+def _table_html(b: Dict[str, Any]) -> str:
+    head = "".join(f"<th>{_esc(h)}</th>" for h in b.get("headers") or [])
+    body = "".join("<tr>" + "".join(_cell_html(c) for c in row) + "</tr>" for row in b.get("rows") or [])
+    out = f'<div class="tw{" wide" if b.get("wide") else ""}"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+    if b.get("caption"):
+        out += f'<p class="caption">{_esc(b["caption"])}</p>'
+    return out
 
-    css = """
-    body{font-family:ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
-    main{max-width:1100px;margin:0 auto;padding:24px}
-    h1,h2,h3{margin:0 0 8px}
-    .muted{color:#667085}
-    .pill{display:inline-block;padding:2px 8px;border:1px solid #d0d5dd;border-radius:999px;font-size:12px;margin-right:6px;background:#fff}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .card{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:14px}
-    table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
-    th,td{border:1px solid #e4e7ec;padding:6px 8px;text-align:left}
-    th{background:#f2f4f7}
-    .player{margin:14px 0;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:14px}
-    .radar-wrap{display:flex;flex-direction:column;align-items:center}
-    .legend{font-size:12px;color:#444;margin-top:4px}
-    .axis td:nth-child(n+2),.metrics td:nth-child(n+2){font-variant-numeric:tabular-nums}
-    @media (max-width:800px){.grid{grid-template-columns:1fr}}
-    """
 
-    team_blocks = []
-    # Prefer long overlays for both teams side by side
-    home_long = None
-    away_long = None
-    home_exp = None
-    away_exp = None
-    for k, v in team_wall.items():
-        st = v.get("state")
-        if k.endswith("_expected") or st == "expected":
-            if "milan" in k or (v.get("team_key") == "ac_milan"):
-                home_exp = v
-            elif "parma" in k or (v.get("team_key") == "parma"):
-                away_exp = v
-        else:
-            if v.get("team_key") == "ac_milan" or k == "ac_milan":
-                home_long = v
-            elif v.get("team_key") == "parma" or k == "parma":
-                away_long = v
+def _groups_html(groups: Sequence[Dict[str, Any]]) -> str:
+    out = []
+    for g in groups:
+        if g.get("head"):
+            out.append(f'<p class="gh">{_esc(g["head"])}</p>')
+        if g.get("items"):
+            out.append("<ul>" + "".join(f"<li>{_esc(i)}</li>" for i in g["items"]) + "</ul>")
+    return "".join(out)
 
-    if home_long and away_long:
-        labs = [a.get("label") for a in home_long.get("axes") or []]
-        hs = [a.get("score_0_100") for a in home_long.get("axes") or []]
-        as_ = [a.get("score_0_100") for a in away_long.get("axes") or []]
-        hr = [a.get("raw") for a in home_long.get("axes") or []]
-        ar = [a.get("raw") for a in away_long.get("axes") or []]
-        series = [("AC Milan Long", hs, "#b3202a"), ("Parma Long", as_, "#1f4e79")]
-        if home_exp and away_exp:
-            series.append(("AC Milan Expected", [a.get("score_0_100") for a in home_exp.get("axes") or []], "#f08a24"))
-            series.append(("Parma Expected", [a.get("score_0_100") for a in away_exp.get("axes") or []], "#5b8def"))
-        team_blocks.append(
-            "<div class='card'><h3>球队雷达墙（Long / Expected）</h3>"
-            + _radar_svg(labs, series, size=340)
-            + _axis_table(
-                labs,
-                [
-                    ("米兰 Long score", hs),
-                    ("米兰 Long raw", hr),
-                    ("帕尔马 Long score", as_),
-                    ("帕尔马 Long raw", ar),
-                ],
-            )
+
+def _block_html(b: Dict[str, Any]) -> str:
+    t = b.get("t")
+    if t == "p":
+        cls = ' class="muted"' if b.get("muted") else ""
+        return f"<p{cls}>{_esc(b.get('text'))}</p>"
+    if t == "note":
+        items = "".join(f"<li>{_esc(i)}</li>" for i in b.get("items") or [])
+        return (
+            f'<div class="note note-{_esc(b.get("tone"))}"><strong>{_esc(b.get("title"))}</strong>'
+            + (f"<p>{_esc(b['text'])}</p>" if b.get("text") else "")
+            + (f"<ul>{items}</ul>" if items else "")
             + "</div>"
         )
+    if t == "h":
+        level = 4 if int(b.get("level") or 3) >= 4 else 3
+        anchor = f' id="{_esc(b["id"])}"' if b.get("id") else ""
+        return f"<h{level}{anchor}>{_esc(b.get('text'))}</h{level}>"
+    if t == "table":
+        return _table_html(b)
+    if t == "chips":
+        return '<div class="chips">' + "".join(
+            f'<span class="chip{(" c-" + _esc(i["tone"])) if i.get("tone") else ""}">{_esc(i["text"])}</span>' for i in b.get("items") or []
+        ) + "</div>"
+    if t == "radar":
+        return _radar_svg(b)
+    if t == "list":
+        return "<ul>" + "".join(f"<li>{_esc(i)}</li>" for i in b.get("items") or []) + "</ul>"
+    if t == "kv":
+        return '<dl class="kv">' + "".join(f"<div><dt>{_esc(k)}</dt><dd>{_esc(v)}</dd></div>" for k, v in b.get("items") or []) + "</dl>"
+    if t == "links":
+        return '<p class="links">' + "".join(f'<a href="{_esc(i["href"])}">{_esc(i["text"])}</a>' for i in b.get("items") or []) + "</p>"
+    if t == "cols":
+        return '<div class="cols">' + "".join("<div>" + "".join(_block_html(x) for x in col) + "</div>" for col in b.get("cols") or []) + "</div>"
+    if t == "aud":
+        return f'<div class="aud-block"{_aud_attr(b.get("aud") or [])}>' + "".join(_block_html(x) for x in b.get("blocks") or []) + "</div>"
+    if t == "details":
+        anchor = f' id="{_esc(b["id"])}"' if b.get("id") else ""
+        return (
+            f'<details class="card" open{anchor}><summary>{_esc(b.get("summary"))}</summary>'
+            + "".join(_block_html(x) for x in b.get("blocks") or [])
+            + "</details>"
+        )
+    if t == "notes3":
+        return '<div class="notes3">' + "".join(
+            f'<p class="n n-{_esc(aud)}" data-aud="{_esc(aud)}"><span class="tag tag-{_esc(aud)}">{_esc(label)}</span>{_esc(text)}</p>'
+            for aud, label, text in b.get("notes") or []
+        ) + "</div>"
+    if t == "finding":
+        see = b.get("see")
+        return (
+            f'<article class="finding"><h3>{_esc(b.get("title"))}</h3>'
+            + (f"<p>{_esc(b['text'])}</p>" if b.get("text") else "")
+            + _groups_html(b.get("groups") or [])
+            + (f'<p class="see"><a href="{_esc(see["href"])}">明细见“{_esc(see["text"])}”一节</a></p>' if see else "")
+            + "</article>"
+        )
+    return ""
 
-    insight_lis = "".join(
-        f"<li><strong>{_esc(i.get('kind') or '')}</strong> {_esc(i.get('text') or '')} "
-        f"<span class='muted'>{_esc(json.dumps(i.get('evidence') or {}, ensure_ascii=False))}</span></li>"
-        for i in insights
+
+_CSS = """
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2128;--muted:#5d6877;--line:#e2e5ea;--home:#b3202a;--away:#1f4e79;
+--good:#0b7a3e;--bad:#c0392b;--warn:#a05a00;--info:#1d4ed8;--fan:#0e7490;--coach:#b45309;--director:#6d28d9}
+*{box-sizing:border-box}
+html{scroll-padding-top:132px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.hero{background:#111827;color:#fff;padding:28px 0 24px}
+.hero .kicker{font-size:14px;letter-spacing:.06em;color:#cbd5e1}
+.hero h1{margin:4px 0 6px;font-size:30px;line-height:1.3}
+.hero .score{font-size:20px;font-weight:600;margin:2px 0 8px}
+.hero .headline{margin:8px 0 14px;font-size:17px;color:#e5e7eb}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;font-size:14px;color:#cbd5e1}
+.facts div{display:flex;gap:6px}.facts dt{color:#94a3b8}.facts dd{margin:0}
+.status{margin:18px 0 0;padding:14px 16px;border-radius:10px;border:1px solid var(--line);border-left-width:6px;background:var(--card)}
+.status strong{font-size:17px}.status p{margin:4px 0}.status ul{margin:4px 0 0;padding-left:20px}
+.s-warn{border-left-color:var(--warn)}.s-danger{border-left-color:var(--bad)}.s-ok{border-left-color:var(--good)}.s-info{border-left-color:var(--info)}
+.toc{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:14px;border-bottom:1px solid var(--line)}
+.lensbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.lensbar button{font:inherit;font-size:14px;padding:5px 14px;border-radius:999px;border:1px solid #c5cad3;background:#fff;color:var(--ink);cursor:pointer}
+.lensbar button.on{background:#111827;color:#fff;border-color:#111827}
+.toc nav{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.toc nav a{color:#334155;text-decoration:none;white-space:nowrap}.toc nav a:hover{text-decoration:underline}
+#lens-hint{margin:8px 0 0;font-size:14px;color:var(--warn)}
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:18px 0}
+section.sec>h2{margin:0 0 4px;font-size:22px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.intro{margin:0 0 12px;color:var(--muted)}
+h3{font-size:18px;margin:20px 0 8px}h4{font-size:16px;margin:16px 0 6px}
+p{margin:8px 0}.muted{color:var(--muted)}
+.for{display:inline-flex;gap:6px;font-size:12px;font-weight:400}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;line-height:1.7;color:#fff;margin-right:8px;white-space:nowrap}
+.tag-fan{background:var(--fan)}.tag-coach{background:var(--coach)}.tag-director{background:var(--director)}
+#lens-fan{border-top:5px solid var(--fan)}#lens-coach{border-top:5px solid var(--coach)}#lens-director{border-top:5px solid var(--director)}
+.finding{padding:12px 0;border-top:1px solid var(--line)}.finding:first-of-type{border-top:0}
+.finding h3{margin:0 0 4px;font-size:17px}
+.finding ul,.note ul,section ul{margin:4px 0 8px;padding-left:22px}
+.gh{margin:8px 0 2px;font-weight:600}
+.see{font-size:14px;margin:4px 0 0}.see a,.links a{color:var(--info)}
+.note{margin:12px 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);border-left-width:5px;background:#fafbfc}
+.note p{margin:2px 0}.note-warn{border-left-color:var(--warn)}.note-danger{border-left-color:var(--bad)}.note-info{border-left-color:var(--info)}.note-ok{border-left-color:var(--good)}
+.tw{overflow-x:auto;margin:8px 0 2px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f6;font-weight:600;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}tbody tr:nth-child(even) td{background:#fbfcfd}
+td{font-variant-numeric:tabular-nums}td small{display:block;color:var(--muted);font-size:12px}td:first-child{min-width:7em}
+.tw.wide table{min-width:980px}
+td code{font-size:12px;color:var(--muted)}
+.caption{margin:2px 0 12px;font-size:13px;color:var(--muted)}
+.t-good{color:var(--good);font-weight:600}.t-bad{color:var(--bad);font-weight:600}.t-ok{color:var(--good)}.t-warn{color:var(--warn)}.t-danger{color:var(--bad);font-weight:600}.t-muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:#f6f7f9}
+.c-ok{border-color:#9bd3b3;background:#eefaf3;color:var(--good)}.c-warn{border-color:#e8c98c;background:#fff8ea;color:var(--warn)}.c-danger{border-color:#eab0a8;background:#fdf0ee;color:var(--bad)}.c-muted{color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:4px 24px;margin:8px 0}
+.kv div{display:flex;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line);min-width:0}.kv dt{color:var(--muted);min-width:7em}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start}.cols>div{min-width:0}
+.radar{margin:0;text-align:center;min-width:0}.radar>svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:13px}.lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+figcaption{font-size:13px;color:var(--muted)}
+details.card{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:0 16px 12px;background:#fff}
+details.card>summary{cursor:pointer;font-weight:600;font-size:17px;padding:12px 0}
+.notes3 .n{margin:6px 0;padding:6px 10px;border-radius:8px;background:#f7f8fa}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+footer{color:var(--muted);font-size:13px;padding:8px 0 40px}
+body[data-lens="fan"] [data-aud]:not([data-aud~="fan"]),
+body[data-lens="coach"] [data-aud]:not([data-aud~="coach"]),
+body[data-lens="director"] [data-aud]:not([data-aud~="director"]){display:none}
+@media (max-width:820px){body{font-size:15px}.hero h1{font-size:24px}.cols{grid-template-columns:1fr}section.sec{padding:16px 14px}.wrap{padding:0 12px}.toc nav,.lensbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.lensbar button{white-space:nowrap;flex:0 0 auto}.lensbar>span{display:none}html{scroll-padding-top:104px}}
+@media print{.toc{position:static}.lensbar,#lens-hint{display:none}body [data-aud]{display:revert !important}section.sec,details.card{break-inside:auto}body{background:#fff}}
+"""
+
+_JS = """
+(function(){
+  var btns=document.querySelectorAll('[data-set-lens]'),hint=document.getElementById('lens-hint');
+  function setLens(v){
+    document.body.setAttribute('data-lens',v);
+    for(var i=0;i<btns.length;i++){var on=btns[i].getAttribute('data-set-lens')===v;btns[i].classList.toggle('on',on);btns[i].setAttribute('aria-pressed',on?'true':'false');}
+    if(hint){hint.hidden=(v==='all');}
+  }
+  for(var i=0;i<btns.length;i++){(function(b){b.addEventListener('click',function(){setLens(b.getAttribute('data-set-lens'));});})(btns[i]);}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a){return;}
+    var t=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));if(!t){return;}
+    if(t.offsetParent===null){setLens('all');}
+    for(var p=t;p;p=p.parentElement){if(p.tagName==='DETAILS'){p.open=true;}}
+  });
+})();
+"""
+
+
+def render_report_html(view: Dict[str, Any]) -> str:
+    hero, status = view["hero"], view["status"]
+    facts = "".join(f"<div><dt>{_esc(k)}</dt><dd>{_esc(v)}</dd></div>" for k, v in hero.get("facts") or [])
+    score = hero.get("score")
+    status_items = "".join(f"<li>{_esc(i)}</li>" for i in status.get("items") or [])
+    nav = "".join(
+        f'<a href="#{_esc(s["id"])}"{_aud_attr(s["aud"])}>{_esc(s["title"])}</a>' for s in view["sections"]
     )
-
-    player_blocks = []
-    for side in ("home", "away"):
-        for card in players.get(side) or []:
-            name = card.get("player_name")
-            team_key = card.get("team_key")
-            key = f"{team_key}:{name}"
-            radar = player_radars.get(key) or {}
-            overlays = radar.get("overlays") or {}
-            long_ov = overlays.get("long")
-            exp_ov = overlays.get("expected")
-            act_ov = overlays.get("actual")
-            upd_ov = overlays.get("updated_long")
-            labels, long_s, long_r = _overlay_scores(long_ov)
-            _, exp_s, exp_r = _overlay_scores(exp_ov)
-            _, act_s, act_r = _overlay_scores(act_ov)
-            _, upd_s, upd_r = _overlay_scores(upd_ov)
-            series = []
-            if labels:
-                series.append(("Long", long_s, "#b3202a" if side == "home" else "#1f4e79"))
-                if exp_ov:
-                    series.append(("Expected", exp_s, "#f08a24"))
-                if act_ov:
-                    series.append(("Actual", act_s, "#0f7b3a"))
-                if upd_ov:
-                    series.append(("UpdatedLong", upd_s, "#6b21a8"))
-            axis_rows = [("Long score", long_s), ("Long raw", long_r)]
-            if exp_ov:
-                axis_rows += [("Expected score", exp_s), ("Expected raw", exp_r)]
-            if act_ov:
-                axis_rows += [("Actual score", act_s), ("Actual raw", act_r)]
-            if upd_ov:
-                axis_rows += [("UpdatedLong score", upd_s), ("UpdatedLong raw", upd_r)]
-            player_blocks.append(
-                "<section class='player' id='"
-                + _esc(key)
-                + "'>"
-                f"<h3>{_esc(name)} · {_esc(card.get('line'))} · {_esc(side)}</h3>"
-                f"<p class='muted'>mins={_esc(card.get('window_mins'))} · tier={_esc(card.get('sample_tier'))} · "
-                f"load={_esc(card.get('load_light_14d'))} · injury={_esc(card.get('current_tm_injury'))} · "
-                f"conf={_esc(_fmt(card.get('confidence'), 3))} · radar_path=radars.players['{_esc(key)}']</p>"
-                + ( _radar_svg(labels, series) if labels else "<p class='muted'>缺雷达 overlay</p>" )
-                + (_axis_table(labels, axis_rows) if labels else "")
-                + "<h4>MetricCard 明细（禁止 missing→0）</h4>"
-                + _player_metric_table(card.get("metrics") or {})
-                + "</section>"
-            )
-
-    sim_html = ""
-    if sim:
-        probs = sim.get("probs_1x2_pct") or {}
-        tops = sim.get("top_scorelines") or []
-        sim_html = (
-            "<div class='card'><h3>附录概率（非能力主轴）</h3>"
-            f"<p>主胜 {_esc(_fmt(probs.get('home_win')))}% · 平 {_esc(_fmt(probs.get('draw')))}% · 客胜 {_esc(_fmt(probs.get('away_win')))}%</p>"
-            "<ul>"
-            + "".join(f"<li>{_esc(t.get('score'))}: {_esc(_fmt(t.get('prob_pct')))}%</li>" for t in tops[:5])
-            + f"</ul><p class='muted'>{_esc(sim.get('disclaimer') or '')}</p></div>"
+    lens = '<button type="button" data-set-lens="all" class="on" aria-pressed="true">全部内容</button>' + "".join(
+        f'<button type="button" data-set-lens="{aud}" aria-pressed="false">只看{_esc(label)}相关</button>'
+        for aud, label in AUDIENCE_LABELS.items()
+    )
+    sections = []
+    for s in view["sections"]:
+        tags = "".join(f'<span class="tag tag-{_esc(a)}">{_esc(AUDIENCE_LABELS[a])}</span>' for a in s["aud"])
+        sections.append(
+            f'<section class="sec" id="{_esc(s["id"])}"{_aud_attr(s["aud"])}>'
+            f'<h2>{_esc(s["title"])}<span class="for" title="这一节主要写给谁看">{tags}</span></h2>'
+            + (f'<p class="intro">{_esc(s["intro"])}</p>' if s.get("intro") else "")
+            + "".join(_block_html(b) for b in s["blocks"])
+            + "</section>"
         )
-
-    summary_html = ""
-    if summary:
-        idx = "".join(
-            f"<li>[{_esc(i.get('kind'))}] {_esc(i.get('text'))}</li>"
-            for i in (summary.get("insight_index") or [])
-        )
-        th = "".join(
-            f"<li>{_esc(p.get('player_name'))} ({_esc(p.get('line'))}) {_esc(_fmt(p.get('rating_long')))}</li>"
-            for p in (summary.get("top_home_by_long_rating") or [])
-        )
-        ta = "".join(
-            f"<li>{_esc(p.get('player_name'))} ({_esc(p.get('line'))}) {_esc(_fmt(p.get('rating_long')))}</li>"
-            for p in (summary.get("top_away_by_long_rating") or [])
-        )
-        summary_html = (
-            "<div class='card'><h2>0 · 汇总（仅导航，不替代后文明细）</h2>"
-            f"<p>{_esc(summary.get('ability_one_liner') or '')}</p>"
-            f"<p class='muted'>{_esc(summary.get('purpose') or '')} · 主队 {n_home} / 客队 {n_away} 人 · 洞察 {len(insights)} 条</p>"
-            f"<div class='grid'><div><h3>主队 Long 评分索引</h3><ol>{th or '<li class=\"muted\">—</li>'}</ol></div>"
-            f"<div><h3>客队 Long 评分索引</h3><ol>{ta or '<li class=\"muted\">—</li>'}</ol></div></div>"
-            f"<h3>洞察索引（全量）</h3><ol>{idx or '<li class=\"muted\">无</li>'}</ol></div>"
-        )
-
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>{_esc(phase.upper())} 详细报告 · {_esc(fixture)}</title>
-<style>{css}</style>
+<title>{_esc(hero["title"])} · {_esc(hero["subtitle"])}</title>
+<style>{_CSS}</style>
 </head>
-<body>
+<body data-lens="all">
+<header class="hero"><div class="wrap">
+<div class="kicker">{_esc(hero["subtitle"])}</div>
+<h1>{_esc(hero["title"])}</h1>
+{f'<div class="score">{_esc(score[0])}：{_esc(score[1])}</div>' if score else ''}
+{f'<p class="headline">{_esc(hero["headline"])}</p>' if hero.get("headline") else ''}
+<dl class="facts">{facts}</dl>
+</div></header>
+<div class="wrap">
+<div class="status s-{_esc(status["tone"])}" id="status" data-status="{_esc(status["code"])}">
+<strong>{_esc(status["title"])}</strong><p>{_esc(status["text"])}</p>{f'<ul>{status_items}</ul>' if status_items else ''}
+</div>
+<div class="toc">
+<div class="lensbar" role="group" aria-label="阅读模式"><span>阅读模式：</span>{lens}</div>
+<p id="lens-hint" hidden>现在只显示和所选读者相关的章节。点“全部内容”可以看完整报告。</p>
+<nav aria-label="目录">{nav}</nav>
+</div>
 <main>
-  <p>
-    <span class="pill">详细报告</span>
-    <span class="pill">{_esc(kind)}</span>
-    <span class="pill">{_esc(phase.upper())}</span>
-    <span class="pill">STATUS={_esc(val.get('STATUS'))}</span>
-    <span class="pill">APPROVED={_esc(val.get('APPROVED'))}</span>
-  </p>
-  <h1>{_esc(fixture)} — {_esc(phase.upper())} 详细报告</h1>
-  <p class="muted">generated_utc={_esc(brief.get('generated_utc'))} · 全量雷达/MetricCard 不略缩 · 路径 radars.players / radars.teams / sections.4_radar_wall</p>
-
-  {summary_html}
-
-  <div class="grid" style="margin:16px 0">
-    <div class="card">
-      <h3>能力差（完整）</h3>
-      <p>主攻 Long {_esc(_fmt(ability.get('home_attack_long')))} → Expected {_esc(_fmt(ability.get('home_attack_expected')))}</p>
-      <p>客防 Long {_esc(_fmt(ability.get('away_defense_long')))}</p>
-      <p>客攻 Long {_esc(_fmt(ability.get('away_attack_long')))} → Expected {_esc(_fmt(ability.get('away_attack_expected')))}</p>
-      <p>主防 Long {_esc(_fmt(ability.get('home_defense_long')))}</p>
-      <p>射术 主 {_esc(_fmt(ability.get('home_finishing_long')))} / 客 {_esc(_fmt(ability.get('away_finishing_long')))}</p>
-      <p class="muted">{_esc(ability.get('reading_order') or '')}</p>
-    </div>
-    {sim_html or "<div class='card'><h3>附录</h3><p class='muted'>无 sim 附录</p></div>"}
-  </div>
-
-  {"".join(team_blocks) or "<div class='card'><p class='muted'>球队雷达缺失</p></div>"}
-
-  <h2>洞察（全量 {_esc(len(insights))}）</h2>
-  <div class="card"><ol>{insight_lis or '<li class="muted">无洞察</li>'}</ol></div>
-
-  <h2>球员雷达墙 + MetricCard 明细（不略缩）</h2>
-  <p class="muted">共 {len(player_blocks)} 名球员（主 {n_home} / 客 {n_away}）；每张含全部可用状态雷达与全量指标表。</p>
-  {"".join(player_blocks) or "<p class='muted'>无球员卡</p>"}
+{"".join(sections)}
 </main>
+<footer>本报告由程序根据数据文件自动生成，没有手工填写的数字。数据状态、指标含义和阅读规则见“术语表与阅读规则”一节。</footer>
+</div>
+<script>{_JS}</script>
 </body>
 </html>
 """
 
 
-def render_brief_markdown(brief: Dict[str, Any]) -> str:
-    phase = brief.get("phase") or "?"
-    fixture = brief.get("fixture") or "?"
-    kind = brief.get("document_kind") or "detailed_report"
-    val = brief.get("validation") or {}
-    summary = brief.get("executive_summary") or {}
-    lines = [
-        f"# {fixture} — {phase.upper()} 详细报告",
-        "",
-        f"- document_kind: {kind}",
-        f"- validation: {val.get('STATUS')} fail={val.get('fail_count')} APPROVED={val.get('APPROVED')}",
-        "- JSON paths: `radars.players` · `radars.teams` · `sections.4_radar_wall` · `insights` · `crosscheck`",
-        "- 政策: 汇总可导航；正文雷达/MetricCard/洞察不略缩",
-        "",
+# ----------------------------------------------------------------------- Markdown
+
+
+def _md(v: Any) -> str:
+    return str("" if v is None else v).replace("|", "／").replace("\n", " ").strip()
+
+
+def _cell_md(c: Dict[str, Any]) -> str:
+    text = _md(c.get("v"))
+    if c.get("raw"):
+        text = f"`{text}`"
+    if c.get("sub"):
+        text += f"（{_md(c['sub'])}）"
+    return text or " "
+
+
+def _block_md(b: Dict[str, Any], out: List[str]) -> None:
+    t = b.get("t")
+    if t == "p":
+        out += [str(b.get("text") or ""), ""]
+    elif t == "note":
+        out.append(f"> **{b.get('title')}**" + (f" {b.get('text')}" if b.get("text") else ""))
+        out += [f"> - {i}" for i in b.get("items") or []]
+        out.append("")
+    elif t == "h":
+        out += [f"{'####' if int(b.get('level') or 3) >= 4 else '###'} {b.get('text')}", ""]
+    elif t == "table":
+        headers = b.get("headers") or []
+        out.append("| " + " | ".join(_md(h) for h in headers) + " |")
+        out.append("|" + "|".join(" --- " for _ in headers) + "|")
+        out += ["| " + " | ".join(_cell_md(c) for c in row) + " |" for row in b.get("rows") or []]
+        out.append("")
+        if b.get("caption"):
+            out += [f"*{b['caption']}*", ""]
+    elif t == "chips":
+        out += ["　".join(f"`{i['text']}`" for i in b.get("items") or []), ""]
+    elif t == "radar":
+        names = "、".join(str(s.get("name")) for s in b.get("series") or [])
+        out += [f"*雷达图（{names}）请看同名的网页版报告；各项分数见旁边的表格。*", ""]
+    elif t == "list":
+        out += [f"- {i}" for i in b.get("items") or []]
+        out.append("")
+    elif t == "kv":
+        out += [f"- **{k}**：{v}" for k, v in b.get("items") or []]
+        out.append("")
+    elif t == "links":
+        out += ["名单：" + "、".join(str(i["text"]) for i in b.get("items") or []), ""]
+    elif t == "cols":
+        for col in b.get("cols") or []:
+            for x in col:
+                _block_md(x, out)
+    elif t == "aud":
+        for x in b.get("blocks") or []:
+            _block_md(x, out)
+    elif t == "details":
+        out += [f"#### {b.get('summary')}", ""]
+        for x in b.get("blocks") or []:
+            if x.get("t") == "h":
+                out += [f"**{x.get('text')}**", ""]
+            else:
+                _block_md(x, out)
+    elif t == "notes3":
+        out += [f"- **写给{label}**：{text}" for _, label, text in b.get("notes") or []]
+        out.append("")
+    elif t == "finding":
+        out += [f"### {b.get('title')}", ""]
+        if b.get("text"):
+            out += [str(b["text"]), ""]
+        for g in b.get("groups") or []:
+            if g.get("head"):
+                out.append(f"**{g['head']}**")
+                out.append("")
+            out += [f"- {i}" for i in g.get("items") or []]
+            out.append("")
+        if b.get("see"):
+            out += [f"*明细见“{b['see']['text']}”一节。*", ""]
+
+
+def render_report_markdown(view: Dict[str, Any]) -> str:
+    hero, status = view["hero"], view["status"]
+    out: List[str] = [f"# {hero['title']} — {hero['subtitle']}", ""]
+    if hero.get("score"):
+        out += [f"**{hero['score'][0]}：{hero['score'][1]}**", ""]
+    if hero.get("headline"):
+        out += [hero["headline"], ""]
+    out += [f"- **{k}**：{v}" for k, v in hero.get("facts") or []]
+    out.append("")
+    out.append(f"> **{status['title']}** {status['text']}")
+    out += [f"> - {i}" for i in status.get("items") or []]
+    out += ["", "## 目录", ""]
+    out += [
+        f"- {s['title']}（写给：{'、'.join(AUDIENCE_LABELS[a] for a in s['aud'])}）" for s in view["sections"]
     ]
-    if summary:
-        lines.append("## 0 · 汇总（导航）")
-        lines.append(summary.get("ability_one_liner") or "")
-        lines.append(f"- roster: {summary.get('roster_counts')} · insights: {summary.get('insight_count')}")
-        for i in summary.get("insight_index") or []:
-            lines.append(f"  - [{i.get('kind')}] {i.get('text')}")
-        lines.append("")
-    lines.append("## 球队雷达")
-    wall = ((brief.get("sections") or {}).get("4_radar_wall") or {}).get("teams") or {}
-    for key, radar in wall.items():
-        axes = radar.get("axes") or []
-        parts = [f"{a.get('label')}={_fmt(a.get('score_0_100'))}(raw={_fmt(a.get('raw'))})" for a in axes]
-        lines.append(f"- **{key}** ({radar.get('state')}): " + ", ".join(parts))
-    lines.append("")
-    lines.append("## 球员雷达 / MetricCard")
-    player_radars = ((brief.get("sections") or {}).get("4_radar_wall") or {}).get("players") or brief.get("radars", {}).get("players") or {}
-    players = brief.get("players") or {}
-    for side in ("home", "away"):
-        for card in players.get(side) or []:
-            key = f"{card.get('team_key')}:{card.get('player_name')}"
-            radar = player_radars.get(key) or {}
-            overlays = radar.get("overlays") or {}
-            rating = (card.get("metrics") or {}).get("rating_avg_15m") or {}
-            lines.append(
-                f"- **{card.get('player_name')}** ({card.get('line')}) "
-                f"L/E/A/U={_fmt(rating.get('long'))}/{_fmt(rating.get('expected'))}/{_fmt(rating.get('actual'))}/{_fmt(rating.get('updated_long'))} "
-                f"overlays={list(overlays.keys())} path=`radars.players['{key}']`"
-            )
-            for st, ov in overlays.items():
-                axes = ov.get("axes") or []
-                parts = [f"{a.get('label')}={_fmt(a.get('score_0_100'))}" for a in axes if a.get("score_0_100") is not None]
-                lines.append(f"  - {st}: " + ", ".join(parts))
-            # compact metric dump
-            mets = []
-            for mk, mv in sorted((card.get("metrics") or {}).items()):
-                if not isinstance(mv, dict):
-                    continue
-                if mv.get("long") is None and mv.get("expected") is None:
-                    continue
-                mets.append(f"{mk}={_fmt(mv.get('long'))}/{_fmt(mv.get('expected'))}")
-            if mets:
-                lines.append("  - metrics Long/Expected: " + "; ".join(mets))
-    lines.append("")
-    lines.append("## 洞察")
-    for i in brief.get("insights") or []:
-        lines.append(f"- [{i.get('kind')}] {i.get('text')} evidence={json.dumps(i.get('evidence') or {}, ensure_ascii=False)}")
-    lines.append("")
-    return "\n".join(lines)
+    out.append("")
+    for s in view["sections"]:
+        out += [f"## {s['title']}", "", f"*写给：{'、'.join(AUDIENCE_LABELS[a] for a in s['aud'])}*", ""]
+        if s.get("intro"):
+            out += [s["intro"], ""]
+        for b in s["blocks"]:
+            _block_md(b, out)
+    return "\n".join(out).rstrip() + "\n"
 
 
-def write_coach_artifacts(brief: Dict[str, Any], home_key: str, away_key: str, phase: str) -> Dict[str, str]:
-    OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
-    OUT_REPORTS.mkdir(parents=True, exist_ok=True)
+# ------------------------------------------------------------ compatibility entry
+
+
+def render_brief_html(brief: Dict[str, Any]) -> str:
+    return render_report_html(build_report_view(brief))
+
+
+def render_brief_markdown(brief: Dict[str, Any]) -> str:
+    return render_report_markdown(build_report_view(brief))
+
+
+def write_coach_artifacts(
+    brief: Dict[str, Any],
+    home_key: str,
+    away_key: str,
+    phase: str,
+    out_dir: Optional[Path] = None,
+) -> Dict[str, str]:
+    """Write the HTML and Markdown reports for one phase and return their paths."""
+    out_dir = Path(out_dir) if out_dir is not None else OUT_REPORTS
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
     stem = f"{phase}_{home_key}_vs_{away_key}_{stamp}"
-    html_body = render_brief_html(brief)
-    md_body = render_brief_markdown(brief)
-    # Primary deliverable: detailed report under outputs/reports/
-    html_path = OUT_REPORTS / f"{stem}.html"
-    md_path = OUT_REPORTS / f"{stem}.md"
-    html_path.write_text(html_body, encoding="utf-8")
-    md_path.write_text(md_body, encoding="utf-8")
-    # Mirror under briefs/ for older harness paths.
-    (OUT_BRIEFS / f"{stem}.html").write_text(html_body, encoding="utf-8")
-    (OUT_BRIEFS / f"{stem}.md").write_text(md_body, encoding="utf-8")
-    full_md = OUT_REPORTS / "AC_Milan_vs_Parma_FULL_REPORT.md"
-    full_md_legacy = OUT_BRIEFS / "AC_Milan_vs_Parma_FULL_REPORT.md"
-    if {home_key, away_key} == {"ac_milan", "parma"} and phase == "pre":
-        existing = full_md.read_text(encoding="utf-8") if full_md.exists() else (
-            full_md_legacy.read_text(encoding="utf-8") if full_md_legacy.exists() else ""
-        )
-        keep = []
-        for tag in ("## ② Live", "## ③ Post"):
-            idx = existing.find(tag)
-            if idx >= 0:
-                nxt = len(existing)
-                for other in ("## ② Live", "## ③ Post"):
-                    if other == tag:
-                        continue
-                    j = existing.find(other, idx + 1)
-                    if j >= 0:
-                        nxt = min(nxt, j)
-                keep.append(existing[idx:nxt].rstrip() + "\n")
-        body = (
-            "# AC Milan vs Parma — 详细报告合集\n\n"
-            "Radar data paths: `radars.players`, `radars.teams`, `sections.4_radar_wall`.\n\n"
-            + md_body.replace(f"# {brief.get('fixture')} — PRE 详细报告", "## ① Pre 详细报告")
-            + "\n"
-            + "".join(keep)
-        )
-        full_md.write_text(body, encoding="utf-8")
-        full_md_legacy.write_text(body, encoding="utf-8")
-    return {
-        "html": str(html_path),
-        "markdown": str(md_path),
-        "html_legacy_briefs_dir": str(OUT_BRIEFS / f"{stem}.html"),
-        "markdown_legacy_briefs_dir": str(OUT_BRIEFS / f"{stem}.md"),
-    }
+    view = build_report_view(brief)
+    html_path = out_dir / f"{stem}.html"
+    md_path = out_dir / f"{stem}.md"
+    html_path.write_text(render_report_html(view), encoding="utf-8")
+    md_path.write_text(render_report_markdown(view), encoding="utf-8")
+    return {"html": str(html_path), "markdown": str(md_path)}
