@@ -1,0 +1,360 @@
+{
+  "available": true,
+  "mode": "post_match_review",
+  "match_info": {
+    "match_id": 5749770,
+    "opponent": "Parma",
+    "opponent_id": 10167,
+    "competition": "Serie A",
+    "kickoff_utc": "2026-12-06T19:45:00",
+    "is_home": true,
+    "venue_label": "主场",
+    "score": "1-0",
+    "goals_for": 1,
+    "goals_against": 0,
+    "total_mins": 90,
+    "close_game_mins": 90,
+    "close_game_ratio": 1.0,
+    "red_card_mins_for": 0,
+    "red_card_mins_against": 0,
+    "s11_shots_analyzed": 23,
+    "imputed_flag": 0,
+    "prior_matches_count": 14,
+    "pre_match_rest_hours": 144.0
+  },
+  "headline": {
+    "expected_npxg_for": 2.11,
+    "expected_npxg_against": 0.92,
+    "actual_npxg_for": 1.5,
+    "actual_npxg_against": 0.61,
+    "adjusted_npxg_for": 0.92,
+    "adjusted_npxg_against": 1.0,
+    "actual_net_npxg": 0.89,
+    "adjusted_net_npxg": -0.08
+  },
+  "bayesian_posterior_update": {
+    "prior_smoothed_npxg_for": 1.555,
+    "posterior_smoothed_npxg_for": 1.553,
+    "delta_npxg_for": -0.002,
+    "prior_smoothed_npxg_against": 1.302,
+    "posterior_smoothed_npxg_against": 1.267,
+    "delta_npxg_against": -0.035
+  },
+  "axes": [
+    {
+      "key": "open_play_xg_for",
+      "label_zh": "运动战进攻",
+      "label_en": "Open-Play xG",
+      "unit": "xG/场",
+      "low": 0.0,
+      "high": 2.4,
+      "higher_is_better": true,
+      "fmt": "{:.2f}"
+    },
+    {
+      "key": "set_play_xg_diff",
+      "label_zh": "定位球净威",
+      "label_en": "Set-Play Diff",
+      "unit": "xG差",
+      "low": -0.6,
+      "high": 0.6,
+      "higher_is_better": true,
+      "fmt": "{:+.2f}"
+    },
+    {
+      "key": "finishing_edge",
+      "label_zh": "纯射术质量",
+      "label_en": "xGOT - xG",
+      "unit": "xGOT-xG",
+      "low": -0.8,
+      "high": 0.8,
+      "higher_is_better": true,
+      "fmt": "{:+.2f}"
+    },
+    {
+      "key": "half_pitch_tilt",
+      "label_zh": "阵地控制",
+      "label_en": "Half-Pitch Tilt",
+      "unit": "占比",
+      "low": 0.25,
+      "high": 0.75,
+      "higher_is_better": true,
+      "fmt": "{:.1%}"
+    },
+    {
+      "key": "proxy_ppda",
+      "label_zh": "高位压迫",
+      "label_en": "Press (inv PPDA)",
+      "unit": "PPDA(低优)",
+      "low": 4.0,
+      "high": 18.0,
+      "higher_is_better": false,
+      "fmt": "{:.2f}"
+    },
+    {
+      "key": "npxg_against",
+      "label_zh": "防线抑制",
+      "label_en": "Def (inv NPxGA)",
+      "unit": "NPxGA(低优)",
+      "low": 0.0,
+      "high": 2.4,
+      "higher_is_better": false,
+      "fmt": "{:.2f}"
+    },
+    {
+      "key": "gk_goals_prevented",
+      "label_zh": "门将兜底",
+      "label_en": "GK Prevented",
+      "unit": "球",
+      "low": -1.0,
+      "high": 1.0,
+      "higher_is_better": true,
+      "fmt": "{:+.2f}"
+    }
+  ],
+  "pre_match_expected": {
+    "opponent_baseline": {
+      "opp_smoothed_xg_for": 1.009,
+      "opp_smoothed_xg_against": 1.819,
+      "source": "dim_opponent_baselines (n=14)"
+    },
+    "venue_effect": {
+      "is_home": true,
+      "att_shift": 0.08,
+      "def_shift": 0.08,
+      "tilt_shift": 0.03
+    },
+    "fatigue_adjustment": {
+      "net_delta": -0.01,
+      "attack_multiplier": 0.99,
+      "defense_concede_multiplier": 1.01,
+      "ppda_multiplier": 1.015,
+      "reasons": [
+        "充沛休整(144.0h: +2%)",
+        "7日远征(1396km: -3%)"
+      ]
+    },
+    "headline": {
+      "expected_npxg_for": 2.11,
+      "expected_npxg_against": 0.92,
+      "expected_net_npxg": 1.19
+    },
+    "raw_metrics": {
+      "open_play_xg_for": 1.819,
+      "set_play_xg_diff": 0.194,
+      "finishing_edge": 0.053,
+      "half_pitch_tilt": 0.609,
+      "proxy_ppda": 4.89,
+      "npxg_against": 0.92,
+      "gk_goals_prevented": -0.009
+    },
+    "scores": [
+      75.8,
+      66.2,
+      53.3,
+      71.8,
+      93.6,
+      61.7,
+      49.5
+    ]
+  },
+  "match_actual": {
+    "raw_metrics": {
+      "open_play_xg_for": 1.27,
+      "set_play_xg_diff": 0.22,
+      "finishing_edge": -1.13,
+      "half_pitch_tilt": 0.782,
+      "proxy_ppda": 5.28,
+      "npxg_against": 0.61,
+      "gk_goals_prevented": 0.0
+    },
+    "scores": [
+      52.9,
+      68.3,
+      0.0,
+      100.0,
+      90.9,
+      74.6,
+      50.0
+    ]
+  },
+  "post_match_adjusted": {
+    "raw_metrics": {
+      "open_play_xg_for": 0.771,
+      "set_play_xg_diff": 0.017,
+      "finishing_edge": -0.846,
+      "half_pitch_tilt": 0.687,
+      "proxy_ppda": 5.2,
+      "npxg_against": 1.001,
+      "gk_goals_prevented": 0.0
+    },
+    "scores": [
+      32.1,
+      51.4,
+      0.0,
+      87.4,
+      91.4,
+      58.3,
+      50.0
+    ]
+  },
+  "comparison_table": [
+    {
+      "axis_key": "open_play_xg_for",
+      "axis_zh": "运动战进攻",
+      "axis_en": "Open-Play xG",
+      "unit": "xG/场",
+      "higher_is_better": true,
+      "expected_raw": 1.819,
+      "expected_score": 75.8,
+      "actual_raw": 1.27,
+      "actual_score": 52.9,
+      "adjusted_raw": 0.771,
+      "adjusted_score": 32.1,
+      "actual_vs_expected_raw": -0.549,
+      "adjusted_minus_actual_raw": -0.499,
+      "attribution": "11v11/比分缩放×1.00, 对手防线修正(-0.50), 主客场(-0.08)"
+    },
+    {
+      "axis_key": "set_play_xg_diff",
+      "axis_zh": "定位球净威",
+      "axis_en": "Set-Play Diff",
+      "unit": "xG差",
+      "higher_is_better": true,
+      "expected_raw": 0.194,
+      "expected_score": 66.2,
+      "actual_raw": 0.22,
+      "actual_score": 68.3,
+      "adjusted_raw": 0.017,
+      "adjusted_score": 51.4,
+      "actual_vs_expected_raw": 0.026,
+      "adjusted_minus_actual_raw": -0.203,
+      "attribution": "比分权重缩放, 对手攻防差修正(-0.20)"
+    },
+    {
+      "axis_key": "finishing_edge",
+      "axis_zh": "纯射术质量",
+      "axis_en": "xGOT - xG",
+      "unit": "xGOT-xG",
+      "higher_is_better": true,
+      "expected_raw": 0.053,
+      "expected_score": 53.3,
+      "actual_raw": -1.13,
+      "actual_score": 0.0,
+      "adjusted_raw": -0.846,
+      "adjusted_score": 0.0,
+      "actual_vs_expected_raw": -1.183,
+      "adjusted_minus_actual_raw": 0.284,
+      "attribution": "11v11比分加权xGOT-xG + 单场运气0.75回归平滑"
+    },
+    {
+      "axis_key": "half_pitch_tilt",
+      "axis_zh": "阵地控制",
+      "axis_en": "Half-Pitch Tilt",
+      "unit": "占比",
+      "higher_is_better": true,
+      "expected_raw": 0.609,
+      "expected_score": 71.8,
+      "actual_raw": 0.782,
+      "actual_score": 100.0,
+      "adjusted_raw": 0.687,
+      "adjusted_score": 87.4,
+      "actual_vs_expected_raw": 0.173,
+      "adjusted_minus_actual_raw": -0.095,
+      "attribution": "对手实力(-0.065), 主客(-0.030), 红牌/控盘修正"
+    },
+    {
+      "axis_key": "proxy_ppda",
+      "axis_zh": "高位压迫",
+      "axis_en": "Press (inv PPDA)",
+      "unit": "PPDA(低优)",
+      "higher_is_better": false,
+      "expected_raw": 4.89,
+      "expected_score": 93.6,
+      "actual_raw": 5.28,
+      "actual_score": 90.9,
+      "adjusted_raw": 5.2,
+      "adjusted_score": 91.4,
+      "actual_vs_expected_raw": 0.39,
+      "adjusted_minus_actual_raw": -0.08,
+      "attribution": "体能折损还原(÷1.01), 红牌人数修正"
+    },
+    {
+      "axis_key": "npxg_against",
+      "axis_zh": "防线抑制",
+      "axis_en": "Def (inv NPxGA)",
+      "unit": "NPxGA(低优)",
+      "higher_is_better": false,
+      "expected_raw": 0.92,
+      "expected_score": 61.7,
+      "actual_raw": 0.61,
+      "actual_score": 74.6,
+      "adjusted_raw": 1.001,
+      "adjusted_score": 58.3,
+      "actual_vs_expected_raw": -0.31,
+      "adjusted_minus_actual_raw": 0.391,
+      "attribution": "11v11/比分缩放×1.00, 对手进攻修正(+0.31), 主客场(+0.08)"
+    },
+    {
+      "axis_key": "gk_goals_prevented",
+      "axis_zh": "门将兜底",
+      "axis_en": "GK Prevented",
+      "unit": "球",
+      "higher_is_better": true,
+      "expected_raw": -0.009,
+      "expected_score": 49.5,
+      "actual_raw": 0.0,
+      "actual_score": 50.0,
+      "adjusted_raw": 0.0,
+      "adjusted_score": 50.0,
+      "actual_vs_expected_raw": 0.009,
+      "adjusted_minus_actual_raw": 0.0,
+      "attribution": "11v11比分加权Goals Prevented + 0.85方差平滑"
+    }
+  ],
+  "radar_series": [
+    {
+      "name": "赛前期望值 (Pre-Match Expected)",
+      "values": [
+        75.8,
+        66.2,
+        53.3,
+        71.8,
+        93.6,
+        61.7,
+        49.5
+      ],
+      "style": "expected_ref"
+    },
+    {
+      "name": "本场实际值 (Match Actual)",
+      "values": [
+        52.9,
+        68.3,
+        0.0,
+        100.0,
+        90.9,
+        74.6,
+        50.0
+      ],
+      "style": "actual"
+    },
+    {
+      "name": "赛后修正值 (Post-Match Adjusted)",
+      "values": [
+        32.1,
+        51.4,
+        0.0,
+        87.4,
+        91.4,
+        58.3,
+        50.0
+      ],
+      "style": "adjusted"
+    }
+  ],
+  "chart_files": {
+    "svg": "charts/ac_milan_match_review_5749770_radar.svg",
+    "png": "charts/ac_milan_match_review_5749770_radar.png"
+  }
+}

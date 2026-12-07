@@ -1,0 +1,21 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Runtime database & raw scrape cache (re-generated via sync)
+data/quant.duckdb
+data/quant.duckdb.wal
+data/raw/*.json
+
+# OS & IDE transient files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

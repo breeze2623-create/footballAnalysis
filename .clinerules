@@ -1,0 +1,8 @@
+# Cline / Roo Code Rules — Football Quant Dual-Engine Agent
+Follow `AGENTS.md` in the repository root strictly.
+1. Never fabricate stats; run `./scripts/run_agent.sh analyze --team ac_milan` (or `python -m src.cli ...`) and cite only deterministic `outputs/` files.
+2. If `verify` outputs `NEEDS_FIELD_PATCH`, patch only field key mappings in `src/fetcher_fotmob.py`; never alter math formulas in `src/engine1_talent.py` or `src/engine2_fatigue.py`.
+3. Output must follow MECE with **radar charts + detailed tables**:
+   - Pre-match analysis radar: Season Baseline vs Match Expected Value (`本场期望值`).
+   - Post-match review radar: Pre-Match Expected vs Match Actual (`本场实际值`) vs Post-Match Denoised Adjusted (`赛后修正值`).
+4. Always append the 10th manual veto gate checklist (excluded from algorithms) and run `pytest -v` after any code change.
