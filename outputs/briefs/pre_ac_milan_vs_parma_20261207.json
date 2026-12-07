@@ -1,7 +1,7 @@
 {
   "phase": "pre",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T04:26:02.885828",
+  "generated_utc": "2026-12-07T04:29:08.558260",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -14,7 +14,7 @@
   ],
   "sections": {
     "1_provenance": {
-      "generated_utc": "2026-12-07T04:26:02.886673",
+      "generated_utc": "2026-12-07T04:29:08.558684",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -3047,7 +3047,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885788"
+          "timestamp_utc": "2026-12-07T04:29:08.558235"
         },
         {
           "id": 2,
@@ -3055,7 +3055,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885804"
+          "timestamp_utc": "2026-12-07T04:29:08.558246"
         },
         {
           "id": 3,
@@ -3063,7 +3063,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885809"
+          "timestamp_utc": "2026-12-07T04:29:08.558249"
         },
         {
           "id": 4,
@@ -3071,7 +3071,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885812"
+          "timestamp_utc": "2026-12-07T04:29:08.558251"
         },
         {
           "id": 5,
@@ -3079,7 +3079,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885815"
+          "timestamp_utc": "2026-12-07T04:29:08.558252"
         },
         {
           "id": 6,
@@ -3087,7 +3087,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885817"
+          "timestamp_utc": "2026-12-07T04:29:08.558253"
         },
         {
           "id": 7,
@@ -3095,7 +3095,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885819"
+          "timestamp_utc": "2026-12-07T04:29:08.558254"
         },
         {
           "id": 8,
@@ -3103,7 +3103,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885822"
+          "timestamp_utc": "2026-12-07T04:29:08.558256"
         },
         {
           "id": 9,
@@ -3111,7 +3111,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885824"
+          "timestamp_utc": "2026-12-07T04:29:08.558257"
         },
         {
           "id": 10,
@@ -3119,7 +3119,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.885825"
+          "timestamp_utc": "2026-12-07T04:29:08.558258"
         }
       ]
     }
@@ -13911,7 +13911,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885788"
+        "timestamp_utc": "2026-12-07T04:29:08.558235"
       },
       {
         "id": 2,
@@ -13919,7 +13919,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885804"
+        "timestamp_utc": "2026-12-07T04:29:08.558246"
       },
       {
         "id": 3,
@@ -13927,7 +13927,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885809"
+        "timestamp_utc": "2026-12-07T04:29:08.558249"
       },
       {
         "id": 4,
@@ -13935,7 +13935,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885812"
+        "timestamp_utc": "2026-12-07T04:29:08.558251"
       },
       {
         "id": 5,
@@ -13943,7 +13943,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885815"
+        "timestamp_utc": "2026-12-07T04:29:08.558252"
       },
       {
         "id": 6,
@@ -13951,7 +13951,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885817"
+        "timestamp_utc": "2026-12-07T04:29:08.558253"
       },
       {
         "id": 7,
@@ -13959,7 +13959,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885819"
+        "timestamp_utc": "2026-12-07T04:29:08.558254"
       },
       {
         "id": 8,
@@ -13967,7 +13967,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885822"
+        "timestamp_utc": "2026-12-07T04:29:08.558256"
       },
       {
         "id": 9,
@@ -13975,7 +13975,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885824"
+        "timestamp_utc": "2026-12-07T04:29:08.558257"
       },
       {
         "id": 10,
@@ -13983,7 +13983,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.885825"
+        "timestamp_utc": "2026-12-07T04:29:08.558258"
       }
     ]
   },
@@ -13994,7 +13994,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885788"
+      "timestamp_utc": "2026-12-07T04:29:08.558235"
     },
     {
       "id": 2,
@@ -14002,7 +14002,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885804"
+      "timestamp_utc": "2026-12-07T04:29:08.558246"
     },
     {
       "id": 3,
@@ -14010,7 +14010,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885809"
+      "timestamp_utc": "2026-12-07T04:29:08.558249"
     },
     {
       "id": 4,
@@ -14018,7 +14018,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885812"
+      "timestamp_utc": "2026-12-07T04:29:08.558251"
     },
     {
       "id": 5,
@@ -14026,7 +14026,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885815"
+      "timestamp_utc": "2026-12-07T04:29:08.558252"
     },
     {
       "id": 6,
@@ -14034,7 +14034,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885817"
+      "timestamp_utc": "2026-12-07T04:29:08.558253"
     },
     {
       "id": 7,
@@ -14042,7 +14042,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885819"
+      "timestamp_utc": "2026-12-07T04:29:08.558254"
     },
     {
       "id": 8,
@@ -14050,7 +14050,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885822"
+      "timestamp_utc": "2026-12-07T04:29:08.558256"
     },
     {
       "id": 9,
@@ -14058,7 +14058,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885824"
+      "timestamp_utc": "2026-12-07T04:29:08.558257"
     },
     {
       "id": 10,
@@ -14066,7 +14066,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.885825"
+      "timestamp_utc": "2026-12-07T04:29:08.558258"
     }
   ],
   "validation": {

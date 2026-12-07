@@ -3,7 +3,7 @@
   "pytest": {
     "cmd": "/usr/bin/python3 -m pytest -q tests/test_adversarial_integrity.py tests/test_human_accept_milan_parma.py tests/test_framework.py",
     "returncode": 0,
-    "stdout_tail": "...............................................                          [100%]\n47 passed in 0.70s\n",
+    "stdout_tail": ".................................................                        [100%]\n49 passed in 0.71s\n",
     "stderr_tail": "",
     "STATUS": "PASS"
   },
@@ -48,14 +48,14 @@
     "provisional": true
   },
   "post": {
-    "players": 28,
+    "players": 32,
     "insights": 12,
-    "player_radars": 28,
+    "player_radars": 32,
     "team_radars": 2,
     "actual_rating_n": 28,
     "four_state_n": 28,
-    "actual_overlay_n": 28,
-    "updated_overlay_n": 28,
+    "actual_overlay_n": 32,
+    "updated_overlay_n": 32,
     "validation": {
       "STATUS": "PASS",
       "fail_count": 0,

@@ -6,6 +6,7 @@ Does not run a realtime poller — on-demand only.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -14,21 +15,29 @@ from src.core.expectancy import build_expected_roster
 from src.core.metric_card import MetricValue
 
 
-def _parse_dribbles_succ(raw: Any) -> float:
+def _parse_dribbles_succ(raw: Any) -> Optional[float]:
+    """Parse dribbles succeeded. Malformed input → None (missing ≠ invented 0)."""
     if raw is None:
-        return 0.0
+        return None
+    if isinstance(raw, bool):
+        return None
     if isinstance(raw, (int, float)):
+        if not math.isfinite(float(raw)):
+            return None
         return float(raw)
-    s = str(raw)
+    s = str(raw).strip()
+    if not s:
+        return None
     if "/" in s:
+        left = s.split("/", 1)[0].strip()
         try:
-            return float(s.split("/", 1)[0])
+            return float(left)
         except ValueError:
-            return 0.0
+            return None
     try:
         return float(s)
     except ValueError:
-        return 0.0
+        return None
 
 
 def _starter_row_from_ht(p: Dict[str, Any]) -> Dict[str, float]:
@@ -52,7 +61,9 @@ def _starter_row_from_ht(p: Dict[str, Any]) -> Dict[str, float]:
     _put("fouls_drawn_p90", "fouls_drawn_1h")
     _put("progression_passes_p90", "passes_final3rd_1h")
     if "dribbles_succ_att" in p and p.get("dribbles_succ_att") is not None:
-        row["dribbles_succ_p90"] = _parse_dribbles_succ(p.get("dribbles_succ_att")) * 2.0
+        drib = _parse_dribbles_succ(p.get("dribbles_succ_att"))
+        if drib is not None:
+            row["dribbles_succ_p90"] = drib * 2.0
     ht_rating = p.get("ht_rating")
     if ht_rating is not None:
         try:

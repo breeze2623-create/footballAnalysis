@@ -191,7 +191,7 @@
     {
       "id": "B3_four_state",
       "ok": true,
-      "detail": "four_state_players=28"
+      "detail": "four_state_players=32"
     },
     {
       "id": "B3_correction_board",
@@ -245,7 +245,7 @@
     }
   ],
   "fails": [],
-  "generated_utc": "2026-12-07T04:26:02.461655",
+  "generated_utc": "2026-12-07T04:29:08.385365",
   "fixture": "ac_milan vs parma",
   "plan": "Framework-first Agent 定稿 V2.1"
 }

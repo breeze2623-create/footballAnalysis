@@ -297,3 +297,36 @@ def test_rating_oob_actual_fails():
     }
     issues = validate_metric_card_payload(card, phase="live")
     assert any(i["code"] == "rating_oob" for i in issues)
+
+
+def test_radar_raw_nan_cannot_approve():
+    from src.core.radar import normalize
+    from src.core.validate import validate_radar
+
+    assert normalize(float("nan"), "rating_avg_15m") is None
+    issues = validate_radar({"axes": [
+        {"label": "a", "key": "rating_avg_15m", "raw": float("nan"), "score_0_100": 50.0},
+        {"label": "b", "key": "x", "raw": 1, "score_0_100": 40.0},
+        {"label": "c", "key": "y", "raw": 1, "score_0_100": 30.0},
+        {"label": "d", "key": "z", "raw": 1, "score_0_100": 20.0},
+    ]})
+    assert any(i["code"] == "radar_non_finite_raw" and i["level"] == "FAIL" for i in issues)
+
+    brief = _minimal_passing_pre()
+    # Inject raw NaN into an otherwise finite long radar axis while keeping a finite score.
+    first = next(iter(brief["radars"]["players"].values()))
+    first["overlays"]["long"]["axes"][0]["raw"] = float("nan")
+    first["overlays"]["long"]["axes"][0]["score_0_100"] = 50.0
+    result = validate_brief(brief, "pre")
+    assert result["STATUS"] == "FAIL"
+    assert result["APPROVED"] is False
+
+
+def test_malformed_ht_dribble_not_invented_zero():
+    from src.briefing.live import _parse_dribbles_succ, _starter_row_from_ht
+
+    assert _parse_dribbles_succ("bad") is None
+    assert _parse_dribbles_succ("0/2") == 0.0
+    row = _starter_row_from_ht({"player_name": "X", "dribbles_succ_att": "bad", "xg_1h": 0.1})
+    assert "dribbles_succ_p90" not in row
+    assert row["gs_weighted_xg_p90"] == 0.2

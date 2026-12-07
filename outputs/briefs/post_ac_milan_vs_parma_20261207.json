@@ -1,7 +1,7 @@
 {
   "phase": "post",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T04:26:02.962366",
+  "generated_utc": "2026-12-07T04:29:08.620980",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -14,7 +14,7 @@
   ],
   "sections": {
     "1_provenance": {
-      "generated_utc": "2026-12-07T04:26:02.962746",
+      "generated_utc": "2026-12-07T04:29:08.621362",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -123,6 +123,18 @@
             "rating_expected": 6.82,
             "rating_actual": 7.65,
             "rating_updated_long": 6.8916,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Strahinja Pavlović",
+            "window_mins": 910,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.99,
+            "rating_expected": 6.99,
+            "rating_actual": null,
+            "rating_updated_long": null,
             "confidence": 0.9
           },
           {
@@ -338,6 +350,18 @@
             "confidence": 0.7
           },
           {
+            "player_name": "Pontus Almqvist",
+            "window_mins": 156,
+            "sample_tier": "small_sample",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": null,
+            "rating_expected": null,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.35
+          },
+          {
             "player_name": "Hans Nicolussi Caviglia",
             "window_mins": 76,
             "sample_tier": "small_sample",
@@ -400,6 +424,18 @@
             "rating_actual": 7.11,
             "rating_updated_long": 7.2146,
             "confidence": 0.74
+          },
+          {
+            "player_name": "Francesco Camarda",
+            "window_mins": 119,
+            "sample_tier": "small_sample",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.35,
+            "rating_expected": 6.35,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.35
           }
         ],
         "away": [
@@ -438,6 +474,18 @@
             "rating_actual": 5.69,
             "rating_updated_long": 6.0191,
             "confidence": 0.62
+          },
+          {
+            "player_name": "Matija Frigan",
+            "window_mins": 275,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.21,
+            "rating_expected": 6.21,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.7
           }
         ]
       }
@@ -3470,6 +3518,410 @@
             }
           }
         },
+        "ac_milan:Strahinja Pavlović": {
+          "player_name": "Strahinja Pavlović",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Strahinja Pavlović",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": 6.99,
+                  "score_0_100": 49.5,
+                  "state": "long"
+                },
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 2.91,
+                  "score_0_100": 97.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.08,
+                  "score_0_100": 51.3,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.36,
+                  "score_0_100": 85.6,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 15.76,
+                  "score_0_100": 78.8,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.79,
+                  "score_0_100": 73.7,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Strahinja Pavlović",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": 6.99,
+                  "score_0_100": 49.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 2.814,
+                  "score_0_100": 93.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.9784,
+                  "score_0_100": 49.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.3481,
+                  "score_0_100": 86.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 15.76,
+                  "score_0_100": 78.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.7781,
+                  "score_0_100": 74.1,
+                  "state": "expected"
+                }
+              ]
+            },
+            "actual": {
+              "player_name": "Strahinja Pavlović",
+              "line": "DEF",
+              "state": "actual",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 11.25,
+                  "score_0_100": 100.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "actual"
+                }
+              ]
+            },
+            "updated_long": {
+              "player_name": "Strahinja Pavlović",
+              "line": "DEF",
+              "state": "updated_long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 2.9827,
+                  "score_0_100": 99.4,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.0532,
+                  "score_0_100": 50.9,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.3569,
+                  "score_0_100": 85.7,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.7832,
+                  "score_0_100": 73.9,
+                  "state": "updated_long"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Francesco Camarda": {
+          "player_name": "Francesco Camarda",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "Francesco Camarda",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": 6.35,
+                  "score_0_100": 17.5,
+                  "state": "long"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.81,
+                  "score_0_100": 100.0,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.76,
+                  "score_0_100": 31.0,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.92,
+                  "score_0_100": 36.8,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 1.68,
+                  "score_0_100": 67.2,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 2.62,
+                  "score_0_100": 100.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Francesco Camarda",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": 6.35,
+                  "score_0_100": 17.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.845,
+                  "score_0_100": 100.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.76,
+                  "score_0_100": 31.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.9597,
+                  "score_0_100": 38.4,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 1.68,
+                  "score_0_100": 67.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 2.62,
+                  "score_0_100": 100.0,
+                  "state": "expected"
+                }
+              ]
+            },
+            "actual": {
+              "player_name": "Francesco Camarda",
+              "line": "FWD",
+              "state": "actual",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                }
+              ]
+            },
+            "updated_long": {
+              "player_name": "Francesco Camarda",
+              "line": "FWD",
+              "state": "updated_long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.862,
+                  "score_0_100": 34.5,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                }
+              ]
+            }
+          }
+        },
         "parma:Giovanni Daffara": {
           "player_name": "Giovanni Daffara",
           "line": "GK",
@@ -6297,6 +6749,410 @@
               ]
             }
           }
+        },
+        "parma:Pontus Almqvist": {
+          "player_name": "Pontus Almqvist",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Pontus Almqvist",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 2.01,
+                  "score_0_100": 80.4,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 2.59,
+                  "score_0_100": 13.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.97,
+                  "score_0_100": 49.5,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.81,
+                  "score_0_100": 39.7,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 55.0,
+                  "score_0_100": 55.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Pontus Almqvist",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 2.0148,
+                  "score_0_100": 80.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 2.5962,
+                  "score_0_100": 13.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.97,
+                  "score_0_100": 49.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.9186,
+                  "score_0_100": 36.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 55.0,
+                  "score_0_100": 55.0,
+                  "state": "expected"
+                }
+              ]
+            },
+            "actual": {
+              "player_name": "Pontus Almqvist",
+              "line": "MID",
+              "state": "actual",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 18.0,
+                  "score_0_100": 100.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 55.0,
+                  "score_0_100": 55.0,
+                  "state": "actual"
+                }
+              ]
+            },
+            "updated_long": {
+              "player_name": "Pontus Almqvist",
+              "line": "MID",
+              "state": "updated_long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.9476,
+                  "score_0_100": 77.9,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.4368,
+                  "score_0_100": 57.3,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.7538,
+                  "score_0_100": 41.5,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 55.0,
+                  "score_0_100": 55.0,
+                  "state": "updated_long"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Matija Frigan": {
+          "player_name": "Matija Frigan",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "Matija Frigan",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": 6.21,
+                  "score_0_100": 10.5,
+                  "state": "long"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.18,
+                  "score_0_100": 25.7,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.2,
+                  "score_0_100": 45.0,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 1.48,
+                  "score_0_100": 59.2,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 2.15,
+                  "score_0_100": 86.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Matija Frigan",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": 6.21,
+                  "score_0_100": 10.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.1804,
+                  "score_0_100": 25.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.2,
+                  "score_0_100": 45.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 1.4836,
+                  "score_0_100": 59.3,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 2.15,
+                  "score_0_100": 86.0,
+                  "state": "expected"
+                }
+              ]
+            },
+            "actual": {
+              "player_name": "Matija Frigan",
+              "line": "FWD",
+              "state": "actual",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "actual"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "actual"
+                }
+              ]
+            },
+            "updated_long": {
+              "player_name": "Matija Frigan",
+              "line": "FWD",
+              "state": "updated_long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "评分",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 1.4536,
+                  "score_0_100": 58.1,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "updated_long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": null,
+                  "score_0_100": null,
+                  "state": "updated_long"
+                }
+              ]
+            }
+          }
         }
       }
     },
@@ -6526,7 +7382,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962348"
+          "timestamp_utc": "2026-12-07T04:29:08.620961"
         },
         {
           "id": 2,
@@ -6534,7 +7390,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962354"
+          "timestamp_utc": "2026-12-07T04:29:08.620968"
         },
         {
           "id": 3,
@@ -6542,7 +7398,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962356"
+          "timestamp_utc": "2026-12-07T04:29:08.620970"
         },
         {
           "id": 4,
@@ -6550,7 +7406,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962357"
+          "timestamp_utc": "2026-12-07T04:29:08.620972"
         },
         {
           "id": 5,
@@ -6558,7 +7414,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962359"
+          "timestamp_utc": "2026-12-07T04:29:08.620973"
         },
         {
           "id": 6,
@@ -6566,7 +7422,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962360"
+          "timestamp_utc": "2026-12-07T04:29:08.620974"
         },
         {
           "id": 7,
@@ -6574,7 +7430,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962361"
+          "timestamp_utc": "2026-12-07T04:29:08.620975"
         },
         {
           "id": 8,
@@ -6582,7 +7438,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962362"
+          "timestamp_utc": "2026-12-07T04:29:08.620976"
         },
         {
           "id": 9,
@@ -6590,7 +7446,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962364"
+          "timestamp_utc": "2026-12-07T04:29:08.620978"
         },
         {
           "id": 10,
@@ -6598,7 +7454,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T04:26:02.962365"
+          "timestamp_utc": "2026-12-07T04:29:08.620979"
         }
       ]
     },
@@ -12158,6 +13014,684 @@
         "notes": [
           "已叠加对手上下文对位修正（保守收缩）"
         ]
+      },
+      {
+        "player_name": "Strahinja Pavlović",
+        "team_key": "ac_milan",
+        "team_name": "AC Milan",
+        "line": "DEF",
+        "window_mins": 910,
+        "availability_squad_pct": 73.3,
+        "confidence": 0.9,
+        "sample_tier": "core",
+        "current_tm_injury": "None",
+        "is_muscle_injury": false,
+        "load_light_14d": "UNKNOWN",
+        "mins_14d": 0,
+        "metrics": {
+          "rating_avg_15m": {
+            "long": 6.99,
+            "expected": 6.99,
+            "actual": null,
+            "updated_long": null,
+            "unit": "rating_0_10",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].rating_avg_15m",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rating",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gs_weighted_xg_p90": {
+            "long": 0.09,
+            "expected": 0.09,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].gs_weighted_xg_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gs_weighted_xa_p90": {
+            "long": 0.05,
+            "expected": 0.05,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].gs_weighted_xa_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "chances_created_p90": {
+            "long": 0.22,
+            "expected": 0.22,
+            "actual": 0.0,
+            "updated_long": 0.2181,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].chances_created_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -0.22,
+              "updated_long_minus_long": -0.0019,
+              "expected_minus_long": 0.0
+            }
+          },
+          "progression_passes_p90": {
+            "long": 15.76,
+            "expected": 15.76,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].progression_passes_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "pass_acc_pct": {
+            "long": 91.5,
+            "expected": 91.5,
+            "actual": null,
+            "updated_long": null,
+            "unit": "pct",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].pass_acc_pct",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "percentage",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "dribbles_succ_p90": {
+            "long": 0.21,
+            "expected": 0.21,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].dribbles_succ_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "possession_lost_p90": {
+            "long": 0.43,
+            "expected": 0.43,
+            "actual": 0.0,
+            "updated_long": 0.4263,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].possession_lost_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -0.43,
+              "updated_long_minus_long": -0.0037,
+              "expected_minus_long": 0.0
+            }
+          },
+          "dribbled_past_p90": {
+            "long": 0.36,
+            "expected": 0.3481,
+            "actual": 0.0,
+            "updated_long": 0.3569,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].dribbled_past_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -0.3481,
+              "updated_long_minus_long": -0.0031,
+              "expected_minus_long": -0.0119
+            }
+          },
+          "def_actions_p90": {
+            "long": 3.08,
+            "expected": 2.9784,
+            "actual": 0.0,
+            "updated_long": 3.0532,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].def_actions_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -2.9784,
+              "updated_long_minus_long": -0.0268,
+              "expected_minus_long": -0.1016
+            }
+          },
+          "aerials_won_p90": {
+            "long": 2.91,
+            "expected": 2.814,
+            "actual": 11.25,
+            "updated_long": 2.9827,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].aerials_won_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 8.436,
+              "updated_long_minus_long": 0.0727,
+              "expected_minus_long": -0.096
+            }
+          },
+          "fouls_drawn_p90": {
+            "long": 1.27,
+            "expected": 1.27,
+            "actual": 11.25,
+            "updated_long": 1.357,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].fouls_drawn_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 9.98,
+              "updated_long_minus_long": 0.087,
+              "expected_minus_long": 0.0
+            }
+          },
+          "finishing_xgot_minus_xg": {
+            "long": -0.31,
+            "expected": -0.31,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].finishing_xgot_minus_xg",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "on_off_npxg_diff_p90": {
+            "long": 0.33,
+            "expected": 0.33,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].on_off_npxg_diff_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gk_goals_prevented": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].gk_goals_prevented",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "consistency_cv": {
+            "long": 0.1063,
+            "expected": 0.1063,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].consistency_cv",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "index",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "cards_p90": {
+            "long": 0.3,
+            "expected": 0.3,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Strahinja Pavlović].cards_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          }
+        },
+        "notes": [
+          "已叠加对手上下文对位修正（保守收缩）"
+        ]
+      },
+      {
+        "player_name": "Francesco Camarda",
+        "team_key": "ac_milan",
+        "team_name": "AC Milan",
+        "line": "FWD",
+        "window_mins": 119,
+        "availability_squad_pct": 93.3,
+        "confidence": 0.35,
+        "sample_tier": "small_sample",
+        "current_tm_injury": "None",
+        "is_muscle_injury": false,
+        "load_light_14d": "UNKNOWN",
+        "mins_14d": 0,
+        "metrics": {
+          "rating_avg_15m": {
+            "long": 6.35,
+            "expected": 6.35,
+            "actual": null,
+            "updated_long": null,
+            "unit": "rating_0_10",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].rating_avg_15m",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rating",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gs_weighted_xg_p90": {
+            "long": 0.81,
+            "expected": 0.845,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].gs_weighted_xg_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.035
+            }
+          },
+          "gs_weighted_xa_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].gs_weighted_xa_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "chances_created_p90": {
+            "long": 0.92,
+            "expected": 0.9597,
+            "actual": 0.0,
+            "updated_long": 0.862,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].chances_created_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -0.9597,
+              "updated_long_minus_long": -0.058,
+              "expected_minus_long": 0.0397
+            }
+          },
+          "progression_passes_p90": {
+            "long": 3.98,
+            "expected": 4.1519,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].progression_passes_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.1719
+            }
+          },
+          "pass_acc_pct": {
+            "long": 66.7,
+            "expected": 66.7,
+            "actual": null,
+            "updated_long": null,
+            "unit": "pct",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].pass_acc_pct",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "percentage",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "dribbles_succ_p90": {
+            "long": 1.68,
+            "expected": 1.68,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].dribbles_succ_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "possession_lost_p90": {
+            "long": 3.58,
+            "expected": 3.7948,
+            "actual": 0.0,
+            "updated_long": 3.3545,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].possession_lost_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -3.7948,
+              "updated_long_minus_long": -0.2255,
+              "expected_minus_long": 0.2148
+            }
+          },
+          "dribbled_past_p90": {
+            "long": 0.46,
+            "expected": 0.4784,
+            "actual": 11.25,
+            "updated_long": 1.1397,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].dribbled_past_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 10.7716,
+              "updated_long_minus_long": 0.6797,
+              "expected_minus_long": 0.0184
+            }
+          },
+          "def_actions_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": 0.0,
+            "updated_long": 0.0,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].def_actions_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 0.0,
+              "updated_long_minus_long": 0.0,
+              "expected_minus_long": 0.0
+            }
+          },
+          "aerials_won_p90": {
+            "long": 1.37,
+            "expected": 1.37,
+            "actual": 0.0,
+            "updated_long": 1.2837,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].aerials_won_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 8.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -1.37,
+              "updated_long_minus_long": -0.0863,
+              "expected_minus_long": 0.0
+            }
+          },
+          "fouls_drawn_p90": {
+            "long": 2.62,
+            "expected": 2.62,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].fouls_drawn_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "finishing_xgot_minus_xg": {
+            "long": -0.76,
+            "expected": -0.76,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].finishing_xgot_minus_xg",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gk_goals_prevented": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].gk_goals_prevented",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "cards_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].cards_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          }
+        },
+        "notes": [
+          "已叠加对手上下文对位修正（保守收缩）"
+        ]
       }
     ],
     "away": [
@@ -17086,6 +18620,644 @@
         "notes": [
           "已叠加对手上下文对位修正（保守收缩）"
         ]
+      },
+      {
+        "player_name": "Pontus Almqvist",
+        "team_key": "parma",
+        "team_name": "Parma",
+        "line": "MID",
+        "window_mins": 156,
+        "availability_squad_pct": 80.0,
+        "confidence": 0.35,
+        "sample_tier": "small_sample",
+        "current_tm_injury": "None",
+        "is_muscle_injury": false,
+        "load_light_14d": "GREEN_OK",
+        "mins_14d": 31,
+        "metrics": {
+          "gs_weighted_xg_p90": {
+            "long": 0.18,
+            "expected": 0.1804,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].gs_weighted_xg_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0004
+            }
+          },
+          "gs_weighted_xa_p90": {
+            "long": 0.13,
+            "expected": 0.1303,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].gs_weighted_xa_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0003
+            }
+          },
+          "chances_created_p90": {
+            "long": 2.01,
+            "expected": 2.0148,
+            "actual": 0.0,
+            "updated_long": 1.9476,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].chances_created_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -2.0148,
+              "updated_long_minus_long": -0.0624,
+              "expected_minus_long": 0.0048
+            }
+          },
+          "progression_passes_p90": {
+            "long": 2.59,
+            "expected": 2.5962,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].progression_passes_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0062
+            }
+          },
+          "pass_acc_pct": {
+            "long": 80.0,
+            "expected": 80.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "pct",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].pass_acc_pct",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "percentage",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "dribbles_succ_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": 36.0,
+            "updated_long": 1.118,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].dribbles_succ_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 36.0,
+              "updated_long_minus_long": 1.118,
+              "expected_minus_long": 0.0
+            }
+          },
+          "possession_lost_p90": {
+            "long": 1.81,
+            "expected": 1.9186,
+            "actual": 0.0,
+            "updated_long": 1.7538,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].possession_lost_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -1.9186,
+              "updated_long_minus_long": -0.0562,
+              "expected_minus_long": 0.1086
+            }
+          },
+          "dribbled_past_p90": {
+            "long": 2.01,
+            "expected": 2.0904,
+            "actual": 0.0,
+            "updated_long": 1.9476,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].dribbled_past_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -2.0904,
+              "updated_long_minus_long": -0.0624,
+              "expected_minus_long": 0.0804
+            }
+          },
+          "def_actions_p90": {
+            "long": 2.97,
+            "expected": 2.97,
+            "actual": 18.0,
+            "updated_long": 3.4368,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].def_actions_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 15.03,
+              "updated_long_minus_long": 0.4668,
+              "expected_minus_long": 0.0
+            }
+          },
+          "aerials_won_p90": {
+            "long": 1.15,
+            "expected": 1.15,
+            "actual": 0.0,
+            "updated_long": 1.1143,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].aerials_won_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -1.15,
+              "updated_long_minus_long": -0.0357,
+              "expected_minus_long": 0.0
+            }
+          },
+          "fouls_drawn_p90": {
+            "long": 2.27,
+            "expected": 2.27,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].fouls_drawn_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "finishing_xgot_minus_xg": {
+            "long": 0.11,
+            "expected": 0.11,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].finishing_xgot_minus_xg",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gk_goals_prevented": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].gk_goals_prevented",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "cards_p90": {
+            "long": 0.58,
+            "expected": 0.58,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Pontus Almqvist].cards_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          }
+        },
+        "notes": [
+          "已叠加对手上下文对位修正（保守收缩）"
+        ]
+      },
+      {
+        "player_name": "Matija Frigan",
+        "team_key": "parma",
+        "team_name": "Parma",
+        "line": "FWD",
+        "window_mins": 275,
+        "availability_squad_pct": 100.0,
+        "confidence": 0.7,
+        "sample_tier": "core",
+        "current_tm_injury": "None",
+        "is_muscle_injury": false,
+        "load_light_14d": "GREEN_OK",
+        "mins_14d": 19,
+        "metrics": {
+          "rating_avg_15m": {
+            "long": 6.21,
+            "expected": 6.21,
+            "actual": null,
+            "updated_long": null,
+            "unit": "rating_0_10",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].rating_avg_15m",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rating",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gs_weighted_xg_p90": {
+            "long": 0.18,
+            "expected": 0.1804,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].gs_weighted_xg_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0004
+            }
+          },
+          "gs_weighted_xa_p90": {
+            "long": 0.09,
+            "expected": 0.0902,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].gs_weighted_xa_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0002
+            }
+          },
+          "chances_created_p90": {
+            "long": 1.48,
+            "expected": 1.4836,
+            "actual": 0.0,
+            "updated_long": 1.4536,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].chances_created_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -1.4836,
+              "updated_long_minus_long": -0.0264,
+              "expected_minus_long": 0.0036
+            }
+          },
+          "progression_passes_p90": {
+            "long": 2.88,
+            "expected": 2.8869,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].progression_passes_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0069
+            }
+          },
+          "pass_acc_pct": {
+            "long": 70.7,
+            "expected": 70.7,
+            "actual": null,
+            "updated_long": null,
+            "unit": "pct",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].pass_acc_pct",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "percentage",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "dribbles_succ_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": 0.0,
+            "updated_long": 0.0,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].dribbles_succ_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 0.0,
+              "updated_long_minus_long": 0.0,
+              "expected_minus_long": 0.0
+            }
+          },
+          "possession_lost_p90": {
+            "long": 0.44,
+            "expected": 0.4664,
+            "actual": 0.0,
+            "updated_long": 0.4321,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].possession_lost_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -0.4664,
+              "updated_long_minus_long": -0.0079,
+              "expected_minus_long": 0.0264
+            }
+          },
+          "dribbled_past_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": 0.0,
+            "updated_long": 0.0,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].dribbled_past_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": 0.0,
+              "updated_long_minus_long": 0.0,
+              "expected_minus_long": 0.0
+            }
+          },
+          "def_actions_p90": {
+            "long": 1.5,
+            "expected": 1.5,
+            "actual": 0.0,
+            "updated_long": 1.4732,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].def_actions_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -1.5,
+              "updated_long_minus_long": -0.0268,
+              "expected_minus_long": 0.0
+            }
+          },
+          "aerials_won_p90": {
+            "long": 0.92,
+            "expected": 0.92,
+            "actual": 0.0,
+            "updated_long": 0.9036,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].aerials_won_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "ft:data/fixtures/match_5749770_ft.json",
+            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "missing_reason": "",
+            "match_minutes": 5.0,
+            "kind": "rate",
+            "quality": "ok",
+            "deltas": {
+              "actual_minus_expected": -0.92,
+              "updated_long_minus_long": -0.0164,
+              "expected_minus_long": 0.0
+            }
+          },
+          "fouls_drawn_p90": {
+            "long": 2.15,
+            "expected": 2.15,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].fouls_drawn_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "finishing_xgot_minus_xg": {
+            "long": -0.2,
+            "expected": -0.2,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].finishing_xgot_minus_xg",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "on_off_npxg_diff_p90": {
+            "long": 0.01,
+            "expected": 0.01,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].on_off_npxg_diff_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "gk_goals_prevented": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "raw",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].gk_goals_prevented",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "residual",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          },
+          "cards_p90": {
+            "long": 0.0,
+            "expected": 0.0,
+            "actual": null,
+            "updated_long": null,
+            "unit": "p90",
+            "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Matija Frigan].cards_p90",
+            "source_expected": "src.core.expectancy",
+            "source_actual": "",
+            "source_updated_long": "",
+            "missing_reason": "not_observed_for_metric",
+            "match_minutes": null,
+            "kind": "rate",
+            "quality": "not_observed",
+            "deltas": {
+              "actual_minus_expected": null,
+              "updated_long_minus_long": null,
+              "expected_minus_long": 0.0
+            }
+          }
+        },
+        "notes": [
+          "已叠加对手上下文对位修正（保守收缩）"
+        ]
       }
     ]
   },
@@ -20019,6 +22191,410 @@
           }
         }
       },
+      "ac_milan:Strahinja Pavlović": {
+        "player_name": "Strahinja Pavlović",
+        "line": "DEF",
+        "overlays": {
+          "long": {
+            "player_name": "Strahinja Pavlović",
+            "line": "DEF",
+            "state": "long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": 6.99,
+                "score_0_100": 49.5,
+                "state": "long"
+              },
+              {
+                "key": "aerials_won_p90",
+                "label": "对抗/空中",
+                "raw": 2.91,
+                "score_0_100": 97.0,
+                "state": "long"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 3.08,
+                "score_0_100": 51.3,
+                "state": "long"
+              },
+              {
+                "key": "dribbled_past_p90",
+                "label": "被过控制",
+                "raw": 0.36,
+                "score_0_100": 85.6,
+                "state": "long"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": 15.76,
+                "score_0_100": 78.8,
+                "state": "long"
+              },
+              {
+                "key": "errors_proxy",
+                "label": "失误控制",
+                "raw": 0.79,
+                "score_0_100": 73.7,
+                "state": "long"
+              }
+            ]
+          },
+          "expected": {
+            "player_name": "Strahinja Pavlović",
+            "line": "DEF",
+            "state": "expected",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": 6.99,
+                "score_0_100": 49.5,
+                "state": "expected"
+              },
+              {
+                "key": "aerials_won_p90",
+                "label": "对抗/空中",
+                "raw": 2.814,
+                "score_0_100": 93.8,
+                "state": "expected"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 2.9784,
+                "score_0_100": 49.6,
+                "state": "expected"
+              },
+              {
+                "key": "dribbled_past_p90",
+                "label": "被过控制",
+                "raw": 0.3481,
+                "score_0_100": 86.1,
+                "state": "expected"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": 15.76,
+                "score_0_100": 78.8,
+                "state": "expected"
+              },
+              {
+                "key": "errors_proxy",
+                "label": "失误控制",
+                "raw": 0.7781,
+                "score_0_100": 74.1,
+                "state": "expected"
+              }
+            ]
+          },
+          "actual": {
+            "player_name": "Strahinja Pavlović",
+            "line": "DEF",
+            "state": "actual",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "aerials_won_p90",
+                "label": "对抗/空中",
+                "raw": 11.25,
+                "score_0_100": 100.0,
+                "state": "actual"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "actual"
+              },
+              {
+                "key": "dribbled_past_p90",
+                "label": "被过控制",
+                "raw": 0.0,
+                "score_0_100": 100.0,
+                "state": "actual"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "errors_proxy",
+                "label": "失误控制",
+                "raw": 0.0,
+                "score_0_100": 100.0,
+                "state": "actual"
+              }
+            ]
+          },
+          "updated_long": {
+            "player_name": "Strahinja Pavlović",
+            "line": "DEF",
+            "state": "updated_long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "aerials_won_p90",
+                "label": "对抗/空中",
+                "raw": 2.9827,
+                "score_0_100": 99.4,
+                "state": "updated_long"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 3.0532,
+                "score_0_100": 50.9,
+                "state": "updated_long"
+              },
+              {
+                "key": "dribbled_past_p90",
+                "label": "被过控制",
+                "raw": 0.3569,
+                "score_0_100": 85.7,
+                "state": "updated_long"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "errors_proxy",
+                "label": "失误控制",
+                "raw": 0.7832,
+                "score_0_100": 73.9,
+                "state": "updated_long"
+              }
+            ]
+          }
+        }
+      },
+      "ac_milan:Francesco Camarda": {
+        "player_name": "Francesco Camarda",
+        "line": "FWD",
+        "overlays": {
+          "long": {
+            "player_name": "Francesco Camarda",
+            "line": "FWD",
+            "state": "long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": 6.35,
+                "score_0_100": 17.5,
+                "state": "long"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": 0.81,
+                "score_0_100": 100.0,
+                "state": "long"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": -0.76,
+                "score_0_100": 31.0,
+                "state": "long"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 0.92,
+                "score_0_100": 36.8,
+                "state": "long"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": 1.68,
+                "score_0_100": 67.2,
+                "state": "long"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": 2.62,
+                "score_0_100": 100.0,
+                "state": "long"
+              }
+            ]
+          },
+          "expected": {
+            "player_name": "Francesco Camarda",
+            "line": "FWD",
+            "state": "expected",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": 6.35,
+                "score_0_100": 17.5,
+                "state": "expected"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": 0.845,
+                "score_0_100": 100.0,
+                "state": "expected"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": -0.76,
+                "score_0_100": 31.0,
+                "state": "expected"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 0.9597,
+                "score_0_100": 38.4,
+                "state": "expected"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": 1.68,
+                "score_0_100": 67.2,
+                "state": "expected"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": 2.62,
+                "score_0_100": 100.0,
+                "state": "expected"
+              }
+            ]
+          },
+          "actual": {
+            "player_name": "Francesco Camarda",
+            "line": "FWD",
+            "state": "actual",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "actual"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              }
+            ]
+          },
+          "updated_long": {
+            "player_name": "Francesco Camarda",
+            "line": "FWD",
+            "state": "updated_long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 0.862,
+                "score_0_100": 34.5,
+                "state": "updated_long"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              }
+            ]
+          }
+        }
+      },
       "parma:Giovanni Daffara": {
         "player_name": "Giovanni Daffara",
         "line": "GK",
@@ -22846,6 +25422,410 @@
             ]
           }
         }
+      },
+      "parma:Pontus Almqvist": {
+        "player_name": "Pontus Almqvist",
+        "line": "MID",
+        "overlays": {
+          "long": {
+            "player_name": "Pontus Almqvist",
+            "line": "MID",
+            "state": "long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "long"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机串联",
+                "raw": 2.01,
+                "score_0_100": 80.4,
+                "state": "long"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": 2.59,
+                "score_0_100": 13.0,
+                "state": "long"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 2.97,
+                "score_0_100": 49.5,
+                "state": "long"
+              },
+              {
+                "key": "possession_lost_p90",
+                "label": "丢球控制",
+                "raw": 1.81,
+                "score_0_100": 39.7,
+                "state": "long"
+              },
+              {
+                "key": "stability",
+                "label": "稳定性",
+                "raw": 55.0,
+                "score_0_100": 55.0,
+                "state": "long"
+              }
+            ]
+          },
+          "expected": {
+            "player_name": "Pontus Almqvist",
+            "line": "MID",
+            "state": "expected",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "expected"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机串联",
+                "raw": 2.0148,
+                "score_0_100": 80.6,
+                "state": "expected"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": 2.5962,
+                "score_0_100": 13.0,
+                "state": "expected"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 2.97,
+                "score_0_100": 49.5,
+                "state": "expected"
+              },
+              {
+                "key": "possession_lost_p90",
+                "label": "丢球控制",
+                "raw": 1.9186,
+                "score_0_100": 36.0,
+                "state": "expected"
+              },
+              {
+                "key": "stability",
+                "label": "稳定性",
+                "raw": 55.0,
+                "score_0_100": 55.0,
+                "state": "expected"
+              }
+            ]
+          },
+          "actual": {
+            "player_name": "Pontus Almqvist",
+            "line": "MID",
+            "state": "actual",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机串联",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "actual"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 18.0,
+                "score_0_100": 100.0,
+                "state": "actual"
+              },
+              {
+                "key": "possession_lost_p90",
+                "label": "丢球控制",
+                "raw": 0.0,
+                "score_0_100": 100.0,
+                "state": "actual"
+              },
+              {
+                "key": "stability",
+                "label": "稳定性",
+                "raw": 55.0,
+                "score_0_100": 55.0,
+                "state": "actual"
+              }
+            ]
+          },
+          "updated_long": {
+            "player_name": "Pontus Almqvist",
+            "line": "MID",
+            "state": "updated_long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机串联",
+                "raw": 1.9476,
+                "score_0_100": 77.9,
+                "state": "updated_long"
+              },
+              {
+                "key": "progression_passes_p90",
+                "label": "推进",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "def_actions_p90",
+                "label": "防守动作",
+                "raw": 3.4368,
+                "score_0_100": 57.3,
+                "state": "updated_long"
+              },
+              {
+                "key": "possession_lost_p90",
+                "label": "丢球控制",
+                "raw": 1.7538,
+                "score_0_100": 41.5,
+                "state": "updated_long"
+              },
+              {
+                "key": "stability",
+                "label": "稳定性",
+                "raw": 55.0,
+                "score_0_100": 55.0,
+                "state": "updated_long"
+              }
+            ]
+          }
+        }
+      },
+      "parma:Matija Frigan": {
+        "player_name": "Matija Frigan",
+        "line": "FWD",
+        "overlays": {
+          "long": {
+            "player_name": "Matija Frigan",
+            "line": "FWD",
+            "state": "long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": 6.21,
+                "score_0_100": 10.5,
+                "state": "long"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": 0.18,
+                "score_0_100": 25.7,
+                "state": "long"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": -0.2,
+                "score_0_100": 45.0,
+                "state": "long"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 1.48,
+                "score_0_100": 59.2,
+                "state": "long"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "long"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": 2.15,
+                "score_0_100": 86.0,
+                "state": "long"
+              }
+            ]
+          },
+          "expected": {
+            "player_name": "Matija Frigan",
+            "line": "FWD",
+            "state": "expected",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": 6.21,
+                "score_0_100": 10.5,
+                "state": "expected"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": 0.1804,
+                "score_0_100": 25.8,
+                "state": "expected"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": -0.2,
+                "score_0_100": 45.0,
+                "state": "expected"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 1.4836,
+                "score_0_100": 59.3,
+                "state": "expected"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "expected"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": 2.15,
+                "score_0_100": 86.0,
+                "state": "expected"
+              }
+            ]
+          },
+          "actual": {
+            "player_name": "Matija Frigan",
+            "line": "FWD",
+            "state": "actual",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "actual"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "actual"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": null,
+                "score_0_100": null,
+                "state": "actual"
+              }
+            ]
+          },
+          "updated_long": {
+            "player_name": "Matija Frigan",
+            "line": "FWD",
+            "state": "updated_long",
+            "axes": [
+              {
+                "key": "rating_avg_15m",
+                "label": "评分",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "gs_weighted_xg_p90",
+                "label": "终结xG",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "finishing_xgot_minus_xg",
+                "label": "射术",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              },
+              {
+                "key": "chances_created_p90",
+                "label": "创机",
+                "raw": 1.4536,
+                "score_0_100": 58.1,
+                "state": "updated_long"
+              },
+              {
+                "key": "dribbles_succ_p90",
+                "label": "持球抗压",
+                "raw": 0.0,
+                "score_0_100": 0.0,
+                "state": "updated_long"
+              },
+              {
+                "key": "fouls_drawn_p90",
+                "label": "争顶造犯",
+                "raw": null,
+                "score_0_100": null,
+                "state": "updated_long"
+              }
+            ]
+          }
+        }
       }
     }
   },
@@ -23086,23 +26066,11 @@
         "Adrien Rabiot",
         "Christian Pulisic",
         "Gonçalo Ramos",
-        "Emanuele Valeri",
-        "Enrico Del Prato",
-        "Abdoulaye Ndiaye",
-        "Mandela Keita",
-        "Giovanni Daffara",
-        "Mariano Troilo",
-        "Diego Carlos",
-        "Nesta Elphege",
-        "Hans Nicolussi Caviglia",
-        "Christian Ordóñez",
-        "Simone Lontani",
         "Alphadjo Cissè",
         "Omari Hutchinson",
-        "Giovanni Fabbian",
-        "Vincent Sierro",
-        "El Bilal Touré",
-        "Ardon Jashari"
+        "Ardon Jashari",
+        "Strahinja Pavlović",
+        "Francesco Camarda"
       ],
       "away": [
         "Giovanni Daffara",
@@ -23116,23 +26084,11 @@
         "Emanuele Valeri",
         "Nesta Elphege",
         "Simone Lontani",
-        "Luka Modrić",
-        "Mike Maignan",
-        "Gonçalo Ramos",
-        "Koni De Winter",
-        "Diego Moreira",
-        "Sankhoun Diawara",
-        "Christian Pulisic",
-        "Fikayo Tomori",
-        "Adrien Rabiot",
-        "Davide Bartesaghi",
-        "Yunus Musah",
-        "Alphadjo Cissè",
-        "Omari Hutchinson",
         "Giovanni Fabbian",
         "Vincent Sierro",
         "El Bilal Touré",
-        "Ardon Jashari"
+        "Pontus Almqvist",
+        "Matija Frigan"
       ]
     },
     "audit_summary": {
@@ -23682,7 +26638,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962348"
+        "timestamp_utc": "2026-12-07T04:29:08.620961"
       },
       {
         "id": 2,
@@ -23690,7 +26646,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962354"
+        "timestamp_utc": "2026-12-07T04:29:08.620968"
       },
       {
         "id": 3,
@@ -23698,7 +26654,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962356"
+        "timestamp_utc": "2026-12-07T04:29:08.620970"
       },
       {
         "id": 4,
@@ -23706,7 +26662,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962357"
+        "timestamp_utc": "2026-12-07T04:29:08.620972"
       },
       {
         "id": 5,
@@ -23714,7 +26670,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962359"
+        "timestamp_utc": "2026-12-07T04:29:08.620973"
       },
       {
         "id": 6,
@@ -23722,7 +26678,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962360"
+        "timestamp_utc": "2026-12-07T04:29:08.620974"
       },
       {
         "id": 7,
@@ -23730,7 +26686,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962361"
+        "timestamp_utc": "2026-12-07T04:29:08.620975"
       },
       {
         "id": 8,
@@ -23738,7 +26694,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962362"
+        "timestamp_utc": "2026-12-07T04:29:08.620976"
       },
       {
         "id": 9,
@@ -23746,7 +26702,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962364"
+        "timestamp_utc": "2026-12-07T04:29:08.620978"
       },
       {
         "id": 10,
@@ -23754,7 +26710,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T04:26:02.962365"
+        "timestamp_utc": "2026-12-07T04:29:08.620979"
       }
     ]
   },
@@ -23765,7 +26721,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962348"
+      "timestamp_utc": "2026-12-07T04:29:08.620961"
     },
     {
       "id": 2,
@@ -23773,7 +26729,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962354"
+      "timestamp_utc": "2026-12-07T04:29:08.620968"
     },
     {
       "id": 3,
@@ -23781,7 +26737,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962356"
+      "timestamp_utc": "2026-12-07T04:29:08.620970"
     },
     {
       "id": 4,
@@ -23789,7 +26745,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962357"
+      "timestamp_utc": "2026-12-07T04:29:08.620972"
     },
     {
       "id": 5,
@@ -23797,7 +26753,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962359"
+      "timestamp_utc": "2026-12-07T04:29:08.620973"
     },
     {
       "id": 6,
@@ -23805,7 +26761,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962360"
+      "timestamp_utc": "2026-12-07T04:29:08.620974"
     },
     {
       "id": 7,
@@ -23813,7 +26769,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962361"
+      "timestamp_utc": "2026-12-07T04:29:08.620975"
     },
     {
       "id": 8,
@@ -23821,7 +26777,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962362"
+      "timestamp_utc": "2026-12-07T04:29:08.620976"
     },
     {
       "id": 9,
@@ -23829,7 +26785,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962364"
+      "timestamp_utc": "2026-12-07T04:29:08.620978"
     },
     {
       "id": 10,
@@ -23837,7 +26793,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T04:26:02.962365"
+      "timestamp_utc": "2026-12-07T04:29:08.620979"
     }
   ],
   "updated_long_board": [

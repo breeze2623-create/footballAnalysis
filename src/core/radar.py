@@ -1,6 +1,7 @@
 """Fixed radar-axis definitions and 0-100 normalization helpers."""
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional
 
 from src.core.metric_card import PlayerCard, TeamCard
@@ -74,18 +75,25 @@ ANCHORS: Dict[str, Dict[str, float]] = {
 }
 
 
-def _clamp01(x: float) -> float:
-    return max(0.0, min(1.0, x))
+def _clamp01(x: float) -> Optional[float]:
+    if not isinstance(x, (int, float)) or isinstance(x, bool) or not math.isfinite(float(x)):
+        return None
+    return max(0.0, min(1.0, float(x)))
 
 
 def normalize(value: Optional[float], key: str, higher_better: bool = True) -> Optional[float]:
     if value is None:
         return None
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
+        return None
     anc = ANCHORS.get(key, {"lo": 0.0, "hi": 1.0})
     lo, hi = anc["lo"], anc["hi"]
     if hi == lo:
         return 50.0
-    score = _clamp01((float(value) - lo) / (hi - lo))
+    unit = _clamp01((float(value) - lo) / (hi - lo))
+    if unit is None:
+        return None
+    score = unit
     if not higher_better:
         score = 1.0 - score
     return round(100.0 * score, 1)
@@ -100,22 +108,39 @@ def _metric_get(card: PlayerCard, key: str, state: str) -> Optional[float]:
         raw = getattr(mv, state) if mv else None
         if raw is None:
             return 55.0
+        if not isinstance(raw, (int, float)) or isinstance(raw, bool) or not math.isfinite(float(raw)):
+            return None
         # lower CV better; map 0.03->90, 0.15->30
-        return round(100.0 * _clamp01((0.15 - float(raw)) / 0.12), 1)
+        unit = _clamp01((0.15 - float(raw)) / 0.12)
+        if unit is None:
+            return None
+        return round(100.0 * unit, 1)
     if key == "errors_proxy":
         # proxy from dribbled_past + possession_lost inverted later via normalize false keys
         dp = card.metrics.get("dribbled_past_p90")
         pl = card.metrics.get("possession_lost_p90")
         a = getattr(dp, state) if dp else None
         b = getattr(pl, state) if pl else None
-        if a is None and b is None:
+        vals = []
+        for v in (a, b):
+            if v is None:
+                continue
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)):
+                return None
+            vals.append(float(v))
+        if not vals:
             return None
-        return float(a or 0.0) + float(b or 0.0)
+        return sum(vals)
 
     mv = card.metrics.get(key)
     if not mv:
         return None
-    return getattr(mv, state)
+    v = getattr(mv, state)
+    if v is None:
+        return None
+    if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)):
+        return None
+    return float(v)
 
 
 def player_radar(card: PlayerCard, state: str = "long") -> Dict[str, Any]:

@@ -131,6 +131,8 @@ def validate_radar(
     for i, ax in enumerate(axes):
         sc = ax.get("score_0_100")
         raw = ax.get("raw")
+        if raw is not None and not _is_number(raw):
+            issues.append(_issue("FAIL", "radar_non_finite_raw", f"雷达轴 {ax.get('label')} raw 非有限值: {raw}", f"axes[{i}]"))
         if sc is None:
             if raw is not None and _is_number(raw):
                 issues.append(_issue("FAIL", "radar_null_score_with_raw", f"雷达轴 {ax.get('label')} 有 raw 无分数", f"axes[{i}]"))
