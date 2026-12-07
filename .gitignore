@@ -10,5 +10,6 @@ data/*.duckdb.tmp
 # Offline acceptance samples (manual veto ticked by a script) — never a deliverable
 outputs/acceptance/
 
-# Built by `python -m src.cli package`
-dist/
+# Built by `python -m src.cli package`; the zip is kept so it can be downloaded.
+dist/*
+!dist/football_analyst_chatgpt.zip
