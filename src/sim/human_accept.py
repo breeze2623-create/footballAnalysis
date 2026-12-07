@@ -14,6 +14,7 @@ def main() -> int:
         "tests/test_adversarial_integrity.py",
         "tests/test_human_accept_milan_parma.py",
         "tests/test_framework.py",
+        "tests/test_report_readability.py",
     ]
     print("HUMAN_ACCEPT:", " ".join(cmd))
     proc = subprocess.run(cmd, check=False)

@@ -26,6 +26,10 @@ REQUIRED_FILES = [
     "src/briefing/pre.py",
     "src/briefing/live.py",
     "src/briefing/post.py",
+    "src/briefing/audience.py",
+    "src/briefing/report_view.py",
+    "src/briefing/render.py",
+    "src/core/glossary.py",
     "src/sim/scenario_validate.py",
     "src/cli.py",
     ".cursor/rules/football-analyst.mdc",
@@ -141,6 +145,19 @@ def run_plan_checklist(
     scout_long = a1["player"]["metrics"]["rating_avg_15m"]["long"]
     pre_long = next(p["metrics"]["rating_avg_15m"]["long"] for p in pre["players"]["home"] if p["player_name"] == "Adrien Rabiot")
     checks.append(_check("B4_口径一致", scout_long == pre_long, f"scout={scout_long}, pre={pre_long}"))
+
+    # One report must serve three readers: each phase needs evidenced findings for the fan,
+    # the coach and the sporting director, plus the rendered report files a person opens.
+    for phase, doc in (("pre", pre), ("live", live), ("post", post)):
+        views = doc.get("audience_views") or {}
+        counts = {aud: len((views.get(aud) or {}).get("items") or []) for aud in ("fan", "coach", "director")}
+        checks.append(_check(f"audience_views:{phase}", all(n >= 3 for n in counts.values()), str(counts)))
+        noted = len(doc.get("player_notes") or {})
+        carded = len(doc["players"]["home"]) + len(doc["players"]["away"])
+        checks.append(_check(f"player_notes:{phase}", noted == carded, f"notes={noted}, players={carded}"))
+        arts = doc.get("coach_artifacts") or {}
+        files_ok = bool(arts.get("html")) and Path(arts["html"]).exists() and Path(arts.get("markdown", "")).exists()
+        checks.append(_check(f"report_files:{phase}", files_ok, str(arts)))
 
     # Insight kind coverage across pre/live/post
     kinds = {i["kind"] for b in (pre, live, post) for i in b.get("insights") or []}

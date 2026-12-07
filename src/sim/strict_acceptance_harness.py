@@ -35,6 +35,7 @@ def _run_pytest() -> Dict[str, Any]:
         "tests/test_adversarial_integrity.py",
         "tests/test_human_accept_milan_parma.py",
         "tests/test_framework.py",
+        "tests/test_report_readability.py",
     ]
     proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
     return {
