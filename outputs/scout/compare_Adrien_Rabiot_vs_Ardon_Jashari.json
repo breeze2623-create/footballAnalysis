@@ -1,0 +1,793 @@
+{
+  "mode": "compare",
+  "players": [
+    {
+      "player_name": "Adrien Rabiot",
+      "team_key": "ac_milan",
+      "team_name": "AC Milan",
+      "line": "MID",
+      "window_mins": 916,
+      "availability_squad_pct": 86.7,
+      "confidence": 0.9,
+      "sample_tier": "core",
+      "current_tm_injury": "None",
+      "is_muscle_injury": false,
+      "load_light_14d": "GREEN_OK",
+      "mins_14d": 180,
+      "metrics": {
+        "rating_avg_15m": {
+          "long": 7.82,
+          "expected": 7.82,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.rating_avg_15m",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xg_p90": {
+          "long": 0.13,
+          "expected": 0.13,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xg_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xa_p90": {
+          "long": 0.17,
+          "expected": 0.17,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xa_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "chances_created_p90": {
+          "long": 1.36,
+          "expected": 1.36,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.chances_created_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "progression_passes_p90": {
+          "long": 12.1,
+          "expected": 12.1,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.progression_passes_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "pass_acc_pct": {
+          "long": 84.3,
+          "expected": 84.3,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.pass_acc_pct",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbles_succ_p90": {
+          "long": 0.43,
+          "expected": 0.43,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.dribbles_succ_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "possession_lost_p90": {
+          "long": 1.2,
+          "expected": 1.2,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.possession_lost_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbled_past_p90": {
+          "long": 0.41,
+          "expected": 0.41,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.dribbled_past_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "def_actions_p90": {
+          "long": 2.84,
+          "expected": 2.84,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.def_actions_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "aerials_won_p90": {
+          "long": 1.29,
+          "expected": 1.29,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.aerials_won_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "fouls_drawn_p90": {
+          "long": 1.01,
+          "expected": 1.01,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.fouls_drawn_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "finishing_xgot_minus_xg": {
+          "long": 1.15,
+          "expected": 1.15,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.finishing_xgot_minus_xg",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "on_off_npxg_diff_p90": {
+          "long": -0.62,
+          "expected": -0.62,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.on_off_npxg_diff_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gk_goals_prevented": {
+          "long": 0.0,
+          "expected": 0.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.gk_goals_prevented",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "consistency_cv": {
+          "long": 0.0922,
+          "expected": 0.0922,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.consistency_cv",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "cards_p90": {
+          "long": 0.2,
+          "expected": 0.2,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.cards_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        }
+      },
+      "notes": []
+    },
+    {
+      "player_name": "Ardon Jashari",
+      "team_key": "ac_milan",
+      "team_name": "AC Milan",
+      "line": "MID",
+      "window_mins": 767,
+      "availability_squad_pct": 100.0,
+      "confidence": 0.82,
+      "sample_tier": "core",
+      "current_tm_injury": "None",
+      "is_muscle_injury": false,
+      "load_light_14d": "GREEN_OK",
+      "mins_14d": 180,
+      "metrics": {
+        "rating_avg_15m": {
+          "long": 7.11,
+          "expected": 7.11,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.rating_avg_15m",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xg_p90": {
+          "long": 0.05,
+          "expected": 0.05,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xg_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xa_p90": {
+          "long": 0.04,
+          "expected": 0.04,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xa_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "chances_created_p90": {
+          "long": 0.78,
+          "expected": 0.78,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.chances_created_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "progression_passes_p90": {
+          "long": 17.31,
+          "expected": 17.31,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.progression_passes_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "pass_acc_pct": {
+          "long": 91.3,
+          "expected": 91.3,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.pass_acc_pct",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbles_succ_p90": {
+          "long": 0.36,
+          "expected": 0.36,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.dribbles_succ_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "possession_lost_p90": {
+          "long": 0.63,
+          "expected": 0.63,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.possession_lost_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbled_past_p90": {
+          "long": 0.58,
+          "expected": 0.58,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.dribbled_past_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "def_actions_p90": {
+          "long": 2.37,
+          "expected": 2.37,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.def_actions_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "aerials_won_p90": {
+          "long": 0.78,
+          "expected": 0.78,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.aerials_won_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "fouls_drawn_p90": {
+          "long": 0.61,
+          "expected": 0.61,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.fouls_drawn_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "finishing_xgot_minus_xg": {
+          "long": 0.3,
+          "expected": 0.3,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.finishing_xgot_minus_xg",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "on_off_npxg_diff_p90": {
+          "long": 0.67,
+          "expected": 0.67,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.on_off_npxg_diff_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gk_goals_prevented": {
+          "long": 0.0,
+          "expected": 0.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.gk_goals_prevented",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "consistency_cv": {
+          "long": 0.1032,
+          "expected": 0.1032,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.consistency_cv",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "cards_p90": {
+          "long": 0.0,
+          "expected": 0.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.player.cards_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        }
+      },
+      "notes": []
+    }
+  ],
+  "radars": {
+    "Adrien Rabiot": {
+      "player_name": "Adrien Rabiot",
+      "line": "MID",
+      "state": "long",
+      "axes": [
+        {
+          "key": "chances_created_p90",
+          "label": "创机串联",
+          "raw": 1.36,
+          "score_0_100": 54.4,
+          "state": "long"
+        },
+        {
+          "key": "progression_passes_p90",
+          "label": "推进",
+          "raw": 12.1,
+          "score_0_100": 60.5,
+          "state": "long"
+        },
+        {
+          "key": "def_actions_p90",
+          "label": "防守动作",
+          "raw": 2.84,
+          "score_0_100": 47.3,
+          "state": "long"
+        },
+        {
+          "key": "possession_lost_p90",
+          "label": "丢球控制",
+          "raw": 1.2,
+          "score_0_100": 60.0,
+          "state": "long"
+        },
+        {
+          "key": "stability",
+          "label": "稳定性",
+          "raw": 48.2,
+          "score_0_100": 48.2,
+          "state": "long"
+        },
+        {
+          "key": "load_health",
+          "label": "负荷健康",
+          "raw": 85.0,
+          "score_0_100": 85.0,
+          "state": "long"
+        }
+      ]
+    },
+    "Ardon Jashari": {
+      "player_name": "Ardon Jashari",
+      "line": "MID",
+      "state": "long",
+      "axes": [
+        {
+          "key": "chances_created_p90",
+          "label": "创机串联",
+          "raw": 0.78,
+          "score_0_100": 31.2,
+          "state": "long"
+        },
+        {
+          "key": "progression_passes_p90",
+          "label": "推进",
+          "raw": 17.31,
+          "score_0_100": 86.5,
+          "state": "long"
+        },
+        {
+          "key": "def_actions_p90",
+          "label": "防守动作",
+          "raw": 2.37,
+          "score_0_100": 39.5,
+          "state": "long"
+        },
+        {
+          "key": "possession_lost_p90",
+          "label": "丢球控制",
+          "raw": 0.63,
+          "score_0_100": 79.0,
+          "state": "long"
+        },
+        {
+          "key": "stability",
+          "label": "稳定性",
+          "raw": 39.0,
+          "score_0_100": 39.0,
+          "state": "long"
+        },
+        {
+          "key": "load_health",
+          "label": "负荷健康",
+          "raw": 85.0,
+          "score_0_100": 85.0,
+          "state": "long"
+        }
+      ]
+    }
+  },
+  "diffs": [
+    {
+      "metric": "aerials_won_p90",
+      "Adrien Rabiot": 1.29,
+      "Ardon Jashari": 0.78,
+      "delta_a_minus_b": 0.51
+    },
+    {
+      "metric": "cards_p90",
+      "Adrien Rabiot": 0.2,
+      "Ardon Jashari": 0.0,
+      "delta_a_minus_b": 0.2
+    },
+    {
+      "metric": "chances_created_p90",
+      "Adrien Rabiot": 1.36,
+      "Ardon Jashari": 0.78,
+      "delta_a_minus_b": 0.58
+    },
+    {
+      "metric": "consistency_cv",
+      "Adrien Rabiot": 0.0922,
+      "Ardon Jashari": 0.1032,
+      "delta_a_minus_b": -0.011
+    },
+    {
+      "metric": "def_actions_p90",
+      "Adrien Rabiot": 2.84,
+      "Ardon Jashari": 2.37,
+      "delta_a_minus_b": 0.47
+    },
+    {
+      "metric": "dribbled_past_p90",
+      "Adrien Rabiot": 0.41,
+      "Ardon Jashari": 0.58,
+      "delta_a_minus_b": -0.17
+    },
+    {
+      "metric": "dribbles_succ_p90",
+      "Adrien Rabiot": 0.43,
+      "Ardon Jashari": 0.36,
+      "delta_a_minus_b": 0.07
+    },
+    {
+      "metric": "finishing_xgot_minus_xg",
+      "Adrien Rabiot": 1.15,
+      "Ardon Jashari": 0.3,
+      "delta_a_minus_b": 0.85
+    },
+    {
+      "metric": "fouls_drawn_p90",
+      "Adrien Rabiot": 1.01,
+      "Ardon Jashari": 0.61,
+      "delta_a_minus_b": 0.4
+    },
+    {
+      "metric": "gk_goals_prevented",
+      "Adrien Rabiot": 0.0,
+      "Ardon Jashari": 0.0,
+      "delta_a_minus_b": 0.0
+    },
+    {
+      "metric": "gs_weighted_xa_p90",
+      "Adrien Rabiot": 0.17,
+      "Ardon Jashari": 0.04,
+      "delta_a_minus_b": 0.13
+    },
+    {
+      "metric": "gs_weighted_xg_p90",
+      "Adrien Rabiot": 0.13,
+      "Ardon Jashari": 0.05,
+      "delta_a_minus_b": 0.08
+    },
+    {
+      "metric": "on_off_npxg_diff_p90",
+      "Adrien Rabiot": -0.62,
+      "Ardon Jashari": 0.67,
+      "delta_a_minus_b": -1.29
+    },
+    {
+      "metric": "pass_acc_pct",
+      "Adrien Rabiot": 84.3,
+      "Ardon Jashari": 91.3,
+      "delta_a_minus_b": -7.0
+    },
+    {
+      "metric": "possession_lost_p90",
+      "Adrien Rabiot": 1.2,
+      "Ardon Jashari": 0.63,
+      "delta_a_minus_b": 0.57
+    },
+    {
+      "metric": "progression_passes_p90",
+      "Adrien Rabiot": 12.1,
+      "Ardon Jashari": 17.31,
+      "delta_a_minus_b": -5.21
+    },
+    {
+      "metric": "rating_avg_15m",
+      "Adrien Rabiot": 7.82,
+      "Ardon Jashari": 7.11,
+      "delta_a_minus_b": 0.71
+    }
+  ],
+  "validation": {
+    "STATUS": "PASS",
+    "fail_count": 0,
+    "review_count": 0,
+    "issues": []
+  }
+}

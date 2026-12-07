@@ -147,14 +147,87 @@ def main():
             p.add_argument("--limit", type=int, default=15)
             p.add_argument("--headed", action="store_true")
             p.add_argument("--exclude-match-id", type=int, action="append", default=[])
+
+    # Scout
+    p_scout = sub.add_parser("scout", help="球探查询（player/compare/rank/gaps）")
+    p_scout.add_argument("--mode", choices=["player", "compare", "rank", "gaps"], required=True)
+    p_scout.add_argument("--player", action="append", default=[])
+    p_scout.add_argument("--team", default=None)
+    p_scout.add_argument("--vs", default=None)
+    p_scout.add_argument("--line", default=None)
+    p_scout.add_argument("--by", default="rating_avg_15m")
+    p_scout.add_argument("--limit", type=int, default=10)
+    p_scout.add_argument("--home", default="ac_milan")
+    p_scout.add_argument("--away", default="parma")
+
+    # Briefings
+    p_brief = sub.add_parser("brief", help="赛前/赛中/赛后简报")
+    p_brief.add_argument("--phase", choices=["pre", "live", "post"], required=True)
+    p_brief.add_argument("--home", default="ac_milan")
+    p_brief.add_argument("--away", default="parma")
+    p_brief.add_argument("--snapshot", default=None, help="live/post 快照路径")
+    p_brief.add_argument("--audit", default=None, help="post 可选 audit 路径")
+
+    # Scenario validation
+    p_sim = sub.add_parser("simulate", help="球探+赛事三段模拟验收")
+    p_sim.add_argument("--home", default="ac_milan")
+    p_sim.add_argument("--away", default="parma")
+    p_sim.add_argument("--ht", default="outputs/ac_milan_vs_parma_ht_20261206.json")
+    p_sim.add_argument("--ft", default="data/raw/match_5749770_ft.json")
+    p_sim.add_argument("--audit", default="outputs/ac_milan_vs_parma_audit_20261206.json")
+
     args = ap.parse_args()
-    cfg = load_cfg(args.team)
-    if args.cmd == "sync":
-        cmd_sync(cfg, args.limit, args.headed, args.exclude_match_id)
-    elif args.cmd == "verify":
-        cmd_verify(cfg)
-    elif args.cmd == "analyze":
-        cmd_analyze(cfg)
+
+    if args.cmd in ("sync", "verify", "analyze"):
+        cfg = load_cfg(args.team)
+        if args.cmd == "sync":
+            cmd_sync(cfg, args.limit, args.headed, args.exclude_match_id)
+        elif args.cmd == "verify":
+            cmd_verify(cfg)
+        elif args.cmd == "analyze":
+            cmd_analyze(cfg)
+        return
+
+    if args.cmd == "scout":
+        from src.scout.query import scout_compare, scout_matchup_gaps, scout_player, scout_rank
+        if args.mode == "player":
+            if not args.player:
+                raise SystemExit("--player 必填")
+            res = scout_player(args.player[0], team_key=args.team, vs_team=args.vs)
+        elif args.mode == "compare":
+            if len(args.player) < 2:
+                raise SystemExit("compare 需要至少两个 --player")
+            res = scout_compare(args.player)
+        elif args.mode == "rank":
+            if not args.team:
+                raise SystemExit("rank 需要 --team")
+            res = scout_rank(args.team, line=args.line, by=args.by, limit=args.limit)
+        else:
+            res = scout_matchup_gaps(args.home, args.away)
+        print(json.dumps({"validation": res.get("validation"), "output_path": res.get("output_path")}, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "brief":
+        if args.phase == "pre":
+            from src.briefing.pre import build_pre_brief
+            res = build_pre_brief(args.home, args.away)
+        elif args.phase == "live":
+            from src.briefing.live import build_live_brief
+            snap = args.snapshot or "outputs/ac_milan_vs_parma_ht_20261206.json"
+            res = build_live_brief(args.home, args.away, snap)
+        else:
+            from src.briefing.post import build_post_brief
+            snap = args.snapshot or "data/raw/match_5749770_ft.json"
+            res = build_post_brief(args.home, args.away, snap, audit_path=args.audit)
+        print(json.dumps({"phase": res.get("phase"), "validation": res.get("validation"), "output_path": res.get("output_path"), "insights": len(res.get("insights", []))}, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "simulate":
+        from src.sim.scenario_validate import run_simulation
+        res = run_simulation(args.home, args.away, ht_path=args.ht, ft_path=args.ft, audit_path=args.audit)
+        if res["STATUS"] != "PASS":
+            raise SystemExit(1)
+        return
 
 if __name__ == "__main__":
     main()

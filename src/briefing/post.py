@@ -1,0 +1,158 @@
+"""Post-match briefing with four-state player cards."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+from src.briefing.common import assemble_brief, write_brief
+from src.core.expectancy import build_expected_roster
+from src.core.metric_card import MetricValue
+
+
+def _flat_player_stats(pdata: Dict[str, Any]) -> Dict[str, Any]:
+    flat: Dict[str, Any] = {}
+    for sec in pdata.get("stats", []) or []:
+        for k, v in (sec.get("stats") or {}).items():
+            if isinstance(v, dict):
+                st = v.get("stat")
+                if isinstance(st, dict) and "total" in st:
+                    flat[str(v.get("key") or k)] = st
+                else:
+                    flat[str(v.get("key") or k)] = st.get("value") if isinstance(st, dict) else v
+            else:
+                flat[str(k)] = v
+    return flat
+
+
+def _num(v: Any, default: float = 0.0) -> float:
+    if v is None:
+        return default
+    if isinstance(v, dict):
+        v = v.get("value")
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
+    data = json.loads(ft_path.read_text(encoding="utf-8"))
+    pstats = data.get("content", {}).get("playerStats", {}) or {}
+    out: Dict[str, Dict[str, float]] = {}
+    for _, pdata in pstats.items():
+        flat = _flat_player_stats(pdata)
+        mins = _num(flat.get("minutes_played"), 0.0)
+        if mins <= 0:
+            # some payloads omit minutes; infer from presence of rating
+            mins = 90.0 if flat.get("rating_title") is not None else 0.0
+        if mins <= 0:
+            continue
+        scale = 90.0 / mins
+        rating = _num(flat.get("rating_title"), 0.0)
+        xg = _num(flat.get("expected_goals"), 0.0)
+        xa = _num(flat.get("expected_assists"), 0.0)
+        cc = _num(flat.get("chances_created"), 0.0)
+        prog = _num(flat.get("passes_into_final_third"), 0.0)
+        drib = flat.get("dribbles_succeeded")
+        drib_n = _num(drib.get("value") if isinstance(drib, dict) else drib, 0.0)
+        disp = _num(flat.get("dispossessed"), 0.0)
+        dp = _num(flat.get("dribbled_past"), 0.0)
+        tck = _num(flat.get("matchstats.headers.tackles"), 0.0)
+        inter = _num(flat.get("interceptions"), 0.0)
+        blocks = _num(flat.get("shot_blocks"), 0.0)
+        aerial = flat.get("aerials_won")
+        aerial_n = _num(aerial.get("value") if isinstance(aerial, dict) else aerial, 0.0)
+        fouled = _num(flat.get("was_fouled"), 0.0)
+        gp = _num(flat.get("goals_prevented"), 0.0)
+        xgot = _num(flat.get("expected_goals_on_target_variant"), 0.0)
+
+        out[str(pdata.get("name"))] = {
+            "rating_avg_15m": rating,
+            "gs_weighted_xg_p90": round(xg * scale, 4),
+            "gs_weighted_xa_p90": round(xa * scale, 4),
+            "chances_created_p90": round(cc * scale, 4),
+            "progression_passes_p90": round(prog * scale, 4),
+            "dribbles_succ_p90": round(drib_n * scale, 4),
+            "possession_lost_p90": round(disp * scale, 4),
+            "dribbled_past_p90": round(dp * scale, 4),
+            "def_actions_p90": round((tck + inter + blocks) * scale, 4),
+            "aerials_won_p90": round(aerial_n * scale, 4),
+            "fouls_drawn_p90": round(fouled * scale, 4),
+            "finishing_xgot_minus_xg": round(xgot - xg, 4),
+            "gk_goals_prevented": gp,
+            "_minutes": mins,
+        }
+    return out
+
+
+def _blend_updated(long_v: Optional[float], actual_v: Optional[float], window_mins: int, match_mins: float) -> Optional[float]:
+    if long_v is None and actual_v is None:
+        return None
+    if long_v is None:
+        return actual_v
+    if actual_v is None:
+        return long_v
+    w = max(window_mins, 1)
+    m = max(match_mins, 1.0)
+    return round((long_v * w + actual_v * m) / (w + m), 4)
+
+
+def build_post_brief(
+    home_key: str,
+    away_key: str,
+    ft_snapshot_path: str,
+    audit_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    home_players = build_expected_roster(home_key, away_key)
+    away_players = build_expected_roster(away_key, home_key)
+    actuals = _parse_ft_actuals(Path(ft_snapshot_path))
+
+    for card in home_players + away_players:
+        act = actuals.get(card.player_name)
+        if not act:
+            # No FT row: keep long as updated_long identity so four-state stays complete for roster continuity.
+            for mv in card.metrics.values():
+                if mv.updated_long is None and mv.long is not None:
+                    mv.updated_long = mv.long
+                    mv.source_updated_long = "identity_no_ft_row"
+            continue
+        match_mins = float(act.get("_minutes", 90))
+        for k, v in act.items():
+            if k.startswith("_"):
+                continue
+            if k not in card.metrics:
+                card.metrics[k] = MetricValue(long=None, expected=None)
+            mv = card.metrics[k]
+            mv.actual = round(float(v), 4)
+            mv.source_actual = f"ft:{ft_snapshot_path}"
+            mv.updated_long = _blend_updated(mv.long, mv.actual, card.window_mins, match_mins)
+            mv.source_updated_long = "bayesian_blend(long, actual, minutes)" if mv.updated_long is not None else ""
+        # Metrics without FT actual still carry identity updated_long.
+        for mv in card.metrics.values():
+            if mv.updated_long is None and mv.long is not None:
+                mv.updated_long = mv.long
+                mv.source_updated_long = "identity_no_actual"
+
+    appendix: Dict[str, Any] = {
+        "ft_snapshot_path": ft_snapshot_path,
+        "updated_long_method": "分钟加权贝叶斯混合（在缺少完整 re-sync 入库时的可复现近似）；若后续全量 analyze 重跑，应以引擎输出覆盖。",
+        "role": "赛后能力兑现与长期修正",
+    }
+    if audit_path and Path(audit_path).exists():
+        audit = json.loads(Path(audit_path).read_text(encoding="utf-8"))
+        appendix["audit_summary"] = {
+            "source": audit_path,
+            "final_score": audit.get("meta", {}).get("final_score"),
+            "scoring_rules_excerpt": {
+                k: v for k, v in (audit.get("proper_scoring_rules_1x2") or {}).items()
+                if k in ("pre_match_model_2_dual_engine", "ht_model_b_bayesian_posterior")
+            },
+        }
+
+    brief = assemble_brief("post", home_key, away_key, home_players, away_players, extras=appendix)
+    path = write_brief(brief, home_key, away_key, "post")
+    brief["output_path"] = str(path)
+    val_path = Path("outputs/briefs") / f"_validate_post_{home_key}_vs_{away_key}.json"
+    val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")
+    return brief

@@ -1,0 +1,481 @@
+{
+  "mode": "matchup_gaps",
+  "home": {
+    "team_key": "ac_milan",
+    "team_name": "AC Milan",
+    "matches_with_xg": 15,
+    "imputed_cup_matches": 0,
+    "metrics": {
+      "bayesian_smoothed_npxg_pm": {
+        "long": 1.54,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.bayesian_smoothed_npxg_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "bayesian_smoothed_npxga_pm": {
+        "long": 1.34,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.bayesian_smoothed_npxga_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "opp_adjusted_attack_excess_pm": {
+        "long": 0.12,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.opp_adjusted_attack_excess_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "opp_adjusted_defense_excess_pm": {
+        "long": 0.08,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.opp_adjusted_defense_excess_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "finishing_xgot_minus_xg": {
+        "long": 2.53,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "index",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.finishing_xgot_minus_xg",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "gk_goals_prevented_total": {
+        "long": 0.29,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.gk_goals_prevented_total",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "avg_half_pitch_tilt": {
+        "long": 0.525,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "index",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.avg_half_pitch_tilt",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "avg_proxy_ppda": {
+        "long": 4.87,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "index",
+        "source_long": "outputs/ac_milan_report.json:engine1.team_engine1.avg_proxy_ppda",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      }
+    },
+    "provenance": {
+      "report_path": "outputs/ac_milan_report.json",
+      "engine2_as_of_utc": "2026-12-06T03:47:48.547365",
+      "upcoming": {
+        "next_opponent": "Parma",
+        "next_competition": "Serie A",
+        "next_kickoff_utc": "2026-12-06T19:45:00",
+        "next_is_home": true,
+        "rest_hours_before_next_match": 144.0,
+        "under_72h_red_zone": false,
+        "rest_diff_vs_opponent_hours": -53.8
+      }
+    }
+  },
+  "away": {
+    "team_key": "parma",
+    "team_name": "Parma",
+    "matches_with_xg": 15,
+    "imputed_cup_matches": 0,
+    "metrics": {
+      "bayesian_smoothed_npxg_pm": {
+        "long": 0.99,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.bayesian_smoothed_npxg_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "bayesian_smoothed_npxga_pm": {
+        "long": 1.68,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.bayesian_smoothed_npxga_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "opp_adjusted_attack_excess_pm": {
+        "long": -0.55,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.opp_adjusted_attack_excess_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "opp_adjusted_defense_excess_pm": {
+        "long": -0.3,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.opp_adjusted_defense_excess_pm",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "finishing_xgot_minus_xg": {
+        "long": -1.46,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "index",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.finishing_xgot_minus_xg",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "gk_goals_prevented_total": {
+        "long": 1.01,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "per_match",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.gk_goals_prevented_total",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "avg_half_pitch_tilt": {
+        "long": 0.306,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "index",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.avg_half_pitch_tilt",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      },
+      "avg_proxy_ppda": {
+        "long": 5.8,
+        "expected": null,
+        "actual": null,
+        "updated_long": null,
+        "unit": "index",
+        "source_long": "outputs/parma_report.json:engine1.team_engine1.avg_proxy_ppda",
+        "source_expected": "",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": null
+        }
+      }
+    },
+    "provenance": {
+      "report_path": "outputs/parma_report.json",
+      "engine2_as_of_utc": "2026-12-06T04:03:01.496749",
+      "upcoming": {
+        "next_opponent": "Milan",
+        "next_competition": "Serie A",
+        "next_kickoff_utc": "2026-12-06T19:45:00",
+        "next_is_home": false,
+        "rest_hours_before_next_match": 197.8,
+        "under_72h_red_zone": false,
+        "rest_diff_vs_opponent_hours": 53.8
+      }
+    }
+  },
+  "team_radars": {
+    "ac_milan": {
+      "team_key": "ac_milan",
+      "team_name": "AC Milan",
+      "state": "long",
+      "axes": [
+        {
+          "key": "bayesian_smoothed_npxg_pm",
+          "label": "创造",
+          "raw": 1.54,
+          "score_0_100": 64.6,
+          "state": "long"
+        },
+        {
+          "key": "finishing_xgot_minus_xg",
+          "label": "射术",
+          "raw": 2.53,
+          "score_0_100": 100.0,
+          "state": "long"
+        },
+        {
+          "key": "bayesian_smoothed_npxga_pm",
+          "label": "防守(低更好)",
+          "raw": 1.34,
+          "score_0_100": 55.0,
+          "state": "long"
+        },
+        {
+          "key": "gk_goals_prevented_total",
+          "label": "门将",
+          "raw": 0.29,
+          "score_0_100": 38.2,
+          "state": "long"
+        },
+        {
+          "key": "avg_proxy_ppda",
+          "label": "压迫(低更好)",
+          "raw": 4.87,
+          "score_0_100": 79.2,
+          "state": "long"
+        },
+        {
+          "key": "avg_half_pitch_tilt",
+          "label": "控制Tilt",
+          "raw": 0.525,
+          "score_0_100": 61.1,
+          "state": "long"
+        }
+      ]
+    },
+    "parma": {
+      "team_key": "parma",
+      "team_name": "Parma",
+      "state": "long",
+      "axes": [
+        {
+          "key": "bayesian_smoothed_npxg_pm",
+          "label": "创造",
+          "raw": 0.99,
+          "score_0_100": 22.3,
+          "state": "long"
+        },
+        {
+          "key": "finishing_xgot_minus_xg",
+          "label": "射术",
+          "raw": -1.46,
+          "score_0_100": 13.5,
+          "state": "long"
+        },
+        {
+          "key": "bayesian_smoothed_npxga_pm",
+          "label": "防守(低更好)",
+          "raw": 1.68,
+          "score_0_100": 26.7,
+          "state": "long"
+        },
+        {
+          "key": "gk_goals_prevented_total",
+          "label": "门将",
+          "raw": 1.01,
+          "score_0_100": 50.2,
+          "state": "long"
+        },
+        {
+          "key": "avg_proxy_ppda",
+          "label": "压迫(低更好)",
+          "raw": 5.8,
+          "score_0_100": 68.9,
+          "state": "long"
+        },
+        {
+          "key": "avg_half_pitch_tilt",
+          "label": "控制Tilt",
+          "raw": 0.306,
+          "score_0_100": 12.4,
+          "state": "long"
+        }
+      ]
+    }
+  },
+  "gaps": [
+    {
+      "gap": "home_attack_vs_away_defense",
+      "home_value": 1.54,
+      "away_value": 1.68,
+      "edge_to": "ac_milan",
+      "explanation": "ac_milan NPxG 1.54 vs parma NPxGA 1.68"
+    },
+    {
+      "gap": "away_attack_vs_home_defense",
+      "home_value": 1.34,
+      "away_value": 0.99,
+      "edge_to": "ac_milan",
+      "explanation": "parma NPxG 0.99 vs ac_milan NPxGA 1.34"
+    }
+  ],
+  "crosscheck": {
+    "home": "AC Milan",
+    "away": "Parma",
+    "rows": [
+      {
+        "claim": "AC Milan 中路/整体创造强",
+        "home_evidence": {
+          "npxg_pm": 1.54
+        },
+        "away_evidence": {
+          "npxga_pm": 1.68
+        },
+        "status": "consistent",
+        "note": "主队高 NPxG 且客队高 NPxGA 才算强一致"
+      },
+      {
+        "claim": "Parma 进攻创造偏弱",
+        "home_evidence": {
+          "home_npxga_pm": 1.34
+        },
+        "away_evidence": {
+          "away_npxg_pm": 0.99
+        },
+        "status": "consistent",
+        "note": "需客队自身 NPxG 低来证实，而非只看主队防守"
+      },
+      {
+        "claim": "AC Milan 射术/门前转化存在不确定性",
+        "home_evidence": {
+          "finishing_xgot_minus_xg": 2.53
+        },
+        "away_evidence": {
+          "opp_gk": "Giovanni Daffara",
+          "opp_gk_goals_prevented": 2.96
+        },
+        "status": "consistent",
+        "note": "负射术或对方门将正向拯救均可支持“进球转化不稳”"
+      },
+      {
+        "claim": "AC Milan 边路/前场持球能否打穿 Parma 防线",
+        "home_evidence": {
+          "fwd_dribbles_succ_p90_avg": 1.892
+        },
+        "away_evidence": {
+          "def_actions_p90_avg": 3.707
+        },
+        "status": "weak",
+        "note": "需双边同时成立：己方过人能力 + 对方防守动作密度"
+      }
+    ],
+    "summary": {
+      "total": 4,
+      "consistent": 3,
+      "weak": 1,
+      "conflict": 0,
+      "verdict": "PASS"
+    }
+  },
+  "validation": {
+    "STATUS": "PASS",
+    "fail_count": 0,
+    "review_count": 0,
+    "issues": []
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "mode": "player",
+  "player": {
+    "player_name": "Adrien Rabiot",
+    "team_key": "ac_milan",
+    "team_name": "AC Milan",
+    "line": "MID",
+    "window_mins": 916,
+    "availability_squad_pct": 86.7,
+    "confidence": 0.9,
+    "sample_tier": "core",
+    "current_tm_injury": "None",
+    "is_muscle_injury": false,
+    "load_light_14d": "GREEN_OK",
+    "mins_14d": 180,
+    "metrics": {
+      "rating_avg_15m": {
+        "long": 7.82,
+        "expected": 7.82,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.rating_avg_15m",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "gs_weighted_xg_p90": {
+        "long": 0.13,
+        "expected": 0.13,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xg_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "gs_weighted_xa_p90": {
+        "long": 0.17,
+        "expected": 0.17,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xa_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "chances_created_p90": {
+        "long": 1.36,
+        "expected": 1.36,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.chances_created_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "progression_passes_p90": {
+        "long": 12.1,
+        "expected": 12.1,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.progression_passes_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "pass_acc_pct": {
+        "long": 84.3,
+        "expected": 84.3,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.pass_acc_pct",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "dribbles_succ_p90": {
+        "long": 0.43,
+        "expected": 0.43,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.dribbles_succ_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "possession_lost_p90": {
+        "long": 1.2,
+        "expected": 1.2,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.possession_lost_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "dribbled_past_p90": {
+        "long": 0.41,
+        "expected": 0.41,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.dribbled_past_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "def_actions_p90": {
+        "long": 2.84,
+        "expected": 2.84,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.def_actions_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "aerials_won_p90": {
+        "long": 1.29,
+        "expected": 1.29,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.aerials_won_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "fouls_drawn_p90": {
+        "long": 1.01,
+        "expected": 1.01,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.fouls_drawn_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "finishing_xgot_minus_xg": {
+        "long": 1.15,
+        "expected": 1.15,
+        "actual": null,
+        "updated_long": null,
+        "unit": "raw",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.finishing_xgot_minus_xg",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "on_off_npxg_diff_p90": {
+        "long": -0.62,
+        "expected": -0.62,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.on_off_npxg_diff_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "gk_goals_prevented": {
+        "long": 0.0,
+        "expected": 0.0,
+        "actual": null,
+        "updated_long": null,
+        "unit": "raw",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.gk_goals_prevented",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "consistency_cv": {
+        "long": 0.0922,
+        "expected": 0.0922,
+        "actual": null,
+        "updated_long": null,
+        "unit": "raw",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.consistency_cv",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "cards_p90": {
+        "long": 0.2,
+        "expected": 0.2,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.cards_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      }
+    },
+    "notes": []
+  },
+  "radar": {
+    "player_name": "Adrien Rabiot",
+    "line": "MID",
+    "state": "long",
+    "axes": [
+      {
+        "key": "chances_created_p90",
+        "label": "创机串联",
+        "raw": 1.36,
+        "score_0_100": 54.4,
+        "state": "long"
+      },
+      {
+        "key": "progression_passes_p90",
+        "label": "推进",
+        "raw": 12.1,
+        "score_0_100": 60.5,
+        "state": "long"
+      },
+      {
+        "key": "def_actions_p90",
+        "label": "防守动作",
+        "raw": 2.84,
+        "score_0_100": 47.3,
+        "state": "long"
+      },
+      {
+        "key": "possession_lost_p90",
+        "label": "丢球控制",
+        "raw": 1.2,
+        "score_0_100": 60.0,
+        "state": "long"
+      },
+      {
+        "key": "stability",
+        "label": "稳定性",
+        "raw": 48.2,
+        "score_0_100": 48.2,
+        "state": "long"
+      },
+      {
+        "key": "load_health",
+        "label": "负荷健康",
+        "raw": 85.0,
+        "score_0_100": 85.0,
+        "state": "long"
+      }
+    ]
+  },
+  "radar_overlay": {
+    "player_name": "Adrien Rabiot",
+    "line": "MID",
+    "overlays": {
+      "long": {
+        "player_name": "Adrien Rabiot",
+        "line": "MID",
+        "state": "long",
+        "axes": [
+          {
+            "key": "chances_created_p90",
+            "label": "创机串联",
+            "raw": 1.36,
+            "score_0_100": 54.4,
+            "state": "long"
+          },
+          {
+            "key": "progression_passes_p90",
+            "label": "推进",
+            "raw": 12.1,
+            "score_0_100": 60.5,
+            "state": "long"
+          },
+          {
+            "key": "def_actions_p90",
+            "label": "防守动作",
+            "raw": 2.84,
+            "score_0_100": 47.3,
+            "state": "long"
+          },
+          {
+            "key": "possession_lost_p90",
+            "label": "丢球控制",
+            "raw": 1.2,
+            "score_0_100": 60.0,
+            "state": "long"
+          },
+          {
+            "key": "stability",
+            "label": "稳定性",
+            "raw": 48.2,
+            "score_0_100": 48.2,
+            "state": "long"
+          },
+          {
+            "key": "load_health",
+            "label": "负荷健康",
+            "raw": 85.0,
+            "score_0_100": 85.0,
+            "state": "long"
+          }
+        ]
+      },
+      "expected": {
+        "player_name": "Adrien Rabiot",
+        "line": "MID",
+        "state": "expected",
+        "axes": [
+          {
+            "key": "chances_created_p90",
+            "label": "创机串联",
+            "raw": 1.36,
+            "score_0_100": 54.4,
+            "state": "expected"
+          },
+          {
+            "key": "progression_passes_p90",
+            "label": "推进",
+            "raw": 12.1,
+            "score_0_100": 60.5,
+            "state": "expected"
+          },
+          {
+            "key": "def_actions_p90",
+            "label": "防守动作",
+            "raw": 2.84,
+            "score_0_100": 47.3,
+            "state": "expected"
+          },
+          {
+            "key": "possession_lost_p90",
+            "label": "丢球控制",
+            "raw": 1.2,
+            "score_0_100": 60.0,
+            "state": "expected"
+          },
+          {
+            "key": "stability",
+            "label": "稳定性",
+            "raw": 48.2,
+            "score_0_100": 48.2,
+            "state": "expected"
+          },
+          {
+            "key": "load_health",
+            "label": "负荷健康",
+            "raw": 85.0,
+            "score_0_100": 85.0,
+            "state": "expected"
+          }
+        ]
+      }
+    }
+  },
+  "notes": [],
+  "validation": {
+    "STATUS": "PASS",
+    "fail_count": 0,
+    "review_count": 0,
+    "issues": []
+  }
+}
