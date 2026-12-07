@@ -195,13 +195,20 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
     }
 
 
-def _priority_from_story(story: Dict[str, Any], side: str) -> List[str]:
-    starters = list(story.get(f"{side}_starters") or [])
+def _priority_from_story(
+    story: Dict[str, Any],
+    side: str,
+    roster_names: set,
+) -> List[str]:
+    """Build side-local match XI. Never leak the other team's played minutes into this list."""
+    starters = [n for n in (story.get(f"{side}_starters") or []) if n in roster_names]
     starter_set = set(starters)
     extras = [
         row["player_name"]
         for row in story.get("played_by_minutes") or []
-        if row["player_name"] not in starter_set and float(row.get("minutes") or 0) >= 10
+        if row["player_name"] in roster_names
+        and row["player_name"] not in starter_set
+        and float(row.get("minutes") or 0) > 0
     ]
     return starters + extras
 
@@ -218,17 +225,17 @@ def build_post_brief(
     away_players = build_expected_roster(away_key, home_key)
     actuals = _parse_ft_actuals(Path(ft_snapshot_path))
     story = _parse_match_story(Path(ft_snapshot_path))
-    home_priority = _priority_from_story(story, "home")
-    away_priority = _priority_from_story(story, "away")
+    home_names = {c.player_name for c in home_players}
+    away_names = {c.player_name for c in away_players}
+    home_priority = _priority_from_story(story, "home", home_names)
+    away_priority = _priority_from_story(story, "away", away_names)
     # If lineup names missing, fall back to observed FT minutes on each roster.
     if not home_priority:
-        home_names = {c.player_name for c in home_players}
         home_priority = [n for n, _ in sorted(
             ((n, float(v.get("_minutes") or 0)) for n, v in actuals.items() if n in home_names),
             key=lambda x: -x[1],
         )]
     if not away_priority:
-        away_names = {c.player_name for c in away_players}
         away_priority = [n for n, _ in sorted(
             ((n, float(v.get("_minutes") or 0)) for n, v in actuals.items() if n in away_names),
             key=lambda x: -x[1],

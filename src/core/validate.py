@@ -239,7 +239,8 @@ def validate_brief(brief: Dict[str, Any], phase: str) -> Dict[str, Any]:
                 if st not in overlays:
                     issues.append(_issue("FAIL", "radar_overlay_missing", f"{key} 缺 overlay {st}", key))
                     continue
-                issues.extend(validate_radar(overlays[st]))
+                # Require enough finite axes; individual null vertices are OK if the shape remains usable.
+                issues.extend(validate_radar(overlays[st], min_numeric=4, null_score_level=""))
             # Axis schema parity across present overlays (coach-facing overlay must align vertices)
             base = overlays.get("long") or overlays.get("expected")
             base_keys = [a.get("key") for a in ((base or {}).get("axes") or [])]
@@ -255,9 +256,9 @@ def validate_brief(brief: Dict[str, Any], phase: str) -> Dict[str, Any]:
                         )
                     )
                 if st in ("actual", "updated_long"):
-                    # Same axis schema; sparse match observations allowed without NEEDS_REVIEW noise,
-                    # but NaN/OOB still FAIL and at least 3 finite scores required.
-                    issues.extend(validate_radar(ov, min_numeric=3, null_score_level=""))
+                    # Same axis schema; short cameos may only fill 1–2 delivery axes.
+                    # Still reject NaN/OOB; require ≥1 finite score so hollow overlays cannot pass.
+                    issues.extend(validate_radar(ov, min_numeric=1, null_score_level=""))
                     if st == "actual":
                         actual_overlay_n += 1
                     else:

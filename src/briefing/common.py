@@ -250,12 +250,15 @@ def assemble_brief(
             mv.expected = a_exp["metrics"][k].get("expected")
             mv.source_expected = a_exp["metrics"][k].get("source_expected", "")
 
-    # Live: prefer exact HT XI (typically 11). Post: starters + impactful subs.
-    match_n = 14 if phase == "post" else (max(11, len(home_priority_names or [])) if home_priority_names else 11)
-    away_n = 14 if phase == "post" else (max(11, len(away_priority_names or [])) if away_priority_names else 11)
+    # Live: exact HT XI. Post: all observed FT participants on this roster (no hard 14 cap).
     if phase == "live":
         match_n = len(home_priority_names) if home_priority_names else 11
         away_n = len(away_priority_names) if away_priority_names else 11
+    elif phase == "post":
+        match_n = len(home_priority_names) if home_priority_names else 14
+        away_n = len(away_priority_names) if away_priority_names else 14
+    else:
+        match_n = away_n = 11
     if home_priority_names:
         home_top = select_match_players(home_players, home_priority_names, n=match_n)
     else:

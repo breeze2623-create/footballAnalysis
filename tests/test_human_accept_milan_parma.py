@@ -312,8 +312,13 @@ class TestPostMatchHumanAccept:
         assert any(c.get("card") == "Red" and "Fabbian" in str(c.get("player")) for c in cards)
         assert "radars.players" in str(post.get("sections", {}).get("4_radar_wall", {})) or post.get("radars", {}).get("players")
         away_names = {p["player_name"] for p in post["players"]["away"]}
+        home_names = {p["player_name"] for p in post["players"]["home"]}
         assert "Giovanni Daffara" in away_names
         assert "Edoardo Corvi" not in away_names
+        xi = (post.get("appendix") or {}).get("match_xi") or {}
+        assert not (set(xi.get("home") or []) & set(xi.get("away") or [])), "match_xi home/away must be disjoint"
+        # Short cameo with null rating must still be selectable when minutes > 0
+        assert any("Pavl" in n for n in home_names), "Pavlović FT cameo missing from post roster"
 
 
 class TestAppendixPolicy:
