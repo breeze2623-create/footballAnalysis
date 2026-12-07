@@ -1,0 +1,218 @@
+# ac_milan vs parma — POST coach brief
+
+- validation: PASS fail=0 APPROVED=True
+- JSON paths: `radars.players` · `radars.teams` · `sections.4_radar_wall` · `insights` · `crosscheck`
+
+## 球队雷达
+- **ac_milan** (long): 创造=64.60(raw=1.54), 射术=100(raw=2.53), 防守(低更好)=55(raw=1.34), 门将=38.20(raw=0.29), 压迫(低更好)=79.20(raw=4.87), 控制Tilt=61.10(raw=0.53)
+- **parma** (long): 创造=22.30(raw=0.99), 射术=13.50(raw=-1.46), 防守(低更好)=26.70(raw=1.68), 门将=50.20(raw=1.01), 压迫(低更好)=68.90(raw=5.80), 控制Tilt=12.40(raw=0.31)
+- **ac_milan_expected** (expected): 创造=96.90(raw=1.96), 射术=100(raw=2.53), 防守(低更好)=82.90(raw=1.00), 门将=38.20(raw=0.29), 压迫(低更好)=79.20(raw=4.87), 控制Tilt=61.10(raw=0.53)
+- **parma_expected** (expected): 创造=23.50(raw=1.00), 射术=13.50(raw=-1.46), 防守(低更好)=3.30(raw=1.96), 门将=50.20(raw=1.01), 压迫(低更好)=68.90(raw=5.80), 控制Tilt=12.40(raw=0.31)
+
+## 球员雷达 / MetricCard
+- **Mike Maignan** (GK) L/E/A/U=7.08/7.08/7.29/7.10 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Mike Maignan']`
+  - long: 评分=54, GoalsPrevented=36, 出击/防守动作=0.80, 传球推进=43.20, 失误控制=100, 负荷健康=85
+  - expected: 评分=54, GoalsPrevented=36, 出击/防守动作=0.80, 传球推进=43.20, 失误控制=100, 负荷健康=85
+  - actual: 评分=64.50, 出击/防守动作=0, 传球推进=25, 负荷健康=85
+  - updated_long: 评分=54.90, 出击/防守动作=0.80, 传球推进=41.50, 负荷健康=85
+  - metrics Long/Expected: aerials_won_p90=0.12/0.12; cards_p90=0.19/0.19; chances_created_p90=0/0; consistency_cv=0.12/0.12; def_actions_p90=0.05/0.05; dribbled_past_p90=0/0; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=0/0; fouls_drawn_p90=0.14/0.14; gk_goals_prevented=-0.20/-0.20; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0/0; pass_acc_pct=74.50/74.50; possession_lost_p90=0/0; progression_passes_p90=8.63/8.63; rating_avg_15m=7.08/7.08
+- **Fikayo Tomori** (DEF) L/E/A/U=7.12/7.12/7.50/7.20 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Fikayo Tomori']`
+  - long: 评分=56, 对抗/空中=33.70, 防守动作=77.30, 被过控制=75.60, 推进=67.20, 失误控制=64.30
+  - expected: 评分=56, 对抗/空中=32.60, 防守动作=74.80, 被过控制=76.40, 推进=67.20, 失误控制=65
+  - actual: 评分=75, 对抗/空中=0, 防守动作=54.90, 被过控制=100, 推进=27.40, 失误控制=100
+  - updated_long: 评分=59.80, 对抗/空中=26.90, 防守动作=72.80, 被过控制=80.50, 推进=59.20, 失误控制=71.50
+  - metrics Long/Expected: aerials_won_p90=1.01/0.98; cards_p90=0.28/0.28; chances_created_p90=0.71/0.71; consistency_cv=0.05/0.05; def_actions_p90=4.64/4.49; dribbled_past_p90=0.61/0.59; dribbles_succ_p90=0.56/0.56; finishing_xgot_minus_xg=-0.21/-0.21; fouls_drawn_p90=0.86/0.86; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.16/0.16; gs_weighted_xg_p90=0.07/0.07; on_off_npxg_diff_p90=2.06/2.06; pass_acc_pct=87.90/87.90; possession_lost_p90=0.46/0.46; progression_passes_p90=13.45/13.45; rating_avg_15m=7.12/7.12
+- **Koni De Winter** (DEF) L/E/A/U=6.82/6.82/7.65/6.89 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Koni De Winter']`
+  - long: 评分=41, 对抗/空中=55.70, 防守动作=56, 被过控制=94.40, 推进=61.50, 失误控制=83
+  - expected: 评分=41, 对抗/空中=53.80, 防守动作=54.20, 被过控制=94.60, 推进=61.50, 失误控制=83.20
+  - actual: 评分=82.50, 对抗/空中=66.70, 防守动作=66.70, 被过控制=100, 推进=5, 失误控制=66.70
+  - updated_long: 评分=44.60, 对抗/空中=56.60, 防守动作=56.90, 被过控制=94.90, 推进=56.60, 失误控制=81.60
+  - metrics Long/Expected: aerials_won_p90=1.67/1.61; cards_p90=0.38/0.38; chances_created_p90=0.23/0.23; consistency_cv=0.11/0.11; def_actions_p90=3.36/3.25; dribbled_past_p90=0.14/0.14; dribbles_succ_p90=0.43/0.43; finishing_xgot_minus_xg=-0.04/-0.04; fouls_drawn_p90=0.65/0.65; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0/0; pass_acc_pct=92.30/92.30; possession_lost_p90=0.37/0.37; progression_passes_p90=12.30/12.30; rating_avg_15m=6.82/6.82
+- **Sankhoun Diawara** (DEF) L/E/A/U=6.89/6.89/7.66/7.00 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Sankhoun Diawara']`
+  - long: 评分=44.50, 对抗/空中=66, 防守动作=65.30, 被过控制=67.60, 推进=46.50, 失误控制=44
+  - expected: 评分=44.50, 对抗/空中=63.80, 防守动作=63.20, 被过控制=68.70, 推进=46.50, 失误控制=44.90
+  - actual: 评分=83, 对抗/空中=33.30, 防守动作=50, 被过控制=100, 推进=15, 失误控制=100
+  - updated_long: 评分=50, 对抗/空中=61.30, 防守动作=63.20, 被过控制=72.20, 推进=42, 失误控制=52
+  - metrics Long/Expected: aerials_won_p90=1.98/1.91; cards_p90=0.33/0.33; chances_created_p90=0.09/0.09; consistency_cv=0.05/0.05; def_actions_p90=3.92/3.79; dribbled_past_p90=0.81/0.78; dribbles_succ_p90=0.43/0.43; finishing_xgot_minus_xg=0.04/0.04; fouls_drawn_p90=0.67/0.67; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0/0; on_off_npxg_diff_p90=-0.10/-0.10; pass_acc_pct=90.30/90.30; possession_lost_p90=0.87/0.87; progression_passes_p90=9.30/9.30; rating_avg_15m=6.89/6.89
+- **Diego Moreira** (FWD) L/E/A/U=7.90/7.90/7.73/7.88 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Diego Moreira']`
+  - long: 评分=95, 终结xG=44.30, 射术=59.50, 创机=61.20, 持球抗压=100, 争顶造犯=58.80
+  - expected: 评分=95, 终结xG=46.20, 射术=59.50, 创机=63.80, 持球抗压=100, 争顶造犯=58.80
+  - actual: 评分=86.50, 终结xG=4.30, 射术=53.80, 创机=100, 持球抗压=0, 争顶造犯=40
+  - updated_long: 评分=94.20, 终结xG=40.50, 射术=59, 创机=74.50, 持球抗压=100, 争顶造犯=57
+  - metrics Long/Expected: aerials_won_p90=0.43/0.43; cards_p90=0.21/0.21; chances_created_p90=1.53/1.60; consistency_cv=0.10/0.10; def_actions_p90=3.21/3.21; dribbled_past_p90=0.81/0.84; dribbles_succ_p90=3.56/3.56; finishing_xgot_minus_xg=0.38/0.38; fouls_drawn_p90=1.47/1.47; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.22/0.23; gs_weighted_xg_p90=0.31/0.32; on_off_npxg_diff_p90=-0.71/-0.71; pass_acc_pct=84.70/84.70; possession_lost_p90=1.55/1.64; progression_passes_p90=10.32/10.77; rating_avg_15m=7.90/7.90
+- **Luka Modrić** (MID) L/E/A/U=7.23/7.23/7.74/7.29 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Luka Modrić']`
+  - long: 评分=61.50, 创机串联=58.80, 推进=100, 防守动作=51.30, 丢球控制=69, 稳定性=65.50
+  - expected: 评分=61.50, 创机串联=61.30, 推进=100, 防守动作=51.30, 丢球控制=67.10, 稳定性=65.50
+  - actual: 评分=87, 创机串联=80, 推进=75, 防守动作=50, 丢球控制=100, 稳定性=65.50
+  - updated_long: 评分=64.40, 创机串联=61.20, 推进=100, 防守动作=51.20, 丢球控制=72.50, 稳定性=65.50
+  - metrics Long/Expected: aerials_won_p90=0.37/0.37; cards_p90=0.13/0.13; chances_created_p90=1.47/1.53; consistency_cv=0.07/0.07; def_actions_p90=3.08/3.08; dribbled_past_p90=1.68/1.75; dribbles_succ_p90=0.51/0.51; finishing_xgot_minus_xg=0/0; fouls_drawn_p90=0.45/0.45; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.09/0.09; gs_weighted_xg_p90=0.01/0.01; on_off_npxg_diff_p90=-0.15/-0.15; pass_acc_pct=92.20/92.20; possession_lost_p90=0.93/0.99; progression_passes_p90=28.62/29.86; rating_avg_15m=7.23/7.23
+- **Yunus Musah** (MID) L/E/A/U=6.56/6.56/7.22/6.60 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Yunus Musah']`
+  - long: 评分=28, 创机串联=14.80, 推进=59.70, 防守动作=33.30, 丢球控制=81, 稳定性=51.10
+  - expected: 评分=28, 创机串联=15.40, 推进=62.20, 防守动作=33.30, 丢球控制=79.90, 稳定性=51.10
+  - actual: 评分=61, 创机串联=64.30, 推进=24.10, 防守动作=80.40, 丢球控制=100, 稳定性=51.10
+  - updated_long: 评分=29.90, 创机串联=17.60, 推进=57.60, 防守动作=36, 丢球控制=82.10, 稳定性=51.10
+  - metrics Long/Expected: aerials_won_p90=0.66/0.66; cards_p90=0/0; chances_created_p90=0.37/0.39; consistency_cv=0.09/0.09; def_actions_p90=2/2; dribbled_past_p90=0.20/0.21; dribbles_succ_p90=0.33/0.33; finishing_xgot_minus_xg=-0.22/-0.22; fouls_drawn_p90=1.57/1.57; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.03/0.03; gs_weighted_xg_p90=0.02/0.02; on_off_npxg_diff_p90=-0.77/-0.77; pass_acc_pct=93.80/93.80; possession_lost_p90=0.57/0.60; progression_passes_p90=11.93/12.45; rating_avg_15m=6.56/6.56
+- **Davide Bartesaghi** (MID) L/E/A/U=6.74/6.74/6.54/6.72 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Davide Bartesaghi']`
+  - long: 评分=37, 创机串联=73.60, 推进=57.60, 防守动作=63.30, 丢球控制=55.70, 稳定性=0
+  - expected: 评分=37, 创机串联=76.80, 推进=60.10, 防守动作=63.30, 丢球控制=53, 稳定性=0
+  - actual: 评分=27, 创机串联=0, 推进=39.50, 防守动作=26.30, 丢球控制=100, 稳定性=0
+  - updated_long: 评分=35.90, 创机串联=65.70, 推进=55.70, 防守动作=59.40, 丢球控制=60.40, 稳定性=0
+  - metrics Long/Expected: aerials_won_p90=1.06/1.06; cards_p90=0/0; chances_created_p90=1.84/1.92; consistency_cv=0.15/0.15; def_actions_p90=3.80/3.80; dribbled_past_p90=1.46/1.52; dribbles_succ_p90=1.16/1.16; finishing_xgot_minus_xg=-1.12/-1.12; fouls_drawn_p90=0.41/0.41; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.19/0.20; gs_weighted_xg_p90=0.28/0.29; on_off_npxg_diff_p90=0.48/0.48; pass_acc_pct=78/78; possession_lost_p90=1.33/1.41; progression_passes_p90=11.52/12.02; rating_avg_15m=6.74/6.74
+- **Adrien Rabiot** (MID) L/E/A/U=7.82/7.82/7.51/7.80 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Adrien Rabiot']`
+  - long: 评分=91, 创机串联=54.40, 推进=60.50, 防守动作=47.30, 丢球控制=60, 稳定性=48.20
+  - expected: 评分=91, 创机串联=56.80, 推进=63.10, 防守动作=47.30, 丢球控制=57.60, 稳定性=48.20
+  - actual: 评分=75.50, 创机串联=52.90, 推进=52.90, 防守动作=88.20, 丢球控制=100, 稳定性=48.20
+  - updated_long: 评分=89.90, 创机串联=54.30, 推进=60, 防守动作=50.20, 丢球控制=62.80, 稳定性=48.20
+  - metrics Long/Expected: aerials_won_p90=1.29/1.29; cards_p90=0.20/0.20; chances_created_p90=1.36/1.42; consistency_cv=0.09/0.09; def_actions_p90=2.84/2.84; dribbled_past_p90=0.41/0.43; dribbles_succ_p90=0.43/0.43; finishing_xgot_minus_xg=1.15/1.15; fouls_drawn_p90=1.01/1.01; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.17/0.18; gs_weighted_xg_p90=0.13/0.14; on_off_npxg_diff_p90=-0.62/-0.62; pass_acc_pct=84.30/84.30; possession_lost_p90=1.20/1.27; progression_passes_p90=12.10/12.62; rating_avg_15m=7.82/7.82
+- **Christian Pulisic** (FWD) L/E/A/U=7.60/7.60/7.02/7.55 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Christian Pulisic']`
+  - long: 评分=80, 终结xG=57.10, 射术=83, 创机=88, 持球抗压=77.20, 争顶造犯=50
+  - expected: 评分=80, 终结xG=59.60, 射术=83, 创机=91.80, 持球抗压=77.20, 争顶造犯=50
+  - actual: 评分=51, 终结xG=28.20, 创机=43.90, 持球抗压=87.80
+  - updated_long: 评分=77.50, 终结xG=54.70, 创机=84.30, 持球抗压=78.10
+  - metrics Long/Expected: aerials_won_p90=0.77/0.77; cards_p90=0.20/0.20; chances_created_p90=2.20/2.29; consistency_cv=0.10/0.10; def_actions_p90=1.04/1.04; dribbled_past_p90=0.71/0.74; dribbles_succ_p90=1.93/1.93; finishing_xgot_minus_xg=1.32/1.32; fouls_drawn_p90=1.25/1.25; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.28/0.29; gs_weighted_xg_p90=0.40/0.42; on_off_npxg_diff_p90=0.94/0.94; pass_acc_pct=88.90/88.90; possession_lost_p90=1.90/2.01; progression_passes_p90=10.12/10.56; rating_avg_15m=7.60/7.60
+- **Gonçalo Ramos** (FWD) L/E/A/U=6.87/6.87/6.28/6.82 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Gonçalo Ramos']`
+  - long: 评分=43.50, 终结xG=57.10, 射术=44, 创机=36, 持球抗压=29.20, 争顶造犯=68.80
+  - expected: 评分=43.50, 终结xG=59.60, 射术=44, 创机=37.60, 持球抗压=29.20, 争顶造犯=68.80
+  - actual: 评分=14, 终结xG=24.30, 创机=0, 持球抗压=0
+  - updated_long: 评分=40.90, 终结xG=54.20, 创机=32.80, 持球抗压=26.60
+  - metrics Long/Expected: aerials_won_p90=2.51/2.51; cards_p90=0.19/0.19; chances_created_p90=0.90/0.94; consistency_cv=0.08/0.08; def_actions_p90=0.65/0.65; dribbled_past_p90=0.69/0.72; dribbles_succ_p90=0.73/0.73; finishing_xgot_minus_xg=-0.24/-0.24; fouls_drawn_p90=1.72/1.72; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.09/0.09; gs_weighted_xg_p90=0.40/0.42; on_off_npxg_diff_p90=-1.37/-1.37; pass_acc_pct=79.10/79.10; possession_lost_p90=0.96/1.02; progression_passes_p90=4.36/4.55; rating_avg_15m=6.87/6.87
+- **Alphadjo Cissè** (MID) L/E/A/U=7.22/7.22/6.66/7.19 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Alphadjo Cissè']`
+  - long: 评分=61, 创机串联=20.80, 推进=31.20, 防守动作=9.70, 丢球控制=9.30, 稳定性=0
+  - expected: 评分=61, 创机串联=21.70, 推进=32.50, 防守动作=9.70, 丢球控制=3.90, 稳定性=0
+  - actual: 评分=33, 创机串联=100, 防守动作=0, 丢球控制=0, 稳定性=0
+  - updated_long: 评分=59.60, 创机串联=25, 防守动作=9.20, 丢球控制=5, 稳定性=0
+  - metrics Long/Expected: aerials_won_p90=1.40/1.40; cards_p90=0.28/0.28; chances_created_p90=0.52/0.54; consistency_cv=0.19/0.19; def_actions_p90=0.58/0.58; dribbled_past_p90=0.80/0.83; dribbles_succ_p90=1.51/1.51; finishing_xgot_minus_xg=1.54/1.54; fouls_drawn_p90=2.68/2.68; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.05/0.05; gs_weighted_xg_p90=0.70/0.73; on_off_npxg_diff_p90=-0.49/-0.49; pass_acc_pct=87.20/87.20; possession_lost_p90=2.72/2.88; progression_passes_p90=6.24/6.51; rating_avg_15m=7.22/7.22
+- **Omari Hutchinson** (FWD) L/E/A/U=7.22/7.22/7.11/7.21 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Omari Hutchinson']`
+  - long: 评分=61, 终结xG=30, 射术=62.30, 创机=55.20, 持球抗压=62.40, 争顶造犯=40.80
+  - expected: 评分=61, 终结xG=31.30, 射术=62.30, 创机=57.60, 持球抗压=62.40, 争顶造犯=40.80
+  - actual: 评分=55.50, 终结xG=35.10, 射术=49.20, 创机=100, 持球抗压=100, 争顶造犯=100
+  - updated_long: 评分=60.70, 终结xG=30.20, 射术=61.60, 创机=63.10, 持球抗压=64.70, 争顶造犯=44.10
+  - metrics Long/Expected: aerials_won_p90=0.15/0.15; cards_p90=0.14/0.14; chances_created_p90=1.38/1.44; consistency_cv=0.17/0.17; def_actions_p90=2.03/2.03; dribbled_past_p90=1.03/1.07; dribbles_succ_p90=1.56/1.56; finishing_xgot_minus_xg=0.49/0.49; fouls_drawn_p90=1.02/1.02; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.21/0.22; gs_weighted_xg_p90=0.21/0.22; on_off_npxg_diff_p90=0.28/0.28; pass_acc_pct=87.30/87.30; possession_lost_p90=1.58/1.67; progression_passes_p90=6.54/6.82; rating_avg_15m=7.22/7.22
+- **Ardon Jashari** (MID) L/E/A/U=7.11/7.11/7.81/7.13 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Ardon Jashari']`
+  - long: 评分=55.50, 创机串联=31.20, 推进=86.50, 防守动作=39.50, 丢球控制=79, 稳定性=39
+  - expected: 评分=55.50, 创机串联=32.50, 推进=90.30, 防守动作=39.50, 丢球控制=77.70, 稳定性=39
+  - actual: 评分=90.50, 创机串联=0, 推进=40.90, 防守动作=100, 丢球控制=100, 稳定性=39
+  - updated_long: 评分=56.50, 创机串联=30.30, 推进=85.30, 防守动作=44.10, 丢球控制=79.60, 稳定性=39
+  - metrics Long/Expected: aerials_won_p90=0.78/0.78; cards_p90=0/0; chances_created_p90=0.78/0.81; consistency_cv=0.10/0.10; def_actions_p90=2.37/2.37; dribbled_past_p90=0.58/0.60; dribbles_succ_p90=0.36/0.36; finishing_xgot_minus_xg=0.30/0.30; fouls_drawn_p90=0.61/0.61; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.04/0.04; gs_weighted_xg_p90=0.05/0.05; on_off_npxg_diff_p90=0.67/0.67; pass_acc_pct=91.30/91.30; possession_lost_p90=0.63/0.67; progression_passes_p90=17.31/18.06; rating_avg_15m=7.11/7.11
+- **Strahinja Pavlović** (DEF) L/E/A/U=6.99/6.99/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Strahinja Pavlović']`
+  - long: 评分=49.50, 对抗/空中=97, 防守动作=51.30, 被过控制=85.60, 推进=78.80, 失误控制=73.70
+  - expected: 评分=49.50, 对抗/空中=93.80, 防守动作=49.60, 被过控制=86.10, 推进=78.80, 失误控制=74.10
+  - actual: 对抗/空中=100, 防守动作=0, 被过控制=100, 失误控制=100
+  - updated_long: 对抗/空中=99.40, 防守动作=50.90, 被过控制=85.70, 失误控制=73.90
+  - metrics Long/Expected: aerials_won_p90=2.91/2.81; cards_p90=0.30/0.30; chances_created_p90=0.22/0.22; consistency_cv=0.11/0.11; def_actions_p90=3.08/2.98; dribbled_past_p90=0.36/0.35; dribbles_succ_p90=0.21/0.21; finishing_xgot_minus_xg=-0.31/-0.31; fouls_drawn_p90=1.27/1.27; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.05/0.05; gs_weighted_xg_p90=0.09/0.09; on_off_npxg_diff_p90=0.33/0.33; pass_acc_pct=91.50/91.50; possession_lost_p90=0.43/0.43; progression_passes_p90=15.76/15.76; rating_avg_15m=6.99/6.99
+- **Francesco Camarda** (FWD) L/E/A/U=6.35/6.35/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Francesco Camarda']`
+  - long: 评分=17.50, 终结xG=100, 射术=31, 创机=36.80, 持球抗压=67.20, 争顶造犯=100
+  - expected: 评分=17.50, 终结xG=100, 射术=31, 创机=38.40, 持球抗压=67.20, 争顶造犯=100
+  - actual: 创机=0
+  - updated_long: 创机=34.50
+  - metrics Long/Expected: aerials_won_p90=1.37/1.37; cards_p90=0/0; chances_created_p90=0.92/0.96; def_actions_p90=0/0; dribbled_past_p90=0.46/0.48; dribbles_succ_p90=1.68/1.68; finishing_xgot_minus_xg=-0.76/-0.76; fouls_drawn_p90=2.62/2.62; gk_goals_prevented=0/0; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0.81/0.84; pass_acc_pct=66.70/66.70; possession_lost_p90=3.58/3.79; progression_passes_p90=3.98/4.15; rating_avg_15m=6.35/6.35
+- **Giovanni Daffara** (GK) L/E/A/U=7.49/7.49/6.07/7.29 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Giovanni Daffara']`
+  - long: 评分=74.50, GoalsPrevented=99.20, 出击/防守动作=0, 传球推进=51.30, 失误控制=100, 负荷健康=85
+  - expected: 评分=74.50, GoalsPrevented=99.20, 出击/防守动作=0, 传球推进=51.30, 失误控制=100, 负荷健康=85
+  - actual: 评分=3.50, GoalsPrevented=27.40, 出击/防守动作=0, 传球推进=10, 负荷健康=85
+  - updated_long: 评分=64.40, GoalsPrevented=88.90, 出击/防守动作=0, 传球推进=45.40, 负荷健康=85
+  - metrics Long/Expected: aerials_won_p90=0/0; cards_p90=0/0; chances_created_p90=0/0; consistency_cv=0.16/0.16; def_actions_p90=0/0; dribbled_past_p90=0/0; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=0/0; fouls_drawn_p90=0.41/0.41; gk_goals_prevented=2.96/2.96; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0/0; on_off_npxg_diff_p90=-0.58/-0.58; pass_acc_pct=64/64; possession_lost_p90=0/0; progression_passes_p90=10.27/10.27; rating_avg_15m=7.49/7.49
+- **Diego Carlos** (DEF) L/E/A/U=6.28/6.28/6.70/6.35 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Diego Carlos']`
+  - long: 评分=14, 对抗/空中=49, 防守动作=76, 被过控制=92, 推进=83.40, 失误控制=93.30
+  - expected: 评分=14, 对抗/空中=50.10, 防守动作=77.70, 被过控制=91.80, 推进=83.40, 失误控制=93.20
+  - actual: 评分=35, 对抗/空中=70.60, 防守动作=88.20, 被过控制=57.60, 推进=21.20, 失误控制=64.70
+  - updated_long: 评分=17.50, 对抗/空中=52.60, 防守动作=78, 被过控制=86.30, 推进=73, 失误控制=88.50
+  - metrics Long/Expected: aerials_won_p90=1.47/1.50; cards_p90=0.21/0.21; chances_created_p90=0/0; consistency_cv=0.10/0.10; def_actions_p90=4.56/4.66; dribbled_past_p90=0.20/0.20; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=-0.03/-0.03; fouls_drawn_p90=0.20/0.20; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.05/0.05; gs_weighted_xg_p90=0.02/0.02; on_off_npxg_diff_p90=-0.50/-0.50; pass_acc_pct=85.90/85.90; possession_lost_p90=0/0; progression_passes_p90=16.68/16.68; rating_avg_15m=6.28/6.28
+- **Mariano Troilo** (DEF) L/E/A/U=6.90/6.90/7.07/6.92 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Mariano Troilo']`
+  - long: 评分=45, 对抗/空中=55.70, 防守动作=74.20, 被过控制=74.80, 推进=65, 失误控制=73
+  - expected: 评分=45, 对抗/空中=56.90, 防守动作=75.80, 被过控制=74.20, 推进=65, 失误控制=72.50
+  - actual: 评分=53.50, 对抗/空中=100, 防守动作=33.30, 被过控制=100, 推进=30, 失误控制=100
+  - updated_long: 评分=45.80, 对抗/空中=59.70, 防守动作=70.50, 被过控制=77.10, 推进=61.80, 失误控制=75.50
+  - metrics Long/Expected: aerials_won_p90=1.67/1.71; cards_p90=0.30/0.30; chances_created_p90=0.24/0.24; consistency_cv=0.10/0.10; def_actions_p90=4.45/4.55; dribbled_past_p90=0.63/0.64; dribbles_succ_p90=0.60/0.60; finishing_xgot_minus_xg=-0.28/-0.28; fouls_drawn_p90=0.87/0.87; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.05/0.05; pass_acc_pct=82.40/82.40; possession_lost_p90=0.18/0.18; progression_passes_p90=12.99/12.99; rating_avg_15m=6.90/6.90
+- **Abdoulaye Ndiaye** (DEF) L/E/A/U=6.86/6.86/7.32/6.99 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Abdoulaye Ndiaye']`
+  - long: 评分=43, 对抗/空中=50.70, 防守动作=72.20, 被过控制=76.40, 推进=32.90, 失误控制=47.30
+  - expected: 评分=43, 对抗/空中=51.80, 防守动作=73.80, 被过控制=75.90, 推进=32.90, 失误控制=46.90
+  - actual: 评分=66, 对抗/空中=33.30, 防守动作=33.30, 被过控制=100, 推进=10, 失误控制=100
+  - updated_long: 评分=49.40, 对抗/空中=45.90, 防守动作=61.40, 被过控制=83, 推进=26.50, 失误控制=62
+  - metrics Long/Expected: aerials_won_p90=1.52/1.55; cards_p90=0.77/0.77; chances_created_p90=0/0; consistency_cv=0.05/0.05; def_actions_p90=4.33/4.43; dribbled_past_p90=0.59/0.60; dribbles_succ_p90=0.49/0.49; finishing_xgot_minus_xg=-0.10/-0.10; fouls_drawn_p90=2.25/2.25; gk_goals_prevented=0/0; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0.06/0.06; on_off_npxg_diff_p90=-0.06/-0.06; pass_acc_pct=83.70/83.70; possession_lost_p90=0.99/0.99; progression_passes_p90=6.57/6.57; rating_avg_15m=6.86/6.86
+- **Enrico Del Prato** (DEF) L/E/A/U=6.64/6.64/6.55/6.63 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Enrico Del Prato']`
+  - long: 评分=32, 对抗/空中=47.70, 防守动作=52.30, 被过控制=88.80, 推进=47.10, 失误控制=86.30
+  - expected: 评分=32, 对抗/空中=48.70, 防守动作=53.50, 被过控制=88.60, 推进=47.10, 失误控制=86.10
+  - actual: 评分=27.50, 对抗/空中=33.30, 防守动作=16.70, 被过控制=100, 推进=25, 失误控制=100
+  - updated_long: 评分=31.60, 对抗/空中=46.40, 防守动作=49.10, 被过控制=89.80, 推进=45.10, 失误控制=87.60
+  - metrics Long/Expected: aerials_won_p90=1.43/1.46; cards_p90=0.30/0.30; chances_created_p90=0.31/0.31; consistency_cv=0.10/0.10; def_actions_p90=3.14/3.21; dribbled_past_p90=0.28/0.29; dribbles_succ_p90=0.18/0.18; finishing_xgot_minus_xg=-1.03/-1.03; fouls_drawn_p90=0.56/0.56; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0.10/0.10; pass_acc_pct=82.20/82.20; possession_lost_p90=0.13/0.13; progression_passes_p90=9.42/9.42; rating_avg_15m=6.64/6.64
+- **Christian Ordóñez** (MID) L/E/A/U=6.71/6.71/5.78/6.60 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Christian Ordóñez']`
+  - long: 评分=35.50, 创机串联=39.20, 推进=38.80, 防守动作=61.80, 丢球控制=63.70, 稳定性=61.40
+  - expected: 评分=35.50, 创机串联=39.30, 推进=38.90, 防守动作=61.80, 丢球控制=61.50, 稳定性=61.40
+  - actual: 评分=0, 创机串联=0, 防守动作=44.10, 丢球控制=11.80, 稳定性=61.40
+  - updated_long: 评分=30, 创机串联=34.60, 防守动作=59.80, 丢球控制=57.60, 稳定性=61.40
+  - metrics Long/Expected: aerials_won_p90=0.33/0.33; cards_p90=0/0; chances_created_p90=0.98/0.98; consistency_cv=0.08/0.08; def_actions_p90=3.71/3.71; dribbled_past_p90=0.83/0.86; dribbles_succ_p90=1.07/1.07; finishing_xgot_minus_xg=-0.35/-0.35; fouls_drawn_p90=1.85/1.85; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.14/0.14; gs_weighted_xg_p90=0.07/0.07; on_off_npxg_diff_p90=0.10/0.10; pass_acc_pct=89.90/89.90; possession_lost_p90=1.09/1.16; progression_passes_p90=7.77/7.79; rating_avg_15m=6.71/6.71
+- **Hans Nicolussi Caviglia** (MID) L/E/A/U=6.21/6.21/6.58/6.38 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Hans Nicolussi Caviglia']`
+  - long: 评分=10.50, 创机串联=46, 推进=47, 防守动作=19.20, 丢球控制=100, 稳定性=55
+  - expected: 评分=10.50, 创机串联=46.10, 推进=47.10, 防守动作=19.20, 丢球控制=100, 稳定性=55
+  - actual: 评分=29, 创机串联=0, 防守动作=100, 丢球控制=100, 稳定性=55
+  - updated_long: 评分=19.20, 创机串联=24.30, 防守动作=62.20, 丢球控制=100, 稳定性=55
+  - metrics Long/Expected: aerials_won_p90=0/0; cards_p90=1.18/1.18; chances_created_p90=1.15/1.15; def_actions_p90=1.15/1.15; dribbled_past_p90=0/0; dribbles_succ_p90=1.77/1.77; finishing_xgot_minus_xg=0.24/0.24; fouls_drawn_p90=2.30/2.30; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.13/0.13; pass_acc_pct=77.10/77.10; possession_lost_p90=0/0; progression_passes_p90=9.39/9.41; rating_avg_15m=6.21/6.21
+- **Mandela Keita** (MID) L/E/A/U=6.87/6.87/7.58/6.93 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Mandela Keita']`
+  - long: 评分=43.50, 创机串联=26.80, 推进=30.80, 防守动作=72.20, 丢球控制=60.30, 稳定性=56.90
+  - expected: 评分=43.50, 创机串联=26.90, 推进=30.90, 防守动作=72.20, 丢球控制=58, 稳定性=56.90
+  - actual: 评分=79, 创机串联=80, 推进=40, 防守动作=100, 丢球控制=66.70, 稳定性=56.90
+  - updated_long: 评分=46.70, 创机串联=31.60, 推进=31.60, 防守动作=74.70, 丢球控制=60.90, 稳定性=56.90
+  - metrics Long/Expected: aerials_won_p90=1.02/1.02; cards_p90=0/0; chances_created_p90=0.67/0.67; consistency_cv=0.08/0.08; def_actions_p90=4.33/4.33; dribbled_past_p90=0.83/0.86; dribbles_succ_p90=0.99/0.99; finishing_xgot_minus_xg=-0.07/-0.07; fouls_drawn_p90=1.74/1.74; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.02/0.02; pass_acc_pct=85.90/85.90; possession_lost_p90=1.19/1.26; progression_passes_p90=6.16/6.17; rating_avg_15m=6.87/6.87
+- **Emanuele Valeri** (MID) L/E/A/U=6.99/6.99/7.88/7.07 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Emanuele Valeri']`
+  - long: 评分=49.50, 创机串联=97.60, 推进=41.20, 防守动作=42.20, 丢球控制=86.30, 稳定性=64.10
+  - expected: 评分=49.50, 创机串联=97.80, 推进=41.20, 防守动作=42.20, 丢球控制=85.50, 稳定性=64.10
+  - actual: 评分=94, 创机串联=80, 推进=30, 防守动作=83.30, 丢球控制=66.70, 稳定性=64.10
+  - updated_long: 评分=53.40, 创机串联=96.10, 推进=40.20, 防守动作=45.80, 丢球控制=84.60, 稳定性=64.10
+  - metrics Long/Expected: aerials_won_p90=0.58/0.58; cards_p90=0.10/0.10; chances_created_p90=2.44/2.45; consistency_cv=0.07/0.07; def_actions_p90=2.53/2.53; dribbled_past_p90=1.07/1.11; dribbles_succ_p90=0.34/0.34; finishing_xgot_minus_xg=-0.11/-0.11; fouls_drawn_p90=0.98/0.98; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.23/0.23; gs_weighted_xg_p90=0.01/0.01; on_off_npxg_diff_p90=0.66/0.66; pass_acc_pct=71.40/71.40; possession_lost_p90=0.41/0.43; progression_passes_p90=8.23/8.25; rating_avg_15m=6.99/6.99
+- **Nesta Elphege** (FWD) L/E/A/U=6.08/6.08/5.69/6.02 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Nesta Elphege']`
+  - long: 评分=4, 终结xG=50, 射术=30, 创机=43.20, 持球抗压=30, 争顶造犯=23.60
+  - expected: 评分=4, 终结xG=50.10, 射术=30, 创机=43.30, 持球抗压=30, 争顶造犯=23.60
+  - actual: 评分=0, 终结xG=83.20, 创机=0, 持球抗压=0, 争顶造犯=42.40
+  - updated_long: 评分=1, 终结xG=55.20, 创机=36.50, 持球抗压=25.30, 争顶造犯=26.50
+  - metrics Long/Expected: aerials_won_p90=3.96/3.96; cards_p90=0.20/0.20; chances_created_p90=1.08/1.08; consistency_cv=0.13/0.13; def_actions_p90=0.19/0.19; dribbled_past_p90=0.14/0.15; dribbles_succ_p90=0.75/0.75; finishing_xgot_minus_xg=-0.80/-0.80; fouls_drawn_p90=0.59/0.59; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0.35/0.35; on_off_npxg_diff_p90=-0.52/-0.52; pass_acc_pct=81.20/81.20; possession_lost_p90=0.93/0.99; progression_passes_p90=2.77/2.78; rating_avg_15m=6.08/6.08
+- **Simone Lontani** (FWD) L/E/A/U=6.85/6.85/5.70/6.76 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Simone Lontani']`
+  - long: 评分=42.50, 终结xG=35.70, 射术=58.80, 创机=13.20, 持球抗压=55.20, 争顶造犯=75.20
+  - expected: 评分=42.50, 终结xG=35.80, 射术=58.80, 创机=13.20, 持球抗压=55.20, 争顶造犯=75.20
+  - actual: 评分=0, 创机=0, 持球抗压=62.10
+  - updated_long: 评分=37.80, 创机=12.10, 持球抗压=55.80
+  - metrics Long/Expected: aerials_won_p90=0.24/0.24; cards_p90=0.14/0.14; chances_created_p90=0.33/0.33; consistency_cv=0.13/0.13; def_actions_p90=2.75/2.75; dribbled_past_p90=1.41/1.47; dribbles_succ_p90=1.38/1.38; finishing_xgot_minus_xg=0.35/0.35; fouls_drawn_p90=1.88/1.88; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.25/0.25; on_off_npxg_diff_p90=0.46/0.46; pass_acc_pct=69.70/69.70; possession_lost_p90=1.44/1.53; progression_passes_p90=5.35/5.36; rating_avg_15m=6.85/6.85
+- **Giovanni Fabbian** (MID) L/E/A/U=6.56/6.56/4.48/6.45 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Giovanni Fabbian']`
+  - long: 评分=28, 创机串联=38, 推进=24.60, 防守动作=27.80, 丢球控制=85, 稳定性=31.20
+  - expected: 评分=28, 创机串联=38.10, 推进=24.60, 防守动作=27.80, 丢球控制=84.10, 稳定性=31.20
+  - actual: 评分=0, 创机串联=0, 推进=28.10, 防守动作=0, 丢球控制=0, 稳定性=31.20
+  - updated_long: 评分=22.60, 创机串联=36, 推进=24.70, 防守动作=26.40, 丢球控制=76.10, 稳定性=31.20
+  - metrics Long/Expected: aerials_won_p90=2.31/2.31; cards_p90=0/0; chances_created_p90=0.95/0.95; consistency_cv=0.11/0.11; def_actions_p90=1.67/1.67; dribbled_past_p90=0.60/0.62; dribbles_succ_p90=0.16/0.16; finishing_xgot_minus_xg=-0.18/-0.18; fouls_drawn_p90=2.12/2.12; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.06/0.06; gs_weighted_xg_p90=0.15/0.15; on_off_npxg_diff_p90=-0.23/-0.23; pass_acc_pct=74.10/74.10; possession_lost_p90=0.45/0.48; progression_passes_p90=4.91/4.92; rating_avg_15m=6.56/6.56
+- **Vincent Sierro** (MID) L/E/A/U=6.74/6.74/6.11/6.72 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Vincent Sierro']`
+  - long: 评分=37, 创机串联=43.60, 推进=63, 防守动作=43.70, 丢球控制=53, 稳定性=25.50
+  - expected: 评分=37, 创机串联=43.70, 推进=63.20, 防守动作=43.70, 丢球控制=50.20, 稳定性=25.50
+  - actual: 评分=5.50, 创机串联=0, 推进=20.50, 防守动作=68.20, 丢球控制=100, 稳定性=25.50
+  - updated_long: 评分=35.90, 创机串联=42.10, 推进=61.60, 防守动作=44.50, 丢球控制=54.60, 稳定性=25.50
+  - metrics Long/Expected: aerials_won_p90=1.05/1.05; cards_p90=0.14/0.14; chances_created_p90=1.09/1.09; consistency_cv=0.12/0.12; def_actions_p90=2.62/2.62; dribbled_past_p90=1.06/1.10; dribbles_succ_p90=0.32/0.32; finishing_xgot_minus_xg=-0.04/-0.04; fouls_drawn_p90=0.80/0.80; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.14/0.14; gs_weighted_xg_p90=0.14/0.14; on_off_npxg_diff_p90=-0.05/-0.05; pass_acc_pct=80.10/80.10; possession_lost_p90=1.41/1.49; progression_passes_p90=12.60/12.63; rating_avg_15m=6.74/6.74
+- **El Bilal Touré** (FWD) L/E/A/U=6.46/6.46/5.87/6.45 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:El Bilal Touré']`
+  - long: 评分=23, 终结xG=21.40, 射术=40, 创机=20, 持球抗压=34, 争顶造犯=43.20
+  - expected: 评分=23, 终结xG=21.50, 射术=40, 创机=20, 持球抗压=34, 争顶造犯=43.20
+  - actual: 评分=0, 终结xG=5.80, 创机=0, 持球抗压=0, 争顶造犯=100
+  - updated_long: 评分=22.30, 终结xG=21.10, 创机=19.50, 持球抗压=33.20, 争顶造犯=45.90
+  - metrics Long/Expected: aerials_won_p90=3.31/3.31; cards_p90=0/0; chances_created_p90=0.50/0.50; consistency_cv=0.09/0.09; def_actions_p90=1.53/1.53; dribbled_past_p90=0.18/0.19; dribbles_succ_p90=0.85/0.85; finishing_xgot_minus_xg=-0.40/-0.40; fouls_drawn_p90=1.08/1.08; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.03/0.03; gs_weighted_xg_p90=0.15/0.15; on_off_npxg_diff_p90=0.70/0.70; pass_acc_pct=68.90/68.90; possession_lost_p90=1.25/1.32; progression_passes_p90=3.11/3.12; rating_avg_15m=6.46/6.46
+- **Pontus Almqvist** (MID) L/E/A/U=—/—/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Pontus Almqvist']`
+  - long: 创机串联=80.40, 推进=13, 防守动作=49.50, 丢球控制=39.70, 稳定性=55
+  - expected: 创机串联=80.60, 推进=13, 防守动作=49.50, 丢球控制=36, 稳定性=55
+  - actual: 创机串联=0, 防守动作=100, 丢球控制=100, 稳定性=55
+  - updated_long: 创机串联=77.90, 防守动作=57.30, 丢球控制=41.50, 稳定性=55
+  - metrics Long/Expected: aerials_won_p90=1.15/1.15; cards_p90=0.58/0.58; chances_created_p90=2.01/2.01; def_actions_p90=2.97/2.97; dribbled_past_p90=2.01/2.09; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=0.11/0.11; fouls_drawn_p90=2.27/2.27; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.13/0.13; gs_weighted_xg_p90=0.18/0.18; pass_acc_pct=80/80; possession_lost_p90=1.81/1.92; progression_passes_p90=2.59/2.60
+- **Matija Frigan** (FWD) L/E/A/U=6.21/6.21/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Matija Frigan']`
+  - long: 评分=10.50, 终结xG=25.70, 射术=45, 创机=59.20, 持球抗压=0, 争顶造犯=86
+  - expected: 评分=10.50, 终结xG=25.80, 射术=45, 创机=59.30, 持球抗压=0, 争顶造犯=86
+  - actual: 创机=0, 持球抗压=0
+  - updated_long: 创机=58.10, 持球抗压=0
+  - metrics Long/Expected: aerials_won_p90=0.92/0.92; cards_p90=0/0; chances_created_p90=1.48/1.48; def_actions_p90=1.50/1.50; dribbled_past_p90=0/0; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=-0.20/-0.20; fouls_drawn_p90=2.15/2.15; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.09/0.09; gs_weighted_xg_p90=0.18/0.18; on_off_npxg_diff_p90=0.01/0.01; pass_acc_pct=70.70/70.70; possession_lost_p90=0.44/0.47; progression_passes_p90=2.88/2.89; rating_avg_15m=6.21/6.21
+
+## 洞察
+- [delivery_gap] Giovanni Daffara 本场评分 Actual=6.07 vs Expected=7.49（Δ=-1.42）。 evidence={"rating_actual": 6.07, "rating_expected": 7.49, "delta": -1.42, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Simone Lontani 本场评分 Actual=5.7 vs Expected=6.85（Δ=-1.15）。 evidence={"rating_actual": 5.7, "rating_expected": 6.85, "delta": -1.15, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Christian Ordóñez 本场评分 Actual=5.78 vs Expected=6.71（Δ=-0.93）。 evidence={"rating_actual": 5.78, "rating_expected": 6.71, "delta": -0.93, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Emanuele Valeri 本场评分 Actual=7.88 vs Expected=6.99（Δ=+0.89）。 evidence={"rating_actual": 7.88, "rating_expected": 6.99, "delta": 0.89, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Koni De Winter 本场评分 Actual=7.65 vs Expected=6.82（Δ=+0.83）。 evidence={"rating_actual": 7.65, "rating_expected": 6.82, "delta": 0.83, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Sankhoun Diawara 本场评分 Actual=7.66 vs Expected=6.89（Δ=+0.77）。 evidence={"rating_actual": 7.66, "rating_expected": 6.89, "delta": 0.77, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Mandela Keita 本场评分 Actual=7.58 vs Expected=6.87（Δ=+0.71）。 evidence={"rating_actual": 7.58, "rating_expected": 6.87, "delta": 0.71, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Ardon Jashari 本场评分 Actual=7.81 vs Expected=7.11（Δ=+0.70）。 evidence={"rating_actual": 7.81, "rating_expected": 7.11, "delta": 0.7, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Yunus Musah 本场评分 Actual=7.22 vs Expected=6.56（Δ=+0.66）。 evidence={"rating_actual": 7.22, "rating_expected": 6.56, "delta": 0.66, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Vincent Sierro 本场评分 Actual=6.11 vs Expected=6.74（Δ=-0.63）。 evidence={"rating_actual": 6.11, "rating_expected": 6.74, "delta": -0.63, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] El Bilal Touré 本场评分 Actual=5.87 vs Expected=6.46（Δ=-0.59）。 evidence={"rating_actual": 5.87, "rating_expected": 6.46, "delta": -0.59, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Gonçalo Ramos 本场评分 Actual=6.28 vs Expected=6.87（Δ=-0.59）。 evidence={"rating_actual": 6.28, "rating_expected": 6.87, "delta": -0.59, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}

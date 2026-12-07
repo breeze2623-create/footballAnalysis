@@ -222,7 +222,15 @@ def main():
             from src.briefing.post import build_post_brief
             snap = args.snapshot or "data/fixtures/match_5749770_ft.json"
             res = build_post_brief(args.home, args.away, snap, audit_path=args.audit)
-        print(json.dumps({"phase": res.get("phase"), "validation": res.get("validation"), "output_path": res.get("output_path"), "insights": len(res.get("insights", []))}, ensure_ascii=False, indent=2))
+        print(json.dumps({
+            "phase": res.get("phase"),
+            "validation": res.get("validation"),
+            "output_path": res.get("output_path"),
+            "coach_artifacts": res.get("coach_artifacts"),
+            "insights": len(res.get("insights", [])),
+            "player_radars": len((res.get("radars") or {}).get("players") or {}),
+            "team_radars": len((res.get("radars") or {}).get("teams") or {}),
+        }, ensure_ascii=False, indent=2))
         return
 
     if args.cmd == "simulate":

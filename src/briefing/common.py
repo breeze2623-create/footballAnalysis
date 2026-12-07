@@ -360,4 +360,9 @@ def write_brief(brief: Dict[str, Any], home_key: str, away_key: str, phase: str)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
     path = OUT_BRIEFS / f"{phase}_{home_key}_vs_{away_key}_{stamp}.json"
     path.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Coach-facing surface: SVG radar wall + MetricCard tables (JSON alone is not deliverable).
+    from src.briefing.render import write_coach_artifacts
+
+    artifacts = write_coach_artifacts(brief, home_key, away_key, phase)
+    brief["coach_artifacts"] = artifacts
     return path
