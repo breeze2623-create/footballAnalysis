@@ -187,8 +187,7 @@ def build_live_brief(
         home_priority_names=home_starters,
         away_priority_names=away_starters,
     )
-    path = write_brief(brief, home_key, away_key, "live")
-    brief["output_path"] = str(path)
+    write_brief(brief, home_key, away_key, "live")
     val_path = Path("outputs/briefs") / f"_validate_live_{home_key}_vs_{away_key}.json"
     val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")
     return brief

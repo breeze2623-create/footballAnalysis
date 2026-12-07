@@ -39,8 +39,7 @@ def build_pre_brief(
         extras=appendix,
         clear_manual_veto_for_offline=offline_fixture_acceptance,
     )
-    path = write_brief(brief, home_key, away_key, "pre")
-    brief["output_path"] = str(path)
+    write_brief(brief, home_key, away_key, "pre")
     # also write validation sidecar
     val_path = Path("outputs/briefs") / f"_validate_pre_{home_key}_vs_{away_key}.json"
     val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")

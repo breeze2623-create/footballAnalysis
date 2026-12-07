@@ -1,7 +1,8 @@
 {
+  "document_kind": "detailed_report",
   "phase": "live",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T06:24:31.821827",
+  "generated_utc": "2026-12-07T06:38:21.976152",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -13,8 +14,182 @@
     "⑧ 第10项人工一票否决清单（严禁入模）"
   ],
   "sections": {
+    "0_executive_summary": {
+      "purpose": "可读性汇总；完整雷达/MetricCard/洞察仍在后文，禁止用本段替代明细。",
+      "phase": "live",
+      "ability_one_liner": "AC Milan 攻击 Long=1.54→Expected=1.96；Parma 失守 Long=1.68；射术 2.53 vs -1.46",
+      "roster_counts": {
+        "home": 11,
+        "away": 11
+      },
+      "insight_count": 27,
+      "top_home_by_long_rating": [
+        {
+          "player_name": "Diego Moreira",
+          "line": "FWD",
+          "rating_long": 7.9
+        },
+        {
+          "player_name": "Adrien Rabiot",
+          "line": "MID",
+          "rating_long": 7.82
+        },
+        {
+          "player_name": "Christian Pulisic",
+          "line": "FWD",
+          "rating_long": 7.6
+        },
+        {
+          "player_name": "Luka Modrić",
+          "line": "MID",
+          "rating_long": 7.23
+        },
+        {
+          "player_name": "Fikayo Tomori",
+          "line": "DEF",
+          "rating_long": 7.12
+        }
+      ],
+      "top_away_by_long_rating": [
+        {
+          "player_name": "Giovanni Daffara",
+          "line": "GK",
+          "rating_long": 7.49
+        },
+        {
+          "player_name": "Emanuele Valeri",
+          "line": "MID",
+          "rating_long": 6.99
+        },
+        {
+          "player_name": "Mariano Troilo",
+          "line": "DEF",
+          "rating_long": 6.9
+        },
+        {
+          "player_name": "Mandela Keita",
+          "line": "MID",
+          "rating_long": 6.87
+        },
+        {
+          "player_name": "Abdoulaye Ndiaye",
+          "line": "DEF",
+          "rating_long": 6.86
+        }
+      ],
+      "insight_index": [
+        {
+          "kind": "delivery_gap",
+          "text": "Diego Moreira 本场评分 Actual=6.0 vs Expected=7.9（Δ=-1.90）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Giovanni Daffara 本场评分 Actual=5.85 vs Expected=7.49（Δ=-1.64）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Christian Pulisic 本场评分 Actual=6.28 vs Expected=7.6（Δ=-1.32）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Simone Lontani 本场评分 Actual=5.72 vs Expected=6.85（Δ=-1.13）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Mike Maignan 本场评分 Actual=6.13 vs Expected=7.08（Δ=-0.95）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Adrien Rabiot 本场评分 Actual=6.95 vs Expected=7.82（Δ=-0.87）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Christian Ordóñez 本场评分 Actual=5.85 vs Expected=6.71（Δ=-0.86）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Gonçalo Ramos 本场评分 Actual=6.05 vs Expected=6.87（Δ=-0.82）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Davide Bartesaghi 本场评分 Actual=6.01 vs Expected=6.74（Δ=-0.73）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Luka Modrić 本场评分 Actual=6.65 vs Expected=7.23（Δ=-0.58）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Mandela Keita 本场评分 Actual=7.41 vs Expected=6.87（Δ=+0.54）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "delivery_gap",
+          "text": "Koni De Winter 本场评分 Actual=6.45 vs Expected=6.82（Δ=-0.37）；半场 provisional，勿改写长期能力。"
+        },
+        {
+          "kind": "team_attack",
+          "text": "AC Milan 长期创造能力偏强（NPxG=1.54）。"
+        },
+        {
+          "kind": "team_defense",
+          "text": "Parma 长期防守漏斗偏软（NPxGA=1.68）。"
+        },
+        {
+          "kind": "finishing_variance",
+          "text": "Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。"
+        },
+        {
+          "kind": "system_value",
+          "text": "Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。"
+        },
+        {
+          "kind": "team_finishing",
+          "text": "Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。"
+        },
+        {
+          "kind": "matchup_edge",
+          "text": "对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。"
+        },
+        {
+          "kind": "system_value",
+          "text": "Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。"
+        },
+        {
+          "kind": "volatility",
+          "text": "Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。"
+        },
+        {
+          "kind": "finishing_variance",
+          "text": "Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。"
+        },
+        {
+          "kind": "gk_variance",
+          "text": "Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。"
+        },
+        {
+          "kind": "volatility",
+          "text": "Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。"
+        },
+        {
+          "kind": "volatility",
+          "text": "Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。"
+        },
+        {
+          "kind": "volatility",
+          "text": "Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。"
+        },
+        {
+          "kind": "small_sample",
+          "text": "Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。"
+        },
+        {
+          "kind": "small_sample",
+          "text": "Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。"
+        }
+      ]
+    },
     "1_provenance": {
-      "generated_utc": "2026-12-07T06:24:31.822209",
+      "generated_utc": "2026-12-07T06:38:21.976579",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -48,7 +223,7 @@
           "rest_diff_vs_opponent_hours": 53.8
         }
       },
-      "note": "所有数字须可反查至 report / scout / brief JSON；禁止心算编数。"
+      "note": "所有数字须可反查至 team report / scout / 详细报告 JSON；禁止心算编数。"
     },
     "2_ability_gap": {
       "home_attack_long": 1.54,
@@ -4118,6 +4293,184 @@
           "source": "metric_card.rating_avg_15m:live"
         },
         "confidence": 0.99
+      },
+      {
+        "kind": "team_attack",
+        "subject": "AC Milan",
+        "direction": "positive",
+        "text": "AC Milan 长期创造能力偏强（NPxG=1.54）。",
+        "evidence": {
+          "npxg_pm": 1.54,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.8
+      },
+      {
+        "kind": "team_defense",
+        "subject": "Parma",
+        "direction": "negative",
+        "text": "Parma 长期防守漏斗偏软（NPxGA=1.68）。",
+        "evidence": {
+          "npxga_pm": 1.68,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.8
+      },
+      {
+        "kind": "finishing_variance",
+        "subject": "Gonçalo Ramos",
+        "direction": "negative",
+        "text": "Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。",
+        "evidence": {
+          "finishing_xgot_minus_xg": -0.24,
+          "line": "FWD",
+          "source": "src.core.insights"
+        },
+        "confidence": 0.765
+      },
+      {
+        "kind": "system_value",
+        "subject": "Emanuele Valeri",
+        "direction": "positive",
+        "text": "Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。",
+        "evidence": {
+          "on_off_npxg_diff_p90": 0.66,
+          "gs_weighted_xg_p90": 0.01,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.765
+      },
+      {
+        "kind": "team_finishing",
+        "subject": "Parma",
+        "direction": "negative",
+        "text": "Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。",
+        "evidence": {
+          "finishing": -1.46,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.75
+      },
+      {
+        "kind": "matchup_edge",
+        "subject": "AC Milan vs Parma",
+        "direction": "positive",
+        "text": "对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。",
+        "evidence": {
+          "own_npxg": 1.54,
+          "opp_npxga": 1.68,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.72
+      },
+      {
+        "kind": "system_value",
+        "subject": "Fikayo Tomori",
+        "direction": "positive",
+        "text": "Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。",
+        "evidence": {
+          "on_off_npxg_diff_p90": 2.06,
+          "gs_weighted_xg_p90": 0.07,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.595
+      },
+      {
+        "kind": "volatility",
+        "subject": "Simone Lontani",
+        "direction": "risk",
+        "text": "Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。",
+        "evidence": {
+          "consistency_cv": 0.1343,
+          "window_mins": 648,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.529
+      },
+      {
+        "kind": "finishing_variance",
+        "subject": "Nesta Elphege",
+        "direction": "negative",
+        "text": "Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。",
+        "evidence": {
+          "finishing_xgot_minus_xg": -0.8,
+          "line": "FWD",
+          "source": "src.core.insights"
+        },
+        "confidence": 0.527
+      },
+      {
+        "kind": "gk_variance",
+        "subject": "Giovanni Daffara",
+        "direction": "positive",
+        "text": "Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。",
+        "evidence": {
+          "gk_goals_prevented": 2.96,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.527
+      },
+      {
+        "kind": "volatility",
+        "subject": "Davide Bartesaghi",
+        "direction": "risk",
+        "text": "Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。",
+        "evidence": {
+          "consistency_cv": 0.1531,
+          "window_mins": 473,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.427
+      },
+      {
+        "kind": "volatility",
+        "subject": "Giovanni Daffara",
+        "direction": "risk",
+        "text": "Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。",
+        "evidence": {
+          "consistency_cv": 0.163,
+          "window_mins": 540,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.427
+      },
+      {
+        "kind": "volatility",
+        "subject": "Nesta Elphege",
+        "direction": "risk",
+        "text": "Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。",
+        "evidence": {
+          "consistency_cv": 0.1276,
+          "window_mins": 459,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.427
+      },
+      {
+        "kind": "small_sample",
+        "subject": "Abdoulaye Ndiaye",
+        "direction": "risk",
+        "text": "Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。",
+        "evidence": {
+          "window_mins": 234,
+          "sample_tier": "small_sample",
+          "threshold": 270,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.35
+      },
+      {
+        "kind": "small_sample",
+        "subject": "Hans Nicolussi Caviglia",
+        "direction": "risk",
+        "text": "Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。",
+        "evidence": {
+          "window_mins": 76,
+          "sample_tier": "small_sample",
+          "threshold": 270,
+          "source": "src.core.insights"
+        },
+        "confidence": 0.35
       }
     ],
     "6_crosscheck": {
@@ -4164,7 +4517,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821809"
+          "timestamp_utc": "2026-12-07T06:38:21.976130"
         },
         {
           "id": 2,
@@ -4172,7 +4525,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821815"
+          "timestamp_utc": "2026-12-07T06:38:21.976139"
         },
         {
           "id": 3,
@@ -4180,7 +4533,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821817"
+          "timestamp_utc": "2026-12-07T06:38:21.976141"
         },
         {
           "id": 4,
@@ -4188,7 +4541,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821818"
+          "timestamp_utc": "2026-12-07T06:38:21.976142"
         },
         {
           "id": 5,
@@ -4196,7 +4549,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821820"
+          "timestamp_utc": "2026-12-07T06:38:21.976143"
         },
         {
           "id": 6,
@@ -4204,7 +4557,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821821"
+          "timestamp_utc": "2026-12-07T06:38:21.976145"
         },
         {
           "id": 7,
@@ -4212,7 +4565,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821822"
+          "timestamp_utc": "2026-12-07T06:38:21.976146"
         },
         {
           "id": 8,
@@ -4220,7 +4573,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821823"
+          "timestamp_utc": "2026-12-07T06:38:21.976147"
         },
         {
           "id": 9,
@@ -4228,7 +4581,7 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821824"
+          "timestamp_utc": "2026-12-07T06:38:21.976148"
         },
         {
           "id": 10,
@@ -4236,10 +4589,184 @@
           "status": "cleared",
           "reviewer": "offline_acceptance_bot",
           "notes": "Offline fixture replay only; production must re-clear by a human.",
-          "timestamp_utc": "2026-12-07T06:24:31.821825"
+          "timestamp_utc": "2026-12-07T06:38:21.976150"
         }
       ]
     }
+  },
+  "executive_summary": {
+    "purpose": "可读性汇总；完整雷达/MetricCard/洞察仍在后文，禁止用本段替代明细。",
+    "phase": "live",
+    "ability_one_liner": "AC Milan 攻击 Long=1.54→Expected=1.96；Parma 失守 Long=1.68；射术 2.53 vs -1.46",
+    "roster_counts": {
+      "home": 11,
+      "away": 11
+    },
+    "insight_count": 27,
+    "top_home_by_long_rating": [
+      {
+        "player_name": "Diego Moreira",
+        "line": "FWD",
+        "rating_long": 7.9
+      },
+      {
+        "player_name": "Adrien Rabiot",
+        "line": "MID",
+        "rating_long": 7.82
+      },
+      {
+        "player_name": "Christian Pulisic",
+        "line": "FWD",
+        "rating_long": 7.6
+      },
+      {
+        "player_name": "Luka Modrić",
+        "line": "MID",
+        "rating_long": 7.23
+      },
+      {
+        "player_name": "Fikayo Tomori",
+        "line": "DEF",
+        "rating_long": 7.12
+      }
+    ],
+    "top_away_by_long_rating": [
+      {
+        "player_name": "Giovanni Daffara",
+        "line": "GK",
+        "rating_long": 7.49
+      },
+      {
+        "player_name": "Emanuele Valeri",
+        "line": "MID",
+        "rating_long": 6.99
+      },
+      {
+        "player_name": "Mariano Troilo",
+        "line": "DEF",
+        "rating_long": 6.9
+      },
+      {
+        "player_name": "Mandela Keita",
+        "line": "MID",
+        "rating_long": 6.87
+      },
+      {
+        "player_name": "Abdoulaye Ndiaye",
+        "line": "DEF",
+        "rating_long": 6.86
+      }
+    ],
+    "insight_index": [
+      {
+        "kind": "delivery_gap",
+        "text": "Diego Moreira 本场评分 Actual=6.0 vs Expected=7.9（Δ=-1.90）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Giovanni Daffara 本场评分 Actual=5.85 vs Expected=7.49（Δ=-1.64）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Christian Pulisic 本场评分 Actual=6.28 vs Expected=7.6（Δ=-1.32）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Simone Lontani 本场评分 Actual=5.72 vs Expected=6.85（Δ=-1.13）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Mike Maignan 本场评分 Actual=6.13 vs Expected=7.08（Δ=-0.95）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Adrien Rabiot 本场评分 Actual=6.95 vs Expected=7.82（Δ=-0.87）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Christian Ordóñez 本场评分 Actual=5.85 vs Expected=6.71（Δ=-0.86）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Gonçalo Ramos 本场评分 Actual=6.05 vs Expected=6.87（Δ=-0.82）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Davide Bartesaghi 本场评分 Actual=6.01 vs Expected=6.74（Δ=-0.73）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Luka Modrić 本场评分 Actual=6.65 vs Expected=7.23（Δ=-0.58）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Mandela Keita 本场评分 Actual=7.41 vs Expected=6.87（Δ=+0.54）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "delivery_gap",
+        "text": "Koni De Winter 本场评分 Actual=6.45 vs Expected=6.82（Δ=-0.37）；半场 provisional，勿改写长期能力。"
+      },
+      {
+        "kind": "team_attack",
+        "text": "AC Milan 长期创造能力偏强（NPxG=1.54）。"
+      },
+      {
+        "kind": "team_defense",
+        "text": "Parma 长期防守漏斗偏软（NPxGA=1.68）。"
+      },
+      {
+        "kind": "finishing_variance",
+        "text": "Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。"
+      },
+      {
+        "kind": "system_value",
+        "text": "Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。"
+      },
+      {
+        "kind": "team_finishing",
+        "text": "Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。"
+      },
+      {
+        "kind": "matchup_edge",
+        "text": "对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。"
+      },
+      {
+        "kind": "system_value",
+        "text": "Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。"
+      },
+      {
+        "kind": "volatility",
+        "text": "Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。"
+      },
+      {
+        "kind": "finishing_variance",
+        "text": "Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。"
+      },
+      {
+        "kind": "gk_variance",
+        "text": "Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。"
+      },
+      {
+        "kind": "volatility",
+        "text": "Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。"
+      },
+      {
+        "kind": "volatility",
+        "text": "Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。"
+      },
+      {
+        "kind": "volatility",
+        "text": "Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。"
+      },
+      {
+        "kind": "small_sample",
+        "text": "Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。"
+      },
+      {
+        "kind": "small_sample",
+        "text": "Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。"
+      }
+    ]
   },
   "teams": {
     "home": {
@@ -16041,6 +16568,184 @@
         "source": "metric_card.rating_avg_15m:live"
       },
       "confidence": 0.99
+    },
+    {
+      "kind": "team_attack",
+      "subject": "AC Milan",
+      "direction": "positive",
+      "text": "AC Milan 长期创造能力偏强（NPxG=1.54）。",
+      "evidence": {
+        "npxg_pm": 1.54,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.8
+    },
+    {
+      "kind": "team_defense",
+      "subject": "Parma",
+      "direction": "negative",
+      "text": "Parma 长期防守漏斗偏软（NPxGA=1.68）。",
+      "evidence": {
+        "npxga_pm": 1.68,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.8
+    },
+    {
+      "kind": "finishing_variance",
+      "subject": "Gonçalo Ramos",
+      "direction": "negative",
+      "text": "Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。",
+      "evidence": {
+        "finishing_xgot_minus_xg": -0.24,
+        "line": "FWD",
+        "source": "src.core.insights"
+      },
+      "confidence": 0.765
+    },
+    {
+      "kind": "system_value",
+      "subject": "Emanuele Valeri",
+      "direction": "positive",
+      "text": "Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。",
+      "evidence": {
+        "on_off_npxg_diff_p90": 0.66,
+        "gs_weighted_xg_p90": 0.01,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.765
+    },
+    {
+      "kind": "team_finishing",
+      "subject": "Parma",
+      "direction": "negative",
+      "text": "Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。",
+      "evidence": {
+        "finishing": -1.46,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.75
+    },
+    {
+      "kind": "matchup_edge",
+      "subject": "AC Milan vs Parma",
+      "direction": "positive",
+      "text": "对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。",
+      "evidence": {
+        "own_npxg": 1.54,
+        "opp_npxga": 1.68,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.72
+    },
+    {
+      "kind": "system_value",
+      "subject": "Fikayo Tomori",
+      "direction": "positive",
+      "text": "Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。",
+      "evidence": {
+        "on_off_npxg_diff_p90": 2.06,
+        "gs_weighted_xg_p90": 0.07,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.595
+    },
+    {
+      "kind": "volatility",
+      "subject": "Simone Lontani",
+      "direction": "risk",
+      "text": "Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。",
+      "evidence": {
+        "consistency_cv": 0.1343,
+        "window_mins": 648,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.529
+    },
+    {
+      "kind": "finishing_variance",
+      "subject": "Nesta Elphege",
+      "direction": "negative",
+      "text": "Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。",
+      "evidence": {
+        "finishing_xgot_minus_xg": -0.8,
+        "line": "FWD",
+        "source": "src.core.insights"
+      },
+      "confidence": 0.527
+    },
+    {
+      "kind": "gk_variance",
+      "subject": "Giovanni Daffara",
+      "direction": "positive",
+      "text": "Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。",
+      "evidence": {
+        "gk_goals_prevented": 2.96,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.527
+    },
+    {
+      "kind": "volatility",
+      "subject": "Davide Bartesaghi",
+      "direction": "risk",
+      "text": "Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。",
+      "evidence": {
+        "consistency_cv": 0.1531,
+        "window_mins": 473,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.427
+    },
+    {
+      "kind": "volatility",
+      "subject": "Giovanni Daffara",
+      "direction": "risk",
+      "text": "Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。",
+      "evidence": {
+        "consistency_cv": 0.163,
+        "window_mins": 540,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.427
+    },
+    {
+      "kind": "volatility",
+      "subject": "Nesta Elphege",
+      "direction": "risk",
+      "text": "Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。",
+      "evidence": {
+        "consistency_cv": 0.1276,
+        "window_mins": 459,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.427
+    },
+    {
+      "kind": "small_sample",
+      "subject": "Abdoulaye Ndiaye",
+      "direction": "risk",
+      "text": "Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。",
+      "evidence": {
+        "window_mins": 234,
+        "sample_tier": "small_sample",
+        "threshold": 270,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.35
+    },
+    {
+      "kind": "small_sample",
+      "subject": "Hans Nicolussi Caviglia",
+      "direction": "risk",
+      "text": "Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。",
+      "evidence": {
+        "window_mins": 76,
+        "sample_tier": "small_sample",
+        "threshold": 270,
+        "source": "src.core.insights"
+      },
+      "confidence": 0.35
     }
   ],
   "crosscheck": {
@@ -16166,7 +16871,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821809"
+        "timestamp_utc": "2026-12-07T06:38:21.976130"
       },
       {
         "id": 2,
@@ -16174,7 +16879,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821815"
+        "timestamp_utc": "2026-12-07T06:38:21.976139"
       },
       {
         "id": 3,
@@ -16182,7 +16887,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821817"
+        "timestamp_utc": "2026-12-07T06:38:21.976141"
       },
       {
         "id": 4,
@@ -16190,7 +16895,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821818"
+        "timestamp_utc": "2026-12-07T06:38:21.976142"
       },
       {
         "id": 5,
@@ -16198,7 +16903,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821820"
+        "timestamp_utc": "2026-12-07T06:38:21.976143"
       },
       {
         "id": 6,
@@ -16206,7 +16911,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821821"
+        "timestamp_utc": "2026-12-07T06:38:21.976145"
       },
       {
         "id": 7,
@@ -16214,7 +16919,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821822"
+        "timestamp_utc": "2026-12-07T06:38:21.976146"
       },
       {
         "id": 8,
@@ -16222,7 +16927,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821823"
+        "timestamp_utc": "2026-12-07T06:38:21.976147"
       },
       {
         "id": 9,
@@ -16230,7 +16935,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821824"
+        "timestamp_utc": "2026-12-07T06:38:21.976148"
       },
       {
         "id": 10,
@@ -16238,7 +16943,7 @@
         "status": "cleared",
         "reviewer": "offline_acceptance_bot",
         "notes": "Offline fixture replay only; production must re-clear by a human.",
-        "timestamp_utc": "2026-12-07T06:24:31.821825"
+        "timestamp_utc": "2026-12-07T06:38:21.976150"
       }
     ]
   },
@@ -16249,7 +16954,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821809"
+      "timestamp_utc": "2026-12-07T06:38:21.976130"
     },
     {
       "id": 2,
@@ -16257,7 +16962,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821815"
+      "timestamp_utc": "2026-12-07T06:38:21.976139"
     },
     {
       "id": 3,
@@ -16265,7 +16970,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821817"
+      "timestamp_utc": "2026-12-07T06:38:21.976141"
     },
     {
       "id": 4,
@@ -16273,7 +16978,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821818"
+      "timestamp_utc": "2026-12-07T06:38:21.976142"
     },
     {
       "id": 5,
@@ -16281,7 +16986,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821820"
+      "timestamp_utc": "2026-12-07T06:38:21.976143"
     },
     {
       "id": 6,
@@ -16289,7 +16994,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821821"
+      "timestamp_utc": "2026-12-07T06:38:21.976145"
     },
     {
       "id": 7,
@@ -16297,7 +17002,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821822"
+      "timestamp_utc": "2026-12-07T06:38:21.976146"
     },
     {
       "id": 8,
@@ -16305,7 +17010,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821823"
+      "timestamp_utc": "2026-12-07T06:38:21.976147"
     },
     {
       "id": 9,
@@ -16313,7 +17018,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821824"
+      "timestamp_utc": "2026-12-07T06:38:21.976148"
     },
     {
       "id": 10,
@@ -16321,7 +17026,7 @@
       "status": "cleared",
       "reviewer": "offline_acceptance_bot",
       "notes": "Offline fixture replay only; production must re-clear by a human.",
-      "timestamp_utc": "2026-12-07T06:24:31.821825"
+      "timestamp_utc": "2026-12-07T06:38:21.976150"
     }
   ],
   "validation": {

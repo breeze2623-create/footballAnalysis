@@ -141,7 +141,7 @@
     {
       "id": "B1_sections",
       "ok": true,
-      "detail": "1_provenance,2_ability_gap,3_line_matchup,4_radar_wall,5_insights,6_crosscheck,8_manual_veto"
+      "detail": "0_executive_summary,1_provenance,2_ability_gap,3_line_matchup,4_radar_wall,5_insights,6_crosscheck,8_manual_veto"
     },
     {
       "id": "B1_manual_veto_10",
@@ -151,7 +151,7 @@
     {
       "id": "B1_insights_have_evidence",
       "ok": true,
-      "detail": "n=12"
+      "detail": "n=26"
     },
     {
       "id": "B1_prior_visible",
@@ -196,7 +196,7 @@
     {
       "id": "B3_correction_board",
       "ok": true,
-      "detail": "n=12"
+      "detail": "n=26"
     },
     {
       "id": "B3_audit_appendix",
@@ -221,31 +221,31 @@
     {
       "id": "insight_kind:injury_drag",
       "ok": true,
-      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'small_sample', 'system_value', 'team_attack', 'team_defense', 'team_finishing', 'volatility']"
     },
     {
       "id": "insight_kind:system_value",
       "ok": true,
-      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'small_sample', 'system_value', 'team_attack', 'team_defense', 'team_finishing', 'volatility']"
     },
     {
       "id": "insight_kind:delivery_gap",
       "ok": true,
-      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'small_sample', 'system_value', 'team_attack', 'team_defense', 'team_finishing', 'volatility']"
     },
     {
       "id": "insight_kind:team_attack",
       "ok": true,
-      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'small_sample', 'system_value', 'team_attack', 'team_defense', 'team_finishing', 'volatility']"
     },
     {
       "id": "insight_kind:team_defense",
       "ok": true,
-      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'small_sample', 'system_value', 'team_attack', 'team_defense', 'team_finishing', 'volatility']"
     }
   ],
   "fails": [],
-  "generated_utc": "2026-12-07T06:24:31.628788",
+  "generated_utc": "2026-12-07T06:38:21.735222",
   "fixture": "ac_milan vs parma",
   "plan": "Framework-first Agent 定稿 V2.1"
 }

@@ -14,7 +14,9 @@ from src.core.radar import overlay_player_radar, team_radar
 from src.core.validate import validate_brief
 
 OUT_BRIEFS = Path("outputs/briefs")
+OUT_REPORTS = Path("outputs/reports")
 OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
+OUT_REPORTS.mkdir(parents=True, exist_ok=True)
 
 def _veto_items(status: str = "unchecked", reviewer: str = "", note: str = "") -> List[Dict[str, Any]]:
     base = [
@@ -116,8 +118,17 @@ def _provenance(home_key: str, away_key: str, home_team, away_team) -> Dict[str,
             "engine2_as_of_utc": away_rep.get("engine2", {}).get("as_of_utc"),
             "upcoming": away_rep.get("engine2", {}).get("upcoming_schedule", {}),
         },
-        "note": "所有数字须可反查至 report / scout / brief JSON；禁止心算编数。",
+        "note": "所有数字须可反查至 team report / scout / 详细报告 JSON；禁止心算编数。",
     }
+
+
+def _detailed_roster(cards, min_n: int = 11) -> List:
+    """Detailed report roster: all core players (no 11-cap brief truncation)."""
+    core = [c for c in cards if c.sample_tier == "core"]
+    core.sort(key=lambda c: (-c.window_mins, c.line, c.player_name))
+    if len(core) >= min_n:
+        return core
+    return _top_players(cards, max(min_n, len(core) or min_n))
 
 
 def _ability_gap(home_team, away_team) -> Dict[str, Any]:
@@ -201,7 +212,11 @@ def _line_matchup(home_players, away_players) -> Dict[str, Any]:
     }
 
 
-def _correction_board(home_players, away_players, limit: int = 12) -> List[Dict[str, Any]]:
+def _correction_board(
+    home_players,
+    away_players,
+    limit: Optional[int] = None,
+) -> List[Dict[str, Any]]:
     rows = []
     for p in home_players + away_players:
         rating = p.metrics.get("rating_avg_15m")
@@ -222,7 +237,51 @@ def _correction_board(home_players, away_players, limit: int = 12) -> List[Dict[
             "expected": rating.expected,
         })
     rows.sort(key=lambda r: abs(r["delta"]), reverse=True)
+    if limit is None:
+        return rows
     return rows[:limit]
+
+
+def _executive_summary(
+    phase: str,
+    home_team,
+    away_team,
+    home_players,
+    away_players,
+    insights: List[Dict[str, Any]],
+    ability: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Readable front-matter. Does not replace full sections — only indexes them."""
+    def _rating(p):
+        mv = p.metrics.get("rating_avg_15m")
+        return getattr(mv, "long", None) if mv else None
+
+    home_ranked = sorted(home_players, key=lambda p: (_rating(p) is None, -(_rating(p) or 0)))
+    away_ranked = sorted(away_players, key=lambda p: (_rating(p) is None, -(_rating(p) or 0)))
+    return {
+        "purpose": "可读性汇总；完整雷达/MetricCard/洞察仍在后文，禁止用本段替代明细。",
+        "phase": phase,
+        "ability_one_liner": (
+            f"{home_team.team_name} 攻击 Long={ability.get('home_attack_long')}→Expected={ability.get('home_attack_expected')}；"
+            f"{away_team.team_name} 失守 Long={ability.get('away_defense_long')}；"
+            f"射术 {ability.get('home_finishing_long')} vs {ability.get('away_finishing_long')}"
+        ),
+        "roster_counts": {"home": len(home_players), "away": len(away_players)},
+        "insight_count": len(insights),
+        "top_home_by_long_rating": [
+            {"player_name": p.player_name, "line": p.line, "rating_long": _rating(p)}
+            for p in home_ranked[:5]
+            if _rating(p) is not None
+        ],
+        "top_away_by_long_rating": [
+            {"player_name": p.player_name, "line": p.line, "rating_long": _rating(p)}
+            for p in away_ranked[:5]
+            if _rating(p) is not None
+        ],
+        "insight_index": [
+            {"kind": i.get("kind"), "text": i.get("text")} for i in insights
+        ],
+    }
 
 
 def assemble_brief(
@@ -236,7 +295,14 @@ def assemble_brief(
     clear_manual_veto_for_offline: bool = False,
     home_priority_names: Optional[List[str]] = None,
     away_priority_names: Optional[List[str]] = None,
+    document_kind: str = "detailed_report",
 ) -> Dict[str, Any]:
+    """Assemble a match document.
+
+    Default ``document_kind`` is ``detailed_report`` (full core roster + dense
+    insights + coach HTML). Legacy ``brief`` kind keeps the old 11-cap surface
+    for compatibility tests only — production CLI uses detailed reports.
+    """
     home_team = build_team_card(home_key)
     away_team = build_team_card(away_key)
     h_exp = team_expected_metrics(home_key, away_key)
@@ -250,25 +316,39 @@ def assemble_brief(
             mv.expected = a_exp["metrics"][k].get("expected")
             mv.source_expected = a_exp["metrics"][k].get("source_expected", "")
 
-    # Live: exact HT XI. Post: all observed FT participants on this roster (no hard 14 cap).
-    if phase == "live":
-        match_n = len(home_priority_names) if home_priority_names else 11
-        away_n = len(away_priority_names) if away_priority_names else 11
-    elif phase == "post":
-        match_n = len(home_priority_names) if home_priority_names else 14
-        away_n = len(away_priority_names) if away_priority_names else 14
-    else:
-        match_n = away_n = 11
+    detailed = document_kind != "brief"
+    # Detailed reports never abridge: pre = all core; live/post = all named participants.
+    # Legacy brief kind keeps historic 11-cap for compatibility-only callers.
     if home_priority_names:
-        home_top = select_match_players(home_players, home_priority_names, n=match_n)
+        # Detailed: every named participant. Legacy brief: historic XI/14 caps.
+        if detailed:
+            home_n = len(home_priority_names)
+        elif phase == "post":
+            home_n = min(14, len(home_priority_names))
+        else:
+            home_n = min(11, len(home_priority_names))
+        home_top = select_match_players(home_players, home_priority_names, n=home_n)
+    elif detailed:
+        home_top = _detailed_roster(home_players)
     else:
         home_top = _top_players(home_players, 11)
     if away_priority_names:
+        if detailed:
+            away_n = len(away_priority_names)
+        elif phase == "post":
+            away_n = min(14, len(away_priority_names))
+        else:
+            away_n = min(11, len(away_priority_names))
         away_top = select_match_players(away_players, away_priority_names, n=away_n)
+    elif detailed:
+        away_top = _detailed_roster(away_players)
     else:
         away_top = _top_players(away_players, 11)
-    insights = collect_brief_insights(home_top, away_top, home_team, away_team, phase=phase, limit=12)
+    insight_limit = None if detailed else 12
+    insights = collect_brief_insights(home_top, away_top, home_team, away_team, phase=phase, limit=insight_limit)
     cross = build_crosscheck(home_team, away_team, home_top, away_top)
+    ability = _ability_gap(home_team, away_team)
+    summary = _executive_summary(phase, home_team, away_team, home_top, away_top, insights, ability)
 
     radars_players = {}
     for c in home_top + away_top:
@@ -307,13 +387,15 @@ def assemble_brief(
     }
 
     brief: Dict[str, Any] = {
+        "document_kind": "detailed_report" if detailed else "brief",
         "phase": phase,
         "fixture": f"{home_key} vs {away_key}",
         "generated_utc": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
         "narrative_order": NARRATIVE_ORDER,
         "sections": {
+            "0_executive_summary": summary,
             "1_provenance": _provenance(home_key, away_key, home_team, away_team),
-            "2_ability_gap": _ability_gap(home_team, away_team),
+            "2_ability_gap": ability,
             "3_line_matchup": _line_matchup(home_top, away_top),
             "4_radar_wall": {
                 "teams": {
@@ -328,6 +410,7 @@ def assemble_brief(
             "6_crosscheck": cross,
             "8_manual_veto": veto_block,
         },
+        "executive_summary": summary,
         "teams": {"home": home_team.to_dict(), "away": away_team.to_dict()},
         "players": {
             "home": [c.to_dict() for c in home_top],
@@ -348,7 +431,7 @@ def assemble_brief(
         "manual_veto_checklist": veto_checklist,
     }
     if phase == "post":
-        board = _correction_board(home_top, away_top)
+        board = _correction_board(home_top, away_top, limit=None if detailed else 12)
         brief["sections"]["5b_updated_long_board"] = board
         brief["updated_long_board"] = board
 
@@ -358,11 +441,14 @@ def assemble_brief(
 
 def write_brief(brief: Dict[str, Any], home_key: str, away_key: str, phase: str) -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
     path = OUT_BRIEFS / f"{phase}_{home_key}_vs_{away_key}_{stamp}.json"
     path.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
-    # Coach-facing surface: SVG radar wall + MetricCard tables (JSON alone is not deliverable).
+    # Primary coach surface is the detailed HTML report (JSON alone is not deliverable).
     from src.briefing.render import write_coach_artifacts
 
     artifacts = write_coach_artifacts(brief, home_key, away_key, phase)
     brief["coach_artifacts"] = artifacts
+    brief["output_path"] = artifacts.get("html") or str(path)
+    brief["json_path"] = str(path)
     return path

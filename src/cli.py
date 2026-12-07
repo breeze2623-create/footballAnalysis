@@ -160,8 +160,15 @@ def main():
     p_scout.add_argument("--home", default="ac_milan")
     p_scout.add_argument("--away", default="parma")
 
-    # Briefings
-    p_brief = sub.add_parser("brief", help="赛前/赛中/赛后简报")
+    # Detailed match reports (primary). `brief` kept as deprecated alias.
+    p_report = sub.add_parser("report", help="赛前/赛中/赛后详细报告（含汇总+全量雷达/MetricCard，不略缩）")
+    p_report.add_argument("--phase", choices=["pre", "live", "post"], required=True)
+    p_report.add_argument("--home", default="ac_milan")
+    p_report.add_argument("--away", default="parma")
+    p_report.add_argument("--snapshot", default=None, help="live/post 快照路径")
+    p_report.add_argument("--audit", default=None, help="post 可选 audit 路径")
+
+    p_brief = sub.add_parser("brief", help="[已弃用] 请改用 report；行为等同详细报告")
     p_brief.add_argument("--phase", choices=["pre", "live", "post"], required=True)
     p_brief.add_argument("--home", default="ac_milan")
     p_brief.add_argument("--away", default="parma")
@@ -210,7 +217,12 @@ def main():
         print(json.dumps({"validation": res.get("validation"), "output_path": res.get("output_path")}, ensure_ascii=False, indent=2))
         return
 
-    if args.cmd == "brief":
+    if args.cmd in ("report", "brief"):
+        if args.cmd == "brief":
+            print(
+                "WARNING: `brief` 已弃用，请改用 `python -m src.cli report ...`；本次仍生成详细报告（不略缩）。",
+                file=__import__("sys").stderr,
+            )
         if args.phase == "pre":
             from src.briefing.pre import build_pre_brief
             res = build_pre_brief(args.home, args.away)
@@ -223,11 +235,15 @@ def main():
             snap = args.snapshot or "data/fixtures/match_5749770_ft.json"
             res = build_post_brief(args.home, args.away, snap, audit_path=args.audit)
         print(json.dumps({
+            "document_kind": res.get("document_kind"),
             "phase": res.get("phase"),
             "validation": res.get("validation"),
             "output_path": res.get("output_path"),
+            "json_path": res.get("json_path"),
             "coach_artifacts": res.get("coach_artifacts"),
             "insights": len(res.get("insights", [])),
+            "players_home": len((res.get("players") or {}).get("home") or []),
+            "players_away": len((res.get("players") or {}).get("away") or []),
             "player_radars": len((res.get("radars") or {}).get("players") or {}),
             "team_radars": len((res.get("radars") or {}).get("teams") or {}),
         }, ensure_ascii=False, indent=2))

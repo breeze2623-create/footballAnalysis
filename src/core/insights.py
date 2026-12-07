@@ -195,7 +195,7 @@ def collect_brief_insights(
     home_team: TeamCard,
     away_team: TeamCard,
     phase: str = "pre",
-    limit: int = 10,
+    limit: Optional[int] = 10,
 ) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     items.extend(team_insights(home_team, away_team))
@@ -215,7 +215,7 @@ def collect_brief_insights(
             best[k] = it
 
     def _rank_key(it: Dict[str, Any]):
-        # Phase-sensitive: largest delivery gaps first for live/post coach briefings.
+        # Phase-sensitive: largest delivery gaps first for live/post coach reports.
         gap = 0.0
         if it.get("kind") == "delivery_gap":
             gap = abs(float((it.get("evidence") or {}).get("delta") or 0.0))
@@ -223,4 +223,6 @@ def collect_brief_insights(
         return (-kind_boost, -gap, -it["confidence"], it["kind"], it["subject"])
 
     ranked = sorted(best.values(), key=_rank_key)
+    if limit is None:
+        return ranked
     return ranked[:limit]

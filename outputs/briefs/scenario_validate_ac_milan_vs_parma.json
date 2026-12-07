@@ -58,8 +58,8 @@
         "phase": "pre",
         "fixture": "ac_milan vs parma"
       },
-      "path": "outputs/briefs/pre_ac_milan_vs_parma_20261207.json",
-      "insights": 12,
+      "path": "outputs/reports/pre_ac_milan_vs_parma_20261207.html",
+      "insights": 26,
       "prior_visible": {
         "fatigue": false,
         "injury": true,
@@ -77,7 +77,7 @@
         "phase": "live",
         "fixture": "ac_milan vs parma"
       },
-      "path": "outputs/briefs/live_ac_milan_vs_parma_20261207.json",
+      "path": "outputs/reports/live_ac_milan_vs_parma_20261207.html",
       "actual_metric_count": 220
     },
     {
@@ -91,7 +91,7 @@
         "phase": "post",
         "fixture": "ac_milan vs parma"
       },
-      "path": "outputs/briefs/post_ac_milan_vs_parma_20261207.json",
+      "path": "outputs/reports/post_ac_milan_vs_parma_20261207.html",
       "updated_metric_count": 268,
       "four_state_player_count": 32
     },
@@ -113,10 +113,10 @@
       "id": "D1_human_accept",
       "STATUS": "PASS",
       "returncode": 0,
-      "stdout_tail": ".......................                                                  [100%]\n23 passed in 0.12s\n",
+      "stdout_tail": ".......................                                                  [100%]\n23 passed in 0.16s\n",
       "stderr_tail": ""
     }
   ],
-  "generated_utc": "2026-12-07T06:24:31.944851",
+  "generated_utc": "2026-12-07T06:38:22.105140",
   "fixture": "ac_milan vs parma"
 }

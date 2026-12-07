@@ -335,8 +335,7 @@ def build_post_brief(
     from src.core.validate import validate_brief
 
     brief["validation"] = validate_brief(brief, phase="post")
-    path = write_brief(brief, home_key, away_key, "post")
-    brief["output_path"] = str(path)
+    write_brief(brief, home_key, away_key, "post")
     val_path = Path("outputs/briefs") / f"_validate_post_{home_key}_vs_{away_key}.json"
     val_path.write_text(json.dumps(brief["validation"], ensure_ascii=False, indent=2), encoding="utf-8")
     return brief

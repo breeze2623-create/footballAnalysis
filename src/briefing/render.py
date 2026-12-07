@@ -1,8 +1,9 @@
-"""Coach-facing HTML / Markdown renderer for dual-engine briefs.
+"""Coach-facing HTML / Markdown renderer for dual-engine detailed reports.
 
 JSON alone is not a deliverable: this module materializes radar polygons,
 axis raw/score tables, and player MetricCard detail so a sporting director
-can read the brief without opening raw JSON.
+can read the full report. An executive summary may lead for readability, but
+body content is never abridged.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 OUT_BRIEFS = Path("outputs/briefs")
+OUT_REPORTS = Path("outputs/reports")
 
 
 def _esc(v: Any) -> str:
@@ -161,8 +163,10 @@ def _overlay_scores(overlay: Optional[Dict[str, Any]]) -> Tuple[List[str], List[
 def render_brief_html(brief: Dict[str, Any]) -> str:
     phase = brief.get("phase") or "?"
     fixture = brief.get("fixture") or "?"
+    kind = brief.get("document_kind") or "detailed_report"
     val = brief.get("validation") or {}
     ability = (brief.get("sections") or {}).get("2_ability_gap") or {}
+    summary = brief.get("executive_summary") or (brief.get("sections") or {}).get("0_executive_summary") or {}
     insights = brief.get("insights") or []
     players = brief.get("players") or {}
     radars = brief.get("radars") or {}
@@ -171,6 +175,8 @@ def render_brief_html(brief: Dict[str, Any]) -> str:
     player_radars = (wall.get("players") or radars.get("players") or {})
     appendix = brief.get("appendix") or {}
     sim = appendix.get("matchup_sim_summary") or {}
+    n_home = len(players.get("home") or [])
+    n_away = len(players.get("away") or [])
 
     css = """
     body{font-family:ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
@@ -299,27 +305,54 @@ def render_brief_html(brief: Dict[str, Any]) -> str:
             + f"</ul><p class='muted'>{_esc(sim.get('disclaimer') or '')}</p></div>"
         )
 
+    summary_html = ""
+    if summary:
+        idx = "".join(
+            f"<li>[{_esc(i.get('kind'))}] {_esc(i.get('text'))}</li>"
+            for i in (summary.get("insight_index") or [])
+        )
+        th = "".join(
+            f"<li>{_esc(p.get('player_name'))} ({_esc(p.get('line'))}) {_esc(_fmt(p.get('rating_long')))}</li>"
+            for p in (summary.get("top_home_by_long_rating") or [])
+        )
+        ta = "".join(
+            f"<li>{_esc(p.get('player_name'))} ({_esc(p.get('line'))}) {_esc(_fmt(p.get('rating_long')))}</li>"
+            for p in (summary.get("top_away_by_long_rating") or [])
+        )
+        summary_html = (
+            "<div class='card'><h2>0 · 汇总（仅导航，不替代后文明细）</h2>"
+            f"<p>{_esc(summary.get('ability_one_liner') or '')}</p>"
+            f"<p class='muted'>{_esc(summary.get('purpose') or '')} · 主队 {n_home} / 客队 {n_away} 人 · 洞察 {len(insights)} 条</p>"
+            f"<div class='grid'><div><h3>主队 Long 评分索引</h3><ol>{th or '<li class=\"muted\">—</li>'}</ol></div>"
+            f"<div><h3>客队 Long 评分索引</h3><ol>{ta or '<li class=\"muted\">—</li>'}</ol></div></div>"
+            f"<h3>洞察索引（全量）</h3><ol>{idx or '<li class=\"muted\">无</li>'}</ol></div>"
+        )
+
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>{_esc(phase.upper())} · {_esc(fixture)}</title>
+<title>{_esc(phase.upper())} 详细报告 · {_esc(fixture)}</title>
 <style>{css}</style>
 </head>
 <body>
 <main>
   <p>
+    <span class="pill">详细报告</span>
+    <span class="pill">{_esc(kind)}</span>
     <span class="pill">{_esc(phase.upper())}</span>
     <span class="pill">STATUS={_esc(val.get('STATUS'))}</span>
     <span class="pill">APPROVED={_esc(val.get('APPROVED'))}</span>
   </p>
-  <h1>{_esc(fixture)}</h1>
-  <p class="muted">generated_utc={_esc(brief.get('generated_utc'))} · 雷达路径 radars.players / radars.teams / sections.4_radar_wall</p>
+  <h1>{_esc(fixture)} — {_esc(phase.upper())} 详细报告</h1>
+  <p class="muted">generated_utc={_esc(brief.get('generated_utc'))} · 全量雷达/MetricCard 不略缩 · 路径 radars.players / radars.teams / sections.4_radar_wall</p>
+
+  {summary_html}
 
   <div class="grid" style="margin:16px 0">
     <div class="card">
-      <h3>能力差</h3>
+      <h3>能力差（完整）</h3>
       <p>主攻 Long {_esc(_fmt(ability.get('home_attack_long')))} → Expected {_esc(_fmt(ability.get('home_attack_expected')))}</p>
       <p>客防 Long {_esc(_fmt(ability.get('away_defense_long')))}</p>
       <p>客攻 Long {_esc(_fmt(ability.get('away_attack_long')))} → Expected {_esc(_fmt(ability.get('away_attack_expected')))}</p>
@@ -332,11 +365,11 @@ def render_brief_html(brief: Dict[str, Any]) -> str:
 
   {"".join(team_blocks) or "<div class='card'><p class='muted'>球队雷达缺失</p></div>"}
 
-  <h2>洞察</h2>
+  <h2>洞察（全量 {_esc(len(insights))}）</h2>
   <div class="card"><ol>{insight_lis or '<li class="muted">无洞察</li>'}</ol></div>
 
-  <h2>球员雷达墙 + MetricCard 明细</h2>
-  <p class="muted">共 {len(player_blocks)} 名球员；每张含 Long/Expected（及 live/post 的 Actual/UpdatedLong）雷达与全量指标表。</p>
+  <h2>球员雷达墙 + MetricCard 明细（不略缩）</h2>
+  <p class="muted">共 {len(player_blocks)} 名球员（主 {n_home} / 客 {n_away}）；每张含全部可用状态雷达与全量指标表。</p>
   {"".join(player_blocks) or "<p class='muted'>无球员卡</p>"}
 </main>
 </body>
@@ -347,15 +380,26 @@ def render_brief_html(brief: Dict[str, Any]) -> str:
 def render_brief_markdown(brief: Dict[str, Any]) -> str:
     phase = brief.get("phase") or "?"
     fixture = brief.get("fixture") or "?"
+    kind = brief.get("document_kind") or "detailed_report"
     val = brief.get("validation") or {}
+    summary = brief.get("executive_summary") or {}
     lines = [
-        f"# {fixture} — {phase.upper()} coach brief",
+        f"# {fixture} — {phase.upper()} 详细报告",
         "",
+        f"- document_kind: {kind}",
         f"- validation: {val.get('STATUS')} fail={val.get('fail_count')} APPROVED={val.get('APPROVED')}",
         "- JSON paths: `radars.players` · `radars.teams` · `sections.4_radar_wall` · `insights` · `crosscheck`",
+        "- 政策: 汇总可导航；正文雷达/MetricCard/洞察不略缩",
         "",
-        "## 球队雷达",
     ]
+    if summary:
+        lines.append("## 0 · 汇总（导航）")
+        lines.append(summary.get("ability_one_liner") or "")
+        lines.append(f"- roster: {summary.get('roster_counts')} · insights: {summary.get('insight_count')}")
+        for i in summary.get("insight_index") or []:
+            lines.append(f"  - [{i.get('kind')}] {i.get('text')}")
+        lines.append("")
+    lines.append("## 球队雷达")
     wall = ((brief.get("sections") or {}).get("4_radar_wall") or {}).get("teams") or {}
     for key, radar in wall.items():
         axes = radar.get("axes") or []
@@ -400,38 +444,49 @@ def render_brief_markdown(brief: Dict[str, Any]) -> str:
 
 def write_coach_artifacts(brief: Dict[str, Any], home_key: str, away_key: str, phase: str) -> Dict[str, str]:
     OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
+    OUT_REPORTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-    html_path = OUT_BRIEFS / f"{phase}_{home_key}_vs_{away_key}_{stamp}.html"
-    md_path = OUT_BRIEFS / f"{phase}_{home_key}_vs_{away_key}_{stamp}.md"
-    full_md = OUT_BRIEFS / "AC_Milan_vs_Parma_FULL_REPORT.md"
-    html_path.write_text(render_brief_html(brief), encoding="utf-8")
-    md_path.write_text(render_brief_markdown(brief), encoding="utf-8")
-    # Keep the known FULL_REPORT path fresh for Milan-Parma offline fixture.
-    if {home_key, away_key} == {"ac_milan", "parma"}:
-        existing = full_md.read_text(encoding="utf-8") if full_md.exists() else ""
-        marker = f"## {'①' if phase == 'pre' else '②' if phase == 'live' else '③'} {phase.capitalize()}"
-        # Always rewrite/append a phase section for pre by regenerating a composite when only pre is written.
-        if phase == "pre":
-            # Preserve live/post sections if present.
-            keep = []
-            for tag in ("## ② Live", "## ③ Post"):
-                idx = existing.find(tag)
-                if idx >= 0:
-                    # find next section or end
-                    nxt = len(existing)
-                    for other in ("## ② Live", "## ③ Post"):
-                        if other == tag:
-                            continue
-                        j = existing.find(other, idx + 1)
-                        if j >= 0:
-                            nxt = min(nxt, j)
-                    keep.append(existing[idx:nxt].rstrip() + "\n")
-            body = (
-                "# AC Milan vs Parma — Framework FULL REPORT\n\n"
-                "Radar data paths: `radars.players`, `radars.teams`, `sections.4_radar_wall`.\n\n"
-                + render_brief_markdown(brief).replace(f"# {brief.get('fixture')} — PRE coach brief", "## ① Pre")
-                + "\n"
-                + "".join(keep)
-            )
-            full_md.write_text(body, encoding="utf-8")
-    return {"html": str(html_path), "markdown": str(md_path)}
+    stem = f"{phase}_{home_key}_vs_{away_key}_{stamp}"
+    html_body = render_brief_html(brief)
+    md_body = render_brief_markdown(brief)
+    # Primary deliverable: detailed report under outputs/reports/
+    html_path = OUT_REPORTS / f"{stem}.html"
+    md_path = OUT_REPORTS / f"{stem}.md"
+    html_path.write_text(html_body, encoding="utf-8")
+    md_path.write_text(md_body, encoding="utf-8")
+    # Mirror under briefs/ for older harness paths.
+    (OUT_BRIEFS / f"{stem}.html").write_text(html_body, encoding="utf-8")
+    (OUT_BRIEFS / f"{stem}.md").write_text(md_body, encoding="utf-8")
+    full_md = OUT_REPORTS / "AC_Milan_vs_Parma_FULL_REPORT.md"
+    full_md_legacy = OUT_BRIEFS / "AC_Milan_vs_Parma_FULL_REPORT.md"
+    if {home_key, away_key} == {"ac_milan", "parma"} and phase == "pre":
+        existing = full_md.read_text(encoding="utf-8") if full_md.exists() else (
+            full_md_legacy.read_text(encoding="utf-8") if full_md_legacy.exists() else ""
+        )
+        keep = []
+        for tag in ("## ② Live", "## ③ Post"):
+            idx = existing.find(tag)
+            if idx >= 0:
+                nxt = len(existing)
+                for other in ("## ② Live", "## ③ Post"):
+                    if other == tag:
+                        continue
+                    j = existing.find(other, idx + 1)
+                    if j >= 0:
+                        nxt = min(nxt, j)
+                keep.append(existing[idx:nxt].rstrip() + "\n")
+        body = (
+            "# AC Milan vs Parma — 详细报告合集\n\n"
+            "Radar data paths: `radars.players`, `radars.teams`, `sections.4_radar_wall`.\n\n"
+            + md_body.replace(f"# {brief.get('fixture')} — PRE 详细报告", "## ① Pre 详细报告")
+            + "\n"
+            + "".join(keep)
+        )
+        full_md.write_text(body, encoding="utf-8")
+        full_md_legacy.write_text(body, encoding="utf-8")
+    return {
+        "html": str(html_path),
+        "markdown": str(md_path),
+        "html_legacy_briefs_dir": str(OUT_BRIEFS / f"{stem}.html"),
+        "markdown_legacy_briefs_dir": str(OUT_BRIEFS / f"{stem}.md"),
+    }

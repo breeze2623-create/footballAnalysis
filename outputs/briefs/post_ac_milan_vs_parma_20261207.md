@@ -1,7 +1,72 @@
-# ac_milan vs parma — POST coach brief
+# ac_milan vs parma — POST 详细报告
 
+- document_kind: detailed_report
 - validation: PASS fail=0 APPROVED=True
 - JSON paths: `radars.players` · `radars.teams` · `sections.4_radar_wall` · `insights` · `crosscheck`
+- 政策: 汇总可导航；正文雷达/MetricCard/洞察不略缩
+
+## 0 · 汇总（导航）
+AC Milan 攻击 Long=1.54→Expected=1.96；Parma 失守 Long=1.68；射术 2.53 vs -1.46
+- roster: {'home': 16, 'away': 16} · insights: 59
+  - [delivery_gap] Giovanni Daffara 本场评分 Actual=6.07 vs Expected=7.49（Δ=-1.42）。
+  - [delivery_gap] Simone Lontani 本场评分 Actual=5.7 vs Expected=6.85（Δ=-1.15）。
+  - [delivery_gap] Christian Ordóñez 本场评分 Actual=5.78 vs Expected=6.71（Δ=-0.93）。
+  - [delivery_gap] Emanuele Valeri 本场评分 Actual=7.88 vs Expected=6.99（Δ=+0.89）。
+  - [delivery_gap] Koni De Winter 本场评分 Actual=7.65 vs Expected=6.82（Δ=+0.83）。
+  - [delivery_gap] Sankhoun Diawara 本场评分 Actual=7.66 vs Expected=6.89（Δ=+0.77）。
+  - [delivery_gap] Mandela Keita 本场评分 Actual=7.58 vs Expected=6.87（Δ=+0.71）。
+  - [delivery_gap] Ardon Jashari 本场评分 Actual=7.81 vs Expected=7.11（Δ=+0.70）。
+  - [delivery_gap] Yunus Musah 本场评分 Actual=7.22 vs Expected=6.56（Δ=+0.66）。
+  - [delivery_gap] Vincent Sierro 本场评分 Actual=6.11 vs Expected=6.74（Δ=-0.63）。
+  - [delivery_gap] El Bilal Touré 本场评分 Actual=5.87 vs Expected=6.46（Δ=-0.59）。
+  - [delivery_gap] Gonçalo Ramos 本场评分 Actual=6.28 vs Expected=6.87（Δ=-0.59）。
+  - [delivery_gap] Christian Pulisic 本场评分 Actual=7.02 vs Expected=7.6（Δ=-0.58）。
+  - [delivery_gap] Alphadjo Cissè 本场评分 Actual=6.66 vs Expected=7.22（Δ=-0.56）。
+  - [delivery_gap] Luka Modrić 本场评分 Actual=7.74 vs Expected=7.23（Δ=+0.51）。
+  - [delivery_gap] Abdoulaye Ndiaye 本场评分 Actual=7.32 vs Expected=6.86（Δ=+0.46）。
+  - [delivery_gap] Diego Carlos 本场评分 Actual=6.7 vs Expected=6.28（Δ=+0.42）。
+  - [delivery_gap] Nesta Elphege 本场评分 Actual=5.69 vs Expected=6.08（Δ=-0.39）。
+  - [delivery_gap] Fikayo Tomori 本场评分 Actual=7.5 vs Expected=7.12（Δ=+0.38）。
+  - [delivery_gap] Hans Nicolussi Caviglia 本场评分 Actual=6.58 vs Expected=6.21（Δ=+0.37）。
+  - [finishing_variance] El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。
+  - [finishing_variance] Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。
+  - [long_update] Emanuele Valeri 长期画像修正：Long 6.99 → UpdatedLong 7.0676（Δ=+0.08）。
+  - [long_update] Gonçalo Ramos 长期画像修正：Long 6.87 → UpdatedLong 6.8179（Δ=-0.05）。
+  - [long_update] Koni De Winter 长期画像修正：Long 6.82 → UpdatedLong 6.8916（Δ=+0.07）。
+  - [long_update] Mandela Keita 长期画像修正：Long 6.87 → UpdatedLong 6.9345（Δ=+0.06）。
+  - [system_value] El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。
+  - [system_value] Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。
+  - [long_update] Luka Modrić 长期画像修正：Long 7.23 → UpdatedLong 7.288（Δ=+0.06）。
+  - [system_value] Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。
+  - [team_attack] AC Milan 长期创造能力偏强（NPxG=1.54）。
+  - [team_defense] Parma 长期防守漏斗偏软（NPxGA=1.68）。
+  - [team_finishing] Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。
+  - [long_update] Simone Lontani 长期画像修正：Long 6.85 → UpdatedLong 6.7555（Δ=-0.09）。
+  - [matchup_edge] 对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。
+  - [finishing_variance] Matija Frigan 射术长期为负（xGOT-xG=-0.2），创造与进球之间存在转化方差。
+  - [long_update] Christian Ordóñez 长期画像修正：Long 6.71 → UpdatedLong 6.601（Δ=-0.11）。
+  - [long_update] Diego Carlos 长期画像修正：Long 6.28 → UpdatedLong 6.3503（Δ=+0.07）。
+  - [long_update] Fikayo Tomori 长期画像修正：Long 7.12 → UpdatedLong 7.1966（Δ=+0.08）。
+  - [long_update] Giovanni Fabbian 长期画像修正：Long 6.56 → UpdatedLong 6.4521（Δ=-0.11）。
+  - [long_update] Sankhoun Diawara 长期画像修正：Long 6.89 → UpdatedLong 6.9997（Δ=+0.11）。
+  - [system_value] Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。
+  - [volatility] Alphadjo Cissè 波动率偏高（CV=0.186），单场偏离长期画像的概率更大，需降置信解读。
+  - [volatility] Omari Hutchinson 波动率偏高（CV=0.169），单场偏离长期画像的概率更大，需降置信解读。
+  - [volatility] Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。
+  - [finishing_variance] Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。
+  - [gk_variance] Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。
+  - [long_update] Giovanni Daffara 长期画像修正：Long 7.49 → UpdatedLong 7.2871（Δ=-0.20）。
+  - [long_update] Nesta Elphege 长期画像修正：Long 6.08 → UpdatedLong 6.0191（Δ=-0.06）。
+  - [volatility] Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。
+  - [volatility] Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。
+  - [volatility] Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。
+  - [finishing_variance] Francesco Camarda 射术长期为负（xGOT-xG=-0.76），创造与进球之间存在转化方差。
+  - [long_update] Abdoulaye Ndiaye 长期画像修正：Long 6.86 → UpdatedLong 6.9878（Δ=+0.13）。
+  - [long_update] Hans Nicolussi Caviglia 长期画像修正：Long 6.21 → UpdatedLong 6.3847（Δ=+0.17）。
+  - [small_sample] Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。
+  - [small_sample] Francesco Camarda 样本不足（119' < 270'），禁止把短窗表现当稳定能力结论。
+  - [small_sample] Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。
+  - [small_sample] Pontus Almqvist 样本不足（156' < 270'），禁止把短窗表现当稳定能力结论。
 
 ## 球队雷达
 - **ac_milan** (long): 创造=64.60(raw=1.54), 射术=100(raw=2.53), 防守(低更好)=55(raw=1.34), 门将=38.20(raw=0.29), 压迫(低更好)=79.20(raw=4.87), 控制Tilt=61.10(raw=0.53)
@@ -216,3 +281,50 @@
 - [delivery_gap] Vincent Sierro 本场评分 Actual=6.11 vs Expected=6.74（Δ=-0.63）。 evidence={"rating_actual": 6.11, "rating_expected": 6.74, "delta": -0.63, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
 - [delivery_gap] El Bilal Touré 本场评分 Actual=5.87 vs Expected=6.46（Δ=-0.59）。 evidence={"rating_actual": 5.87, "rating_expected": 6.46, "delta": -0.59, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
 - [delivery_gap] Gonçalo Ramos 本场评分 Actual=6.28 vs Expected=6.87（Δ=-0.59）。 evidence={"rating_actual": 6.28, "rating_expected": 6.87, "delta": -0.59, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Christian Pulisic 本场评分 Actual=7.02 vs Expected=7.6（Δ=-0.58）。 evidence={"rating_actual": 7.02, "rating_expected": 7.6, "delta": -0.58, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Alphadjo Cissè 本场评分 Actual=6.66 vs Expected=7.22（Δ=-0.56）。 evidence={"rating_actual": 6.66, "rating_expected": 7.22, "delta": -0.56, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Luka Modrić 本场评分 Actual=7.74 vs Expected=7.23（Δ=+0.51）。 evidence={"rating_actual": 7.74, "rating_expected": 7.23, "delta": 0.51, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Abdoulaye Ndiaye 本场评分 Actual=7.32 vs Expected=6.86（Δ=+0.46）。 evidence={"rating_actual": 7.32, "rating_expected": 6.86, "delta": 0.46, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Diego Carlos 本场评分 Actual=6.7 vs Expected=6.28（Δ=+0.42）。 evidence={"rating_actual": 6.7, "rating_expected": 6.28, "delta": 0.42, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Nesta Elphege 本场评分 Actual=5.69 vs Expected=6.08（Δ=-0.39）。 evidence={"rating_actual": 5.69, "rating_expected": 6.08, "delta": -0.39, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Fikayo Tomori 本场评分 Actual=7.5 vs Expected=7.12（Δ=+0.38）。 evidence={"rating_actual": 7.5, "rating_expected": 7.12, "delta": 0.38, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [delivery_gap] Hans Nicolussi Caviglia 本场评分 Actual=6.58 vs Expected=6.21（Δ=+0.37）。 evidence={"rating_actual": 6.58, "rating_expected": 6.21, "delta": 0.37, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
+- [finishing_variance] El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.4, "line": "FWD", "source": "src.core.insights"}
+- [finishing_variance] Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.24, "line": "FWD", "source": "src.core.insights"}
+- [long_update] Emanuele Valeri 长期画像修正：Long 6.99 → UpdatedLong 7.0676（Δ=+0.08）。 evidence={"long": 6.99, "updated_long": 7.0676, "delta": 0.078, "source": "src.core.insights"}
+- [long_update] Gonçalo Ramos 长期画像修正：Long 6.87 → UpdatedLong 6.8179（Δ=-0.05）。 evidence={"long": 6.87, "updated_long": 6.8179, "delta": -0.052, "source": "src.core.insights"}
+- [long_update] Koni De Winter 长期画像修正：Long 6.82 → UpdatedLong 6.8916（Δ=+0.07）。 evidence={"long": 6.82, "updated_long": 6.8916, "delta": 0.072, "source": "src.core.insights"}
+- [long_update] Mandela Keita 长期画像修正：Long 6.87 → UpdatedLong 6.9345（Δ=+0.06）。 evidence={"long": 6.87, "updated_long": 6.9345, "delta": 0.064, "source": "src.core.insights"}
+- [system_value] El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 0.7, "gs_weighted_xg_p90": 0.15, "source": "src.core.insights"}
+- [system_value] Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 0.66, "gs_weighted_xg_p90": 0.01, "source": "src.core.insights"}
+- [long_update] Luka Modrić 长期画像修正：Long 7.23 → UpdatedLong 7.288（Δ=+0.06）。 evidence={"long": 7.23, "updated_long": 7.288, "delta": 0.058, "source": "src.core.insights"}
+- [system_value] Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 0.67, "gs_weighted_xg_p90": 0.05, "source": "src.core.insights"}
+- [team_attack] AC Milan 长期创造能力偏强（NPxG=1.54）。 evidence={"npxg_pm": 1.54, "source": "src.core.insights"}
+- [team_defense] Parma 长期防守漏斗偏软（NPxGA=1.68）。 evidence={"npxga_pm": 1.68, "source": "src.core.insights"}
+- [team_finishing] Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。 evidence={"finishing": -1.46, "source": "src.core.insights"}
+- [long_update] Simone Lontani 长期画像修正：Long 6.85 → UpdatedLong 6.7555（Δ=-0.09）。 evidence={"long": 6.85, "updated_long": 6.7555, "delta": -0.095, "source": "src.core.insights"}
+- [matchup_edge] 对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。 evidence={"own_npxg": 1.54, "opp_npxga": 1.68, "source": "src.core.insights"}
+- [finishing_variance] Matija Frigan 射术长期为负（xGOT-xG=-0.2），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.2, "line": "FWD", "source": "src.core.insights"}
+- [long_update] Christian Ordóñez 长期画像修正：Long 6.71 → UpdatedLong 6.601（Δ=-0.11）。 evidence={"long": 6.71, "updated_long": 6.601, "delta": -0.109, "source": "src.core.insights"}
+- [long_update] Diego Carlos 长期画像修正：Long 6.28 → UpdatedLong 6.3503（Δ=+0.07）。 evidence={"long": 6.28, "updated_long": 6.3503, "delta": 0.07, "source": "src.core.insights"}
+- [long_update] Fikayo Tomori 长期画像修正：Long 7.12 → UpdatedLong 7.1966（Δ=+0.08）。 evidence={"long": 7.12, "updated_long": 7.1966, "delta": 0.077, "source": "src.core.insights"}
+- [long_update] Giovanni Fabbian 长期画像修正：Long 6.56 → UpdatedLong 6.4521（Δ=-0.11）。 evidence={"long": 6.56, "updated_long": 6.4521, "delta": -0.108, "source": "src.core.insights"}
+- [long_update] Sankhoun Diawara 长期画像修正：Long 6.89 → UpdatedLong 6.9997（Δ=+0.11）。 evidence={"long": 6.89, "updated_long": 6.9997, "delta": 0.11, "source": "src.core.insights"}
+- [system_value] Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 2.06, "gs_weighted_xg_p90": 0.07, "source": "src.core.insights"}
+- [volatility] Alphadjo Cissè 波动率偏高（CV=0.186），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.186, "window_mins": 647, "source": "src.core.insights"}
+- [volatility] Omari Hutchinson 波动率偏高（CV=0.169），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.169, "window_mins": 644, "source": "src.core.insights"}
+- [volatility] Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.1343, "window_mins": 648, "source": "src.core.insights"}
+- [finishing_variance] Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.8, "line": "FWD", "source": "src.core.insights"}
+- [gk_variance] Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。 evidence={"gk_goals_prevented": 2.96, "source": "src.core.insights"}
+- [long_update] Giovanni Daffara 长期画像修正：Long 7.49 → UpdatedLong 7.2871（Δ=-0.20）。 evidence={"long": 7.49, "updated_long": 7.2871, "delta": -0.203, "source": "src.core.insights"}
+- [long_update] Nesta Elphege 长期画像修正：Long 6.08 → UpdatedLong 6.0191（Δ=-0.06）。 evidence={"long": 6.08, "updated_long": 6.0191, "delta": -0.061, "source": "src.core.insights"}
+- [volatility] Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.1531, "window_mins": 473, "source": "src.core.insights"}
+- [volatility] Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.163, "window_mins": 540, "source": "src.core.insights"}
+- [volatility] Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.1276, "window_mins": 459, "source": "src.core.insights"}
+- [finishing_variance] Francesco Camarda 射术长期为负（xGOT-xG=-0.76），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.76, "line": "FWD", "source": "src.core.insights"}
+- [long_update] Abdoulaye Ndiaye 长期画像修正：Long 6.86 → UpdatedLong 6.9878（Δ=+0.13）。 evidence={"long": 6.86, "updated_long": 6.9878, "delta": 0.128, "source": "src.core.insights"}
+- [long_update] Hans Nicolussi Caviglia 长期画像修正：Long 6.21 → UpdatedLong 6.3847（Δ=+0.17）。 evidence={"long": 6.21, "updated_long": 6.3847, "delta": 0.175, "source": "src.core.insights"}
+- [small_sample] Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 234, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
+- [small_sample] Francesco Camarda 样本不足（119' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 119, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
+- [small_sample] Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 76, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
+- [small_sample] Pontus Almqvist 样本不足（156' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 156, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
