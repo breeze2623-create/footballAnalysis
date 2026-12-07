@@ -1,7 +1,7 @@
 {
   "phase": "live",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T04:05:21.895166",
+  "generated_utc": "2026-12-07T04:05:31.305501",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -14,7 +14,7 @@
   ],
   "sections": {
     "1_provenance": {
-      "generated_utc": "2026-12-07T04:05:21.895675",
+      "generated_utc": "2026-12-07T04:05:31.305881",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
