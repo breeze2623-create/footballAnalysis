@@ -1,7 +1,3081 @@
 {
   "phase": "pre",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T03:59:25.709932",
+  "generated_utc": "2026-12-07T04:05:21.417454",
+  "narrative_order": [
+    "① 数据溯源",
+    "② 长期能力差（Long）",
+    "③ 对位 Expected（疲劳/伤病/对手）",
+    "④ 赛中/赛后 Actual 偏离（provisional 降置信）",
+    "⑤ UpdatedLong 修正（仅赛后）",
+    "⑥ 洞察（须 evidence）+ 双队交叉验证",
+    "⑦ 附录：sim/剧本/评分（不得压过能力主叙事）",
+    "⑧ 第10项人工一票否决清单（严禁入模）"
+  ],
+  "sections": {
+    "1_provenance": {
+      "generated_utc": "2026-12-07T04:05:21.417948",
+      "core_minutes_threshold": 270,
+      "home": {
+        "team": "AC Milan",
+        "report": "outputs/ac_milan_report.json",
+        "matches_with_xg": 15,
+        "imputed_cup_matches": 0,
+        "engine2_as_of_utc": "2026-12-06T03:47:48.547365",
+        "upcoming": {
+          "next_opponent": "Parma",
+          "next_competition": "Serie A",
+          "next_kickoff_utc": "2026-12-06T19:45:00",
+          "next_is_home": true,
+          "rest_hours_before_next_match": 144.0,
+          "under_72h_red_zone": false,
+          "rest_diff_vs_opponent_hours": -53.8
+        }
+      },
+      "away": {
+        "team": "Parma",
+        "report": "outputs/parma_report.json",
+        "matches_with_xg": 15,
+        "imputed_cup_matches": 0,
+        "engine2_as_of_utc": "2026-12-06T04:03:01.496749",
+        "upcoming": {
+          "next_opponent": "Milan",
+          "next_competition": "Serie A",
+          "next_kickoff_utc": "2026-12-06T19:45:00",
+          "next_is_home": false,
+          "rest_hours_before_next_match": 197.8,
+          "under_72h_red_zone": false,
+          "rest_diff_vs_opponent_hours": 53.8
+        }
+      },
+      "note": "所有数字须可反查至 report / scout / brief JSON；禁止心算编数。"
+    },
+    "2_ability_gap": {
+      "home_attack_long": 1.54,
+      "home_attack_expected": 1.96,
+      "away_defense_long": 1.68,
+      "away_attack_long": 0.99,
+      "away_attack_expected": 1.005,
+      "home_defense_long": 1.34,
+      "home_finishing_long": 2.53,
+      "away_finishing_long": -1.46,
+      "reading_order": "先 Long 能力差，再 Expected 对位修正；勿直接跳到剧本概率。"
+    },
+    "3_line_matchup": {
+      "GK": {
+        "home": [
+          {
+            "player_name": "Mike Maignan",
+            "window_mins": 927,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 7.08,
+            "rating_expected": 7.08,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          }
+        ],
+        "away": [
+          {
+            "player_name": "Edoardo Corvi",
+            "window_mins": 810,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.57,
+            "rating_expected": 6.57,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.74
+          }
+        ]
+      },
+      "DEF": {
+        "home": [
+          {
+            "player_name": "Koni De Winter",
+            "window_mins": 953,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.82,
+            "rating_expected": 6.82,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Strahinja Pavlović",
+            "window_mins": 910,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.99,
+            "rating_expected": 6.99,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Mario Gila",
+            "window_mins": 893,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "Knee problems",
+            "rating_long": 7.2,
+            "rating_expected": 6.948,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.644
+          }
+        ],
+        "away": [
+          {
+            "player_name": "Enrico Del Prato",
+            "window_mins": 900,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.64,
+            "rating_expected": 6.64,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Mariano Troilo",
+            "window_mins": 900,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.9,
+            "rating_expected": 6.9,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Dominik Drobnič",
+            "window_mins": 540,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.38,
+            "rating_expected": 6.38,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.7
+          }
+        ]
+      },
+      "MID": {
+        "home": [
+          {
+            "player_name": "Yunus Musah",
+            "window_mins": 919,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.56,
+            "rating_expected": 6.56,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Adrien Rabiot",
+            "window_mins": 916,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 7.82,
+            "rating_expected": 7.82,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Ardon Jashari",
+            "window_mins": 767,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 7.11,
+            "rating_expected": 7.11,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.82
+          },
+          {
+            "player_name": "Luka Modrić",
+            "window_mins": 702,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 7.23,
+            "rating_expected": 7.23,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.82
+          }
+        ],
+        "away": [
+          {
+            "player_name": "Emanuele Valeri",
+            "window_mins": 942,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.99,
+            "rating_expected": 6.99,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Mandela Keita",
+            "window_mins": 900,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.87,
+            "rating_expected": 6.87,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Sascha Britschgi",
+            "window_mins": 832,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "Hamstring injury",
+            "rating_long": 6.51,
+            "rating_expected": 6.1194,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.644
+          },
+          {
+            "player_name": "Vincent Sierro",
+            "window_mins": 633,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.74,
+            "rating_expected": 6.74,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.82
+          },
+          {
+            "player_name": "Giovanni Fabbian",
+            "window_mins": 585,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.56,
+            "rating_expected": 6.56,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.7
+          }
+        ]
+      },
+      "FWD": {
+        "home": [
+          {
+            "player_name": "Gonçalo Ramos",
+            "window_mins": 930,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.87,
+            "rating_expected": 6.87,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Christian Pulisic",
+            "window_mins": 885,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 7.6,
+            "rating_expected": 7.6,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.82
+          },
+          {
+            "player_name": "Diego Moreira",
+            "window_mins": 849,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 7.9,
+            "rating_expected": 7.9,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.82
+          }
+        ],
+        "away": [
+          {
+            "player_name": "El Bilal Touré",
+            "window_mins": 943,
+            "sample_tier": "core",
+            "load_light_14d": "GREEN_OK",
+            "injury": "None",
+            "rating_long": 6.46,
+            "rating_expected": 6.46,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.9
+          },
+          {
+            "player_name": "Simone Lontani",
+            "window_mins": 648,
+            "sample_tier": "core",
+            "load_light_14d": "UNKNOWN",
+            "injury": "None",
+            "rating_long": 6.85,
+            "rating_expected": 6.85,
+            "rating_actual": null,
+            "rating_updated_long": null,
+            "confidence": 0.74
+          }
+        ]
+      }
+    },
+    "4_radar_wall": {
+      "teams": {
+        "ac_milan": {
+          "team_key": "ac_milan",
+          "team_name": "AC Milan",
+          "state": "long",
+          "axes": [
+            {
+              "key": "bayesian_smoothed_npxg_pm",
+              "label": "创造",
+              "raw": 1.54,
+              "score_0_100": 64.6,
+              "state": "long"
+            },
+            {
+              "key": "finishing_xgot_minus_xg",
+              "label": "射术",
+              "raw": 2.53,
+              "score_0_100": 100.0,
+              "state": "long"
+            },
+            {
+              "key": "bayesian_smoothed_npxga_pm",
+              "label": "防守(低更好)",
+              "raw": 1.34,
+              "score_0_100": 55.0,
+              "state": "long"
+            },
+            {
+              "key": "gk_goals_prevented_total",
+              "label": "门将",
+              "raw": 0.29,
+              "score_0_100": 38.2,
+              "state": "long"
+            },
+            {
+              "key": "avg_proxy_ppda",
+              "label": "压迫(低更好)",
+              "raw": 4.87,
+              "score_0_100": 79.2,
+              "state": "long"
+            },
+            {
+              "key": "avg_half_pitch_tilt",
+              "label": "控制Tilt",
+              "raw": 0.525,
+              "score_0_100": 61.1,
+              "state": "long"
+            }
+          ]
+        },
+        "parma": {
+          "team_key": "parma",
+          "team_name": "Parma",
+          "state": "long",
+          "axes": [
+            {
+              "key": "bayesian_smoothed_npxg_pm",
+              "label": "创造",
+              "raw": 0.99,
+              "score_0_100": 22.3,
+              "state": "long"
+            },
+            {
+              "key": "finishing_xgot_minus_xg",
+              "label": "射术",
+              "raw": -1.46,
+              "score_0_100": 13.5,
+              "state": "long"
+            },
+            {
+              "key": "bayesian_smoothed_npxga_pm",
+              "label": "防守(低更好)",
+              "raw": 1.68,
+              "score_0_100": 26.7,
+              "state": "long"
+            },
+            {
+              "key": "gk_goals_prevented_total",
+              "label": "门将",
+              "raw": 1.01,
+              "score_0_100": 50.2,
+              "state": "long"
+            },
+            {
+              "key": "avg_proxy_ppda",
+              "label": "压迫(低更好)",
+              "raw": 5.8,
+              "score_0_100": 68.9,
+              "state": "long"
+            },
+            {
+              "key": "avg_half_pitch_tilt",
+              "label": "控制Tilt",
+              "raw": 0.306,
+              "score_0_100": 12.4,
+              "state": "long"
+            }
+          ]
+        },
+        "ac_milan_expected": {
+          "team_key": "ac_milan",
+          "team_name": "AC Milan",
+          "state": "expected",
+          "axes": [
+            {
+              "key": "bayesian_smoothed_npxg_pm",
+              "label": "创造",
+              "raw": 1.96,
+              "score_0_100": 96.9,
+              "state": "expected"
+            },
+            {
+              "key": "finishing_xgot_minus_xg",
+              "label": "射术",
+              "raw": 2.53,
+              "score_0_100": 100.0,
+              "state": "expected"
+            },
+            {
+              "key": "bayesian_smoothed_npxga_pm",
+              "label": "防守(低更好)",
+              "raw": 1.005,
+              "score_0_100": 82.9,
+              "state": "expected"
+            },
+            {
+              "key": "gk_goals_prevented_total",
+              "label": "门将",
+              "raw": 0.29,
+              "score_0_100": 38.2,
+              "state": "expected"
+            },
+            {
+              "key": "avg_proxy_ppda",
+              "label": "压迫(低更好)",
+              "raw": 4.87,
+              "score_0_100": 79.2,
+              "state": "expected"
+            },
+            {
+              "key": "avg_half_pitch_tilt",
+              "label": "控制Tilt",
+              "raw": 0.525,
+              "score_0_100": 61.1,
+              "state": "expected"
+            }
+          ]
+        },
+        "parma_expected": {
+          "team_key": "parma",
+          "team_name": "Parma",
+          "state": "expected",
+          "axes": [
+            {
+              "key": "bayesian_smoothed_npxg_pm",
+              "label": "创造",
+              "raw": 1.005,
+              "score_0_100": 23.5,
+              "state": "expected"
+            },
+            {
+              "key": "finishing_xgot_minus_xg",
+              "label": "射术",
+              "raw": -1.46,
+              "score_0_100": 13.5,
+              "state": "expected"
+            },
+            {
+              "key": "bayesian_smoothed_npxga_pm",
+              "label": "防守(低更好)",
+              "raw": 1.96,
+              "score_0_100": 3.3,
+              "state": "expected"
+            },
+            {
+              "key": "gk_goals_prevented_total",
+              "label": "门将",
+              "raw": 1.01,
+              "score_0_100": 50.2,
+              "state": "expected"
+            },
+            {
+              "key": "avg_proxy_ppda",
+              "label": "压迫(低更好)",
+              "raw": 5.8,
+              "score_0_100": 68.9,
+              "state": "expected"
+            },
+            {
+              "key": "avg_half_pitch_tilt",
+              "label": "控制Tilt",
+              "raw": 0.306,
+              "score_0_100": 12.4,
+              "state": "expected"
+            }
+          ]
+        }
+      },
+      "players": {
+        "ac_milan:Koni De Winter": {
+          "player_name": "Koni De Winter",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Koni De Winter",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.67,
+                  "score_0_100": 55.7,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.36,
+                  "score_0_100": 56.0,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.14,
+                  "score_0_100": 94.4,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.3,
+                  "score_0_100": 61.5,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.51,
+                  "score_0_100": 83.0,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Koni De Winter",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.6149,
+                  "score_0_100": 53.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.2491,
+                  "score_0_100": 54.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.1354,
+                  "score_0_100": 94.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.3,
+                  "score_0_100": 61.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.5054,
+                  "score_0_100": 83.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Gonçalo Ramos": {
+          "player_name": "Gonçalo Ramos",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "Gonçalo Ramos",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.4,
+                  "score_0_100": 57.1,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.24,
+                  "score_0_100": 44.0,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.9,
+                  "score_0_100": 36.0,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.73,
+                  "score_0_100": 29.2,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.72,
+                  "score_0_100": 68.8,
+                  "state": "long"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": -1.37,
+                  "score_0_100": 4.3,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Gonçalo Ramos",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.4173,
+                  "score_0_100": 59.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.24,
+                  "score_0_100": 44.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.9389,
+                  "score_0_100": 37.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.73,
+                  "score_0_100": 29.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.72,
+                  "score_0_100": 68.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": -1.37,
+                  "score_0_100": 4.3,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Mike Maignan": {
+          "player_name": "Mike Maignan",
+          "line": "GK",
+          "overlays": {
+            "long": {
+              "player_name": "Mike Maignan",
+              "line": "GK",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "扑救稳定",
+                  "raw": 7.08,
+                  "score_0_100": 54.0,
+                  "state": "long"
+                },
+                {
+                  "key": "gk_goals_prevented",
+                  "label": "GoalsPrevented",
+                  "raw": -0.2,
+                  "score_0_100": 36.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "出击/防守动作",
+                  "raw": 0.05,
+                  "score_0_100": 0.8,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "传球推进",
+                  "raw": 8.63,
+                  "score_0_100": 43.2,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Mike Maignan",
+              "line": "GK",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "扑救稳定",
+                  "raw": 7.08,
+                  "score_0_100": 54.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "gk_goals_prevented",
+                  "label": "GoalsPrevented",
+                  "raw": -0.2,
+                  "score_0_100": 36.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "出击/防守动作",
+                  "raw": 0.0484,
+                  "score_0_100": 0.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "传球推进",
+                  "raw": 8.63,
+                  "score_0_100": 43.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Yunus Musah": {
+          "player_name": "Yunus Musah",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Yunus Musah",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.37,
+                  "score_0_100": 14.8,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 11.93,
+                  "score_0_100": 59.7,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.0,
+                  "score_0_100": 33.3,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.57,
+                  "score_0_100": 81.0,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 51.1,
+                  "score_0_100": 51.1,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Yunus Musah",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.386,
+                  "score_0_100": 15.4,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.4454,
+                  "score_0_100": 62.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.0,
+                  "score_0_100": 33.3,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.6042,
+                  "score_0_100": 79.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 51.1,
+                  "score_0_100": 51.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Adrien Rabiot": {
+          "player_name": "Adrien Rabiot",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Adrien Rabiot",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.36,
+                  "score_0_100": 54.4,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.1,
+                  "score_0_100": 60.5,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.84,
+                  "score_0_100": 47.3,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.2,
+                  "score_0_100": 60.0,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 48.2,
+                  "score_0_100": 48.2,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Adrien Rabiot",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.4188,
+                  "score_0_100": 56.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.6227,
+                  "score_0_100": 63.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.84,
+                  "score_0_100": 47.3,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.272,
+                  "score_0_100": 57.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 48.2,
+                  "score_0_100": 48.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Strahinja Pavlović": {
+          "player_name": "Strahinja Pavlović",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Strahinja Pavlović",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 2.91,
+                  "score_0_100": 97.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.08,
+                  "score_0_100": 51.3,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.36,
+                  "score_0_100": 85.6,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 15.76,
+                  "score_0_100": 78.8,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.79,
+                  "score_0_100": 73.7,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Strahinja Pavlović",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 2.814,
+                  "score_0_100": 93.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.9784,
+                  "score_0_100": 49.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.3481,
+                  "score_0_100": 86.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 15.76,
+                  "score_0_100": 78.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.7781,
+                  "score_0_100": 74.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Mario Gila": {
+          "player_name": "Mario Gila",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Mario Gila",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 0.98,
+                  "score_0_100": 32.7,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.71,
+                  "score_0_100": 61.8,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 1.04,
+                  "score_0_100": 58.4,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 19.19,
+                  "score_0_100": 96.0,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 1.35,
+                  "score_0_100": 55.0,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Mario Gila",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 0.8813,
+                  "score_0_100": 29.4,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.3364,
+                  "score_0_100": 55.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 1.0761,
+                  "score_0_100": 57.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 17.8467,
+                  "score_0_100": 89.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 1.4078,
+                  "score_0_100": 53.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Christian Pulisic": {
+          "player_name": "Christian Pulisic",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "Christian Pulisic",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.4,
+                  "score_0_100": 57.1,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": 1.32,
+                  "score_0_100": 83.0,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 2.2,
+                  "score_0_100": 88.0,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 1.93,
+                  "score_0_100": 77.2,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.25,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": 0.94,
+                  "score_0_100": 81.3,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Christian Pulisic",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.4173,
+                  "score_0_100": 59.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": 1.32,
+                  "score_0_100": 83.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 2.295,
+                  "score_0_100": 91.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 1.93,
+                  "score_0_100": 77.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.25,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": 0.94,
+                  "score_0_100": 81.3,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Diego Moreira": {
+          "player_name": "Diego Moreira",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "Diego Moreira",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.31,
+                  "score_0_100": 44.3,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": 0.38,
+                  "score_0_100": 59.5,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 1.53,
+                  "score_0_100": 61.2,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 3.56,
+                  "score_0_100": 100.0,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.47,
+                  "score_0_100": 58.8,
+                  "state": "long"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": -0.71,
+                  "score_0_100": 26.3,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Diego Moreira",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.3234,
+                  "score_0_100": 46.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": 0.38,
+                  "score_0_100": 59.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 1.5961,
+                  "score_0_100": 63.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 3.56,
+                  "score_0_100": 100.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.47,
+                  "score_0_100": 58.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": -0.71,
+                  "score_0_100": 26.3,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Ardon Jashari": {
+          "player_name": "Ardon Jashari",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Ardon Jashari",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.78,
+                  "score_0_100": 31.2,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 17.31,
+                  "score_0_100": 86.5,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.37,
+                  "score_0_100": 39.5,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.63,
+                  "score_0_100": 79.0,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 39.0,
+                  "score_0_100": 39.0,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Ardon Jashari",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.8137,
+                  "score_0_100": 32.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 18.0578,
+                  "score_0_100": 90.3,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.37,
+                  "score_0_100": 39.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.6678,
+                  "score_0_100": 77.7,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 39.0,
+                  "score_0_100": 39.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "ac_milan:Luka Modrić": {
+          "player_name": "Luka Modrić",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Luka Modrić",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.47,
+                  "score_0_100": 58.8,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 28.62,
+                  "score_0_100": 100.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.08,
+                  "score_0_100": 51.3,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.93,
+                  "score_0_100": 69.0,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 65.5,
+                  "score_0_100": 65.5,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Luka Modrić",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.5335,
+                  "score_0_100": 61.3,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 29.8564,
+                  "score_0_100": 100.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.08,
+                  "score_0_100": 51.3,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.9858,
+                  "score_0_100": 67.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 65.5,
+                  "score_0_100": 65.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:El Bilal Touré": {
+          "player_name": "El Bilal Touré",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "El Bilal Touré",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.15,
+                  "score_0_100": 21.4,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.4,
+                  "score_0_100": 40.0,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.5,
+                  "score_0_100": 20.0,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.85,
+                  "score_0_100": 34.0,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.08,
+                  "score_0_100": 43.2,
+                  "state": "long"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": 0.7,
+                  "score_0_100": 73.3,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "El Bilal Touré",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.1504,
+                  "score_0_100": 21.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": -0.4,
+                  "score_0_100": 40.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.5012,
+                  "score_0_100": 20.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 0.85,
+                  "score_0_100": 34.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.08,
+                  "score_0_100": 43.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": 0.7,
+                  "score_0_100": 73.3,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Emanuele Valeri": {
+          "player_name": "Emanuele Valeri",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Emanuele Valeri",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 2.44,
+                  "score_0_100": 97.6,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 8.23,
+                  "score_0_100": 41.2,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.53,
+                  "score_0_100": 42.2,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.41,
+                  "score_0_100": 86.3,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 64.1,
+                  "score_0_100": 64.1,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Emanuele Valeri",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 2.4459,
+                  "score_0_100": 97.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 8.2498,
+                  "score_0_100": 41.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.53,
+                  "score_0_100": 42.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.4346,
+                  "score_0_100": 85.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 64.1,
+                  "score_0_100": 64.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Enrico Del Prato": {
+          "player_name": "Enrico Del Prato",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Enrico Del Prato",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.43,
+                  "score_0_100": 47.7,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.14,
+                  "score_0_100": 52.3,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.28,
+                  "score_0_100": 88.8,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 9.42,
+                  "score_0_100": 47.1,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.41000000000000003,
+                  "score_0_100": 86.3,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Enrico Del Prato",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.4615,
+                  "score_0_100": 48.7,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.2091,
+                  "score_0_100": 53.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.2862,
+                  "score_0_100": 88.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 9.42,
+                  "score_0_100": 47.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.4162,
+                  "score_0_100": 86.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Mariano Troilo": {
+          "player_name": "Mariano Troilo",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Mariano Troilo",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.67,
+                  "score_0_100": 55.7,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 4.45,
+                  "score_0_100": 74.2,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.63,
+                  "score_0_100": 74.8,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.99,
+                  "score_0_100": 65.0,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.81,
+                  "score_0_100": 73.0,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Mariano Troilo",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.7067,
+                  "score_0_100": 56.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 4.5479,
+                  "score_0_100": 75.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 0.6439,
+                  "score_0_100": 74.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.99,
+                  "score_0_100": 65.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.8239000000000001,
+                  "score_0_100": 72.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Mandela Keita": {
+          "player_name": "Mandela Keita",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Mandela Keita",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.67,
+                  "score_0_100": 26.8,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 6.16,
+                  "score_0_100": 30.8,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 4.33,
+                  "score_0_100": 72.2,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.19,
+                  "score_0_100": 60.3,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 56.9,
+                  "score_0_100": 56.9,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Mandela Keita",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.6716,
+                  "score_0_100": 26.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 6.1748,
+                  "score_0_100": 30.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 4.33,
+                  "score_0_100": 72.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.2614,
+                  "score_0_100": 58.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 56.9,
+                  "score_0_100": 56.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Sascha Britschgi": {
+          "player_name": "Sascha Britschgi",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Sascha Britschgi",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.53,
+                  "score_0_100": 21.2,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 6.35,
+                  "score_0_100": 31.8,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.65,
+                  "score_0_100": 44.2,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.46,
+                  "score_0_100": 84.7,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 58.7,
+                  "score_0_100": 58.7,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Sascha Britschgi",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.4675,
+                  "score_0_100": 18.7,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 5.6014,
+                  "score_0_100": 28.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.332,
+                  "score_0_100": 38.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.5461,
+                  "score_0_100": 81.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 50.7,
+                  "score_0_100": 50.7,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Edoardo Corvi": {
+          "player_name": "Edoardo Corvi",
+          "line": "GK",
+          "overlays": {
+            "long": {
+              "player_name": "Edoardo Corvi",
+              "line": "GK",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "扑救稳定",
+                  "raw": 6.57,
+                  "score_0_100": 28.5,
+                  "state": "long"
+                },
+                {
+                  "key": "gk_goals_prevented",
+                  "label": "GoalsPrevented",
+                  "raw": -0.95,
+                  "score_0_100": 21.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "出击/防守动作",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "传球推进",
+                  "raw": 11.65,
+                  "score_0_100": 58.2,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Edoardo Corvi",
+              "line": "GK",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "rating_avg_15m",
+                  "label": "扑救稳定",
+                  "raw": 6.57,
+                  "score_0_100": 28.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "gk_goals_prevented",
+                  "label": "GoalsPrevented",
+                  "raw": -0.95,
+                  "score_0_100": 21.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "出击/防守动作",
+                  "raw": 0.0,
+                  "score_0_100": 0.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "传球推进",
+                  "raw": 11.65,
+                  "score_0_100": 58.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 0.0,
+                  "score_0_100": 100.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Simone Lontani": {
+          "player_name": "Simone Lontani",
+          "line": "FWD",
+          "overlays": {
+            "long": {
+              "player_name": "Simone Lontani",
+              "line": "FWD",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.25,
+                  "score_0_100": 35.7,
+                  "state": "long"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": 0.35,
+                  "score_0_100": 58.8,
+                  "state": "long"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.33,
+                  "score_0_100": 13.2,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 1.38,
+                  "score_0_100": 55.2,
+                  "state": "long"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.88,
+                  "score_0_100": 75.2,
+                  "state": "long"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": 0.46,
+                  "score_0_100": 65.3,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Simone Lontani",
+              "line": "FWD",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "gs_weighted_xg_p90",
+                  "label": "终结xG",
+                  "raw": 0.2506,
+                  "score_0_100": 35.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "finishing_xgot_minus_xg",
+                  "label": "射术",
+                  "raw": 0.35,
+                  "score_0_100": 58.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机",
+                  "raw": 0.3308,
+                  "score_0_100": 13.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbles_succ_p90",
+                  "label": "持球抗压",
+                  "raw": 1.38,
+                  "score_0_100": 55.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "fouls_drawn_p90",
+                  "label": "争顶造犯",
+                  "raw": 1.88,
+                  "score_0_100": 75.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "on_off_npxg_diff_p90",
+                  "label": "On-Off贡献",
+                  "raw": 0.46,
+                  "score_0_100": 65.3,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Vincent Sierro": {
+          "player_name": "Vincent Sierro",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Vincent Sierro",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.09,
+                  "score_0_100": 43.6,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.6,
+                  "score_0_100": 63.0,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.62,
+                  "score_0_100": 43.7,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.41,
+                  "score_0_100": 53.0,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 25.5,
+                  "score_0_100": 25.5,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Vincent Sierro",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 1.0926,
+                  "score_0_100": 43.7,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 12.6302,
+                  "score_0_100": 63.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.62,
+                  "score_0_100": 43.7,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 1.4946,
+                  "score_0_100": 50.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 25.5,
+                  "score_0_100": 25.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Giovanni Fabbian": {
+          "player_name": "Giovanni Fabbian",
+          "line": "MID",
+          "overlays": {
+            "long": {
+              "player_name": "Giovanni Fabbian",
+              "line": "MID",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.95,
+                  "score_0_100": 38.0,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 4.91,
+                  "score_0_100": 24.6,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 1.67,
+                  "score_0_100": 27.8,
+                  "state": "long"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.45,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 31.2,
+                  "score_0_100": 31.2,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Giovanni Fabbian",
+              "line": "MID",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "chances_created_p90",
+                  "label": "创机串联",
+                  "raw": 0.9523,
+                  "score_0_100": 38.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 4.9218,
+                  "score_0_100": 24.6,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 1.67,
+                  "score_0_100": 27.8,
+                  "state": "expected"
+                },
+                {
+                  "key": "possession_lost_p90",
+                  "label": "丢球控制",
+                  "raw": 0.477,
+                  "score_0_100": 84.1,
+                  "state": "expected"
+                },
+                {
+                  "key": "stability",
+                  "label": "稳定性",
+                  "raw": 31.2,
+                  "score_0_100": 31.2,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 85.0,
+                  "score_0_100": 85.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        },
+        "parma:Dominik Drobnič": {
+          "player_name": "Dominik Drobnič",
+          "line": "DEF",
+          "overlays": {
+            "long": {
+              "player_name": "Dominik Drobnič",
+              "line": "DEF",
+              "state": "long",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.76,
+                  "score_0_100": 58.7,
+                  "state": "long"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 2.99,
+                  "score_0_100": 49.8,
+                  "state": "long"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 1.15,
+                  "score_0_100": 54.0,
+                  "state": "long"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 7.79,
+                  "score_0_100": 39.0,
+                  "state": "long"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 1.52,
+                  "score_0_100": 49.3,
+                  "state": "long"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "long"
+                }
+              ]
+            },
+            "expected": {
+              "player_name": "Dominik Drobnič",
+              "line": "DEF",
+              "state": "expected",
+              "axes": [
+                {
+                  "key": "aerials_won_p90",
+                  "label": "对抗/空中",
+                  "raw": 1.7987,
+                  "score_0_100": 60.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "def_actions_p90",
+                  "label": "防守动作",
+                  "raw": 3.0558,
+                  "score_0_100": 50.9,
+                  "state": "expected"
+                },
+                {
+                  "key": "dribbled_past_p90",
+                  "label": "被过控制",
+                  "raw": 1.1753,
+                  "score_0_100": 53.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "progression_passes_p90",
+                  "label": "推进",
+                  "raw": 7.79,
+                  "score_0_100": 39.0,
+                  "state": "expected"
+                },
+                {
+                  "key": "errors_proxy",
+                  "label": "失误控制",
+                  "raw": 1.5453000000000001,
+                  "score_0_100": 48.5,
+                  "state": "expected"
+                },
+                {
+                  "key": "load_health",
+                  "label": "负荷健康",
+                  "raw": 50.0,
+                  "score_0_100": 50.0,
+                  "state": "expected"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "5_insights": [
+      {
+        "kind": "finishing_variance",
+        "subject": "El Bilal Touré",
+        "direction": "negative",
+        "text": "El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。",
+        "evidence": {
+          "finishing_xgot_minus_xg": -0.4,
+          "line": "FWD"
+        },
+        "confidence": 0.9
+      },
+      {
+        "kind": "finishing_variance",
+        "subject": "Gonçalo Ramos",
+        "direction": "negative",
+        "text": "Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。",
+        "evidence": {
+          "finishing_xgot_minus_xg": -0.24,
+          "line": "FWD"
+        },
+        "confidence": 0.9
+      },
+      {
+        "kind": "system_value",
+        "subject": "El Bilal Touré",
+        "direction": "positive",
+        "text": "El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。",
+        "evidence": {
+          "on_off_npxg_diff_p90": 0.7,
+          "gs_weighted_xg_p90": 0.15
+        },
+        "confidence": 0.9
+      },
+      {
+        "kind": "system_value",
+        "subject": "Emanuele Valeri",
+        "direction": "positive",
+        "text": "Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。",
+        "evidence": {
+          "on_off_npxg_diff_p90": 0.66,
+          "gs_weighted_xg_p90": 0.01
+        },
+        "confidence": 0.9
+      },
+      {
+        "kind": "system_value",
+        "subject": "Ardon Jashari",
+        "direction": "positive",
+        "text": "Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。",
+        "evidence": {
+          "on_off_npxg_diff_p90": 0.67,
+          "gs_weighted_xg_p90": 0.05
+        },
+        "confidence": 0.82
+      },
+      {
+        "kind": "team_attack",
+        "subject": "AC Milan",
+        "direction": "positive",
+        "text": "AC Milan 长期创造能力偏强（NPxG=1.54）。",
+        "evidence": {
+          "npxg_pm": 1.54
+        },
+        "confidence": 0.8
+      },
+      {
+        "kind": "team_defense",
+        "subject": "Parma",
+        "direction": "negative",
+        "text": "Parma 长期防守漏斗偏软（NPxGA=1.68）。",
+        "evidence": {
+          "npxga_pm": 1.68
+        },
+        "confidence": 0.8
+      },
+      {
+        "kind": "team_finishing",
+        "subject": "Parma",
+        "direction": "negative",
+        "text": "Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。",
+        "evidence": {
+          "finishing": -1.46
+        },
+        "confidence": 0.75
+      },
+      {
+        "kind": "gk_variance",
+        "subject": "Edoardo Corvi",
+        "direction": "negative",
+        "text": "Edoardo Corvi 门将拯救项 GoalsPrevented=-0.95，需与球队 NPxGA 交叉解读。",
+        "evidence": {
+          "gk_goals_prevented": -0.95
+        },
+        "confidence": 0.74
+      },
+      {
+        "kind": "system_value",
+        "subject": "Edoardo Corvi",
+        "direction": "positive",
+        "text": "Edoardo Corvi 属于高体系贡献型：On-Off=0.58 高于表面进攻产量，不宜只看个人 xG。",
+        "evidence": {
+          "on_off_npxg_diff_p90": 0.58,
+          "gs_weighted_xg_p90": 0
+        },
+        "confidence": 0.74
+      },
+      {
+        "kind": "matchup_edge",
+        "subject": "AC Milan vs Parma",
+        "direction": "positive",
+        "text": "对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。",
+        "evidence": {
+          "own_npxg": 1.54,
+          "opp_npxga": 1.68
+        },
+        "confidence": 0.72
+      },
+      {
+        "kind": "injury_drag",
+        "subject": "Mario Gila",
+        "direction": "negative",
+        "text": "Mario Gila 赛前伤病标签：Knee problems（muscle=False），Expected/置信同步下调。",
+        "evidence": {
+          "current_tm_injury": "Knee problems",
+          "is_muscle_injury": false,
+          "confidence": 0.644
+        },
+        "confidence": 0.644
+      }
+    ],
+    "6_crosscheck": {
+      "home": "AC Milan",
+      "away": "Parma",
+      "rows": [
+        {
+          "claim": "AC Milan 中路/整体创造强",
+          "home_evidence": {
+            "npxg_pm": 1.54
+          },
+          "away_evidence": {
+            "npxga_pm": 1.68
+          },
+          "status": "consistent",
+          "note": "主队高 NPxG 且客队高 NPxGA 才算强一致"
+        },
+        {
+          "claim": "Parma 进攻创造偏弱",
+          "home_evidence": {
+            "home_npxga_pm": 1.34
+          },
+          "away_evidence": {
+            "away_npxg_pm": 0.99
+          },
+          "status": "consistent",
+          "note": "需客队自身 NPxG 低来证实，而非只看主队防守"
+        },
+        {
+          "claim": "AC Milan 射术/门前转化存在不确定性",
+          "home_evidence": {
+            "finishing_xgot_minus_xg": 2.53
+          },
+          "away_evidence": {
+            "opp_gk": "Edoardo Corvi",
+            "opp_gk_goals_prevented": -0.95
+          },
+          "status": "weak",
+          "note": "负射术或对方门将正向拯救均可支持“进球转化不稳”"
+        },
+        {
+          "claim": "AC Milan 边路/前场持球能否打穿 Parma 防线",
+          "home_evidence": {
+            "fwd_dribbles_succ_p90_avg": 2.073
+          },
+          "away_evidence": {
+            "def_actions_p90_avg": 3.527
+          },
+          "status": "weak",
+          "note": "需双边同时成立：己方过人能力 + 对方防守动作密度"
+        }
+      ],
+      "summary": {
+        "total": 4,
+        "consistent": 2,
+        "weak": 2,
+        "conflict": 0,
+        "verdict": "PASS"
+      }
+    },
+    "8_manual_veto": {
+      "policy": "严禁入模；必须线下人工核验后才可覆盖模型结论",
+      "checklist": [
+        {
+          "id": 1,
+          "item": "更衣室化学反应 / 核心球员心态是否异常"
+        },
+        {
+          "id": 2,
+          "item": "合同谈判 / 转会传闻是否影响投入度"
+        },
+        {
+          "id": 3,
+          "item": "主帅信任度 / 排兵意图是否与数据画像冲突"
+        },
+        {
+          "id": 4,
+          "item": "隐藏伤病体感（队医/边线信息，未入 TM）"
+        },
+        {
+          "id": 5,
+          "item": "裁判尺度与红黄牌风险环境"
+        },
+        {
+          "id": 6,
+          "item": "天气 / 球场 / 旅行异常（数据未覆盖）"
+        },
+        {
+          "id": 7,
+          "item": "杯赛轮换政治与联赛优先级"
+        },
+        {
+          "id": 8,
+          "item": "对手针对性变阵（赛前情报 vs 模型假设）"
+        },
+        {
+          "id": 9,
+          "item": "点球/定位球专项人员临场变更"
+        },
+        {
+          "id": 10,
+          "item": "媒体/球迷舆论压力对年轻球员的额外方差"
+        }
+      ]
+    }
+  },
   "teams": {
     "home": {
       "team_key": "ac_milan",
@@ -9026,6 +12100,28 @@
   },
   "insights": [
     {
+      "kind": "finishing_variance",
+      "subject": "El Bilal Touré",
+      "direction": "negative",
+      "text": "El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。",
+      "evidence": {
+        "finishing_xgot_minus_xg": -0.4,
+        "line": "FWD"
+      },
+      "confidence": 0.9
+    },
+    {
+      "kind": "finishing_variance",
+      "subject": "Gonçalo Ramos",
+      "direction": "negative",
+      "text": "Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。",
+      "evidence": {
+        "finishing_xgot_minus_xg": -0.24,
+        "line": "FWD"
+      },
+      "confidence": 0.9
+    },
+    {
       "kind": "system_value",
       "subject": "El Bilal Touré",
       "direction": "positive",
@@ -9089,6 +12185,16 @@
       "confidence": 0.75
     },
     {
+      "kind": "gk_variance",
+      "subject": "Edoardo Corvi",
+      "direction": "negative",
+      "text": "Edoardo Corvi 门将拯救项 GoalsPrevented=-0.95，需与球队 NPxGA 交叉解读。",
+      "evidence": {
+        "gk_goals_prevented": -0.95
+      },
+      "confidence": 0.74
+    },
+    {
       "kind": "system_value",
       "subject": "Edoardo Corvi",
       "direction": "positive",
@@ -9121,40 +12227,6 @@
         "confidence": 0.644
       },
       "confidence": 0.644
-    },
-    {
-      "kind": "injury_drag",
-      "subject": "Sascha Britschgi",
-      "direction": "negative",
-      "text": "Sascha Britschgi 赛前伤病标签：Hamstring injury（muscle=True），Expected/置信同步下调。",
-      "evidence": {
-        "current_tm_injury": "Hamstring injury",
-        "is_muscle_injury": true,
-        "confidence": 0.644
-      },
-      "confidence": 0.644
-    },
-    {
-      "kind": "volatility",
-      "subject": "Edoardo Corvi",
-      "direction": "risk",
-      "text": "Edoardo Corvi 波动率偏高（CV=0.154），单场偏离长期画像的概率更大，需降置信解读。",
-      "evidence": {
-        "consistency_cv": 0.154,
-        "window_mins": 810
-      },
-      "confidence": 0.64
-    },
-    {
-      "kind": "volatility",
-      "subject": "Simone Lontani",
-      "direction": "risk",
-      "text": "Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。",
-      "evidence": {
-        "consistency_cv": 0.1343,
-        "window_mins": 648
-      },
-      "confidence": 0.64
     }
   ],
   "crosscheck": {
@@ -9247,9 +12319,52 @@
         }
       ],
       "disclaimer": "概率附录，不替代球员能力解读"
-    }
+    },
+    "sim_and_scripts_policy": "Dixon-Coles / MC / 换人剧本仅附录，不得压过四态能力解读"
   },
-  "manual_gate_reminder": "第10项人工一票否决闸门（更衣室/合同/主帅信任）严禁入模，须线下核验。",
+  "manual_gate_reminder": "第10项人工一票否决闸门（更衣室/合同/主帅信任等）严禁入模，须线下核验。",
+  "manual_veto_checklist": [
+    {
+      "id": 1,
+      "item": "更衣室化学反应 / 核心球员心态是否异常"
+    },
+    {
+      "id": 2,
+      "item": "合同谈判 / 转会传闻是否影响投入度"
+    },
+    {
+      "id": 3,
+      "item": "主帅信任度 / 排兵意图是否与数据画像冲突"
+    },
+    {
+      "id": 4,
+      "item": "隐藏伤病体感（队医/边线信息，未入 TM）"
+    },
+    {
+      "id": 5,
+      "item": "裁判尺度与红黄牌风险环境"
+    },
+    {
+      "id": 6,
+      "item": "天气 / 球场 / 旅行异常（数据未覆盖）"
+    },
+    {
+      "id": 7,
+      "item": "杯赛轮换政治与联赛优先级"
+    },
+    {
+      "id": 8,
+      "item": "对手针对性变阵（赛前情报 vs 模型假设）"
+    },
+    {
+      "id": 9,
+      "item": "点球/定位球专项人员临场变更"
+    },
+    {
+      "id": 10,
+      "item": "媒体/球迷舆论压力对年轻球员的额外方差"
+    }
+  ],
   "validation": {
     "STATUS": "PASS",
     "fail_count": 0,

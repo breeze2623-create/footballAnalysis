@@ -1,0 +1,241 @@
+{
+  "STATUS": "PASS",
+  "fail_count": 0,
+  "pass_count": 46,
+  "checks": [
+    {
+      "id": "file:src/core/metric_card.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/core/radar.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/core/insights.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/core/crosscheck.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/core/validate.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/core/expectancy.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/scout/query.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/briefing/pre.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/briefing/live.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/briefing/post.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/sim/scenario_validate.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/cli.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:.cursor/rules/football-analyst.mdc",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/live_half_analyzer.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/post_match_audit.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/matchup_sim.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "radar_axes:GK",
+      "ok": true,
+      "detail": "n=6"
+    },
+    {
+      "id": "radar_axes:DEF",
+      "ok": true,
+      "detail": "n=6"
+    },
+    {
+      "id": "radar_axes:MID",
+      "ok": true,
+      "detail": "n=6"
+    },
+    {
+      "id": "radar_axes:FWD",
+      "ok": true,
+      "detail": "n=6"
+    },
+    {
+      "id": "radar_axes:TEAM",
+      "ok": true,
+      "detail": "n=6"
+    },
+    {
+      "id": "A1_scout_player",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "A1_expected",
+      "ok": true,
+      "detail": "7.82"
+    },
+    {
+      "id": "A2_scout_compare",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "A3_scout_rank",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "A4_matchup_gaps",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "B1_pre_fail_count",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "B1_sections",
+      "ok": true,
+      "detail": "1_provenance,2_ability_gap,3_line_matchup,4_radar_wall,5_insights,6_crosscheck,8_manual_veto"
+    },
+    {
+      "id": "B1_manual_veto_10",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "id": "B1_insights_have_evidence",
+      "ok": true,
+      "detail": "n=12"
+    },
+    {
+      "id": "B1_prior_visible",
+      "ok": true,
+      "detail": "injury=True, shrink=True"
+    },
+    {
+      "id": "B1_sim_appendix_policy",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "B2_live_fail_count",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "B2_provisional",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "id": "B2_uses_live_half",
+      "ok": true,
+      "detail": "live_half_analyzer"
+    },
+    {
+      "id": "B2_actuals",
+      "ok": true,
+      "detail": "actual_metric_count=91"
+    },
+    {
+      "id": "B3_post_fail_count",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "id": "B3_four_state",
+      "ok": true,
+      "detail": "four_state_players=18"
+    },
+    {
+      "id": "B3_correction_board",
+      "ok": true,
+      "detail": "n=12"
+    },
+    {
+      "id": "B3_audit_appendix",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "B4_口径一致",
+      "ok": true,
+      "detail": "scout=7.82, pre=7.82"
+    },
+    {
+      "id": "insight_kind:injury_drag",
+      "ok": true,
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+    },
+    {
+      "id": "insight_kind:system_value",
+      "ok": true,
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+    },
+    {
+      "id": "insight_kind:delivery_gap",
+      "ok": true,
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+    },
+    {
+      "id": "insight_kind:team_attack",
+      "ok": true,
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+    },
+    {
+      "id": "insight_kind:team_defense",
+      "ok": true,
+      "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'system_value', 'team_attack', 'team_defense', 'team_finishing']"
+    }
+  ],
+  "fails": [],
+  "generated_utc": "2026-12-07T04:05:20.988363",
+  "fixture": "ac_milan vs parma",
+  "plan": "Framework-first Agent 定稿 V2.1"
+}

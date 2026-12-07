@@ -104,3 +104,32 @@ def test_scenario_validate_milan_parma_pass():
     result = run_simulation()
     assert result["STATUS"] == "PASS"
     assert not result["fails"]
+    plan_step = next(s for s in result["steps"] if s["id"] == "C1_plan_checklist")
+    assert plan_step["STATUS"] == "PASS"
+
+
+def test_brief_has_定稿_sections_and_manual_veto():
+    pre = build_pre_brief("ac_milan", "parma")
+    for key in ("1_provenance", "2_ability_gap", "3_line_matchup", "4_radar_wall", "5_insights", "6_crosscheck", "8_manual_veto"):
+        assert key in pre["sections"]
+    assert len(pre["manual_veto_checklist"]) == 10
+    assert pre["appendix"].get("sim_and_scripts_policy")
+
+
+def test_live_marks_provisional_and_reuses_analyzer():
+    from src.briefing.live import build_live_brief
+
+    live = build_live_brief("ac_milan", "parma", "outputs/ac_milan_vs_parma_ht_20261206.json")
+    assert live["appendix"]["provisional"] is True
+    assert live["appendix"]["actual_source"] == "live_half_analyzer"
+
+
+def test_post_has_updated_long_board():
+    post = build_post_brief(
+        "ac_milan",
+        "parma",
+        "data/raw/match_5749770_ft.json",
+        audit_path="outputs/ac_milan_vs_parma_audit_20261206.json",
+    )
+    assert post.get("updated_long_board")
+    assert "5b_updated_long_board" in post["sections"]

@@ -10,6 +10,7 @@ from src.briefing.live import build_live_brief
 from src.briefing.post import build_post_brief
 from src.briefing.pre import build_pre_brief
 from src.scout.query import scout_compare, scout_matchup_gaps, scout_player, scout_rank
+from src.sim.plan_checklist import run_plan_checklist
 
 OUT = Path("outputs/briefs")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -76,11 +77,22 @@ def run_simulation(
         steps.append({"id": "B1_pre_brief", "validation": b1["validation"], "path": b1.get("output_path"), "insights": len(b1.get("insights", []))})
         if not _ok(b1["validation"]):
             fails.append("B1")
-        # assertion: some fatigue insight exists or expected<long for amber players
+        # Prior visibility: fatigue OR injury OR Expected shrink (fixture may have no amber loads)
         has_fatigue = any(i.get("kind") == "fatigue_drag" for i in b1.get("insights", []))
-        if not has_fatigue:
-            # soft fail -> review, not hard fail
-            steps[-1]["soft_warning"] = "no_fatigue_insight"
+        has_injury = any(i.get("kind") == "injury_drag" for i in b1.get("insights", []))
+        has_shrink = False
+        for side in ("home", "away"):
+            for p in b1.get("players", {}).get(side, []):
+                for mv in (p.get("metrics") or {}).values():
+                    if mv.get("long") is not None and mv.get("expected") is not None and mv["expected"] < mv["long"]:
+                        has_shrink = True
+        steps[-1]["prior_visible"] = {"fatigue": has_fatigue, "injury": has_injury, "expected_shrink": has_shrink}
+        if not (has_fatigue or has_injury or has_shrink):
+            fails.append("B1_missing_prior")
+        if not b1.get("manual_veto_checklist") or len(b1["manual_veto_checklist"]) < 10:
+            fails.append("B1_manual_veto")
+        if "1_provenance" not in (b1.get("sections") or {}):
+            fails.append("B1_missing_sections")
     except Exception as e:
         fails.append(f"B1_exception:{e}")
         steps.append({"id": "B1_pre_brief", "error": str(e)})
@@ -153,6 +165,23 @@ def run_simulation(
     except Exception as e:
         fails.append(f"B4_exception:{e}")
         steps.append({"id": "B4_口径一致", "error": str(e)})
+
+    # C. Full 定稿 checklist (self-verify until Plan complete)
+    try:
+        plan = run_plan_checklist(home_key, away_key, ht_path=ht_path, ft_path=ft_path, audit_path=audit_path)
+        steps.append({
+            "id": "C1_plan_checklist",
+            "STATUS": plan["STATUS"],
+            "pass_count": plan["pass_count"],
+            "fail_count": plan["fail_count"],
+            "path": plan.get("output_path"),
+            "fails": plan.get("fails"),
+        })
+        if plan["STATUS"] != "PASS":
+            fails.append("C1_plan_checklist")
+    except Exception as e:
+        fails.append(f"C1_exception:{e}")
+        steps.append({"id": "C1_plan_checklist", "error": str(e)})
 
     result = {
         "STATUS": "PASS" if not fails else "FAIL",

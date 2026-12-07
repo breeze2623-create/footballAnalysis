@@ -78,6 +78,38 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             max(0.4, card.confidence - 0.1),
         ))
 
+    if card.window_mins < 270:
+        out.append(_insight(
+            "small_sample",
+            card.player_name,
+            "risk",
+            f"{card.player_name} 样本不足（{card.window_mins}' < 270'），禁止把短窗表现当稳定能力结论。",
+            {"window_mins": card.window_mins, "sample_tier": card.sample_tier, "threshold": 270},
+            max(0.35, card.confidence - 0.15),
+        ))
+
+    fin = card.metrics.get("finishing_xgot_minus_xg")
+    if card.line == "FWD" and fin and fin.long is not None and fin.long <= -0.15:
+        out.append(_insight(
+            "finishing_variance",
+            card.player_name,
+            "negative",
+            f"{card.player_name} 射术长期为负（xGOT-xG={fin.long}），创造与进球之间存在转化方差。",
+            {"finishing_xgot_minus_xg": fin.long, "line": card.line},
+            card.confidence,
+        ))
+
+    gp = card.metrics.get("gk_goals_prevented")
+    if card.line == "GK" and gp and gp.long is not None and abs(gp.long) >= 0.8:
+        out.append(_insight(
+            "gk_variance",
+            card.player_name,
+            "positive" if gp.long > 0 else "negative",
+            f"{card.player_name} 门将拯救项 GoalsPrevented={gp.long}，需与球队 NPxGA 交叉解读。",
+            {"gk_goals_prevented": gp.long},
+            card.confidence,
+        ))
+
     # Post/live actual vs expected
     if phase in ("live", "post") and rating and rating.actual is not None and rating.expected is not None:
         delta = rating.actual - rating.expected

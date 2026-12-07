@@ -1,9 +1,14 @@
-"""Post-match briefing with four-state player cards."""
+"""Post-match briefing with four-state player cards.
+
+Reuses FT snapshot + optional post_match_audit as appendix.
+UpdatedLong offline path uses reproducible minute-weighted blend; full re-analyze
+should overwrite when DuckDB sync is available.
+"""
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional
 
 from src.briefing.common import assemble_brief, write_brief
 from src.core.expectancy import build_expected_roster
@@ -44,7 +49,6 @@ def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
         flat = _flat_player_stats(pdata)
         mins = _num(flat.get("minutes_played"), 0.0)
         if mins <= 0:
-            # some payloads omit minutes; infer from presence of rating
             mins = 90.0 if flat.get("rating_title") is not None else 0.0
         if mins <= 0:
             continue
@@ -111,7 +115,6 @@ def build_post_brief(
     for card in home_players + away_players:
         act = actuals.get(card.player_name)
         if not act:
-            # No FT row: keep long as updated_long identity so four-state stays complete for roster continuity.
             for mv in card.metrics.values():
                 if mv.updated_long is None and mv.long is not None:
                     mv.updated_long = mv.long
@@ -128,7 +131,6 @@ def build_post_brief(
             mv.source_actual = f"ft:{ft_snapshot_path}"
             mv.updated_long = _blend_updated(mv.long, mv.actual, card.window_mins, match_mins)
             mv.source_updated_long = "bayesian_blend(long, actual, minutes)" if mv.updated_long is not None else ""
-        # Metrics without FT actual still carry identity updated_long.
         for mv in card.metrics.values():
             if mv.updated_long is None and mv.long is not None:
                 mv.updated_long = mv.long
@@ -136,18 +138,23 @@ def build_post_brief(
 
     appendix: Dict[str, Any] = {
         "ft_snapshot_path": ft_snapshot_path,
-        "updated_long_method": "分钟加权贝叶斯混合（在缺少完整 re-sync 入库时的可复现近似）；若后续全量 analyze 重跑，应以引擎输出覆盖。",
+        "updated_long_method": (
+            "分钟加权贝叶斯混合（离线可复现近似；完整 re-sync + analyze 后应以引擎输出覆盖，禁止手改）。"
+        ),
         "role": "赛后能力兑现与长期修正",
+        "legacy_post_match_audit": "可选附录；Brier/LogLoss 等模型自检不得压过四态主叙事",
     }
     if audit_path and Path(audit_path).exists():
         audit = json.loads(Path(audit_path).read_text(encoding="utf-8"))
         appendix["audit_summary"] = {
             "source": audit_path,
             "final_score": audit.get("meta", {}).get("final_score"),
+            "opta_live_vs_post_xg_drift": audit.get("opta_live_vs_post_audit_1h_xg_drift"),
             "scoring_rules_excerpt": {
                 k: v for k, v in (audit.get("proper_scoring_rules_1x2") or {}).items()
                 if k in ("pre_match_model_2_dual_engine", "ht_model_b_bayesian_posterior")
             },
+            "key_players_ht_vs_ft": audit.get("key_players_ht_vs_ft_audit"),
         }
 
     brief = assemble_brief("post", home_key, away_key, home_players, away_players, extras=appendix)

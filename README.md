@@ -33,15 +33,21 @@ python -m src.cli brief --phase post --home ac_milan --away parma \
 
 产物：`outputs/scout/`、`outputs/briefs/`。解读顺序固定为 **Long → Expected → Actual 偏离 → updated_long**；赛中 Actual 视为 provisional。
 
-## 硬验收闸门
+## 硬验收闸门（长程自检）
 
 ```bash
 python -m src.cli simulate
 # 或
 python -m src.sim.scenario_validate
+python -m src.sim.plan_checklist
 ```
 
-覆盖球探 A1–A4 + 赛事 B1–B3 + 口径一致 B4。`STATUS` 必须为 `PASS`（步骤内允许 `NEEDS_REVIEW`，硬 `FAIL` 则整体失败）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`。
+覆盖：
+- 球探 A1–A4
+- 赛事 B1–B3 + 口径一致 B4
+- 定稿 C1 `plan_checklist`（文件面、雷达轴、简报章节、人工否决清单、provisional、四态、修正榜等）
+
+`STATUS` 必须为 `PASS`（步骤内允许 `NEEDS_REVIEW`，硬 `FAIL` 则整体失败）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`、`outputs/briefs/plan_checklist_ac_milan_vs_parma.json`。
 
 ```bash
 python -m pytest -q

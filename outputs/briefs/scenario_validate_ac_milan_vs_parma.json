@@ -55,7 +55,11 @@
       },
       "path": "outputs/briefs/pre_ac_milan_vs_parma_20261207.json",
       "insights": 12,
-      "soft_warning": "no_fatigue_insight"
+      "prior_visible": {
+        "fatigue": false,
+        "injury": true,
+        "expected_shrink": true
+      }
     },
     {
       "id": "B2_live_brief",
@@ -89,8 +93,16 @@
       "scout_long": 7.82,
       "pre_long": 7.82,
       "consistent": true
+    },
+    {
+      "id": "C1_plan_checklist",
+      "STATUS": "PASS",
+      "pass_count": 46,
+      "fail_count": 0,
+      "path": "outputs/briefs/plan_checklist_ac_milan_vs_parma.json",
+      "fails": []
     }
   ],
-  "generated_utc": "2026-12-07T03:59:25.717197",
+  "generated_utc": "2026-12-07T04:05:20.988835",
   "fixture": "ac_milan vs parma"
 }
