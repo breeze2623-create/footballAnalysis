@@ -1,0 +1,930 @@
+{
+  "mode": "compare",
+  "players": [
+    {
+      "player_name": "Christian Pulisic",
+      "team_key": "ac_milan",
+      "team_name": "AC Milan",
+      "line": "FWD",
+      "window_mins": 885,
+      "availability_squad_pct": 100.0,
+      "confidence": 0.82,
+      "sample_tier": "core",
+      "current_tm_injury": "None",
+      "is_muscle_injury": false,
+      "load_light_14d": "GREEN_OK",
+      "mins_14d": 134,
+      "metrics": {
+        "rating_avg_15m": {
+          "long": 7.6,
+          "expected": 7.6,
+          "actual": null,
+          "updated_long": null,
+          "unit": "rating_0_10",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].rating_avg_15m",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rating",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xg_p90": {
+          "long": 0.4,
+          "expected": 0.4,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].gs_weighted_xg_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xa_p90": {
+          "long": 0.28,
+          "expected": 0.28,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].gs_weighted_xa_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "chances_created_p90": {
+          "long": 2.2,
+          "expected": 2.2,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].chances_created_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "progression_passes_p90": {
+          "long": 10.12,
+          "expected": 10.12,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].progression_passes_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "pass_acc_pct": {
+          "long": 88.9,
+          "expected": 88.9,
+          "actual": null,
+          "updated_long": null,
+          "unit": "pct",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].pass_acc_pct",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "percentage",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbles_succ_p90": {
+          "long": 1.93,
+          "expected": 1.93,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].dribbles_succ_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "possession_lost_p90": {
+          "long": 1.9,
+          "expected": 1.9,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].possession_lost_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbled_past_p90": {
+          "long": 0.71,
+          "expected": 0.71,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].dribbled_past_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "def_actions_p90": {
+          "long": 1.04,
+          "expected": 1.04,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].def_actions_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "aerials_won_p90": {
+          "long": 0.77,
+          "expected": 0.77,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].aerials_won_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "fouls_drawn_p90": {
+          "long": 1.25,
+          "expected": 1.25,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].fouls_drawn_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "finishing_xgot_minus_xg": {
+          "long": 1.32,
+          "expected": 1.32,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].finishing_xgot_minus_xg",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "residual",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "on_off_npxg_diff_p90": {
+          "long": 0.94,
+          "expected": 0.94,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].on_off_npxg_diff_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "residual",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gk_goals_prevented": {
+          "long": 0.0,
+          "expected": 0.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].gk_goals_prevented",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "residual",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "consistency_cv": {
+          "long": 0.0958,
+          "expected": 0.0958,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].consistency_cv",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "index",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "cards_p90": {
+          "long": 0.2,
+          "expected": 0.2,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].cards_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        }
+      },
+      "notes": []
+    },
+    {
+      "player_name": "Yunus Musah",
+      "team_key": "ac_milan",
+      "team_name": "AC Milan",
+      "line": "MID",
+      "window_mins": 919,
+      "availability_squad_pct": 100.0,
+      "confidence": 0.9,
+      "sample_tier": "core",
+      "current_tm_injury": "None",
+      "is_muscle_injury": false,
+      "load_light_14d": "GREEN_OK",
+      "mins_14d": 135,
+      "metrics": {
+        "rating_avg_15m": {
+          "long": 6.56,
+          "expected": 6.56,
+          "actual": null,
+          "updated_long": null,
+          "unit": "rating_0_10",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].rating_avg_15m",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rating",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xg_p90": {
+          "long": 0.02,
+          "expected": 0.02,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].gs_weighted_xg_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gs_weighted_xa_p90": {
+          "long": 0.03,
+          "expected": 0.03,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].gs_weighted_xa_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "chances_created_p90": {
+          "long": 0.37,
+          "expected": 0.37,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].chances_created_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "progression_passes_p90": {
+          "long": 11.93,
+          "expected": 11.93,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].progression_passes_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "pass_acc_pct": {
+          "long": 93.8,
+          "expected": 93.8,
+          "actual": null,
+          "updated_long": null,
+          "unit": "pct",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].pass_acc_pct",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "percentage",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbles_succ_p90": {
+          "long": 0.33,
+          "expected": 0.33,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].dribbles_succ_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "possession_lost_p90": {
+          "long": 0.57,
+          "expected": 0.57,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].possession_lost_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "dribbled_past_p90": {
+          "long": 0.2,
+          "expected": 0.2,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].dribbled_past_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "def_actions_p90": {
+          "long": 2.0,
+          "expected": 2.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].def_actions_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "aerials_won_p90": {
+          "long": 0.66,
+          "expected": 0.66,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].aerials_won_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "fouls_drawn_p90": {
+          "long": 1.57,
+          "expected": 1.57,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].fouls_drawn_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "finishing_xgot_minus_xg": {
+          "long": -0.22,
+          "expected": -0.22,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].finishing_xgot_minus_xg",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "residual",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "on_off_npxg_diff_p90": {
+          "long": -0.77,
+          "expected": -0.77,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].on_off_npxg_diff_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "residual",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "gk_goals_prevented": {
+          "long": 0.0,
+          "expected": 0.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].gk_goals_prevented",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "residual",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "consistency_cv": {
+          "long": 0.0887,
+          "expected": 0.0887,
+          "actual": null,
+          "updated_long": null,
+          "unit": "raw",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].consistency_cv",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "index",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        },
+        "cards_p90": {
+          "long": 0.0,
+          "expected": 0.0,
+          "actual": null,
+          "updated_long": null,
+          "unit": "p90",
+          "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].cards_p90",
+          "source_expected": "src.core.expectancy",
+          "source_actual": "",
+          "source_updated_long": "",
+          "missing_reason": "",
+          "match_minutes": null,
+          "kind": "rate",
+          "quality": "ok",
+          "deltas": {
+            "actual_minus_expected": null,
+            "updated_long_minus_long": null,
+            "expected_minus_long": 0.0
+          }
+        }
+      },
+      "notes": []
+    }
+  ],
+  "radars": {
+    "Christian Pulisic": {
+      "player_name": "Christian Pulisic",
+      "line": "FWD",
+      "state": "long",
+      "axes": [
+        {
+          "key": "gs_weighted_xg_p90",
+          "label": "终结xG",
+          "raw": 0.4,
+          "score_0_100": 57.1,
+          "state": "long"
+        },
+        {
+          "key": "finishing_xgot_minus_xg",
+          "label": "射术",
+          "raw": 1.32,
+          "score_0_100": 83.0,
+          "state": "long"
+        },
+        {
+          "key": "chances_created_p90",
+          "label": "创机",
+          "raw": 2.2,
+          "score_0_100": 88.0,
+          "state": "long"
+        },
+        {
+          "key": "dribbles_succ_p90",
+          "label": "持球抗压",
+          "raw": 1.93,
+          "score_0_100": 77.2,
+          "state": "long"
+        },
+        {
+          "key": "fouls_drawn_p90",
+          "label": "争顶造犯",
+          "raw": 1.25,
+          "score_0_100": 50.0,
+          "state": "long"
+        },
+        {
+          "key": "on_off_npxg_diff_p90",
+          "label": "On-Off贡献",
+          "raw": 0.94,
+          "score_0_100": 81.3,
+          "state": "long"
+        }
+      ]
+    },
+    "Yunus Musah": {
+      "player_name": "Yunus Musah",
+      "line": "MID",
+      "state": "long",
+      "axes": [
+        {
+          "key": "chances_created_p90",
+          "label": "创机串联",
+          "raw": 0.37,
+          "score_0_100": 14.8,
+          "state": "long"
+        },
+        {
+          "key": "progression_passes_p90",
+          "label": "推进",
+          "raw": 11.93,
+          "score_0_100": 59.7,
+          "state": "long"
+        },
+        {
+          "key": "def_actions_p90",
+          "label": "防守动作",
+          "raw": 2.0,
+          "score_0_100": 33.3,
+          "state": "long"
+        },
+        {
+          "key": "possession_lost_p90",
+          "label": "丢球控制",
+          "raw": 0.57,
+          "score_0_100": 81.0,
+          "state": "long"
+        },
+        {
+          "key": "stability",
+          "label": "稳定性",
+          "raw": 51.1,
+          "score_0_100": 51.1,
+          "state": "long"
+        },
+        {
+          "key": "load_health",
+          "label": "负荷健康",
+          "raw": 85.0,
+          "score_0_100": 85.0,
+          "state": "long"
+        }
+      ]
+    }
+  },
+  "diffs": [
+    {
+      "metric": "aerials_won_p90",
+      "Christian Pulisic": 0.77,
+      "Yunus Musah": 0.66,
+      "delta_a_minus_b": 0.11
+    },
+    {
+      "metric": "cards_p90",
+      "Christian Pulisic": 0.2,
+      "Yunus Musah": 0.0,
+      "delta_a_minus_b": 0.2
+    },
+    {
+      "metric": "chances_created_p90",
+      "Christian Pulisic": 2.2,
+      "Yunus Musah": 0.37,
+      "delta_a_minus_b": 1.83
+    },
+    {
+      "metric": "consistency_cv",
+      "Christian Pulisic": 0.0958,
+      "Yunus Musah": 0.0887,
+      "delta_a_minus_b": 0.0071
+    },
+    {
+      "metric": "def_actions_p90",
+      "Christian Pulisic": 1.04,
+      "Yunus Musah": 2.0,
+      "delta_a_minus_b": -0.96
+    },
+    {
+      "metric": "dribbled_past_p90",
+      "Christian Pulisic": 0.71,
+      "Yunus Musah": 0.2,
+      "delta_a_minus_b": 0.51
+    },
+    {
+      "metric": "dribbles_succ_p90",
+      "Christian Pulisic": 1.93,
+      "Yunus Musah": 0.33,
+      "delta_a_minus_b": 1.6
+    },
+    {
+      "metric": "finishing_xgot_minus_xg",
+      "Christian Pulisic": 1.32,
+      "Yunus Musah": -0.22,
+      "delta_a_minus_b": 1.54
+    },
+    {
+      "metric": "fouls_drawn_p90",
+      "Christian Pulisic": 1.25,
+      "Yunus Musah": 1.57,
+      "delta_a_minus_b": -0.32
+    },
+    {
+      "metric": "gk_goals_prevented",
+      "Christian Pulisic": 0.0,
+      "Yunus Musah": 0.0,
+      "delta_a_minus_b": 0.0
+    },
+    {
+      "metric": "gs_weighted_xa_p90",
+      "Christian Pulisic": 0.28,
+      "Yunus Musah": 0.03,
+      "delta_a_minus_b": 0.25
+    },
+    {
+      "metric": "gs_weighted_xg_p90",
+      "Christian Pulisic": 0.4,
+      "Yunus Musah": 0.02,
+      "delta_a_minus_b": 0.38
+    },
+    {
+      "metric": "on_off_npxg_diff_p90",
+      "Christian Pulisic": 0.94,
+      "Yunus Musah": -0.77,
+      "delta_a_minus_b": 1.71
+    },
+    {
+      "metric": "pass_acc_pct",
+      "Christian Pulisic": 88.9,
+      "Yunus Musah": 93.8,
+      "delta_a_minus_b": -4.9
+    },
+    {
+      "metric": "possession_lost_p90",
+      "Christian Pulisic": 1.9,
+      "Yunus Musah": 0.57,
+      "delta_a_minus_b": 1.33
+    },
+    {
+      "metric": "progression_passes_p90",
+      "Christian Pulisic": 10.12,
+      "Yunus Musah": 11.93,
+      "delta_a_minus_b": -1.81
+    },
+    {
+      "metric": "rating_avg_15m",
+      "Christian Pulisic": 7.6,
+      "Yunus Musah": 6.56,
+      "delta_a_minus_b": 1.04
+    }
+  ],
+  "validation": {
+    "STATUS": "PASS",
+    "fail_count": 0,
+    "review_count": 0,
+    "issues": [],
+    "APPROVED": true
+  }
+}

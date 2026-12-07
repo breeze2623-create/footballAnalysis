@@ -19,11 +19,15 @@
         "expected": 7.82,
         "actual": null,
         "updated_long": null,
-        "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.rating_avg_15m",
+        "unit": "rating_0_10",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].rating_avg_15m",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rating",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -32,66 +36,82 @@
       },
       "gs_weighted_xg_p90": {
         "long": 0.13,
-        "expected": 0.1356,
+        "expected": 0.13,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xg_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].gs_weighted_xg_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0056
+          "expected_minus_long": 0.0
         }
       },
       "gs_weighted_xa_p90": {
         "long": 0.17,
-        "expected": 0.1773,
+        "expected": 0.17,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xa_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].gs_weighted_xa_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0073
+          "expected_minus_long": 0.0
         }
       },
       "chances_created_p90": {
         "long": 1.36,
-        "expected": 1.4188,
+        "expected": 1.36,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.chances_created_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].chances_created_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0588
+          "expected_minus_long": 0.0
         }
       },
       "progression_passes_p90": {
         "long": 12.1,
-        "expected": 12.6227,
+        "expected": 12.1,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.progression_passes_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].progression_passes_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.5227
+          "expected_minus_long": 0.0
         }
       },
       "pass_acc_pct": {
@@ -99,11 +119,15 @@
         "expected": 84.3,
         "actual": null,
         "updated_long": null,
-        "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.pass_acc_pct",
+        "unit": "pct",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].pass_acc_pct",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "percentage",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -116,10 +140,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.dribbles_succ_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].dribbles_succ_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -128,34 +156,42 @@
       },
       "possession_lost_p90": {
         "long": 1.2,
-        "expected": 1.272,
+        "expected": 1.2,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.possession_lost_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].possession_lost_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.072
+          "expected_minus_long": 0.0
         }
       },
       "dribbled_past_p90": {
         "long": 0.41,
-        "expected": 0.4264,
+        "expected": 0.41,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.dribbled_past_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].dribbled_past_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0164
+          "expected_minus_long": 0.0
         }
       },
       "def_actions_p90": {
@@ -164,10 +200,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.def_actions_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].def_actions_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -180,10 +220,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.aerials_won_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].aerials_won_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -196,10 +240,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.fouls_drawn_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].fouls_drawn_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -212,10 +260,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "raw",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.finishing_xgot_minus_xg",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].finishing_xgot_minus_xg",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "residual",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -228,10 +280,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.on_off_npxg_diff_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].on_off_npxg_diff_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "residual",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -244,10 +300,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "raw",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.gk_goals_prevented",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].gk_goals_prevented",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "residual",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -260,10 +320,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "raw",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.consistency_cv",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].consistency_cv",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "index",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -276,10 +340,14 @@
         "actual": null,
         "updated_long": null,
         "unit": "p90",
-        "source_long": "outputs/ac_milan_report.json:engine1.player.cards_p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].cards_p90",
         "source_expected": "src.core.expectancy",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "rate",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -287,9 +355,7 @@
         }
       }
     },
-    "notes": [
-      "已叠加对手上下文对位修正（保守收缩）"
-    ]
+    "notes": []
   },
   "radar": {
     "player_name": "Adrien Rabiot",
@@ -401,15 +467,15 @@
           {
             "key": "chances_created_p90",
             "label": "创机串联",
-            "raw": 1.4188,
-            "score_0_100": 56.8,
+            "raw": 1.36,
+            "score_0_100": 54.4,
             "state": "expected"
           },
           {
             "key": "progression_passes_p90",
             "label": "推进",
-            "raw": 12.6227,
-            "score_0_100": 63.1,
+            "raw": 12.1,
+            "score_0_100": 60.5,
             "state": "expected"
           },
           {
@@ -422,8 +488,8 @@
           {
             "key": "possession_lost_p90",
             "label": "丢球控制",
-            "raw": 1.272,
-            "score_0_100": 57.6,
+            "raw": 1.2,
+            "score_0_100": 60.0,
             "state": "expected"
           },
           {
@@ -444,13 +510,12 @@
       }
     }
   },
-  "notes": [
-    "已叠加对手上下文对位修正（保守收缩）"
-  ],
+  "notes": [],
   "validation": {
     "STATUS": "PASS",
     "fail_count": 0,
     "review_count": 0,
-    "issues": []
+    "issues": [],
+    "APPROVED": true
   }
 }

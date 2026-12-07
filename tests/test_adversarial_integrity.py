@@ -1,7 +1,100 @@
-"""Adversarial integrity cases from DESIGN_AMENDMENTS_V2.2."""
+"""Adversarial integrity cases from DESIGN_AMENDMENTS_V2.2 — must refuse false-green."""
 from __future__ import annotations
 
 from src.core.validate import validate_brief, validate_insights, validate_metric_card_payload
+
+
+def _player(name: str, *, with_actual: bool = False, with_updated: bool = False) -> dict:
+    rating = {
+        "long": 7.0,
+        "expected": 7.0,
+        "actual": 7.2 if with_actual else None,
+        "updated_long": 7.05 if with_updated else None,
+        "source_long": "t",
+        "source_expected": "t",
+        "source_actual": "t" if with_actual else "",
+        "source_updated_long": "minute_weighted_blend" if with_updated else "",
+    }
+    return {
+        "player_name": name,
+        "metrics": {
+            "rating_avg_15m": rating,
+            "gs_weighted_xg_p90": {"long": 0.2, "expected": 0.2, "source_long": "t"},
+            "chances_created_p90": {"long": 1.0, "expected": 1.0, "source_long": "t"},
+            "def_actions_p90": {"long": 2.0, "expected": 2.0, "source_long": "t"},
+            "progression_passes_p90": {"long": 3.0, "expected": 3.0, "source_long": "t"},
+        },
+    }
+
+
+def _axes(n: int = 6, score: float = 50.0) -> list:
+    return [{"label": f"a{i}", "score_0_100": score, "raw": 1} for i in range(n)]
+
+
+def _overlay(*states: str) -> dict:
+    return {"overlays": {st: {"axes": _axes()} for st in states}}
+
+
+def _veto_cleared() -> dict:
+    return {
+        "checklist": [
+            {"id": i, "item": f"x{i}", "status": "cleared", "reviewer": "t", "notes": ""}
+            for i in range(1, 11)
+        ]
+    }
+
+
+def _minimal_passing_pre() -> dict:
+    home = [_player(f"H{i}") for i in range(5)]
+    away = [_player(f"A{i}") for i in range(5)]
+    insights = [
+        {"kind": "team_attack", "subject": "H", "text": f"ok{i}", "evidence": {"npxg_pm": 1.5, "source": "test"}}
+        for i in range(3)
+    ]
+    players_radar = {
+        f"home:H{i}": _overlay("long", "expected") for i in range(5)
+    }
+    players_radar.update({f"away:A{i}": _overlay("long", "expected") for i in range(5)})
+    return {
+        "phase": "pre",
+        "fixture": "a vs b",
+        "teams": {
+            "home": {
+                "team_name": "H",
+                "metrics": {"bayesian_smoothed_npxg_pm": {"long": 1.5, "expected": 1.5, "source_long": "t"}},
+            },
+            "away": {
+                "team_name": "A",
+                "metrics": {"bayesian_smoothed_npxg_pm": {"long": 1.0, "expected": 1.0, "source_long": "t"}},
+            },
+        },
+        "players": {"home": home, "away": away},
+        "insights": insights,
+        "crosscheck": {
+            "rows": [{
+                "claim": "c",
+                "home_evidence": {"a": 1},
+                "away_evidence": {"b": 1},
+                "status": "ok",
+            }]
+        },
+        "radars": {
+            "players": players_radar,
+            "teams": {
+                "H": {"axes": _axes()},
+                "A": {"axes": _axes()},
+            },
+        },
+        "manual_veto": _veto_cleared(),
+        "sections": {
+            "1_provenance": {},
+            "2_ability_gap": {},
+            "4_radar_wall": {},
+            "5_insights": insights,
+            "6_crosscheck": {},
+            "8_manual_veto": _veto_cleared(),
+        },
+    }
 
 
 def test_fake_zero_rating_is_fail():
@@ -19,6 +112,17 @@ def test_fake_zero_rating_is_fail():
     }
     issues = validate_metric_card_payload(card, phase="post")
     assert any(i["code"] == "fake_zero_rating_actual" and i["level"] == "FAIL" for i in issues)
+
+
+def test_require_actual_is_enforced():
+    card = {
+        "player_name": "No Actual",
+        "metrics": {
+            "rating_avg_15m": {"long": 7.0, "expected": 7.0, "actual": None, "source_long": "x"},
+        },
+    }
+    issues = validate_metric_card_payload(card, require_actual=True, phase="live")
+    assert any(i["code"] == "missing_actual" and i["level"] == "FAIL" for i in issues)
 
 
 def test_insight_empty_evidence_fails():
@@ -45,47 +149,76 @@ def test_updated_without_observation_fails():
     assert any(i["code"] == "updated_without_observation" for i in issues)
 
 
-def test_brief_approved_false_when_review():
+def test_empty_shell_brief_cannot_approve():
     brief = {
         "phase": "pre",
         "fixture": "a vs b",
-        "teams": {
-            "home": {"team_name": "H", "metrics": {"bayesian_smoothed_npxg_pm": {"long": 1.5, "expected": 1.5, "source_long": "t"}}},
-            "away": {"team_name": "A", "metrics": {"bayesian_smoothed_npxg_pm": {"long": 1.0, "expected": 1.0, "source_long": "t"}}},
-        },
-        "players": {
-            "home": [{
-                "player_name": "P",
-                "metrics": {
-                    "rating_avg_15m": {"long": 7.0, "expected": 7.0, "source_long": "t"},
-                    "gs_weighted_xg_p90": {"long": 0.2, "expected": 0.2, "source_long": "t"},
-                    "chances_created_p90": {"long": 1.0, "expected": 1.0, "source_long": "t"},
-                    "def_actions_p90": {"long": 2.0, "expected": 2.0, "source_long": "t"},
-                    "progression_passes_p90": {"long": 3.0, "expected": 3.0, "source_long": "t"},
-                },
-            }],
-            "away": [],
-        },
-        "insights": [{
-            "kind": "team_attack",
-            "subject": "H",
-            "text": "ok",
-            "evidence": {"npxg_pm": 1.5, "source": "test"},
-        }],
-        "crosscheck": {"rows": [{
-            "claim": "c",
-            "home_evidence": {"a": 1},
-            "away_evidence": {"b": 1},
-            "status": "weak",
-        }]},
-        "radars": {"players": {}, "teams": {
-            "H": {"axes": [{"label": f"a{i}", "score_0_100": 50, "raw": 1} for i in range(6)]},
-            "A": {"axes": [{"label": f"a{i}", "score_0_100": 40, "raw": 1} for i in range(6)]},
-        }},
-        "manual_veto": {"checklist": [
-            {"id": i, "item": f"x{i}", "status": "cleared", "reviewer": "t", "notes": ""} for i in range(1, 11)
-        ]},
+        "teams": {"home": {}, "away": {}},
+        "players": {"home": [], "away": []},
+        "insights": [],
+        "crosscheck": {},
+        "radars": {"players": {}, "teams": {}},
+        "sections": {},
     }
+    result = validate_brief(brief, "pre")
+    assert result["STATUS"] == "FAIL"
+    assert result["APPROVED"] is False
+    codes = {i["code"] for i in result["issues"]}
+    assert "insights_too_few" in codes
+    assert "player_radars_missing" in codes or "team_radars_missing" in codes
+    assert "roster_too_thin" in codes
+
+
+def test_live_without_actuals_fails():
+    brief = _minimal_passing_pre()
+    brief["phase"] = "live"
+    brief["appendix"] = {"provisional": True}
+    result = validate_brief(brief, "live")
+    assert result["STATUS"] == "FAIL"
+    assert result["APPROVED"] is False
+    assert any(i["code"] == "live_actual_coverage" for i in result["issues"])
+
+
+def test_live_without_provisional_flag_fails():
+    brief = _minimal_passing_pre()
+    brief["phase"] = "live"
+    # Inject fake actuals + radars so only provisional flag is the gap
+    for i, p in enumerate(brief["players"]["home"] + brief["players"]["away"]):
+        p["metrics"]["rating_avg_15m"]["actual"] = 6.8
+        p["metrics"]["rating_avg_15m"]["source_actual"] = "t"
+    for key in list(brief["radars"]["players"]):
+        brief["radars"]["players"][key] = _overlay("long", "expected", "actual")
+    brief["appendix"] = {}
+    result = validate_brief(brief, "live")
+    assert result["STATUS"] == "FAIL"
+    assert any(i["code"] == "live_not_provisional" for i in result["issues"])
+    assert result["APPROVED"] is False
+
+
+def test_post_without_four_state_fails():
+    brief = _minimal_passing_pre()
+    brief["phase"] = "post"
+    # Actual without updated_long → four-state coverage FAIL
+    for p in brief["players"]["home"] + brief["players"]["away"]:
+        p["metrics"]["rating_avg_15m"]["actual"] = 7.1
+    for key in list(brief["radars"]["players"]):
+        brief["radars"]["players"][key] = _overlay("long", "expected", "actual")
+    result = validate_brief(brief, "post")
+    assert result["STATUS"] == "FAIL"
+    assert result["APPROVED"] is False
+    assert any(i["code"] in ("post_four_state_coverage", "post_radar_four_state_coverage") for i in result["issues"])
+
+
+def test_brief_approved_false_when_review():
+    brief = _minimal_passing_pre()
+    brief["crosscheck"]["rows"][0]["status"] = "weak"
     result = validate_brief(brief, "pre")
     assert result["STATUS"] == "NEEDS_REVIEW"
     assert result["APPROVED"] is False
+
+
+def test_approved_only_when_pass():
+    brief = _minimal_passing_pre()
+    result = validate_brief(brief, "pre")
+    assert result["STATUS"] == "PASS"
+    assert result["APPROVED"] is True

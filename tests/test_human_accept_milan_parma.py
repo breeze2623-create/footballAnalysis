@@ -217,11 +217,25 @@ class TestPostMatchHumanAccept:
                 # A literal 0.0 rating is almost never a real FT rating for a played player.
                 if r["actual"] == 0.0:
                     zero_actual_trap.append(p["player_name"])
-            for st in ("long", "expected", "actual", "updated_long"):
-                key = f"{p['team_key']}:{p['player_name']}"
-                overlay = post["radars"]["players"][key]["overlays"]
+            key = f"{p['team_key']}:{p['player_name']}"
+            overlay = post["radars"]["players"][key]["overlays"]
+            for st in ("long", "expected"):
                 assert st in overlay
                 _radar_axes_ok(overlay[st]["axes"], f"post.{key}.{st}")
+            # Actual/UpdatedLong overlays only when any metric was observed (rating may be null
+            # for short-minute rows with credible event stats but no Opta rating).
+            has_obs = any(
+                isinstance(mv, dict) and mv.get("actual") is not None
+                for mv in (p.get("metrics") or {}).values()
+            )
+            if has_obs:
+                assert "actual" in overlay, f"missing actual radar for observed {key}"
+                assert "updated_long" in overlay, f"missing updated_long radar for observed {key}"
+                _radar_axes_ok(overlay["actual"]["axes"], f"post.{key}.actual")
+                _radar_axes_ok(overlay["updated_long"]["axes"], f"post.{key}.updated_long")
+            else:
+                assert "actual" not in overlay
+                assert "updated_long" not in overlay
         assert four >= 8, f"four-state players={four}"
         assert post.get("updated_long_board"), "missing UpdatedLong correction board"
         assert not zero_actual_trap, (

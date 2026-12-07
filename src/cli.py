@@ -177,6 +177,7 @@ def main():
     p_sim.add_argument("--audit", default="outputs/ac_milan_vs_parma_audit_20261206.json")
 
     sub.add_parser("accept", help="真人级硬验收（human-grade pytest）")
+    sub.add_parser("strict-accept", help="对抗+真人+simulate 代码硬验收 harness")
 
     args = ap.parse_args()
 
@@ -234,6 +235,10 @@ def main():
     if args.cmd == "accept":
         from src.sim.human_accept import main as human_accept_main
         raise SystemExit(human_accept_main())
+
+    if args.cmd == "strict-accept":
+        from src.sim.strict_acceptance_harness import main as strict_main
+        raise SystemExit(strict_main())
 
 if __name__ == "__main__":
     main()

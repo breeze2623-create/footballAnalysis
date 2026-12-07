@@ -1,0 +1,298 @@
+# AC Milan vs Parma — Framework FULL REPORT
+
+generated from rebuilt briefs; harness see outputs/briefs/strict_acceptance_harness_ac_milan_vs_parma.json
+
+## ① 赛前 Pre
+- validation: PASS fail=0 APPROVED=True
+### AC Milan
+- `bayesian_smoothed_npxg_pm` Long=1.54 Expected=1.96 Actual=None Updated=None unit=per_match
+- `bayesian_smoothed_npxga_pm` Long=1.34 Expected=1.005 Actual=None Updated=None unit=per_match
+- `opp_adjusted_attack_excess_pm` Long=0.12 Expected=0.12 Actual=None Updated=None unit=per_match
+- `opp_adjusted_defense_excess_pm` Long=0.08 Expected=0.08 Actual=None Updated=None unit=per_match
+- `finishing_xgot_minus_xg` Long=2.53 Expected=2.53 Actual=None Updated=None unit=index
+- `gk_goals_prevented_total` Long=0.29 Expected=0.29 Actual=None Updated=None unit=per_match
+- `avg_half_pitch_tilt` Long=0.525 Expected=0.525 Actual=None Updated=None unit=index
+- `avg_proxy_ppda` Long=4.87 Expected=4.87 Actual=None Updated=None unit=index
+### Parma
+- `bayesian_smoothed_npxg_pm` Long=0.99 Expected=1.005 Actual=None Updated=None unit=per_match
+- `bayesian_smoothed_npxga_pm` Long=1.68 Expected=1.96 Actual=None Updated=None unit=per_match
+- `opp_adjusted_attack_excess_pm` Long=-0.55 Expected=-0.55 Actual=None Updated=None unit=per_match
+- `opp_adjusted_defense_excess_pm` Long=-0.3 Expected=-0.3 Actual=None Updated=None unit=per_match
+- `finishing_xgot_minus_xg` Long=-1.46 Expected=-1.46 Actual=None Updated=None unit=index
+- `gk_goals_prevented_total` Long=1.01 Expected=1.01 Actual=None Updated=None unit=per_match
+- `avg_half_pitch_tilt` Long=0.306 Expected=0.306 Actual=None Updated=None unit=index
+- `avg_proxy_ppda` Long=5.8 Expected=5.8 Actual=None Updated=None unit=index
+### 球员四态 / 雷达
+- **Koni De Winter** (DEF) rating L/E/A/U=6.82/6.82/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=55.7, 防守动作=56.0, 被过控制=94.4, 推进=61.5, 失误控制=83.0, 负荷健康=85.0
+- **Gonçalo Ramos** (FWD) rating L/E/A/U=6.87/6.87/None/None overlays=['long', 'expected']
+  - Long雷达: 终结xG=57.1, 射术=44.0, 创机=36.0, 持球抗压=29.2, 争顶造犯=68.8, On-Off贡献=4.3
+- **Mike Maignan** (GK) rating L/E/A/U=7.08/7.08/None/None overlays=['long', 'expected']
+  - Long雷达: 扑救稳定=54.0, GoalsPrevented=36.0, 出击/防守动作=0.8, 传球推进=43.2, 失误控制=100.0, 负荷健康=85.0
+- **Yunus Musah** (MID) rating L/E/A/U=6.56/6.56/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=14.8, 推进=59.7, 防守动作=33.3, 丢球控制=81.0, 稳定性=51.1, 负荷健康=85.0
+- **Adrien Rabiot** (MID) rating L/E/A/U=7.82/7.82/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=54.4, 推进=60.5, 防守动作=47.3, 丢球控制=60.0, 稳定性=48.2, 负荷健康=85.0
+- **Strahinja Pavlović** (DEF) rating L/E/A/U=6.99/6.99/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=97.0, 防守动作=51.3, 被过控制=85.6, 推进=78.8, 失误控制=73.7, 负荷健康=50.0
+- **Mario Gila** (DEF) rating L/E/A/U=7.2/6.948/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=32.7, 防守动作=61.8, 被过控制=58.4, 推进=96.0, 失误控制=55.0, 负荷健康=85.0
+- **Christian Pulisic** (FWD) rating L/E/A/U=7.6/7.6/None/None overlays=['long', 'expected']
+  - Long雷达: 终结xG=57.1, 射术=83.0, 创机=88.0, 持球抗压=77.2, 争顶造犯=50.0, On-Off贡献=81.3
+- **Diego Moreira** (FWD) rating L/E/A/U=7.9/7.9/None/None overlays=['long', 'expected']
+  - Long雷达: 终结xG=44.3, 射术=59.5, 创机=61.2, 持球抗压=100.0, 争顶造犯=58.8, On-Off贡献=26.3
+- **Ardon Jashari** (MID) rating L/E/A/U=7.11/7.11/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=31.2, 推进=86.5, 防守动作=39.5, 丢球控制=79.0, 稳定性=39.0, 负荷健康=85.0
+- **Luka Modrić** (MID) rating L/E/A/U=7.23/7.23/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=58.8, 推进=100.0, 防守动作=51.3, 丢球控制=69.0, 稳定性=65.5, 负荷健康=50.0
+- **El Bilal Touré** (FWD) rating L/E/A/U=6.46/6.46/None/None overlays=['long', 'expected']
+  - Long雷达: 终结xG=21.4, 射术=40.0, 创机=20.0, 持球抗压=34.0, 争顶造犯=43.2, On-Off贡献=73.3
+- **Emanuele Valeri** (MID) rating L/E/A/U=6.99/6.99/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=97.6, 推进=41.2, 防守动作=42.2, 丢球控制=86.3, 稳定性=64.1, 负荷健康=50.0
+- **Enrico Del Prato** (DEF) rating L/E/A/U=6.64/6.64/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=47.7, 防守动作=52.3, 被过控制=88.8, 推进=47.1, 失误控制=86.3, 负荷健康=85.0
+- **Mariano Troilo** (DEF) rating L/E/A/U=6.9/6.9/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=55.7, 防守动作=74.2, 被过控制=74.8, 推进=65.0, 失误控制=73.0, 负荷健康=85.0
+- **Mandela Keita** (MID) rating L/E/A/U=6.87/6.87/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=26.8, 推进=30.8, 防守动作=72.2, 丢球控制=60.3, 稳定性=56.9, 负荷健康=85.0
+- **Sascha Britschgi** (MID) rating L/E/A/U=6.51/6.1194/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=21.2, 推进=31.8, 防守动作=44.2, 丢球控制=84.7, 稳定性=58.7, 负荷健康=85.0
+- **Edoardo Corvi** (GK) rating L/E/A/U=6.57/6.57/None/None overlays=['long', 'expected']
+  - Long雷达: 扑救稳定=28.5, GoalsPrevented=21.0, 出击/防守动作=0.0, 传球推进=58.2, 失误控制=100.0, 负荷健康=50.0
+- **Simone Lontani** (FWD) rating L/E/A/U=6.85/6.85/None/None overlays=['long', 'expected']
+  - Long雷达: 终结xG=35.7, 射术=58.8, 创机=13.2, 持球抗压=55.2, 争顶造犯=75.2, On-Off贡献=65.3
+- **Vincent Sierro** (MID) rating L/E/A/U=6.74/6.74/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=43.6, 推进=63.0, 防守动作=43.7, 丢球控制=53.0, 稳定性=25.5, 负荷健康=50.0
+- **Giovanni Fabbian** (MID) rating L/E/A/U=6.56/6.56/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=38.0, 推进=24.6, 防守动作=27.8, 丢球控制=85.0, 稳定性=31.2, 负荷健康=85.0
+- **Dominik Drobnič** (DEF) rating L/E/A/U=6.38/6.38/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=58.7, 防守动作=49.8, 被过控制=54.0, 推进=39.0, 失误控制=49.3, 负荷健康=50.0
+### 洞察
+- [finishing_variance] El Bilal Touré: El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。 | evidence={'finishing_xgot_minus_xg': -0.4, 'line': 'FWD', 'source': 'src.core.insights'}
+- [finishing_variance] Gonçalo Ramos: Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。 | evidence={'finishing_xgot_minus_xg': -0.24, 'line': 'FWD', 'source': 'src.core.insights'}
+- [system_value] El Bilal Touré: El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.7, 'gs_weighted_xg_p90': 0.15, 'source': 'src.core.insights'}
+- [system_value] Emanuele Valeri: Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.66, 'gs_weighted_xg_p90': 0.01, 'source': 'src.core.insights'}
+- [system_value] Ardon Jashari: Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.67, 'gs_weighted_xg_p90': 0.05, 'source': 'src.core.insights'}
+- [team_attack] AC Milan: AC Milan 长期创造能力偏强（NPxG=1.54）。 | evidence={'npxg_pm': 1.54, 'source': 'src.core.insights'}
+- [team_defense] Parma: Parma 长期防守漏斗偏软（NPxGA=1.68）。 | evidence={'npxga_pm': 1.68, 'source': 'src.core.insights'}
+- [team_finishing] Parma: Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。 | evidence={'finishing': -1.46, 'source': 'src.core.insights'}
+- [gk_variance] Edoardo Corvi: Edoardo Corvi 门将拯救项 GoalsPrevented=-0.95，需与球队 NPxGA 交叉解读。 | evidence={'gk_goals_prevented': -0.95, 'source': 'src.core.insights'}
+- [system_value] Edoardo Corvi: Edoardo Corvi 属于高体系贡献型：On-Off=0.58 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.58, 'gs_weighted_xg_p90': 0, 'source': 'src.core.insights'}
+- [matchup_edge] AC Milan vs Parma: 对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。 | evidence={'own_npxg': 1.54, 'opp_npxga': 1.68, 'source': 'src.core.insights'}
+- [injury_drag] Mario Gila: Mario Gila 赛前伤病标签：Knee problems（muscle=False），Expected/置信同步下调。 | evidence={'current_tm_injury': 'Knee problems', 'is_muscle_injury': False, 'confidence': 0.644, 'source': 'src.core.insights'}
+### 交叉验证
+- consistent: AC Milan 中路/整体创造强
+- consistent: Parma 进攻创造偏弱
+
+## ② 赛中 Live (provisional)
+- validation: PASS fail=0 APPROVED=True
+### AC Milan
+- `bayesian_smoothed_npxg_pm` Long=1.54 Expected=1.96 Actual=None Updated=None unit=per_match
+- `bayesian_smoothed_npxga_pm` Long=1.34 Expected=1.005 Actual=None Updated=None unit=per_match
+- `opp_adjusted_attack_excess_pm` Long=0.12 Expected=0.12 Actual=None Updated=None unit=per_match
+- `opp_adjusted_defense_excess_pm` Long=0.08 Expected=0.08 Actual=None Updated=None unit=per_match
+- `finishing_xgot_minus_xg` Long=2.53 Expected=2.53 Actual=None Updated=None unit=index
+- `gk_goals_prevented_total` Long=0.29 Expected=0.29 Actual=None Updated=None unit=per_match
+- `avg_half_pitch_tilt` Long=0.525 Expected=0.525 Actual=None Updated=None unit=index
+- `avg_proxy_ppda` Long=4.87 Expected=4.87 Actual=None Updated=None unit=index
+### Parma
+- `bayesian_smoothed_npxg_pm` Long=0.99 Expected=1.005 Actual=None Updated=None unit=per_match
+- `bayesian_smoothed_npxga_pm` Long=1.68 Expected=1.96 Actual=None Updated=None unit=per_match
+- `opp_adjusted_attack_excess_pm` Long=-0.55 Expected=-0.55 Actual=None Updated=None unit=per_match
+- `opp_adjusted_defense_excess_pm` Long=-0.3 Expected=-0.3 Actual=None Updated=None unit=per_match
+- `finishing_xgot_minus_xg` Long=-1.46 Expected=-1.46 Actual=None Updated=None unit=index
+- `gk_goals_prevented_total` Long=1.01 Expected=1.01 Actual=None Updated=None unit=per_match
+- `avg_half_pitch_tilt` Long=0.306 Expected=0.306 Actual=None Updated=None unit=index
+- `avg_proxy_ppda` Long=5.8 Expected=5.8 Actual=None Updated=None unit=index
+### 球员四态 / 雷达
+- **Koni De Winter** (DEF) rating L/E/A/U=6.82/6.82/6.45/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 对抗/空中=55.7, 防守动作=56.0, 被过控制=94.4, 推进=61.5, 失误控制=83.0, 负荷健康=85.0
+  - Actual雷达: 当场评分=22.5, 防守动作=33.3, 被过控制=100.0, 失误控制=33.3
+- **Gonçalo Ramos** (FWD) rating L/E/A/U=6.87/6.87/6.05/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 终结xG=57.1, 射术=44.0, 创机=36.0, 持球抗压=29.2, 争顶造犯=68.8, On-Off贡献=4.3
+  - Actual雷达: 当场评分=2.5, 终结xG=0.0, 创机=0.0
+- **Mike Maignan** (GK) rating L/E/A/U=7.08/7.08/6.13/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 扑救稳定=54.0, GoalsPrevented=36.0, 出击/防守动作=0.8, 传球推进=43.2, 失误控制=100.0, 负荷健康=85.0
+  - Actual雷达: 扑救稳定=6.5, 出击/防守动作=0.0, 失误控制=100.0
+- **Yunus Musah** (MID) rating L/E/A/U=6.56/6.56/6.62/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 创机串联=14.8, 推进=59.7, 防守动作=33.3, 丢球控制=81.0, 稳定性=51.1, 负荷健康=85.0
+  - Actual雷达: 当场评分=31.0, 创机串联=0.0, 防守动作=66.7, 丢球控制=100.0
+- **Adrien Rabiot** (MID) rating L/E/A/U=7.82/7.82/6.95/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 创机串联=54.4, 推进=60.5, 防守动作=47.3, 丢球控制=60.0, 稳定性=48.2, 负荷健康=85.0
+  - Actual雷达: 当场评分=47.5, 创机串联=80.0, 防守动作=100.0, 丢球控制=100.0
+- **Strahinja Pavlović** (DEF) rating L/E/A/U=6.99/6.99/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=97.0, 防守动作=51.3, 被过控制=85.6, 推进=78.8, 失误控制=73.7, 负荷健康=50.0
+- **Mario Gila** (DEF) rating L/E/A/U=7.2/6.948/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=32.7, 防守动作=61.8, 被过控制=58.4, 推进=96.0, 失误控制=55.0, 负荷健康=85.0
+- **Christian Pulisic** (FWD) rating L/E/A/U=7.6/7.6/6.28/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 终结xG=57.1, 射术=83.0, 创机=88.0, 持球抗压=77.2, 争顶造犯=50.0, On-Off贡献=81.3
+  - Actual雷达: 当场评分=14.0, 终结xG=20.0, 创机=80.0
+- **Diego Moreira** (FWD) rating L/E/A/U=7.9/7.9/6.0/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 终结xG=44.3, 射术=59.5, 创机=61.2, 持球抗压=100.0, 争顶造犯=58.8, On-Off贡献=26.3
+  - Actual雷达: 当场评分=0.0, 终结xG=0.0, 创机=80.0
+- **Ardon Jashari** (MID) rating L/E/A/U=7.11/7.11/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=31.2, 推进=86.5, 防守动作=39.5, 丢球控制=79.0, 稳定性=39.0, 负荷健康=85.0
+- **Luka Modrić** (MID) rating L/E/A/U=7.23/7.23/6.65/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 创机串联=58.8, 推进=100.0, 防守动作=51.3, 丢球控制=69.0, 稳定性=65.5, 负荷健康=50.0
+  - Actual雷达: 当场评分=32.5, 创机串联=0.0, 防守动作=66.7, 丢球控制=100.0
+- **El Bilal Touré** (FWD) rating L/E/A/U=6.46/6.46/None/None overlays=['long', 'expected']
+  - Long雷达: 终结xG=21.4, 射术=40.0, 创机=20.0, 持球抗压=34.0, 争顶造犯=43.2, On-Off贡献=73.3
+- **Emanuele Valeri** (MID) rating L/E/A/U=6.99/6.99/6.99/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 创机串联=97.6, 推进=41.2, 防守动作=42.2, 丢球控制=86.3, 稳定性=64.1, 负荷健康=50.0
+  - Actual雷达: 当场评分=49.5, 创机串联=80.0, 防守动作=100.0, 丢球控制=33.3
+- **Enrico Del Prato** (DEF) rating L/E/A/U=6.64/6.64/6.38/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 对抗/空中=47.7, 防守动作=52.3, 被过控制=88.8, 推进=47.1, 失误控制=86.3, 负荷健康=85.0
+  - Actual雷达: 当场评分=19.0, 防守动作=33.3, 被过控制=100.0, 失误控制=100.0
+- **Mariano Troilo** (DEF) rating L/E/A/U=6.9/6.9/6.76/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 对抗/空中=55.7, 防守动作=74.2, 被过控制=74.8, 推进=65.0, 失误控制=73.0, 负荷健康=85.0
+  - Actual雷达: 当场评分=38.0, 防守动作=0.0, 被过控制=100.0, 失误控制=100.0
+- **Mandela Keita** (MID) rating L/E/A/U=6.87/6.87/7.41/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 创机串联=26.8, 推进=30.8, 防守动作=72.2, 丢球控制=60.3, 稳定性=56.9, 负荷健康=85.0
+  - Actual雷达: 当场评分=70.5, 创机串联=80.0, 防守动作=100.0, 丢球控制=100.0
+- **Sascha Britschgi** (MID) rating L/E/A/U=6.51/6.1194/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=21.2, 推进=31.8, 防守动作=44.2, 丢球控制=84.7, 稳定性=58.7, 负荷健康=85.0
+- **Edoardo Corvi** (GK) rating L/E/A/U=6.57/6.57/None/None overlays=['long', 'expected']
+  - Long雷达: 扑救稳定=28.5, GoalsPrevented=21.0, 出击/防守动作=0.0, 传球推进=58.2, 失误控制=100.0, 负荷健康=50.0
+- **Simone Lontani** (FWD) rating L/E/A/U=6.85/6.85/5.72/None overlays=['long', 'expected', 'actual']
+  - Long雷达: 终结xG=35.7, 射术=58.8, 创机=13.2, 持球抗压=55.2, 争顶造犯=75.2, On-Off贡献=65.3
+  - Actual雷达: 当场评分=0.0, 终结xG=0.0, 创机=0.0
+- **Vincent Sierro** (MID) rating L/E/A/U=6.74/6.74/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=43.6, 推进=63.0, 防守动作=43.7, 丢球控制=53.0, 稳定性=25.5, 负荷健康=50.0
+- **Giovanni Fabbian** (MID) rating L/E/A/U=6.56/6.56/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=38.0, 推进=24.6, 防守动作=27.8, 丢球控制=85.0, 稳定性=31.2, 负荷健康=85.0
+- **Dominik Drobnič** (DEF) rating L/E/A/U=6.38/6.38/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=58.7, 防守动作=49.8, 被过控制=54.0, 推进=39.0, 失误控制=49.3, 负荷健康=50.0
+### 洞察
+- [finishing_variance] El Bilal Touré: El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。 | evidence={'finishing_xgot_minus_xg': -0.4, 'line': 'FWD', 'source': 'src.core.insights'}
+- [system_value] El Bilal Touré: El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.7, 'gs_weighted_xg_p90': 0.15, 'source': 'src.core.insights'}
+- [system_value] Ardon Jashari: Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.67, 'gs_weighted_xg_p90': 0.05, 'source': 'src.core.insights'}
+- [team_attack] AC Milan: AC Milan 长期创造能力偏强（NPxG=1.54）。 | evidence={'npxg_pm': 1.54, 'source': 'src.core.insights'}
+- [team_defense] Parma: Parma 长期防守漏斗偏软（NPxGA=1.68）。 | evidence={'npxga_pm': 1.68, 'source': 'src.core.insights'}
+- [delivery_gap] Adrien Rabiot: Adrien Rabiot 本场评分 Actual=6.95 vs Expected=7.82（Δ=-0.87）。 | evidence={'rating_actual': 6.95, 'rating_expected': 7.82, 'delta': -0.87, 'phase': 'live', 'source': 'src.core.insights'}
+- [delivery_gap] Gonçalo Ramos: Gonçalo Ramos 本场评分 Actual=6.05 vs Expected=6.87（Δ=-0.82）。 | evidence={'rating_actual': 6.05, 'rating_expected': 6.87, 'delta': -0.82, 'phase': 'live', 'source': 'src.core.insights'}
+- [delivery_gap] Koni De Winter: Koni De Winter 本场评分 Actual=6.45 vs Expected=6.82（Δ=-0.37）。 | evidence={'rating_actual': 6.45, 'rating_expected': 6.82, 'delta': -0.37, 'phase': 'live', 'source': 'src.core.insights'}
+- [delivery_gap] Mandela Keita: Mandela Keita 本场评分 Actual=7.41 vs Expected=6.87（Δ=+0.54）。 | evidence={'rating_actual': 7.41, 'rating_expected': 6.87, 'delta': 0.54, 'phase': 'live', 'source': 'src.core.insights'}
+- [delivery_gap] Mike Maignan: Mike Maignan 本场评分 Actual=6.13 vs Expected=7.08（Δ=-0.95）。 | evidence={'rating_actual': 6.13, 'rating_expected': 7.08, 'delta': -0.95, 'phase': 'live', 'source': 'src.core.insights'}
+- [finishing_variance] Gonçalo Ramos: Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。 | evidence={'finishing_xgot_minus_xg': -0.24, 'line': 'FWD', 'source': 'src.core.insights'}
+- [system_value] Emanuele Valeri: Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。 | evidence={'on_off_npxg_diff_p90': 0.66, 'gs_weighted_xg_p90': 0.01, 'source': 'src.core.insights'}
+### 交叉验证
+- consistent: AC Milan 中路/整体创造强
+- consistent: Parma 进攻创造偏弱
+
+## ③ 赛后 Post (四态)
+- validation: PASS fail=0 APPROVED=True
+### AC Milan
+- `bayesian_smoothed_npxg_pm` Long=1.54 Expected=1.96 Actual=None Updated=None unit=per_match
+- `bayesian_smoothed_npxga_pm` Long=1.34 Expected=1.005 Actual=None Updated=None unit=per_match
+- `opp_adjusted_attack_excess_pm` Long=0.12 Expected=0.12 Actual=None Updated=None unit=per_match
+- `opp_adjusted_defense_excess_pm` Long=0.08 Expected=0.08 Actual=None Updated=None unit=per_match
+- `finishing_xgot_minus_xg` Long=2.53 Expected=2.53 Actual=None Updated=None unit=index
+- `gk_goals_prevented_total` Long=0.29 Expected=0.29 Actual=None Updated=None unit=per_match
+- `avg_half_pitch_tilt` Long=0.525 Expected=0.525 Actual=None Updated=None unit=index
+- `avg_proxy_ppda` Long=4.87 Expected=4.87 Actual=None Updated=None unit=index
+### Parma
+- `bayesian_smoothed_npxg_pm` Long=0.99 Expected=1.005 Actual=None Updated=None unit=per_match
+- `bayesian_smoothed_npxga_pm` Long=1.68 Expected=1.96 Actual=None Updated=None unit=per_match
+- `opp_adjusted_attack_excess_pm` Long=-0.55 Expected=-0.55 Actual=None Updated=None unit=per_match
+- `opp_adjusted_defense_excess_pm` Long=-0.3 Expected=-0.3 Actual=None Updated=None unit=per_match
+- `finishing_xgot_minus_xg` Long=-1.46 Expected=-1.46 Actual=None Updated=None unit=index
+- `gk_goals_prevented_total` Long=1.01 Expected=1.01 Actual=None Updated=None unit=per_match
+- `avg_half_pitch_tilt` Long=0.306 Expected=0.306 Actual=None Updated=None unit=index
+- `avg_proxy_ppda` Long=5.8 Expected=5.8 Actual=None Updated=None unit=index
+### 球员四态 / 雷达
+- **Koni De Winter** (DEF) rating L/E/A/U=6.82/6.82/7.65/6.8916 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 对抗/空中=55.7, 防守动作=56.0, 被过控制=94.4, 推进=61.5, 失误控制=83.0, 负荷健康=85.0
+  - Actual雷达: 当场评分=82.5, 对抗/空中=66.7, 防守动作=66.7, 被过控制=100.0, 推进=5.0, 失误控制=66.7
+  - UpdatedLong雷达: 当场评分=44.6, 对抗/空中=56.6, 防守动作=56.9, 被过控制=94.9, 推进=56.6, 失误控制=81.6
+- **Gonçalo Ramos** (FWD) rating L/E/A/U=6.87/6.87/6.28/6.8179 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 终结xG=57.1, 射术=44.0, 创机=36.0, 持球抗压=29.2, 争顶造犯=68.8, On-Off贡献=4.3
+  - Actual雷达: 当场评分=14.0, 终结xG=24.3, 射术=45.8, 创机=0.0, 持球抗压=0.0, 争顶造犯=0.0
+  - UpdatedLong雷达: 当场评分=40.9, 终结xG=54.2, 射术=44.2, 创机=32.8, 持球抗压=26.6, 争顶造犯=62.7
+- **Mike Maignan** (GK) rating L/E/A/U=7.08/7.08/7.29/7.0986 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 扑救稳定=54.0, GoalsPrevented=36.0, 出击/防守动作=0.8, 传球推进=43.2, 失误控制=100.0, 负荷健康=85.0
+  - Actual雷达: 扑救稳定=64.5, GoalsPrevented=40.0, 出击/防守动作=0.0, 传球推进=25.0, 失误控制=100.0
+  - UpdatedLong雷达: 扑救稳定=54.9, GoalsPrevented=36.4, 出击/防守动作=0.8, 传球推进=41.5, 失误控制=100.0
+- **Yunus Musah** (MID) rating L/E/A/U=6.56/6.56/7.22/6.5979 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=14.8, 推进=59.7, 防守动作=33.3, 丢球控制=81.0, 稳定性=51.1, 负荷健康=85.0
+  - Actual雷达: 当场评分=61.0, 创机串联=64.3, 推进=24.1, 防守动作=80.4, 丢球控制=100.0
+  - UpdatedLong雷达: 当场评分=29.9, 创机串联=17.6, 推进=57.6, 防守动作=36.0, 丢球控制=82.1
+- **Adrien Rabiot** (MID) rating L/E/A/U=7.82/7.82/7.51/7.7986 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=54.4, 推进=60.5, 防守动作=47.3, 丢球控制=60.0, 稳定性=48.2, 负荷健康=85.0
+  - Actual雷达: 当场评分=75.5, 创机串联=52.9, 推进=52.9, 防守动作=88.2, 丢球控制=100.0
+  - UpdatedLong雷达: 当场评分=89.9, 创机串联=54.3, 推进=60.0, 防守动作=50.2, 丢球控制=62.8
+- **Strahinja Pavlović** (DEF) rating L/E/A/U=6.99/6.99/None/None overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 对抗/空中=97.0, 防守动作=51.3, 被过控制=85.6, 推进=78.8, 失误控制=73.7, 负荷健康=50.0
+  - Actual雷达: 对抗/空中=100.0, 防守动作=0.0, 被过控制=100.0, 推进=0.0, 失误控制=100.0
+  - UpdatedLong雷达: 对抗/空中=99.4, 防守动作=50.9, 被过控制=85.7, 推进=78.1, 失误控制=73.9
+- **Mario Gila** (DEF) rating L/E/A/U=7.2/6.948/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=32.7, 防守动作=61.8, 被过控制=58.4, 推进=96.0, 失误控制=55.0, 负荷健康=85.0
+- **Christian Pulisic** (FWD) rating L/E/A/U=7.6/7.6/7.02/7.5508 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 终结xG=57.1, 射术=83.0, 创机=88.0, 持球抗压=77.2, 争顶造犯=50.0, On-Off贡献=81.3
+  - Actual雷达: 当场评分=51.0, 终结xG=28.2, 射术=45.5, 创机=43.9, 持球抗压=87.8, 争顶造犯=0.0
+  - UpdatedLong雷达: 当场评分=77.5, 终结xG=54.7, 射术=79.8, 创机=84.3, 持球抗压=78.1, 争顶造犯=45.8
+- **Diego Moreira** (FWD) rating L/E/A/U=7.9/7.9/7.73/7.8837 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 终结xG=44.3, 射术=59.5, 创机=61.2, 持球抗压=100.0, 争顶造犯=58.8, On-Off贡献=26.3
+  - Actual雷达: 当场评分=86.5, 终结xG=4.3, 射术=53.8, 创机=100.0, 持球抗压=0.0, 争顶造犯=40.0
+  - UpdatedLong雷达: 当场评分=94.2, 终结xG=40.5, 射术=59.0, 创机=74.5, 持球抗压=100.0, 争顶造犯=57.0
+- **Ardon Jashari** (MID) rating L/E/A/U=7.11/7.11/7.81/7.1295 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=31.2, 推进=86.5, 防守动作=39.5, 丢球控制=79.0, 稳定性=39.0, 负荷健康=85.0
+  - Actual雷达: 当场评分=90.5, 创机串联=0.0, 推进=40.9, 防守动作=100.0, 丢球控制=100.0
+  - UpdatedLong雷达: 当场评分=56.5, 创机串联=30.3, 推进=85.3, 防守动作=44.1, 丢球控制=79.6
+- **Luka Modrić** (MID) rating L/E/A/U=7.23/7.23/7.74/7.288 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=58.8, 推进=100.0, 防守动作=51.3, 丢球控制=69.0, 稳定性=65.5, 负荷健康=50.0
+  - Actual雷达: 当场评分=87.0, 创机串联=80.0, 推进=75.0, 防守动作=50.0, 丢球控制=100.0
+  - UpdatedLong雷达: 当场评分=64.4, 创机串联=61.2, 推进=100.0, 防守动作=51.2, 丢球控制=72.5
+- **El Bilal Touré** (FWD) rating L/E/A/U=6.46/6.46/5.87/6.4465 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 终结xG=21.4, 射术=40.0, 创机=20.0, 持球抗压=34.0, 争顶造犯=43.2, On-Off贡献=73.3
+  - Actual雷达: 当场评分=0.0, 终结xG=5.8, 射术=49.8, 创机=0.0, 持球抗压=0.0, 争顶造犯=100.0
+  - UpdatedLong雷达: 当场评分=22.3, 终结xG=21.1, 射术=40.2, 创机=19.5, 持球抗压=33.2, 争顶造犯=45.9
+- **Emanuele Valeri** (MID) rating L/E/A/U=6.99/6.99/7.88/7.0676 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=97.6, 推进=41.2, 防守动作=42.2, 丢球控制=86.3, 稳定性=64.1, 负荷健康=50.0
+  - Actual雷达: 当场评分=94.0, 创机串联=80.0, 推进=30.0, 防守动作=83.3, 丢球控制=66.7
+  - UpdatedLong雷达: 当场评分=53.4, 创机串联=96.1, 推进=40.2, 防守动作=45.8, 丢球控制=84.6
+- **Enrico Del Prato** (DEF) rating L/E/A/U=6.64/6.64/6.55/6.6318 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 对抗/空中=47.7, 防守动作=52.3, 被过控制=88.8, 推进=47.1, 失误控制=86.3, 负荷健康=85.0
+  - Actual雷达: 当场评分=27.5, 对抗/空中=33.3, 防守动作=16.7, 被过控制=100.0, 推进=25.0, 失误控制=100.0
+  - UpdatedLong雷达: 当场评分=31.6, 对抗/空中=46.4, 防守动作=49.1, 被过控制=89.8, 推进=45.1, 失误控制=87.6
+- **Mariano Troilo** (DEF) rating L/E/A/U=6.9/6.9/7.07/6.9155 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 对抗/空中=55.7, 防守动作=74.2, 被过控制=74.8, 推进=65.0, 失误控制=73.0, 负荷健康=85.0
+  - Actual雷达: 当场评分=53.5, 对抗/空中=100.0, 防守动作=33.3, 被过控制=100.0, 推进=30.0, 失误控制=100.0
+  - UpdatedLong雷达: 当场评分=45.8, 对抗/空中=59.7, 防守动作=70.5, 被过控制=77.1, 推进=61.8, 失误控制=75.5
+- **Mandela Keita** (MID) rating L/E/A/U=6.87/6.87/7.58/6.9345 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=26.8, 推进=30.8, 防守动作=72.2, 丢球控制=60.3, 稳定性=56.9, 负荷健康=85.0
+  - Actual雷达: 当场评分=79.0, 创机串联=80.0, 推进=40.0, 防守动作=100.0, 丢球控制=66.7
+  - UpdatedLong雷达: 当场评分=46.7, 创机串联=31.6, 推进=31.6, 防守动作=74.7, 丢球控制=60.9
+- **Sascha Britschgi** (MID) rating L/E/A/U=6.51/6.1194/None/None overlays=['long', 'expected']
+  - Long雷达: 创机串联=21.2, 推进=31.8, 防守动作=44.2, 丢球控制=84.7, 稳定性=58.7, 负荷健康=85.0
+- **Edoardo Corvi** (GK) rating L/E/A/U=6.57/6.57/None/None overlays=['long', 'expected']
+  - Long雷达: 扑救稳定=28.5, GoalsPrevented=21.0, 出击/防守动作=0.0, 传球推进=58.2, 失误控制=100.0, 负荷健康=50.0
+- **Simone Lontani** (FWD) rating L/E/A/U=6.85/6.85/5.7/6.7555 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 终结xG=35.7, 射术=58.8, 创机=13.2, 持球抗压=55.2, 争顶造犯=75.2, On-Off贡献=65.3
+  - Actual雷达: 当场评分=0.0, 终结xG=0.0, 射术=50.0, 创机=0.0, 持球抗压=62.1, 争顶造犯=0.0
+  - UpdatedLong雷达: 当场评分=37.8, 终结xG=32.8, 射术=58.0, 创机=12.1, 持球抗压=55.8, 争顶造犯=69.0
+- **Vincent Sierro** (MID) rating L/E/A/U=6.74/6.74/6.11/6.7188 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=43.6, 推进=63.0, 防守动作=43.7, 丢球控制=53.0, 稳定性=25.5, 负荷健康=50.0
+  - Actual雷达: 当场评分=5.5, 创机串联=0.0, 推进=20.5, 防守动作=68.2, 丢球控制=100.0
+  - UpdatedLong雷达: 当场评分=35.9, 创机串联=42.1, 推进=61.6, 防守动作=44.5, 丢球控制=54.6
+- **Giovanni Fabbian** (MID) rating L/E/A/U=6.56/6.56/4.48/6.4521 overlays=['long', 'expected', 'actual', 'updated_long']
+  - Long雷达: 创机串联=38.0, 推进=24.6, 防守动作=27.8, 丢球控制=85.0, 稳定性=31.2, 负荷健康=85.0
+  - Actual雷达: 当场评分=0.0, 创机串联=0.0, 推进=28.1, 防守动作=0.0, 丢球控制=0.0
+  - UpdatedLong雷达: 当场评分=22.6, 创机串联=36.0, 推进=24.7, 防守动作=26.4, 丢球控制=76.1
+- **Dominik Drobnič** (DEF) rating L/E/A/U=6.38/6.38/None/None overlays=['long', 'expected']
+  - Long雷达: 对抗/空中=58.7, 防守动作=49.8, 被过控制=54.0, 推进=39.0, 失误控制=49.3, 负荷健康=50.0
+### 洞察
+- [delivery_gap] El Bilal Touré: El Bilal Touré 本场评分 Actual=5.87 vs Expected=6.46（Δ=-0.59）。 | evidence={'rating_actual': 5.87, 'rating_expected': 6.46, 'delta': -0.59, 'phase': 'post', 'source': 'src.core.insights'}
+- [delivery_gap] Emanuele Valeri: Emanuele Valeri 本场评分 Actual=7.88 vs Expected=6.99（Δ=+0.89）。 | evidence={'rating_actual': 7.88, 'rating_expected': 6.99, 'delta': 0.89, 'phase': 'post', 'source': 'src.core.insights'}
+- [delivery_gap] Gonçalo Ramos: Gonçalo Ramos 本场评分 Actual=6.28 vs Expected=6.87（Δ=-0.59）。 | evidence={'rating_actual': 6.28, 'rating_expected': 6.87, 'delta': -0.59, 'phase': 'post', 'source': 'src.core.insights'}
+- [delivery_gap] Koni De Winter: Koni De Winter 本场评分 Actual=7.65 vs Expected=6.82（Δ=+0.83）。 | evidence={'rating_actual': 7.65, 'rating_expected': 6.82, 'delta': 0.83, 'phase': 'post', 'source': 'src.core.insights'}
+- [delivery_gap] Mandela Keita: Mandela Keita 本场评分 Actual=7.58 vs Expected=6.87（Δ=+0.71）。 | evidence={'rating_actual': 7.58, 'rating_expected': 6.87, 'delta': 0.71, 'phase': 'post', 'source': 'src.core.insights'}
+- [delivery_gap] Yunus Musah: Yunus Musah 本场评分 Actual=7.22 vs Expected=6.56（Δ=+0.66）。 | evidence={'rating_actual': 7.22, 'rating_expected': 6.56, 'delta': 0.66, 'phase': 'post', 'source': 'src.core.insights'}
+- [finishing_variance] El Bilal Touré: El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。 | evidence={'finishing_xgot_minus_xg': -0.4, 'line': 'FWD', 'source': 'src.core.insights'}
+- [finishing_variance] Gonçalo Ramos: Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。 | evidence={'finishing_xgot_minus_xg': -0.24, 'line': 'FWD', 'source': 'src.core.insights'}
+- [long_update] Emanuele Valeri: Emanuele Valeri 长期画像修正：Long 6.99 → UpdatedLong 7.0676（Δ=+0.08）。 | evidence={'long': 6.99, 'updated_long': 7.0676, 'delta': 0.078, 'source': 'src.core.insights'}
+- [long_update] Gonçalo Ramos: Gonçalo Ramos 长期画像修正：Long 6.87 → UpdatedLong 6.8179（Δ=-0.05）。 | evidence={'long': 6.87, 'updated_long': 6.8179, 'delta': -0.052, 'source': 'src.core.insights'}
+- [long_update] Koni De Winter: Koni De Winter 长期画像修正：Long 6.82 → UpdatedLong 6.8916（Δ=+0.07）。 | evidence={'long': 6.82, 'updated_long': 6.8916, 'delta': 0.072, 'source': 'src.core.insights'}
+- [long_update] Mandela Keita: Mandela Keita 长期画像修正：Long 6.87 → UpdatedLong 6.9345（Δ=+0.06）。 | evidence={'long': 6.87, 'updated_long': 6.9345, 'delta': 0.064, 'source': 'src.core.insights'}
+### 交叉验证
+- consistent: AC Milan 中路/整体创造强
+- consistent: Parma 进攻创造偏弱

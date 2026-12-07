@@ -11,6 +11,7 @@ def main() -> int:
         "-m",
         "pytest",
         "-q",
+        "tests/test_adversarial_integrity.py",
         "tests/test_human_accept_milan_parma.py",
         "tests/test_framework.py",
     ]

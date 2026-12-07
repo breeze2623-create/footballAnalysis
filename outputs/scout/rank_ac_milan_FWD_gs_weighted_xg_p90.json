@@ -1,0 +1,81 @@
+{
+  "mode": "rank",
+  "team_key": "ac_milan",
+  "line": "FWD",
+  "by": "gs_weighted_xg_p90",
+  "lower_better": false,
+  "rows": [
+    {
+      "player_name": "Francesco Camarda",
+      "line": "FWD",
+      "metric": "gs_weighted_xg_p90",
+      "value": 0.81,
+      "window_mins": 119,
+      "sample_tier": "small_sample",
+      "load_light_14d": "UNKNOWN",
+      "confidence": 0.35,
+      "source": "outputs/ac_milan_report.json:engine1.small_sample_watch[player_name=Francesco Camarda].gs_weighted_xg_p90",
+      "score_0_100": 100.0,
+      "cohort_n": 5
+    },
+    {
+      "player_name": "Christian Pulisic",
+      "line": "FWD",
+      "metric": "gs_weighted_xg_p90",
+      "value": 0.4,
+      "window_mins": 885,
+      "sample_tier": "core",
+      "load_light_14d": "GREEN_OK",
+      "confidence": 0.82,
+      "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].gs_weighted_xg_p90",
+      "score_0_100": 31.7,
+      "cohort_n": 5
+    },
+    {
+      "player_name": "Gonçalo Ramos",
+      "line": "FWD",
+      "metric": "gs_weighted_xg_p90",
+      "value": 0.4,
+      "window_mins": 930,
+      "sample_tier": "core",
+      "load_light_14d": "GREEN_OK",
+      "confidence": 0.9,
+      "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].gs_weighted_xg_p90",
+      "score_0_100": 31.7,
+      "cohort_n": 5
+    },
+    {
+      "player_name": "Diego Moreira",
+      "line": "FWD",
+      "metric": "gs_weighted_xg_p90",
+      "value": 0.31,
+      "window_mins": 849,
+      "sample_tier": "core",
+      "load_light_14d": "GREEN_OK",
+      "confidence": 0.82,
+      "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Diego Moreira].gs_weighted_xg_p90",
+      "score_0_100": 16.7,
+      "cohort_n": 5
+    },
+    {
+      "player_name": "Omari Hutchinson",
+      "line": "FWD",
+      "metric": "gs_weighted_xg_p90",
+      "value": 0.21,
+      "window_mins": 644,
+      "sample_tier": "core",
+      "load_light_14d": "GREEN_OK",
+      "confidence": 0.74,
+      "source": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Omari Hutchinson].gs_weighted_xg_p90",
+      "score_0_100": 0.0,
+      "cohort_n": 5
+    }
+  ],
+  "validation": {
+    "STATUS": "PASS",
+    "fail_count": 0,
+    "review_count": 0,
+    "issues": [],
+    "APPROVED": true
+  }
+}

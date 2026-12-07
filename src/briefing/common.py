@@ -228,9 +228,12 @@ def assemble_brief(
     radars_players = {}
     for c in home_top + away_top:
         states = ["long", "expected"]
-        if phase in ("live", "post"):
+        has_observation = any(mv.actual is not None for mv in c.metrics.values())
+        # Never emit Actual/UpdatedLong radar overlays without an observed Actual
+        # (empty axes would false-green as “present” while conveying nothing).
+        if phase in ("live", "post") and has_observation:
             states.append("actual")
-        if phase == "post":
+        if phase == "post" and has_observation:
             states.append("updated_long")
         radars_players[f"{c.team_key}:{c.player_name}"] = overlay_player_radar(c, states)
 

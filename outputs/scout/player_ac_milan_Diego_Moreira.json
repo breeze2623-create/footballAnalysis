@@ -1,0 +1,456 @@
+{
+  "mode": "player",
+  "player": {
+    "player_name": "Diego Moreira",
+    "team_key": "ac_milan",
+    "team_name": "AC Milan",
+    "line": "FWD",
+    "window_mins": 849,
+    "availability_squad_pct": 86.7,
+    "confidence": 0.82,
+    "sample_tier": "core",
+    "current_tm_injury": "None",
+    "is_muscle_injury": false,
+    "load_light_14d": "GREEN_OK",
+    "mins_14d": 180,
+    "metrics": {
+      "rating_avg_15m": {
+        "long": 7.9,
+        "expected": 7.9,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.rating_avg_15m",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "gs_weighted_xg_p90": {
+        "long": 0.31,
+        "expected": 0.3234,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xg_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0134
+        }
+      },
+      "gs_weighted_xa_p90": {
+        "long": 0.22,
+        "expected": 0.2295,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.gs_weighted_xa_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0095
+        }
+      },
+      "chances_created_p90": {
+        "long": 1.53,
+        "expected": 1.5961,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.chances_created_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0661
+        }
+      },
+      "progression_passes_p90": {
+        "long": 10.32,
+        "expected": 10.7658,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.progression_passes_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.4458
+        }
+      },
+      "pass_acc_pct": {
+        "long": 84.7,
+        "expected": 84.7,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.pass_acc_pct",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "dribbles_succ_p90": {
+        "long": 3.56,
+        "expected": 3.56,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.dribbles_succ_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "possession_lost_p90": {
+        "long": 1.55,
+        "expected": 1.643,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.possession_lost_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.093
+        }
+      },
+      "dribbled_past_p90": {
+        "long": 0.81,
+        "expected": 0.8424,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.dribbled_past_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0324
+        }
+      },
+      "def_actions_p90": {
+        "long": 3.21,
+        "expected": 3.21,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.def_actions_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "aerials_won_p90": {
+        "long": 0.43,
+        "expected": 0.43,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.aerials_won_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "fouls_drawn_p90": {
+        "long": 1.47,
+        "expected": 1.47,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.fouls_drawn_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "finishing_xgot_minus_xg": {
+        "long": 0.38,
+        "expected": 0.38,
+        "actual": null,
+        "updated_long": null,
+        "unit": "raw",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.finishing_xgot_minus_xg",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "on_off_npxg_diff_p90": {
+        "long": -0.71,
+        "expected": -0.71,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.on_off_npxg_diff_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "gk_goals_prevented": {
+        "long": 0.0,
+        "expected": 0.0,
+        "actual": null,
+        "updated_long": null,
+        "unit": "raw",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.gk_goals_prevented",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "consistency_cv": {
+        "long": 0.1034,
+        "expected": 0.1034,
+        "actual": null,
+        "updated_long": null,
+        "unit": "raw",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.consistency_cv",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      },
+      "cards_p90": {
+        "long": 0.21,
+        "expected": 0.21,
+        "actual": null,
+        "updated_long": null,
+        "unit": "p90",
+        "source_long": "outputs/ac_milan_report.json:engine1.player.cards_p90",
+        "source_expected": "src.core.expectancy",
+        "source_actual": "",
+        "source_updated_long": "",
+        "deltas": {
+          "actual_minus_expected": null,
+          "updated_long_minus_long": null,
+          "expected_minus_long": 0.0
+        }
+      }
+    },
+    "notes": [
+      "已叠加对手上下文对位修正（保守收缩）"
+    ]
+  },
+  "radar": {
+    "player_name": "Diego Moreira",
+    "line": "FWD",
+    "state": "long",
+    "axes": [
+      {
+        "key": "gs_weighted_xg_p90",
+        "label": "终结xG",
+        "raw": 0.31,
+        "score_0_100": 44.3,
+        "state": "long"
+      },
+      {
+        "key": "finishing_xgot_minus_xg",
+        "label": "射术",
+        "raw": 0.38,
+        "score_0_100": 59.5,
+        "state": "long"
+      },
+      {
+        "key": "chances_created_p90",
+        "label": "创机",
+        "raw": 1.53,
+        "score_0_100": 61.2,
+        "state": "long"
+      },
+      {
+        "key": "dribbles_succ_p90",
+        "label": "持球抗压",
+        "raw": 3.56,
+        "score_0_100": 100.0,
+        "state": "long"
+      },
+      {
+        "key": "fouls_drawn_p90",
+        "label": "争顶造犯",
+        "raw": 1.47,
+        "score_0_100": 58.8,
+        "state": "long"
+      },
+      {
+        "key": "on_off_npxg_diff_p90",
+        "label": "On-Off贡献",
+        "raw": -0.71,
+        "score_0_100": 26.3,
+        "state": "long"
+      }
+    ]
+  },
+  "radar_overlay": {
+    "player_name": "Diego Moreira",
+    "line": "FWD",
+    "overlays": {
+      "long": {
+        "player_name": "Diego Moreira",
+        "line": "FWD",
+        "state": "long",
+        "axes": [
+          {
+            "key": "gs_weighted_xg_p90",
+            "label": "终结xG",
+            "raw": 0.31,
+            "score_0_100": 44.3,
+            "state": "long"
+          },
+          {
+            "key": "finishing_xgot_minus_xg",
+            "label": "射术",
+            "raw": 0.38,
+            "score_0_100": 59.5,
+            "state": "long"
+          },
+          {
+            "key": "chances_created_p90",
+            "label": "创机",
+            "raw": 1.53,
+            "score_0_100": 61.2,
+            "state": "long"
+          },
+          {
+            "key": "dribbles_succ_p90",
+            "label": "持球抗压",
+            "raw": 3.56,
+            "score_0_100": 100.0,
+            "state": "long"
+          },
+          {
+            "key": "fouls_drawn_p90",
+            "label": "争顶造犯",
+            "raw": 1.47,
+            "score_0_100": 58.8,
+            "state": "long"
+          },
+          {
+            "key": "on_off_npxg_diff_p90",
+            "label": "On-Off贡献",
+            "raw": -0.71,
+            "score_0_100": 26.3,
+            "state": "long"
+          }
+        ]
+      },
+      "expected": {
+        "player_name": "Diego Moreira",
+        "line": "FWD",
+        "state": "expected",
+        "axes": [
+          {
+            "key": "gs_weighted_xg_p90",
+            "label": "终结xG",
+            "raw": 0.3234,
+            "score_0_100": 46.2,
+            "state": "expected"
+          },
+          {
+            "key": "finishing_xgot_minus_xg",
+            "label": "射术",
+            "raw": 0.38,
+            "score_0_100": 59.5,
+            "state": "expected"
+          },
+          {
+            "key": "chances_created_p90",
+            "label": "创机",
+            "raw": 1.5961,
+            "score_0_100": 63.8,
+            "state": "expected"
+          },
+          {
+            "key": "dribbles_succ_p90",
+            "label": "持球抗压",
+            "raw": 3.56,
+            "score_0_100": 100.0,
+            "state": "expected"
+          },
+          {
+            "key": "fouls_drawn_p90",
+            "label": "争顶造犯",
+            "raw": 1.47,
+            "score_0_100": 58.8,
+            "state": "expected"
+          },
+          {
+            "key": "on_off_npxg_diff_p90",
+            "label": "On-Off贡献",
+            "raw": -0.71,
+            "score_0_100": 26.3,
+            "state": "expected"
+          }
+        ]
+      }
+    }
+  },
+  "notes": [
+    "已叠加对手上下文对位修正（保守收缩）"
+  ],
+  "validation": {
+    "STATUS": "PASS",
+    "fail_count": 0,
+    "review_count": 0,
+    "issues": []
+  }
+}

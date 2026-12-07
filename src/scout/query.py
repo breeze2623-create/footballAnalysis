@@ -120,13 +120,19 @@ def scout_rank(team_key: str, line: Optional[str] = None, by: str = "rating_avg_
     # Higher is better by default; known risk metrics sort ascending.
     lower_better = by in ("possession_lost_p90", "dribbled_past_p90", "cards_p90", "consistency_cv")
     rows.sort(key=lambda r: r["value"], reverse=not lower_better)
-    rows = rows[:limit]
-    # percentile-ish within returned set
+    # Percentile vs full filtered cohort BEFORE limit truncation (avoid limit-dependent scores).
     if rows:
         vals = [r["value"] for r in rows]
         lo, hi = min(vals), max(vals)
         for r in rows:
-            r["score_0_100"] = 50.0 if hi == lo else round(100.0 * ((r["value"] - lo) / (hi - lo) if not lower_better else (hi - r["value"]) / (hi - lo)), 1)
+            if hi == lo:
+                r["score_0_100"] = 50.0
+            elif lower_better:
+                r["score_0_100"] = round(100.0 * (hi - r["value"]) / (hi - lo), 1)
+            else:
+                r["score_0_100"] = round(100.0 * (r["value"] - lo) / (hi - lo), 1)
+            r["cohort_n"] = len(rows)
+    rows = rows[:limit]
     payload = {
         "mode": "rank",
         "team_key": team_key,

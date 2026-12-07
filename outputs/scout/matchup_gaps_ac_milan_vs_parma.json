@@ -16,6 +16,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -32,6 +36,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -48,6 +56,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -64,6 +76,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -80,6 +96,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -96,6 +116,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -112,6 +136,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -128,6 +156,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -165,6 +197,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -181,6 +217,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -197,6 +237,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -213,6 +257,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -229,6 +277,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -245,6 +297,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -261,6 +317,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -277,6 +337,10 @@
         "source_expected": "",
         "source_actual": "",
         "source_updated_long": "",
+        "missing_reason": "",
+        "match_minutes": null,
+        "kind": "raw",
+        "quality": "ok",
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
@@ -439,35 +503,12 @@
         },
         "status": "consistent",
         "note": "需客队自身 NPxG 低来证实，而非只看主队防守"
-      },
-      {
-        "claim": "AC Milan 射术/门前转化存在不确定性",
-        "home_evidence": {
-          "finishing_xgot_minus_xg": 2.53
-        },
-        "away_evidence": {
-          "opp_gk": "Giovanni Daffara",
-          "opp_gk_goals_prevented": 2.96
-        },
-        "status": "consistent",
-        "note": "负射术或对方门将正向拯救均可支持“进球转化不稳”"
-      },
-      {
-        "claim": "AC Milan 边路/前场持球能否打穿 Parma 防线",
-        "home_evidence": {
-          "fwd_dribbles_succ_p90_avg": 1.892
-        },
-        "away_evidence": {
-          "def_actions_p90_avg": 3.707
-        },
-        "status": "weak",
-        "note": "需双边同时成立：己方过人能力 + 对方防守动作密度"
       }
     ],
     "summary": {
-      "total": 4,
-      "consistent": 3,
-      "weak": 1,
+      "total": 2,
+      "consistent": 2,
+      "weak": 0,
       "conflict": 0,
       "verdict": "PASS"
     }
@@ -476,6 +517,7 @@
     "STATUS": "PASS",
     "fail_count": 0,
     "review_count": 0,
-    "issues": []
+    "issues": [],
+    "APPROVED": true
   }
 }

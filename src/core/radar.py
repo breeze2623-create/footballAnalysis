@@ -118,15 +118,30 @@ def _metric_get(card: PlayerCard, key: str, state: str) -> Optional[float]:
 
 
 def player_radar(card: PlayerCard, state: str = "long") -> Dict[str, Any]:
-    axes_def = LINE_AXES.get(card.line, LINE_AXES["MID"])
+    axes_def = list(LINE_AXES.get(card.line, LINE_AXES["MID"]))
+    # Match-state radars always expose rating delivery so HT/FT rating-only
+    # (or sparse event) observations still form a readable ≥3-axis shape.
+    if state in ("actual", "updated_long"):
+        if not any(ax["key"] == "rating_avg_15m" for ax in axes_def):
+            axes_def = [
+                {"key": "rating_avg_15m", "label": "当场评分", "higher_better": True},
+                *axes_def,
+            ]
     axes = []
     for ax in axes_def:
         key = ax["key"]
         raw = _metric_get(card, key, state)
         if ax.get("derive") == "load_health":
-            score = raw
+            # Load is a Long-window context signal; only meaningful on long/expected.
+            if state in ("actual", "updated_long"):
+                raw, score = None, None
+            else:
+                score = raw
         elif ax.get("derive") == "stability":
-            score = raw
+            if state in ("actual", "updated_long"):
+                raw, score = None, None
+            else:
+                score = raw
         elif ax.get("derive") == "errors_control":
             # raw is sum of risk events; lower better
             score = normalize(raw, "possession_lost_p90", higher_better=False) if raw is not None else None

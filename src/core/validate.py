@@ -29,6 +29,8 @@ def validate_metric_card_payload(
             issues.append(_issue("NEEDS_REVIEW", "missing_long", f"{mk} 缺 long", mk))
         if require_expected and mv.get("expected") is None and mv.get("long") is not None:
             issues.append(_issue("FAIL", "missing_expected", f"{mk} 有 long 但缺 expected", mk))
+        if require_actual and mv.get("actual") is None and mv.get("long") is not None:
+            issues.append(_issue("FAIL", "missing_actual", f"{mk} 要求 Actual 但缺失", mk))
         # Fake zero rating Actual is always FAIL (missing must stay null).
         if mk == "rating_avg_15m" and mv.get("actual") == 0.0:
             issues.append(_issue("FAIL", "fake_zero_rating_actual", "rating Actual=0.0 视为数据腐蚀（缺评分不得填0）", mk))
@@ -152,37 +154,100 @@ def validate_brief(brief: Dict[str, Any], phase: str) -> Dict[str, Any]:
     if brief.get("phase") != phase:
         issues.append(_issue("FAIL", "phase_mismatch", f"brief.phase={brief.get('phase')} != {phase}"))
 
+    home_players = (brief.get("players") or {}).get("home") or []
+    away_players = (brief.get("players") or {}).get("away") or []
+    if len(home_players) < 5 or len(away_players) < 5:
+        issues.append(_issue("FAIL", "roster_too_thin", f"球员卡过少 home={len(home_players)} away={len(away_players)}"))
+
     for side in ("home", "away"):
         team = (brief.get("teams") or {}).get(side) or {}
         issues.extend(validate_metric_card_payload(team, require_expected=(phase in ("pre", "live", "post")), phase=phase))
         for p in brief.get("players", {}).get(side, []) or []:
-            req_exp = phase in ("pre", "live", "post")
-            req_upd = False  # only when actual present — checked inside metric validator
-            issues.extend(validate_metric_card_payload(p, require_expected=req_exp, require_updated=req_upd, phase=phase))
+            issues.extend(validate_metric_card_payload(p, require_expected=True, phase=phase))
 
-    issues.extend(validate_insights(brief.get("insights") or []))
+    insights = brief.get("insights") or []
+    if len(insights) < 3:
+        issues.append(_issue("FAIL", "insights_too_few", f"洞察过少: {len(insights)}"))
+    issues.extend(validate_insights(insights))
     issues.extend(validate_crosscheck(brief.get("crosscheck") or {}))
     issues.extend(validate_manual_veto(brief))
 
     radars = brief.get("radars") or {}
-    for key, radar in (radars.get("players") or {}).items():
+    team_radars = radars.get("teams") or {}
+    player_radars = radars.get("players") or {}
+    if len(team_radars) < 2:
+        issues.append(_issue("FAIL", "team_radars_missing", f"球队雷达不足: {len(team_radars)}"))
+    if len(player_radars) < 8:
+        issues.append(_issue("FAIL", "player_radars_missing", f"球员雷达不足: {len(player_radars)}"))
+
+    base_states = ["long", "expected"]
+    actual_overlay_n = 0
+    updated_overlay_n = 0
+
+    for key, radar in player_radars.items():
         if "overlays" in radar:
-            for st, r in radar["overlays"].items():
-                if st == "long":
-                    issues.extend(validate_radar(r))
+            for st in base_states:
+                if st not in radar["overlays"]:
+                    issues.append(_issue("FAIL", "radar_overlay_missing", f"{key} 缺 overlay {st}", key))
+                    continue
+                issues.extend(validate_radar(radar["overlays"][st]))
+            for st in ("actual", "updated_long"):
+                if st not in radar["overlays"]:
+                    continue
+                axes = radar["overlays"][st].get("axes") or []
+                numeric = sum(1 for a in axes if isinstance(a.get("score_0_100"), (int, float)))
+                if numeric < 3:
+                    issues.append(_issue("FAIL", "radar_state_too_empty", f"{key}.{st} 可用轴过少:{numeric}", key))
+                if st == "actual":
+                    actual_overlay_n += 1
+                if st == "updated_long":
+                    updated_overlay_n += 1
         else:
             issues.extend(validate_radar(radar))
-    for key, radar in (radars.get("teams") or {}).items():
+    for key, radar in team_radars.items():
         issues.extend(validate_radar(radar))
 
+    # Phase-specific Actual coverage
+    actual_rating_n = 0
+    four_state_n = 0
+    for p in home_players + away_players:
+        r = (p.get("metrics") or {}).get("rating_avg_15m") or {}
+        if r.get("actual") is not None:
+            actual_rating_n += 1
+            if all(r.get(k) is not None for k in ("long", "expected", "actual", "updated_long")):
+                four_state_n += 1
+    if phase == "live" and actual_rating_n < 6:
+        issues.append(_issue("FAIL", "live_actual_coverage", f"赛中评分 Actual 覆盖不足: {actual_rating_n}"))
+    if phase == "live" and actual_overlay_n < 6:
+        issues.append(_issue("FAIL", "live_actual_radar_coverage", f"赛中 Actual 雷达覆盖不足: {actual_overlay_n}"))
+    if phase == "post" and four_state_n < 6:
+        issues.append(_issue("FAIL", "post_four_state_coverage", f"赛后四态评分人数不足: {four_state_n}"))
+    if phase == "post" and (actual_overlay_n < 6 or updated_overlay_n < 6):
+        issues.append(
+            _issue(
+                "FAIL",
+                "post_radar_four_state_coverage",
+                f"赛后 Actual/UpdatedLong 雷达不足: actual={actual_overlay_n} updated={updated_overlay_n}",
+            )
+        )
+    if phase == "live":
+        prov = (brief.get("appendix") or {}).get("provisional")
+        if prov is not True:
+            issues.append(_issue("FAIL", "live_not_provisional", "赛中 brief 未标记 provisional=True"))
+
     traced = 0
-    for side in ("home", "away"):
-        for p in brief.get("players", {}).get(side, []) or []:
-            for mv in (p.get("metrics") or {}).values():
-                if mv.get("source_long"):
-                    traced += 1
+    for p in home_players + away_players:
+        for mv in (p.get("metrics") or {}).values():
+            if mv.get("source_long"):
+                traced += 1
     if traced < 5:
         issues.append(_issue("FAIL", "insufficient_trace", f"可追溯 source_long 过少: {traced}"))
+
+    # Ability-first sections required
+    sections = brief.get("sections") or {}
+    for key in ("1_provenance", "2_ability_gap", "4_radar_wall", "5_insights", "6_crosscheck", "8_manual_veto"):
+        if key not in sections:
+            issues.append(_issue("FAIL", "section_missing", f"缺定稿章节 {key}"))
 
     result = summarize(issues)
     result["phase"] = phase

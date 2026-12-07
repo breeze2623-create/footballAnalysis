@@ -265,16 +265,33 @@ def build_player_card(
         if long_v is None and exp_v is None and act_v is None and upd_v is None:
             continue
         kind = metric_kind(k)
+        tier = str(player_row.get("_sample_tier", "small_sample"))
+        pname = str(player_row["player_name"])
+        if k.endswith("_p90"):
+            unit = "p90"
+        elif k == "pass_acc_pct":
+            unit = "pct"
+        elif k == "rating_avg_15m":
+            unit = "rating_0_10"
+        else:
+            unit = "raw"
+        source_long = (
+            f"outputs/{team_key}_report.json:engine1."
+            f"{'core_players_by_9dims' if tier == 'core' else 'small_sample_watch'}"
+            f"[player_name={pname}].{k}"
+            if long_v is not None
+            else ""
+        )
         metrics[k] = MetricValue(
             long=long_v,
             expected=exp_v,
             actual=act_v,
             updated_long=upd_v,
-            unit="p90" if k.endswith("_p90") or k in ("pass_acc_pct", "rating_avg_15m") else "raw",
-            source_long=f"outputs/{team_key}_report.json:engine1.player.{k}" if long_v is not None else "",
-            source_expected="expectancy.model" if exp_v is not None else "",
+            unit=unit,
+            source_long=source_long,
+            source_expected="src.core.expectancy" if exp_v is not None else "",
             source_actual="match_snapshot" if act_v is not None else "",
-            source_updated_long=f"outputs/{team_key}_report.json:updated" if upd_v is not None else "",
+            source_updated_long="minute_weighted_blend" if upd_v is not None else "",
             kind=kind,
             quality="ok" if long_v is not None else "missing",
             missing_reason="" if long_v is not None else "absent_in_engine1_row",

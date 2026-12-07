@@ -3,6 +3,7 @@
   "fail_count": 0,
   "review_count": 0,
   "issues": [],
+  "APPROVED": true,
   "phase": "live",
   "fixture": "ac_milan vs parma"
 }

@@ -37,7 +37,8 @@ python -m src.cli brief --phase post --home ac_milan --away parma \
 
 ```bash
 python -m src.cli simulate          # A/B 场景 + C1 plan_checklist + D1 human-accept
-python -m src.cli accept            # 真人级硬验收（sporting-director bar）
+python -m src.cli accept            # 真人级硬验收（含对抗 integrity）
+python -m src.cli strict-accept     # 对抗+真人+simulate 代码硬验收 harness
 python -m src.sim.plan_checklist
 ```
 
@@ -46,8 +47,9 @@ python -m src.sim.plan_checklist
 - 赛事 B1–B3 + 口径一致 B4
 - 定稿 C1 `plan_checklist`（文件面、雷达轴、简报章节、人工否决、假 0 分拦截、伤病 Expected 收缩等）
 - 真人级 D1 `tests/test_human_accept_milan_parma.py`（雷达可用性、provisional、四态、口径、Moreira 半场噪声回归）
+- 对抗 D0 `tests/test_adversarial_integrity.py`（空 brief / 无 Actual / 无 provisional / 假 0 分不得 false-green）
 
-`STATUS` 必须为 `PASS`（`fail_count>0` 即失败；`NEEDS_REVIEW` 仅在无 FAIL 时允许）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`、`outputs/briefs/plan_checklist_ac_milan_vs_parma.json`。
+`STATUS` 必须为 `PASS`（`fail_count>0` 即失败；`NEEDS_REVIEW` 仅在无 FAIL 时允许；`APPROVED` 仅当 `STATUS==PASS`）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`、`outputs/briefs/plan_checklist_ac_milan_vs_parma.json`、`outputs/briefs/strict_acceptance_harness_ac_milan_vs_parma.json`。
 
 ```bash
 python -m pytest -q
