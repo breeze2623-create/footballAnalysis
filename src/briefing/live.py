@@ -25,8 +25,7 @@ def _load_ht_player_actuals(ht_path: Path) -> Tuple[Dict[str, Dict[str, float]],
         for side in players_block.values():
             for p in side.get("starters", []) or []:
                 name = p["player_name"]
-                out[name] = {
-                    "rating_avg_15m": float(p.get("ht_rating") or 0),
+                row = {
                     "gs_weighted_xg_p90": float(p.get("xg_1h") or 0) * 2.0,
                     "gs_weighted_xa_p90": float(p.get("xa_1h") or 0) * 2.0,
                     "chances_created_p90": float(p.get("chances_created_1h") or 0) * 2.0,
@@ -34,6 +33,15 @@ def _load_ht_player_actuals(ht_path: Path) -> Tuple[Dict[str, Dict[str, float]],
                     "dribbled_past_p90": float(p.get("dribbled_past_1h") or 0) * 2.0,
                     "possession_lost_p90": float(p.get("dispossessed_1h") or 0) * 2.0,
                 }
+                ht_rating = p.get("ht_rating")
+                if ht_rating is not None:
+                    try:
+                        hr = float(ht_rating)
+                    except (TypeError, ValueError):
+                        hr = None
+                    if hr is not None and 5.0 <= hr <= 10.0:
+                        row["rating_avg_15m"] = hr
+                out[name] = row
         # Appendix-only excerpts from legacy live analyzer (not main narrative).
         legacy_appendix = {
             "source": "live_half_analyzer",

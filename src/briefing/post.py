@@ -53,7 +53,15 @@ def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
         if mins <= 0:
             continue
         scale = 90.0 / mins
-        rating = _num(flat.get("rating_title"), 0.0)
+        # rating_title may be absent for short cameos — NEVER invent 0.0 as an Actual rating.
+        rating_raw = flat.get("rating_title")
+        rating = None
+        if rating_raw is not None:
+            rating = _num(rating_raw, default=float("nan"))
+            if rating != rating:  # NaN
+                rating = None
+            elif rating <= 0.0 or rating > 10.0:
+                rating = None
         xg = _num(flat.get("expected_goals"), 0.0)
         xa = _num(flat.get("expected_assists"), 0.0)
         cc = _num(flat.get("chances_created"), 0.0)
@@ -71,8 +79,7 @@ def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
         gp = _num(flat.get("goals_prevented"), 0.0)
         xgot = _num(flat.get("expected_goals_on_target_variant"), 0.0)
 
-        out[str(pdata.get("name"))] = {
-            "rating_avg_15m": rating,
+        row: Dict[str, float] = {
             "gs_weighted_xg_p90": round(xg * scale, 4),
             "gs_weighted_xa_p90": round(xa * scale, 4),
             "chances_created_p90": round(cc * scale, 4),
@@ -87,6 +94,9 @@ def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
             "gk_goals_prevented": gp,
             "_minutes": mins,
         }
+        if rating is not None:
+            row["rating_avg_15m"] = rating
+        out[str(pdata.get("name"))] = row
     return out
 
 

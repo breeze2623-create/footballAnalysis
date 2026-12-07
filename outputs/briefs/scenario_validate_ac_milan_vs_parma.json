@@ -97,12 +97,19 @@
     {
       "id": "C1_plan_checklist",
       "STATUS": "PASS",
-      "pass_count": 46,
+      "pass_count": 48,
       "fail_count": 0,
       "path": "outputs/briefs/plan_checklist_ac_milan_vs_parma.json",
       "fails": []
+    },
+    {
+      "id": "D1_human_accept",
+      "STATUS": "PASS",
+      "returncode": 0,
+      "stdout_tail": "..................                                                       [100%]\n18 passed in 0.08s\n",
+      "stderr_tail": ""
     }
   ],
-  "generated_utc": "2026-12-07T04:05:31.340258",
+  "generated_utc": "2026-12-07T04:13:27.763404",
   "fixture": "ac_milan vs parma"
 }

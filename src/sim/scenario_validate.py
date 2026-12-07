@@ -17,7 +17,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def _ok(v: Dict[str, Any]) -> bool:
-    return (v or {}).get("STATUS") in ("PASS", "NEEDS_REVIEW")
+    """Hard gate: FAIL is fatal. NEEDS_REVIEW is allowed only with zero fail_count."""
+    if not v:
+        return False
+    if v.get("fail_count", 0) > 0:
+        return False
+    return v.get("STATUS") in ("PASS", "NEEDS_REVIEW")
 
 
 def run_simulation(
@@ -182,6 +187,30 @@ def run_simulation(
     except Exception as e:
         fails.append(f"C1_exception:{e}")
         steps.append({"id": "C1_plan_checklist", "error": str(e)})
+
+    # D. Human-grade pytest acceptance (sporting-director bar)
+    try:
+        import subprocess
+        import sys
+
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "tests/test_human_accept_milan_parma.py"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        steps.append({
+            "id": "D1_human_accept",
+            "STATUS": "PASS" if proc.returncode == 0 else "FAIL",
+            "returncode": proc.returncode,
+            "stdout_tail": (proc.stdout or "")[-1000:],
+            "stderr_tail": (proc.stderr or "")[-1000:],
+        })
+        if proc.returncode != 0:
+            fails.append("D1_human_accept")
+    except Exception as e:
+        fails.append(f"D1_exception:{e}")
+        steps.append({"id": "D1_human_accept", "error": str(e)})
 
     result = {
         "STATUS": "PASS" if not fails else "FAIL",

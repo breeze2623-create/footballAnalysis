@@ -110,24 +110,25 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             card.confidence,
         ))
 
-    # Post/live actual vs expected
+    # Post/live actual vs expected — ignore non-credible ratings (missing/0.0 parse traps).
     if phase in ("live", "post") and rating and rating.actual is not None and rating.expected is not None:
-        delta = rating.actual - rating.expected
-        if abs(delta) >= 0.35:
-            direction = "positive" if delta > 0 else "negative"
-            out.append(_insight(
-                "delivery_gap",
-                card.player_name,
-                direction,
-                f"{card.player_name} 本场评分 Actual={rating.actual} vs Expected={rating.expected}（Δ={delta:+.2f}）。",
-                {
-                    "rating_actual": rating.actual,
-                    "rating_expected": rating.expected,
-                    "delta": round(delta, 3),
-                    "phase": phase,
-                },
-                card.confidence,
-            ))
+        if 5.0 <= float(rating.actual) <= 10.0:
+            delta = rating.actual - rating.expected
+            if abs(delta) >= 0.35:
+                direction = "positive" if delta > 0 else "negative"
+                out.append(_insight(
+                    "delivery_gap",
+                    card.player_name,
+                    direction,
+                    f"{card.player_name} 本场评分 Actual={rating.actual} vs Expected={rating.expected}（Δ={delta:+.2f}）。",
+                    {
+                        "rating_actual": rating.actual,
+                        "rating_expected": rating.expected,
+                        "delta": round(delta, 3),
+                        "phase": phase,
+                    },
+                    card.confidence,
+                ))
 
     if phase == "post" and rating and rating.updated_long is not None and rating.long is not None:
         d = rating.updated_long - rating.long

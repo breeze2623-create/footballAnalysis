@@ -121,6 +121,22 @@ def run_plan_checklist(
     checks.append(_check("B3_four_state", four >= 3, f"four_state_players={four}"))
     checks.append(_check("B3_correction_board", bool(post.get("updated_long_board")), f"n={len(post.get('updated_long_board') or [])}"))
     checks.append(_check("B3_audit_appendix", "audit_summary" in (post.get("appendix") or {}), "ok" if audit_path else "skipped"))
+    zero_ratings = []
+    for side in ("home", "away"):
+        for p in post.get("players", {}).get(side, []):
+            r = (p.get("metrics") or {}).get("rating_avg_15m") or {}
+            if r.get("actual") == 0.0:
+                zero_ratings.append(p.get("player_name"))
+    checks.append(_check("B3_no_fake_zero_rating", not zero_ratings, f"zero_actuals={zero_ratings}"))
+    injured_shrunk = False
+    for side in ("home", "away"):
+        for p in pre.get("players", {}).get(side, []):
+            if p.get("current_tm_injury") in ("None", "", None):
+                continue
+            r = (p.get("metrics") or {}).get("rating_avg_15m") or {}
+            if r.get("long") is not None and r.get("expected") is not None and r["expected"] < r["long"]:
+                injured_shrunk = True
+    checks.append(_check("B1_injured_expected_shrink", injured_shrunk, "Expected<Long for ≥1 injured"))
 
     scout_long = a1["player"]["metrics"]["rating_avg_15m"]["long"]
     pre_long = next(p["metrics"]["rating_avg_15m"]["long"] for p in pre["players"]["home"] if p["player_name"] == "Adrien Rabiot")

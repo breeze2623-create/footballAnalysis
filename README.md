@@ -36,18 +36,18 @@ python -m src.cli brief --phase post --home ac_milan --away parma \
 ## 硬验收闸门（长程自检）
 
 ```bash
-python -m src.cli simulate
-# 或
-python -m src.sim.scenario_validate
+python -m src.cli simulate          # A/B 场景 + C1 plan_checklist + D1 human-accept
+python -m src.cli accept            # 真人级硬验收（sporting-director bar）
 python -m src.sim.plan_checklist
 ```
 
 覆盖：
 - 球探 A1–A4
 - 赛事 B1–B3 + 口径一致 B4
-- 定稿 C1 `plan_checklist`（文件面、雷达轴、简报章节、人工否决清单、provisional、四态、修正榜等）
+- 定稿 C1 `plan_checklist`（文件面、雷达轴、简报章节、人工否决、假 0 分拦截、伤病 Expected 收缩等）
+- 真人级 D1 `tests/test_human_accept_milan_parma.py`（雷达可用性、provisional、四态、口径、Moreira 半场噪声回归）
 
-`STATUS` 必须为 `PASS`（步骤内允许 `NEEDS_REVIEW`，硬 `FAIL` 则整体失败）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`、`outputs/briefs/plan_checklist_ac_milan_vs_parma.json`。
+`STATUS` 必须为 `PASS`（`fail_count>0` 即失败；`NEEDS_REVIEW` 仅在无 FAIL 时允许）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`、`outputs/briefs/plan_checklist_ac_milan_vs_parma.json`。
 
 ```bash
 python -m pytest -q

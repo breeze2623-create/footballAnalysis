@@ -1,7 +1,7 @@
 {
   "STATUS": "PASS",
   "fail_count": 0,
-  "pass_count": 46,
+  "pass_count": 48,
   "checks": [
     {
       "id": "file:src/core/metric_card.py",
@@ -204,6 +204,16 @@
       "detail": "ok"
     },
     {
+      "id": "B3_no_fake_zero_rating",
+      "ok": true,
+      "detail": "zero_actuals=[]"
+    },
+    {
+      "id": "B1_injured_expected_shrink",
+      "ok": true,
+      "detail": "Expected<Long for ≥1 injured"
+    },
+    {
       "id": "B4_口径一致",
       "ok": true,
       "detail": "scout=7.82, pre=7.82"
@@ -235,7 +245,7 @@
     }
   ],
   "fails": [],
-  "generated_utc": "2026-12-07T04:05:31.339764",
+  "generated_utc": "2026-12-07T04:13:27.492451",
   "fixture": "ac_milan vs parma",
   "plan": "Framework-first Agent 定稿 V2.1"
 }

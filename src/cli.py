@@ -176,6 +176,8 @@ def main():
     p_sim.add_argument("--ft", default="data/raw/match_5749770_ft.json")
     p_sim.add_argument("--audit", default="outputs/ac_milan_vs_parma_audit_20261206.json")
 
+    sub.add_parser("accept", help="真人级硬验收（human-grade pytest）")
+
     args = ap.parse_args()
 
     if args.cmd in ("sync", "verify", "analyze"):
@@ -228,6 +230,10 @@ def main():
         if res["STATUS"] != "PASS":
             raise SystemExit(1)
         return
+
+    if args.cmd == "accept":
+        from src.sim.human_accept import main as human_accept_main
+        raise SystemExit(human_accept_main())
 
 if __name__ == "__main__":
     main()
