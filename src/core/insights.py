@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from src.core.glossary import fmt_num, load_label
+from src.core.glossary import fmt_num, injury_label, load_label
 from src.core.metric_card import PlayerCard, TeamCard
 
 
@@ -50,7 +50,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "injury_drag",
             card.player_name,
             "negative",
-            f"{card.player_name} 带{'肌肉' if card.is_muscle_injury else ''}伤病标签「{card.current_tm_injury}」，本场预期和数据可信度都已下调；能否出场需要人工确认。",
+            f"{card.player_name} 带{'肌肉' if card.is_muscle_injury else ''}伤病标签「{injury_label(card.current_tm_injury)}」，本场预期和数据可信度都已下调；能否出场需要人工确认。",
             {
                 "current_tm_injury": card.current_tm_injury,
                 "is_muscle_injury": card.is_muscle_injury,
@@ -61,7 +61,8 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
 
     on_off = card.metrics.get("on_off_npxg_diff_p90")
     xg = card.metrics.get("gs_weighted_xg_p90")
-    if on_off and on_off.long is not None and on_off.long >= 0.4:
+    # A keeper's on/off split only mirrors the other keeper's minutes.
+    if card.line != "GK" and on_off and on_off.long is not None and on_off.long >= 0.4:
         surface = (xg.long or 0) if xg else 0
         if surface < 0.25:
             out.append(_insight(
@@ -151,7 +152,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
                 ))
 
     if phase == "post" and rating and rating.updated_long is not None and rating.long is not None:
-        d = rating.updated_long - rating.long
+        d = round(rating.updated_long - rating.long, 3)
         if abs(d) >= 0.05:
             out.append(_insight(
                 "long_update",

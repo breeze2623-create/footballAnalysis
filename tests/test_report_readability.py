@@ -16,7 +16,7 @@ from typing import Any, Dict, Iterator, List
 import pytest
 
 import src.briefing.common as common
-from src.briefing.audience import AUDIENCES, AXIS_PHRASES, _PROFILE_SKIP
+from src.briefing.audience import AUDIENCES, AXIS_PHRASES, _PROFILE_SKIP, radar_profile
 from src.briefing.live import _load_live_state, build_live_brief
 from src.briefing.post import _parse_match_story, build_post_brief
 from src.briefing.pre import build_pre_brief
@@ -352,6 +352,93 @@ def test_team_names_come_from_config_with_a_safe_fallback(views):
     assert team_display_name("ac_milan") == "AC米兰"
     assert team_display_name("no_such_team", "Somewhere FC") == "Somewhere FC"
     assert glossary.team_display({"team_name": "Somewhere FC"}) == "Somewhere FC"
+
+
+# ------------------------------------------- statements that would mislead
+
+
+def _item(doc: Dict[str, Any], aud: str, item_id: str) -> Dict[str, Any]:
+    return next(it for it in doc["audience_views"][aud]["items"] if it["id"] == item_id)
+
+
+def test_half_time_ratings_are_not_judged_against_full_match_baselines(docs):
+    live = docs["live"]
+    ids = {it["id"] for aud in AUDIENCES for it in live["audience_views"][aud]["items"]}
+    # A 45-minute rating sits on a different scale from the long-term average, and the
+    # pre-match scouting lists are not a half-time instruction.
+    assert not ids & {"fan.surprises", "coach.threats", "coach.targets", "coach.availability"}
+    for note in live["player_notes"].values():
+        for aud in AUDIENCES:
+            assert "低于赛前预期" not in note[aud] and "高于赛前预期" not in note[aud]
+    assert "不在同一把尺子上" in _item(live, "coach", "coach.delivery")["text"]
+    load = _item(live, "coach", "coach.load_projection")
+    assert "优先考虑" not in load["text"] and "不能单独作为换人的依据" in load["text"]
+
+
+def test_injury_lists_cover_small_sample_players_too(docs):
+    doc = docs["pre"]
+    flagged = [
+        p["player_name"]
+        for side in ("home", "away")
+        for p in doc["players"][side] + ((doc["sections"].get("3b_small_sample_watch") or {}).get(side) or [])
+        if glossary.has_injury(p.get("current_tm_injury"))
+    ]
+    assert flagged, "fixture should contain injured players"
+    for aud, item_id in (("fan", "fan.fitness"), ("director", "director.risks")):
+        item = _item(doc, aud, item_id)
+        assert item["evidence"]["injured"] == len(set(flagged))
+        listed = " ".join(item["bullets"])
+        assert all(name in listed for name in flagged), item_id
+
+
+@pytest.mark.parametrize("phase", ["live", "post"])
+def test_match_day_absentees_are_all_named(docs, phase):
+    doc = docs[phase]
+    state = doc["sections"].get("2c_live_state") or doc["sections"].get("2b_match_story") or {}
+    absent = [row["name"] for side in ("home", "away") for row in (state.get("unavailable") or {}).get(side) or []]
+    assert absent, "fixture should list absentees"
+    for aud, item_id in (("fan", "fan.fitness"), ("director", "director.risks")):
+        item = _item(doc, aud, item_id)
+        assert item["evidence"]["unavailable"] == len(absent)
+        assert all(name in " ".join(item["bullets"]) for name in absent), (phase, item_id)
+
+
+def test_weak_points_match_the_player_cards(docs):
+    doc = docs["pre"]
+    weak = {
+        p["player_name"]
+        for side in ("home", "away")
+        for p in doc["players"][side]
+        if radar_profile(doc["radars"]["players"], p)["weaknesses"] or p.get("line") == "GK"
+    }
+    named = [b.split("（")[0] for b in _item(doc, "coach", "coach.targets")["bullets"] if "（" in b]
+    assert named and set(named) <= weak
+
+
+def test_keepers_are_not_credited_with_on_pitch_impact(docs):
+    doc = docs["pre"]
+    keepers = [p["player_name"] for side in ("home", "away") for p in doc["players"][side] if p.get("line") == "GK"]
+    assert keepers
+    texts = [i["text"] for i in doc["insights"] if i["kind"] == "system_value"]
+    texts += _item(doc, "director", "director.hidden_value")["bullets"]
+    assert not [t for t in texts for k in keepers if k in t]
+
+
+def test_injury_tags_and_return_dates_read_in_chinese():
+    assert glossary.injury_label("Hamstring strain").startswith("大腿后侧肌肉拉伤")
+    assert glossary.injury_label("Some new tag") == "Some new tag"
+    assert glossary.return_label("Mid January 2027") == "2027年1月中旬"
+    assert glossary.return_label("Unknown") == "Unknown"
+
+
+def test_added_time_and_injury_substitutions_are_kept(docs):
+    story = docs["post"]["sections"]["2b_match_story"]
+    red = next(c for c in story["cards"] if c["card"] == "Red")
+    assert red["player"] == "Giovanni Fabbian" and red["minute_label"] == "90+5"
+    rabiot = next(s for s in story["substitutions"] if s["player_out"] == "Adrien Rabiot")
+    assert rabiot["injured_out"] is True
+    note = docs["post"]["player_notes"]["ac_milan:Adrien Rabiot"]["fan"]
+    assert "第 68 分钟被换下" in note and "因伤" in note
 
 
 # -------------------------------------------------------------- match facts

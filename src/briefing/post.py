@@ -133,6 +133,14 @@ def _minute_weighted_blend(long_v: Optional[float], actual_v: Optional[float], w
     return round((long_v * w + actual_v * m) / (w + m), 4)
 
 
+def _minute_label(event: Dict[str, Any]) -> str:
+    """'90+5' for added time; the provider's plain minute otherwise."""
+    extra = event.get("overloadTime")
+    if isinstance(extra, int) and extra > 0:
+        return f"{event.get('time')}+{extra}"
+    return str(event.get("time"))
+
+
 def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
     data = json.loads(ft_path.read_text(encoding="utf-8"))
     content = data.get("content") or {}
@@ -154,6 +162,7 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
             if len(swap) >= 2 and swap[0].get("name") and swap[1].get("name"):
                 substitutions.append({
                     "minute": e.get("time"),
+                    "injured_out": bool(e.get("injuredPlayerOut")),
                     "is_home": e.get("isHome"),
                     "player_in": swap[0].get("name"),
                     "player_out": swap[1].get("name"),
@@ -169,6 +178,7 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
                 score_obj = {"home": e.get("homeScore"), "away": e.get("awayScore")}
             goals.append({
                 "minute": e.get("time"),
+                "minute_label": _minute_label(e),
                 "player": (e.get("player") or {}).get("name") or e.get("fullName"),
                 "is_home": e.get("isHome"),
                 "description": e.get("goalDescription"),
@@ -182,6 +192,7 @@ def _parse_match_story(ft_path: Path) -> Dict[str, Any]:
         if e.get("type") == "Card" or e.get("card"):
             cards.append({
                 "minute": e.get("time"),
+                "minute_label": _minute_label(e),
                 "player": (e.get("player") or {}).get("name"),
                 "card": e.get("card"),
                 "is_home": e.get("isHome"),

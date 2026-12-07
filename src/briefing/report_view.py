@@ -61,11 +61,13 @@ from src.core.glossary import (
     fmt_metric,
     fmt_num,
     has_injury,
+    injury_label,
     is_number,
     line_label,
     load_label,
     metric_info,
     rating_band,
+    return_label,
 )
 
 ALL = list(AUDIENCES)
@@ -87,7 +89,7 @@ SECTION_TITLES = {
     "lines": "分线对位",
     "players": "球员档案",
     "watch": "小样本观察区",
-    "board": "长期评价修正榜",
+    "board": "长期评分更新榜",
     "insights": "全部洞察",
     "crosscheck": "两队数据交叉验证",
     "veto": "人工核查清单",
@@ -213,7 +215,10 @@ def _plain(v: Any) -> str:
     return str(v)
 
 
-def _funnel_value(key: str, v: Any) -> str:
+def _funnel_value(key: str, v: Any, team: Optional[Dict[str, Any]] = None) -> str:
+    # Shot-placement quality cannot be zero when a shot was on target: the feed has not published it yet.
+    if key == "xgot_shotmap_sum" and v == 0 and is_number((team or {}).get("shots_on_target")) and team["shots_on_target"] > 0:
+        return "—"
     if key in LIVE_FUNNEL_SHARE_KEYS and is_number(v):
         return fmt_num(float(v) * 100.0, 1, signed=key.endswith("_delta")) + "%"
     if key.endswith("_delta") and is_number(v):
@@ -235,7 +240,7 @@ def _injury_cell(card: Dict[str, Any]) -> Dict[str, Any]:
     tag = card.get("current_tm_injury") if "current_tm_injury" in card else card.get("injury")
     if not has_injury(tag) and not card.get("is_muscle_injury"):
         return CELL("无", "muted")
-    return CELL(str(tag), "danger", "肌肉伤" if card.get("is_muscle_injury") else "")
+    return CELL(injury_label(tag), "danger", "肌肉伤" if card.get("is_muscle_injury") else "")
 
 
 def _delta_cell(key: str, a: Any, b: Any, scope: str = "player") -> Dict[str, Any]:
@@ -406,7 +411,7 @@ def _sec_guide(d: DocView) -> Optional[Dict[str, Any]]:
     extras = {
         "pre": ("“球员档案”", "“分线对位”和“球员档案”里的教练提示", "“小样本观察区”“人工核查清单”和附录里的数据来源"),
         "live": ("“比赛事实”和“球员档案”", "“比赛事实”里的分时段节奏、板凳和体能投影", "“比赛事实”里的体能投影、“人工核查清单”和附录里的数据来源"),
-        "post": ("“比赛事实”和“长期评价修正榜”", "“比赛事实”里的换人和球队数据、“分线对位”", "“长期评价修正榜”“人工核查清单”和附录里的模型复盘"),
+        "post": ("“比赛事实”和“长期评分更新榜”", "“比赛事实”里的换人和球队数据、“分线对位”", "“长期评分更新榜”“人工核查清单”和附录里的模型复盘"),
     }.get(d.phase, ("“球员档案”", "“分线对位”", "“人工核查清单”"))
     readers = TABLE(
         ["读者", "先读哪一节", "想深入再看", "这一节回答的问题"],
@@ -506,11 +511,21 @@ def _unavailable_table(d: DocView, block: Dict[str, Any]) -> Optional[Dict[str, 
                 row.get("name"),
                 d.name(side),
                 UNAVAILABLE_TYPE_LABELS.get(str(row.get("type")), "缺阵"),
-                row.get("return") or "—",
+                return_label(row.get("return")) if row.get("return") else "—",
             ])
     if not rows:
         return None
-    return TABLE(["球员", "球队", "原因", "数据商给出的回归时间"], rows, caption="回归时间是数据商的原文，没有翻译。")
+    return TABLE(["球员", "球队", "原因", "预计回归"], rows, caption="预计回归时间来自数据商，可能滞后。")
+
+
+def _shot_outcome(shot: Dict[str, Any]) -> str:
+    if shot.get("is_blocked"):
+        return "被防守球员封堵"
+    if shot.get("is_saved_off_line"):
+        return "被门线解围"
+    if shot.get("event_type") == "AttemptSaved":
+        return "被门将扑出"
+    return SHOT_OUTCOME_LABELS.get(str(shot.get("event_type")), str(shot.get("event_type") or "—"))
 
 
 def _match_live(d: DocView) -> List[Optional[Dict[str, Any]]]:
@@ -534,7 +549,7 @@ def _match_live(d: DocView) -> List[Optional[Dict[str, Any]]]:
         for key, label in fields:
             if key not in home and key not in away:
                 continue
-            rows.append([label, _funnel_value(key, home.get(key)), _funnel_value(key, away.get(key))])
+            rows.append([label, _funnel_value(key, home.get(key), home), _funnel_value(key, away.get(key), away)])
         if rows:
             blocks.append(H(f"球队上半场数据：{title}", 4))
             blocks.append(TABLE(["项目", d.hn, d.an], rows))
@@ -567,20 +582,21 @@ def _match_live(d: DocView) -> List[Optional[Dict[str, Any]]]:
     if shots:
         blocks.append(H("上半场逐脚射门", 4))
         blocks.append(TABLE(
-            ["分钟", "球员", "预期进球", "方式", "射门位置", "是否在禁区内", "是否射正", "结果"],
+            ["分钟", "球员", "球队", "预期进球", "方式", "射门位置", "是否在禁区内", "结果"],
             [
                 [
                     s.get("minute"),
                     s.get("player"),
+                    d.team_label(s.get("team")),
                     _n(s.get("xg"), 3),
                     SHOT_SITUATION_LABELS.get(str(s.get("situation")), str(s.get("situation") or "—")),
                     CHANNEL_LABELS.get(str(s.get("channel")), str(s.get("channel") or "—")),
                     _yes_no(s.get("inside_box")),
-                    _yes_no(s.get("is_on_target")),
-                    SHOT_OUTCOME_LABELS.get(str(s.get("event_type")), str(s.get("event_type") or "—")),
+                    _shot_outcome(s),
                 ]
                 for s in shots
             ],
+            caption="“结果”按事件记录区分被封堵、被门线解围和被门将扑出；球队数据表里的“射正”是数据商的口径，可能和这里的结果对不上。",
         ))
     ch = live.get("five_channels") or {}
     if ch:
@@ -692,12 +708,14 @@ def _match_post(d: DocView) -> List[Optional[Dict[str, Any]]]:
         detail = f"{g.get('player')}" + (f"，{how}" if how else "")
         if is_number(score.get("home")) and is_number(score.get("away")):
             detail += f"，比分变为 {_i(score['home'])} 比 {_i(score['away'])}"
-        events.append((float(g.get("minute") or 0), 0, [g.get("minute"), CELL("进球", "ok"), _side_name(d, g.get("is_home")), detail]))
+        events.append((float(g.get("minute") or 0), 1, [g.get("minute_label") or g.get("minute"), CELL("进球", "ok"), _side_name(d, g.get("is_home")), detail]))
     for c in story.get("cards") or []:
         tone = "danger" if c.get("card") in ("Red", "YellowRed") else "warn"
-        events.append((float(c.get("minute") or 0), 1, [c.get("minute"), CELL(CARD_LABELS.get(str(c.get("card")), "罚牌"), tone), _side_name(d, c.get("is_home")), c.get("player")]))
+        label = "直接红牌" if c.get("card") == "Red" else CARD_LABELS.get(str(c.get("card")), "罚牌")
+        events.append((float(c.get("minute") or 0), 2, [c.get("minute_label") or c.get("minute"), CELL(label, tone), _side_name(d, c.get("is_home")), c.get("player")]))
     for s in story.get("substitutions") or []:
-        events.append((float(s.get("minute") or 0), 2, [s.get("minute"), "换人", _side_name(d, s.get("is_home")), f"{s.get('player_in')} 换下 {s.get('player_out')}"]))
+        detail = f"{s.get('player_in')} 换下 {s.get('player_out')}" + ("（数据商标记为因伤下场）" if s.get("injured_out") else "")
+        events.append((float(s.get("minute") or 0), 0, [s.get("minute"), "换人", _side_name(d, s.get("is_home")), detail]))
     if events:
         events.sort(key=lambda e: (e[0], e[1]))
         blocks.append(H("比赛事件", 4))
@@ -792,7 +810,7 @@ def _sec_teams(d: DocView) -> Optional[Dict[str, Any]]:
         TABLE(
             ["指标", f"{d.hn} 长期水平", f"{d.hn} 本场预期", f"{d.an} 长期水平", f"{d.an} 本场预期", "长期水平占优的一方"],
             rows,
-            caption="本场预期只对“创造的机会”和“放给对手的机会”两项按对手推算，其余指标沿用长期水平。每个指标的含义见术语表。",
+            caption="本场预期只对“创造的机会”和“放给对手的机会”两项按对手推算，其余指标沿用长期水平。“门将扑救贡献”是全队所有比赛的累计，和门将卡片里的个人值统计范围不同。每个指标的含义见术语表。",
         ),
         _team_radar_block(d),
     ]
@@ -815,7 +833,7 @@ def _sec_teams(d: DocView) -> Optional[Dict[str, Any]]:
                 ]
                 for m in matrix
             ],
-            caption="单位是每场的预期进球。占优的判断规则：进攻方创造的机会高于防守方通常放出的水平，记为进攻方占优；否则记为防守方占优。",
+            caption="单位是每场的预期进球。占优的判断规则：进攻方长期场均创造的机会加上防守方长期场均放出的机会，超过 2.64（联赛基准 1.32 的两倍），记为进攻方占优；否则记为防守方占优。",
         ))
     hc, ac = d.context.get("home") or {}, d.context.get("away") or {}
     if hc and ac:
@@ -872,7 +890,7 @@ def _sec_teams(d: DocView) -> Optional[Dict[str, Any]]:
                     ["休息是否不足72小时", _yes_no(hu.get("under_72h_red_zone")), _yes_no(au.get("under_72h_red_zone"))],
                     ["比对手多休息", f"{_n(hu.get('rest_diff_vs_opponent_hours'), 1, signed=True)} 小时", f"{_n(au.get('rest_diff_vs_opponent_hours'), 1, signed=True)} 小时"],
                     ["近7天客场往返的直线距离", travel(hc), travel(ac)],
-                    ["上一场对手的逼抢强度（越低越凶）", _n(hd.get("prev_opp_proxy_ppda")), _n(ad.get("prev_opp_proxy_ppda"))],
+                    ["上一场对手的防守动作密度（越低越密）", _n(hd.get("prev_opp_proxy_ppda")), _n(ad.get("prev_opp_proxy_ppda"))],
                     ["上一场的对抗事件数", _i(hd.get("prev_duel_event_density")), _i(ad.get("prev_duel_event_density"))],
                     ["上一场是否踢了加时", _yes_no(hd.get("extra_time_120m")), _yes_no(ad.get("extra_time_120m"))],
                     ["上一场少一人作战的分钟", _i(hd.get("played_down_a_man_mins")), _i(ad.get("played_down_a_man_mins"))],
@@ -1057,7 +1075,7 @@ def _player_block(d: DocView, side: str, index: int, card: Dict[str, Any]) -> Di
         (f"{TIER_LABELS.get(str(card.get('sample_tier')), '小样本')} {_i(card.get('window_mins'))} 分钟", "" if card.get("sample_tier") == "core" else "warn"),
         (f"数据可信度 {confidence_band(card.get('confidence'))}（{_n(card.get('confidence'))}）", ""),
         (f"{pre}负荷 {load_label(code)}" + (f"（近14天 {_i(card.get('mins_14d'))} 分钟）" if code != "UNKNOWN" else ""), LOAD_TONES.get(code, "muted")),
-        (f"伤病标签：{card.get('current_tm_injury')}" if has_injury(card.get("current_tm_injury")) else "没有伤病标签", "danger" if has_injury(card.get("current_tm_injury")) else "muted"),
+        (f"伤病标签：{injury_label(card.get('current_tm_injury'))}" if has_injury(card.get("current_tm_injury")) else "没有伤病标签", "danger" if has_injury(card.get("current_tm_injury")) else "muted"),
     ]
     blocks: List[Optional[Dict[str, Any]]] = [
         CHIPS(chips),
@@ -1131,14 +1149,18 @@ def _sec_watch(d: DocView) -> Optional[Dict[str, Any]]:
         blocks.append(H(f"{d.name(side)}（{len(rows_src)} 人）", 3))
         rows = []
         for c in rows_src:
+            too_short = (c.get("window_mins") or 0) < 90
             rows.append(
                 [c.get("player_name"), line_label(c.get("line")), _i(c.get("window_mins")), _injury_cell(c), _n(c.get("availability_squad_pct"), 1) + "%" if is_number(c.get("availability_squad_pct")) else "—"]
-                + [fmt_metric(k, _mv(c, k)) for k in _WATCH_COLUMNS]
+                + [
+                    "—" if too_short and PLAYER_METRICS[k].kind == "per90" else fmt_metric(k, _mv(c, k))
+                    for k in _WATCH_COLUMNS
+                ]
             )
         blocks.append(TABLE(
             ["球员", "位置", "样本分钟", "伤病标签", "大名单出勤率"] + [PLAYER_METRICS[k].label for k in _WATCH_COLUMNS],
             rows,
-            caption="只列长期水平。出场时间太短的球员，很多指标算不出来（显示为“—”）。",
+            caption="只列长期水平。出场不足90分钟的球员不显示“每90分钟”类的数字（折算出来没有意义），算不出来的指标同样显示为“—”。",
             wide=True,
         ))
     if not blocks:
@@ -1191,11 +1213,11 @@ def _sec_insights(d: DocView) -> Optional[Dict[str, Any]]:
     for kind in kinds:
         items = by_kind[kind]
         aud = list(INSIGHT_KIND_AUDIENCES.get(kind, PRO))
-        rows = [[str(it.get("text") or ""), evidence_text(it.get("evidence")), confidence_band(it.get("confidence"))] for it in items]
+        rows = [[str(it.get("text") or ""), evidence_text(it.get("evidence"))] for it in items]
         blocks.append(AUD(aud, [
             H(f"{INSIGHT_KIND_LABELS.get(kind, kind)}（{len(items)} 条）", 3),
             CHIPS([(f"主要读者：{'、'.join(AUDIENCE_LABELS[a] for a in aud)}", "muted")]),
-            TABLE(["洞察", "数据依据", "把握程度"], rows),
+            TABLE(["洞察", "数据依据"], rows),
         ]))
     return _section(
         "insights",
@@ -1458,7 +1480,7 @@ def _sec_appendix(d: DocView) -> Optional[Dict[str, Any]]:
         H("数据来源", 3),
         TABLE(["项目", d.hn, d.an], source_rows),
         KV(extra),
-        P("报告里的每一个数字都来自上面这些文件，没有手工填写或估算的数字。", muted=True),
+        P("报告里的每一个数字都来自上面这些文件，没有手工填写的数字。标着“估算”的项目是数据源自己的估算；本场预期是按固定规则推算的，规则见术语表。", muted=True),
         H("方法的边界", 3),
         LIST(limits),
     ]))

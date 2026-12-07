@@ -98,7 +98,7 @@ def build_crosscheck(
                 "opp_proxy_ppda": opp_ppda.long if opp_ppda else None,
             },
             "status": "consistent" if consistent else "weak",
-            "note": "本场预期低于长期水平即视为印证；对手一侧提供其逼抢强度和创造能力作为背景",
+            "note": "本场预期低于长期水平即视为印证；对手一侧提供其防守动作密度和创造能力作为背景",
         })
 
     # Wing/defense mismatch using dribbled_past and def_actions

@@ -219,8 +219,8 @@ TEAM_METRICS: Dict[str, MetricInfo] = {
         ),
         _m(
             "avg_proxy_ppda",
-            "逼抢强度（PPDA）",
-            "对手在自己半场每传多少脚球，本队才做出一次防守动作；数值越低表示逼抢越凶。",
+            "防守动作密度（近似逼抢）",
+            "对手在自己半场每传多少脚球，本队才做出一次防守动作。它把全场任何位置的防守动作都算进去，所以被压着防守的球队数值也会偏低；不等同于通行的 PPDA，不能和外部数据比较。",
             "low",
             "index",
         ),
@@ -288,7 +288,7 @@ LOAD_TONES = {"GREEN_OK": "ok", "AMBER_WATCH": "warn", "RED_HIGH_RISK": "danger"
 
 TIER_LABELS = {"core": "核心样本", "small_sample": "小样本"}
 TIER_MEANINGS = {
-    "core": "近期出场至少270分钟，数据可以当作稳定水平来读",
+    "core": "近期出场至少270分钟，数据可以当作近期水平来读",
     "small_sample": "近期出场不足270分钟，数据只能当线索，不能当结论",
 }
 
@@ -301,7 +301,7 @@ INSIGHT_KIND_LABELS = {
     "finishing_variance": "射门转化",
     "gk_variance": "门将扑救",
     "delivery_gap": "本场兑现",
-    "long_update": "长期评价修正",
+    "long_update": "长期评分更新",
     "team_attack": "球队进攻",
     "team_defense": "球队防守",
     "team_finishing": "球队射术",
@@ -374,7 +374,7 @@ EVIDENCE_LABELS = {
     "own_npxga": "本队场均放给对手的机会",
     "opp_npxg": "对手场均创造的机会",
     "opp_npxg_pm": "对手场均创造的机会",
-    "opp_proxy_ppda": "对手逼抢强度（PPDA）",
+    "opp_proxy_ppda": "对手的防守动作密度",
     "opp_gk": "对方门将",
     "opp_gk_goals_prevented": "对方门将扑救贡献（累计）",
     "opp_team": "对手",
@@ -511,10 +511,10 @@ LIVE_FUNNEL_GROUPS: List[Tuple[str, List[Tuple[str, str]]]] = [
             ("half_pitch_tilt_1h", "上半场控场（场地倾斜度）"),
             ("pre_match_avg_half_pitch_tilt", "长期平均控场"),
             ("half_pitch_tilt_delta", "控场减去长期平均"),
-            ("proxy_ppda_1h", "上半场逼抢强度 PPDA（越低越凶）"),
-            ("pre_match_avg_proxy_ppda", "长期平均 PPDA"),
-            ("proxy_ppda_delta", "PPDA 减去长期平均"),
-            ("opp_proxy_ppda_1h", "对手上半场 PPDA"),
+            ("proxy_ppda_1h", "上半场防守动作密度（越低越密）"),
+            ("pre_match_avg_proxy_ppda", "长期平均防守动作密度"),
+            ("proxy_ppda_delta", "防守动作密度减去长期平均"),
+            ("opp_proxy_ppda_1h", "对手上半场防守动作密度"),
             ("low_possession_exhaustion_flag", "低控球消耗预警"),
         ],
     ),
@@ -650,8 +650,8 @@ MISSING_REASON_LABELS = {
 }
 
 RATING_BANDS: Tuple[Tuple[float, str], ...] = (
-    (7.5, "顶级"),
-    (7.0, "良好"),
+    (7.5, "很高"),
+    (7.0, "较高"),
     (6.5, "中等"),
     (0.0, "偏低"),
 )
@@ -667,7 +667,7 @@ RADAR_WEAKNESS_MAX = 30.0
 READING_RULES: List[Tuple[str, str]] = [
     (
         "评分档位",
-        "平均评分达到7.5记为“顶级”，7.0到7.5记为“良好”，6.5到7.0记为“中等”，低于6.5记为“偏低”。档位只是阅读辅助，数字本身才是依据。",
+        "平均评分达到7.5记为“很高”，7.0到7.5记为“较高”，6.5到7.0记为“中等”，低于6.5记为“偏低”。这是固定分数线，不是和联赛同位置球员比出来的排名；档位只是阅读辅助，数字本身才是依据。",
     ),
     (
         "强项与短板",
@@ -728,11 +728,16 @@ TERMS: List[Tuple[str, str]] = [
         "胶着比分加权",
         "为了减少大比分“垃圾时间”数据的干扰：球员数据里，一场比赛分差不超过1球的时间占比越高，这场的权重越高，最低按三成计；球队的“胶着局面的机会净差”里，射门时分差不超过1球按全额，差2球按七成，差3球及以上按三成。",
     ),
-    ("PPDA（逼抢强度）", "对手在自己半场每传多少脚球，本队才做出一次防守动作。数值越低，逼抢越凶。"),
+    ("防守动作密度（近似逼抢）", "对手在自己半场每传多少脚球，本队才做出一次防守动作。数值越低说明防守动作越密。它算的是全场所有防守动作，被压着打的球队也会显得很密，所以只能近似反映逼抢，不等同于通行的 PPDA。"),
+    ("平均评分", "数据商 FotMob 给球员每场比赛打的分，满分10分；报告里的“长期评分”“平均评分”是最近15场（单场出场至少45分钟）的平均值。"),
+    ("雷达图上的项目", "护球＝很少丢球权；防被过＝防守时很少被对手带球过掉；少失误＝被过和丢球权加起来少；负荷状态＝近14天出场多不多。"),
+    ("大名单出勤率", "球队的比赛里，他进入比赛大名单的场次占比。它不是出场率：进了大名单但没上场也算。"),
+    ("绝佳机会", "数据商标记的、正常情况下应该打进的机会。"),
+    ("门将的球队值和个人值", "球队的“门将扑救贡献”按全队所有比赛累计；门将卡片里的“扑救贡献”只累计他本人近期的出场。两者统计范围不同，不能相加核对。"),
     ("场地倾斜度", "双方在各自进攻半场的传球里本队占多少。高于50%说明比赛更多在对方半场进行。"),
     ("On-Off（在场影响）", "同一支球队，有他在场和没他在场时机会净差的差别。正数说明他在场球队整体更好。"),
     ("评分波动率", "评分的标准差除以平均分。数值越小越稳定；达到0.12说明状态起伏偏大。"),
-    ("核心样本与小样本", "近期出场至少270分钟算核心样本，数据可当稳定水平；不足270分钟算小样本，只能当线索。"),
+    ("核心样本与小样本", "近期出场至少270分钟算核心样本，数据可当近期水平来读；不足270分钟算小样本，只能当线索。"),
     (
         "雷达图的0到100分",
         "每个指标按固定的上下限换算成0到100分，越靠外越好（“越低越好”的指标已经反过来）。这是统一刻度，不是联赛排名百分位。",
@@ -831,6 +836,43 @@ def load_label(code: Any) -> str:
 
 def has_injury(tag: Any) -> bool:
     return str(tag or "None").strip() not in ("None", "", "none")
+
+
+INJURY_LABELS = {
+    "Knee problems": "膝伤",
+    "Knee injury": "膝伤",
+    "Hip flexor problems": "髋部肌肉伤",
+    "Hamstring injury": "大腿后侧肌肉伤",
+    "Hamstring strain": "大腿后侧肌肉拉伤",
+    "Muscle injury": "肌肉伤",
+    "Ankle surgery": "脚踝手术",
+    "Ankle injury": "脚踝伤",
+}
+_MONTHS = {
+    "January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6,
+    "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12,
+}
+_MONTH_PARTS = {"Early": "上旬", "Mid": "中旬", "Late": "下旬"}
+
+
+def injury_label(tag: Any) -> str:
+    """Chinese wording for a known injury tag; unknown tags keep the provider's text."""
+    text = str(tag or "").strip()
+    known = INJURY_LABELS.get(text)
+    return f"{known}（{text}）" if known else text
+
+
+def return_label(text: Any) -> str:
+    """'Mid January 2027' -> '2027年1月中旬'; anything unrecognised keeps the provider's text."""
+    raw = str(text or "").strip()
+    if raw == "Back in training":
+        return "已恢复训练"
+    if raw == "About 1-2 weeks":
+        return "约1到2周"
+    parts = raw.split()
+    if len(parts) == 3 and parts[0] in _MONTH_PARTS and parts[1] in _MONTHS and parts[2].isdigit():
+        return f"{parts[2]}年{_MONTHS[parts[1]]}月{_MONTH_PARTS[parts[0]]}"
+    return raw
 
 
 def team_display(team: Optional[Dict[str, Any]], fallback: str = "") -> str:
