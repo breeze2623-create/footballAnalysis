@@ -5,7 +5,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from playwright.sync_api import sync_playwright
 from src.db import upsert_row
 
 RAW_DIR = Path("data/raw")
@@ -58,6 +57,9 @@ class FotMobFetcher:
         self._context = None
 
     def __enter__(self):
+        # Imported here so that the match parsers in this module load without a browser driver installed.
+        from playwright.sync_api import sync_playwright
+
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=self.headless)
         self._context = self._browser.new_context(

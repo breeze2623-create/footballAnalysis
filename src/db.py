@@ -1,10 +1,17 @@
+from __future__ import annotations
+
 from pathlib import Path
-from typing import Any, Dict
-import duckdb
+from typing import TYPE_CHECKING, Any, Dict
+
+if TYPE_CHECKING:
+    import duckdb
 
 DB_PATH = Path("data/quant.duckdb")
 
 def get_conn() -> duckdb.DuckDBPyConnection:
+    # Imported here so that modules which only reuse the parsers can load without the database driver.
+    import duckdb
+
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = duckdb.connect(str(DB_PATH))
     init_schema(conn)

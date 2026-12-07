@@ -1,9 +1,13 @@
+from __future__ import annotations
+
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
-import duckdb
+from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 import numpy as np
+
+if TYPE_CHECKING:
+    import duckdb
 
 DB_PATH = Path("data/quant.duckdb")
 OUT_DIR = Path("outputs")
@@ -218,6 +222,8 @@ def simulate_matchup(home_key: str = "ac_milan", away_key: str = "parma") -> Dic
     cfg_h = json.loads(Path(f"config/{home_key}.json").read_text(encoding="utf-8"))
     cfg_a = json.loads(Path(f"config/{away_key}.json").read_text(encoding="utf-8"))
     tid_h, tid_a = cfg_h["fotmob_team_id"], cfg_a["fotmob_team_id"]
+
+    import duckdb
 
     conn = duckdb.connect(str(DB_PATH), read_only=True)
 
