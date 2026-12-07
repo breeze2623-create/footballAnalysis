@@ -2,7 +2,7 @@
   "document_kind": "detailed_report",
   "phase": "pre",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T09:10:56.683558",
+  "generated_utc": "2026-12-07T09:22:49.290486",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -181,7 +181,7 @@
       ]
     },
     "1_provenance": {
-      "generated_utc": "2026-12-07T09:10:56.684003",
+      "generated_utc": "2026-12-07T09:22:49.290913",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -11306,7 +11306,7 @@
           {
             "id": "fan.favourite",
             "title": "谁更被看好",
-            "text": "数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。参考模型推算的胜平负概率是：AC米兰胜 65.0%、平局 21.1%、帕尔马胜 13.9%。这只是模型推算，不是比赛结果。",
+            "text": "数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），按长期水平（平滑后的场均值），AC米兰每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。参考模型推算的胜平负概率是：AC米兰胜 65.0%、平局 21.1%、帕尔马胜 13.9%。这只是模型推算，不是比赛结果。",
             "bullets": [],
             "evidence": {
               "home_attack_expected": 1.96,
@@ -14626,7 +14626,7 @@
           },
           "on_off_npxg_diff_p90": {
             "long": -0.62,
-            "expected": -0.5766,
+            "expected": -0.6634,
             "actual": null,
             "updated_long": null,
             "unit": "p90",
@@ -14641,7 +14641,7 @@
             "deltas": {
               "actual_minus_expected": null,
               "updated_long_minus_long": null,
-              "expected_minus_long": 0.0434
+              "expected_minus_long": -0.0434
             }
           },
           "gk_goals_prevented": {
@@ -20673,7 +20673,7 @@
           },
           "on_off_npxg_diff_p90": {
             "long": -0.01,
-            "expected": -0.0088,
+            "expected": -0.0112,
             "actual": null,
             "updated_long": null,
             "unit": "p90",
@@ -20688,7 +20688,7 @@
             "deltas": {
               "actual_minus_expected": null,
               "updated_long_minus_long": null,
-              "expected_minus_long": 0.0012
+              "expected_minus_long": -0.0012
             }
           },
           "gk_goals_prevented": {
@@ -23905,7 +23905,7 @@
           },
           "on_off_npxg_diff_p90": {
             "long": -0.0,
-            "expected": -0.0,
+            "expected": 0.0,
             "actual": null,
             "updated_long": null,
             "unit": "p90",
@@ -29928,7 +29928,7 @@
         {
           "id": "fan.favourite",
           "title": "谁更被看好",
-          "text": "数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。参考模型推算的胜平负概率是：AC米兰胜 65.0%、平局 21.1%、帕尔马胜 13.9%。这只是模型推算，不是比赛结果。",
+          "text": "数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），按长期水平（平滑后的场均值），AC米兰每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。参考模型推算的胜平负概率是：AC米兰胜 65.0%、平局 21.1%、帕尔马胜 13.9%。这只是模型推算，不是比赛结果。",
           "bullets": [],
           "evidence": {
             "home_attack_expected": 1.96,

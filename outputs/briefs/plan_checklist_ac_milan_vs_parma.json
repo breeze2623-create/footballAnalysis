@@ -201,7 +201,7 @@
     {
       "id": "B2_actuals",
       "ok": true,
-      "detail": "actual_metric_count=220"
+      "detail": "actual_metric_count=149"
     },
     {
       "id": "B3_post_fail_count",
@@ -216,7 +216,7 @@
     {
       "id": "B3_correction_board",
       "ok": true,
-      "detail": "n=26"
+      "detail": "n=21"
     },
     {
       "id": "B3_audit_appendix",
@@ -310,7 +310,7 @@
     }
   ],
   "fails": [],
-  "generated_utc": "2026-12-07T09:10:55.903582",
+  "generated_utc": "2026-12-07T09:22:51.262329",
   "fixture": "ac_milan vs parma",
   "plan": "Framework-first Agent 定稿 V2.1"
 }

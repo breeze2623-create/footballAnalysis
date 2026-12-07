@@ -2,7 +2,7 @@
   "document_kind": "detailed_report",
   "phase": "live",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T09:10:57.113135",
+  "generated_utc": "2026-12-07T09:22:49.729966",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -189,7 +189,7 @@
       ]
     },
     "1_provenance": {
-      "generated_utc": "2026-12-07T09:10:57.113597",
+      "generated_utc": "2026-12-07T09:22:49.730397",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -883,8 +883,8 @@
                 {
                   "key": "errors_proxy",
                   "label": "少失误",
-                  "raw": 0.0,
-                  "score_0_100": 100.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -2114,8 +2114,8 @@
                 {
                   "key": "fouls_drawn_p90",
                   "label": "造犯规",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 }
               ]
@@ -2239,8 +2239,8 @@
                 {
                   "key": "gs_weighted_xg_p90",
                   "label": "预期进球",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -2260,15 +2260,15 @@
                 {
                   "key": "dribbles_succ_p90",
                   "label": "过人",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
                   "key": "fouls_drawn_p90",
                   "label": "造犯规",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 }
               ]
@@ -2392,8 +2392,8 @@
                 {
                   "key": "gs_weighted_xg_p90",
                   "label": "预期进球",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -2420,8 +2420,8 @@
                 {
                   "key": "fouls_drawn_p90",
                   "label": "造犯规",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 }
               ]
@@ -2566,8 +2566,8 @@
                 {
                   "key": "errors_proxy",
                   "label": "少失误",
-                  "raw": 0.0,
-                  "score_0_100": 100.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -3623,8 +3623,8 @@
                 {
                   "key": "progression_passes_p90",
                   "label": "推进传球",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -3776,8 +3776,8 @@
                 {
                   "key": "progression_passes_p90",
                   "label": "推进传球",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -3943,8 +3943,8 @@
                 {
                   "key": "dribbles_succ_p90",
                   "label": "过人",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -4075,8 +4075,8 @@
                 {
                   "key": "gs_weighted_xg_p90",
                   "label": "预期进球",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 },
                 {
@@ -4103,8 +4103,8 @@
                 {
                   "key": "fouls_drawn_p90",
                   "label": "造犯规",
-                  "raw": 0.0,
-                  "score_0_100": 0.0,
+                  "raw": null,
+                  "score_0_100": null,
                   "state": "actual"
                 }
               ]
@@ -5652,6 +5652,21 @@
           }
         ]
       },
+      "bench_coverage": {
+        "home": {
+          "listed": 11,
+          "without_long_data": [
+            "Matteo Pittarella",
+            "Lorenzo Ossola"
+          ]
+        },
+        "away": {
+          "listed": 14,
+          "without_long_data": [
+            "Simone Ghidotti"
+          ]
+        }
+      },
       "load_projection": {
         "home": [
           {
@@ -6140,7 +6155,7 @@
         "n_simulations": 100000
       },
       "data_notes": [
-        "FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。"
+        "半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）；Adrien Rabiot 第 23 分钟的射门被门线解围：记为射正，但不算门将扑救。"
       ]
     },
     "0_audience_views": {
@@ -6207,7 +6222,7 @@
           {
             "id": "fan.favourite",
             "title": "赛前谁更被看好",
-            "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
+            "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），按长期水平（平滑后的场均值），AC米兰每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
             "bullets": [],
             "evidence": {
               "home_attack_expected": 1.96,
@@ -6307,7 +6322,7 @@
             "title": "板凳上的选择",
             "text": "板凳球员的长期数据，按平均评分从高到低排列。小样本球员的数据只能当线索。",
             "bullets": [
-              "AC米兰板凳 9 人：",
+              "AC米兰板凳上有长期数据的 9 人（替补名单共 11 人，Matteo Pittarella、Lorenzo Ossola 没有长期数据，未列出）：",
               "Alphadjo Cissè（中场）：平均评分 7.22；每90分钟预期进球 0.70、创造机会 0.52、成功过人 1.51、防守动作 0.58；近期样本 647 分钟。",
               "Omari Hutchinson（前锋）：平均评分 7.22；每90分钟预期进球 0.21、创造机会 1.38、成功过人 1.56、防守动作 2.03；近期样本 644 分钟。",
               "Ardon Jashari（中场）：平均评分 7.11；每90分钟预期进球 0.05、创造机会 0.78、成功过人 0.36、防守动作 2.37；近期样本 767 分钟。",
@@ -6317,7 +6332,7 @@
               "Filippo Terracciano（后卫）：平均评分 6.44；每90分钟预期进球 0.01、创造机会 0.51、成功过人 0.00、防守动作 3.00；近期样本 204 分钟（小样本）。",
               "Francesco Camarda（前锋）：平均评分 6.35；每90分钟预期进球 0.81、创造机会 0.92、成功过人 1.68、防守动作 0.00；近期样本 119 分钟（小样本）。",
               "Christian Comotto（中场）：没有可信的评分；每90分钟预期进球 0.00、创造机会 0.00、成功过人 0.00、防守动作 5.85；近期样本 24 分钟（小样本）。",
-              "帕尔马板凳 13 人：",
+              "帕尔马板凳上有长期数据的 13 人（替补名单共 14 人，Simone Ghidotti 没有长期数据，未列出）：",
               "Adrián Bernabé（中场）：平均评分 6.91；每90分钟预期进球 0.24、创造机会 1.84、成功过人 0.59、防守动作 2.00；近期样本 495 分钟。",
               "Abdou-Salam Konaté（中场）：平均评分 6.76；每90分钟预期进球 0.01、创造机会 0.00、成功过人 0.90、防守动作 5.05；近期样本 205 分钟（小样本）。",
               "Vincent Sierro（中场）：平均评分 6.74；每90分钟预期进球 0.14、创造机会 1.09、成功过人 0.32、防守动作 2.62；近期样本 633 分钟。",
@@ -6401,7 +6416,7 @@
             "title": "读数提醒与缺阵名单",
             "text": "本报告里 22 名球员的本场数据都是半场时的临时数据，赛后可能被数据商修正。半场数值乘以2折算成每90分钟，样本只有45分钟，偏差会很大。另外，本场的“推进传球”和“丢失球权”两项与长期值的统计口径不完全一致，不宜直接相减。",
             "bullets": [
-              "数据源的原始备注：FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。",
+              "半场分析程序的备注：半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）；Adrien Rabiot 第 23 分钟的射门被门线解围：记为射正，但不算门将扑救。",
               "本场缺阵 9 人：",
               "Nirash Perera（AC米兰）：停赛，预计回归：2026年12月上旬。",
               "Mario Gila（AC米兰）：伤病，预计回归：约1到2周。",
@@ -6516,7 +6531,7 @@
           {
             "id": "director.bench_assets",
             "title": "板凳上的小样本球员",
-            "text": "两队板凳共 22 人，其中 8 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。",
+            "text": "两队板凳上有长期数据的球员共 22 人，其中 8 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。另有 3 名替补没有任何长期数据，没有列出。",
             "bullets": [
               "Lorenzo Torriani（AC米兰，门将）：近期只出场 148 分钟，平均评分 6.66。",
               "Filippo Terracciano（AC米兰，后卫）：近期只出场 204 分钟，平均评分 6.44。",
@@ -6600,7 +6615,7 @@
               "雷达图的分数按固定上下限换算，不是联赛排名百分位；门将沿用场上球员的刻度，“防守动作”和“少失误”两项对门将参考意义有限。",
               "本场的“推进传球”“丢失球权”与长期值统计口径不完全一致；“射术”“扑救贡献”的长期值是多场累计、本场值是单场。",
               "赛中数据是临时数据，可信度已统一打八五折。",
-              "数据源的原始备注：FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。"
+              "半场分析程序的备注：半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）；Adrien Rabiot 第 23 分钟的射门被门线解围：记为射正，但不算门将扑救。"
             ],
             "evidence": {
               "home_matches": 15,
@@ -7207,19 +7222,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7227,19 +7242,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7247,19 +7262,19 @@
           "chances_created_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].chances_created_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7307,19 +7322,19 @@
           "dribbles_succ_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7327,19 +7342,19 @@
           "possession_lost_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].possession_lost_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7347,19 +7362,19 @@
           "dribbled_past_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].dribbled_past_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7407,19 +7422,19 @@
           "fouls_drawn_p90": {
             "long": 0.14,
             "expected": 0.14,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Mike Maignan].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.14,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7647,19 +7662,19 @@
           "dribbles_succ_p90": {
             "long": 0.56,
             "expected": 0.56,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Fikayo Tomori].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.56,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -7907,19 +7922,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Sankhoun Diawara].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8107,19 +8122,19 @@
           "fouls_drawn_p90": {
             "long": 0.67,
             "expected": 0.67,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Sankhoun Diawara].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.67,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8267,19 +8282,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Koni De Winter].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8367,19 +8382,19 @@
           "dribbles_succ_p90": {
             "long": 0.43,
             "expected": 0.43,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Koni De Winter].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.43,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8467,19 +8482,19 @@
           "fouls_drawn_p90": {
             "long": 0.65,
             "expected": 0.65,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Koni De Winter].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.65,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8707,19 +8722,19 @@
           "dribbles_succ_p90": {
             "long": 0.43,
             "expected": 0.43,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.43,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8807,19 +8822,19 @@
           "fouls_drawn_p90": {
             "long": 1.01,
             "expected": 1.01,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Adrien Rabiot].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.01,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -8967,19 +8982,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.01,
             "expected": 0.0104,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Luka Modrić].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.0104,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0004
             }
@@ -9067,19 +9082,19 @@
           "dribbles_succ_p90": {
             "long": 0.51,
             "expected": 0.51,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Luka Modrić].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.51,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -9167,19 +9182,19 @@
           "fouls_drawn_p90": {
             "long": 0.45,
             "expected": 0.45,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Luka Modrić].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.45,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -9427,19 +9442,19 @@
           "dribbles_succ_p90": {
             "long": 0.33,
             "expected": 0.33,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Yunus Musah].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.33,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -9687,19 +9702,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.28,
             "expected": 0.2921,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Davide Bartesaghi].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.2921,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0121
             }
@@ -9787,19 +9802,19 @@
           "dribbles_succ_p90": {
             "long": 1.16,
             "expected": 1.16,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Davide Bartesaghi].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.16,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -9887,19 +9902,19 @@
           "fouls_drawn_p90": {
             "long": 0.41,
             "expected": 0.41,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Davide Bartesaghi].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.41,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -10107,19 +10122,19 @@
           "progression_passes_p90": {
             "long": 10.12,
             "expected": 10.5572,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].progression_passes_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -10.5572,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.4372
             }
@@ -10247,19 +10262,19 @@
           "fouls_drawn_p90": {
             "long": 1.25,
             "expected": 1.25,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Christian Pulisic].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.25,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -10407,19 +10422,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.4,
             "expected": 0.4173,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.4173,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0173
             }
@@ -10427,19 +10442,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.09,
             "expected": 0.0939,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.0939,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0039
             }
@@ -10467,19 +10482,19 @@
           "progression_passes_p90": {
             "long": 4.36,
             "expected": 4.5484,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].progression_passes_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -4.5484,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.1884
             }
@@ -10507,19 +10522,19 @@
           "dribbles_succ_p90": {
             "long": 0.73,
             "expected": 0.73,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.73,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -10607,19 +10622,19 @@
           "fouls_drawn_p90": {
             "long": 1.72,
             "expected": 1.72,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Gonçalo Ramos].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.72,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -10767,19 +10782,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.31,
             "expected": 0.3234,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Diego Moreira].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.3234,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0134
             }
@@ -10967,19 +10982,19 @@
           "fouls_drawn_p90": {
             "long": 1.47,
             "expected": 1.47,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Diego Moreira].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.47,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11129,19 +11144,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11149,19 +11164,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11169,19 +11184,19 @@
           "chances_created_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].chances_created_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11229,19 +11244,19 @@
           "dribbles_succ_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11249,19 +11264,19 @@
           "possession_lost_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].possession_lost_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11269,19 +11284,19 @@
           "dribbled_past_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].dribbled_past_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11329,19 +11344,19 @@
           "fouls_drawn_p90": {
             "long": 0.41,
             "expected": 0.41,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.41,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11489,19 +11504,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.06,
             "expected": 0.06,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Abdoulaye Ndiaye].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.06,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11509,19 +11524,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Abdoulaye Ndiaye].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11689,19 +11704,19 @@
           "fouls_drawn_p90": {
             "long": 2.25,
             "expected": 2.25,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Abdoulaye Ndiaye].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -2.25,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11849,19 +11864,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.05,
             "expected": 0.05,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mariano Troilo].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.05,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11869,19 +11884,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.02,
             "expected": 0.02,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mariano Troilo].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.02,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -11949,19 +11964,19 @@
           "dribbles_succ_p90": {
             "long": 0.6,
             "expected": 0.6,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mariano Troilo].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.6,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12049,19 +12064,19 @@
           "fouls_drawn_p90": {
             "long": 0.87,
             "expected": 0.87,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mariano Troilo].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.87,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12189,19 +12204,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.02,
             "expected": 0.02,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Diego Carlos].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.02,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12209,19 +12224,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.05,
             "expected": 0.05,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Diego Carlos].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.05,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12289,19 +12304,19 @@
           "dribbles_succ_p90": {
             "long": 0.0,
             "expected": 0.0,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Diego Carlos].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": 0.0,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12389,19 +12404,19 @@
           "fouls_drawn_p90": {
             "long": 0.2,
             "expected": 0.2,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Diego Carlos].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.2,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12549,19 +12564,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.1,
             "expected": 0.1,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Enrico Del Prato].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.1,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12569,19 +12584,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.01,
             "expected": 0.01,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Enrico Del Prato].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.01,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12649,19 +12664,19 @@
           "dribbles_succ_p90": {
             "long": 0.18,
             "expected": 0.18,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Enrico Del Prato].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.18,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12749,19 +12764,19 @@
           "fouls_drawn_p90": {
             "long": 0.56,
             "expected": 0.56,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Enrico Del Prato].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.56,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12889,19 +12904,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.02,
             "expected": 0.02,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mandela Keita].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.02,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -12909,19 +12924,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.02,
             "expected": 0.02,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mandela Keita].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.02,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -13089,19 +13104,19 @@
           "fouls_drawn_p90": {
             "long": 1.74,
             "expected": 1.74,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Mandela Keita].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.74,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -13229,19 +13244,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.01,
             "expected": 0.01,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Emanuele Valeri].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.01,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -13329,19 +13344,19 @@
           "dribbles_succ_p90": {
             "long": 0.34,
             "expected": 0.34,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Emanuele Valeri].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.34,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -13429,19 +13444,19 @@
           "fouls_drawn_p90": {
             "long": 0.98,
             "expected": 0.98,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Emanuele Valeri].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.98,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -13609,19 +13624,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.02,
             "expected": 0.02,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Hans Nicolussi Caviglia].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.02,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -13649,19 +13664,19 @@
           "progression_passes_p90": {
             "long": 9.39,
             "expected": 9.4125,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.small_sample_watch[player_name=Hans Nicolussi Caviglia].progression_passes_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -9.4125,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0225
             }
@@ -13909,19 +13924,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.07,
             "expected": 0.0702,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Christian Ordóñez].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.0702,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0002
             }
@@ -13929,19 +13944,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.14,
             "expected": 0.1403,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Christian Ordóñez].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.1403,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0003
             }
@@ -13969,19 +13984,19 @@
           "progression_passes_p90": {
             "long": 7.77,
             "expected": 7.7886,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Christian Ordóñez].progression_passes_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -7.7886,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0186
             }
@@ -14009,19 +14024,19 @@
           "dribbles_succ_p90": {
             "long": 1.07,
             "expected": 1.07,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Christian Ordóñez].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.07,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -14109,19 +14124,19 @@
           "fouls_drawn_p90": {
             "long": 1.85,
             "expected": 1.85,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Christian Ordóñez].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.85,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -14289,19 +14304,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.01,
             "expected": 0.01,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Nesta Elphege].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.01,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -14369,19 +14384,19 @@
           "dribbles_succ_p90": {
             "long": 0.75,
             "expected": 0.75,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Nesta Elphege].dribbles_succ_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.75,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -14629,19 +14644,19 @@
           "gs_weighted_xg_p90": {
             "long": 0.25,
             "expected": 0.2506,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Simone Lontani].gs_weighted_xg_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.2506,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0006
             }
@@ -14649,19 +14664,19 @@
           "gs_weighted_xa_p90": {
             "long": 0.02,
             "expected": 0.02,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Simone Lontani].gs_weighted_xa_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -0.02,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -14829,19 +14844,19 @@
           "fouls_drawn_p90": {
             "long": 1.88,
             "expected": 1.88,
-            "actual": 0.0,
+            "actual": null,
             "updated_long": null,
             "unit": "p90",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Simone Lontani].fouls_drawn_p90",
             "source_expected": "src.core.expectancy",
-            "source_actual": "provisional:live_half_analyzer:outputs/ac_milan_vs_parma_ht_20261206.json",
+            "source_actual": "",
             "source_updated_long": "",
             "missing_reason": "",
             "match_minutes": null,
             "kind": "rate",
             "quality": "ok",
             "deltas": {
-              "actual_minus_expected": -1.88,
+              "actual_minus_expected": null,
               "updated_long_minus_long": null,
               "expected_minus_long": 0.0
             }
@@ -15194,8 +15209,8 @@
               {
                 "key": "errors_proxy",
                 "label": "少失误",
-                "raw": 0.0,
-                "score_0_100": 100.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -16425,8 +16440,8 @@
               {
                 "key": "fouls_drawn_p90",
                 "label": "造犯规",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               }
             ]
@@ -16550,8 +16565,8 @@
               {
                 "key": "gs_weighted_xg_p90",
                 "label": "预期进球",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -16571,15 +16586,15 @@
               {
                 "key": "dribbles_succ_p90",
                 "label": "过人",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
                 "key": "fouls_drawn_p90",
                 "label": "造犯规",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               }
             ]
@@ -16703,8 +16718,8 @@
               {
                 "key": "gs_weighted_xg_p90",
                 "label": "预期进球",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -16731,8 +16746,8 @@
               {
                 "key": "fouls_drawn_p90",
                 "label": "造犯规",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               }
             ]
@@ -16877,8 +16892,8 @@
               {
                 "key": "errors_proxy",
                 "label": "少失误",
-                "raw": 0.0,
-                "score_0_100": 100.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -17934,8 +17949,8 @@
               {
                 "key": "progression_passes_p90",
                 "label": "推进传球",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -18087,8 +18102,8 @@
               {
                 "key": "progression_passes_p90",
                 "label": "推进传球",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -18254,8 +18269,8 @@
               {
                 "key": "dribbles_succ_p90",
                 "label": "过人",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -18386,8 +18401,8 @@
               {
                 "key": "gs_weighted_xg_p90",
                 "label": "预期进球",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               },
               {
@@ -18414,8 +18429,8 @@
               {
                 "key": "fouls_drawn_p90",
                 "label": "造犯规",
-                "raw": 0.0,
-                "score_0_100": 0.0,
+                "raw": null,
+                "score_0_100": null,
                 "state": "actual"
               }
             ]
@@ -19129,7 +19144,7 @@
         {
           "id": "fan.favourite",
           "title": "赛前谁更被看好",
-          "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
+          "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），按长期水平（平滑后的场均值），AC米兰每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
           "bullets": [],
           "evidence": {
             "home_attack_expected": 1.96,
@@ -19229,7 +19244,7 @@
           "title": "板凳上的选择",
           "text": "板凳球员的长期数据，按平均评分从高到低排列。小样本球员的数据只能当线索。",
           "bullets": [
-            "AC米兰板凳 9 人：",
+            "AC米兰板凳上有长期数据的 9 人（替补名单共 11 人，Matteo Pittarella、Lorenzo Ossola 没有长期数据，未列出）：",
             "Alphadjo Cissè（中场）：平均评分 7.22；每90分钟预期进球 0.70、创造机会 0.52、成功过人 1.51、防守动作 0.58；近期样本 647 分钟。",
             "Omari Hutchinson（前锋）：平均评分 7.22；每90分钟预期进球 0.21、创造机会 1.38、成功过人 1.56、防守动作 2.03；近期样本 644 分钟。",
             "Ardon Jashari（中场）：平均评分 7.11；每90分钟预期进球 0.05、创造机会 0.78、成功过人 0.36、防守动作 2.37；近期样本 767 分钟。",
@@ -19239,7 +19254,7 @@
             "Filippo Terracciano（后卫）：平均评分 6.44；每90分钟预期进球 0.01、创造机会 0.51、成功过人 0.00、防守动作 3.00；近期样本 204 分钟（小样本）。",
             "Francesco Camarda（前锋）：平均评分 6.35；每90分钟预期进球 0.81、创造机会 0.92、成功过人 1.68、防守动作 0.00；近期样本 119 分钟（小样本）。",
             "Christian Comotto（中场）：没有可信的评分；每90分钟预期进球 0.00、创造机会 0.00、成功过人 0.00、防守动作 5.85；近期样本 24 分钟（小样本）。",
-            "帕尔马板凳 13 人：",
+            "帕尔马板凳上有长期数据的 13 人（替补名单共 14 人，Simone Ghidotti 没有长期数据，未列出）：",
             "Adrián Bernabé（中场）：平均评分 6.91；每90分钟预期进球 0.24、创造机会 1.84、成功过人 0.59、防守动作 2.00；近期样本 495 分钟。",
             "Abdou-Salam Konaté（中场）：平均评分 6.76；每90分钟预期进球 0.01、创造机会 0.00、成功过人 0.90、防守动作 5.05；近期样本 205 分钟（小样本）。",
             "Vincent Sierro（中场）：平均评分 6.74；每90分钟预期进球 0.14、创造机会 1.09、成功过人 0.32、防守动作 2.62；近期样本 633 分钟。",
@@ -19323,7 +19338,7 @@
           "title": "读数提醒与缺阵名单",
           "text": "本报告里 22 名球员的本场数据都是半场时的临时数据，赛后可能被数据商修正。半场数值乘以2折算成每90分钟，样本只有45分钟，偏差会很大。另外，本场的“推进传球”和“丢失球权”两项与长期值的统计口径不完全一致，不宜直接相减。",
           "bullets": [
-            "数据源的原始备注：FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。",
+            "半场分析程序的备注：半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）；Adrien Rabiot 第 23 分钟的射门被门线解围：记为射正，但不算门将扑救。",
             "本场缺阵 9 人：",
             "Nirash Perera（AC米兰）：停赛，预计回归：2026年12月上旬。",
             "Mario Gila（AC米兰）：伤病，预计回归：约1到2周。",
@@ -19438,7 +19453,7 @@
         {
           "id": "director.bench_assets",
           "title": "板凳上的小样本球员",
-          "text": "两队板凳共 22 人，其中 8 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。",
+          "text": "两队板凳上有长期数据的球员共 22 人，其中 8 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。另有 3 名替补没有任何长期数据，没有列出。",
           "bullets": [
             "Lorenzo Torriani（AC米兰，门将）：近期只出场 148 分钟，平均评分 6.66。",
             "Filippo Terracciano（AC米兰，后卫）：近期只出场 204 分钟，平均评分 6.44。",
@@ -19522,7 +19537,7 @@
             "雷达图的分数按固定上下限换算，不是联赛排名百分位；门将沿用场上球员的刻度，“防守动作”和“少失误”两项对门将参考意义有限。",
             "本场的“推进传球”“丢失球权”与长期值统计口径不完全一致；“射术”“扑救贡献”的长期值是多场累计、本场值是单场。",
             "赛中数据是临时数据，可信度已统一打八五折。",
-            "数据源的原始备注：FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。"
+            "半场分析程序的备注：半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）；Adrien Rabiot 第 23 分钟的射门被门线解围：记为射正，但不算门将扑救。"
           ],
           "evidence": {
             "home_matches": 15,

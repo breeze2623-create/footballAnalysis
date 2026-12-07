@@ -2,7 +2,7 @@
   "document_kind": "detailed_report",
   "phase": "post",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T09:10:57.566000",
+  "generated_utc": "2026-12-07T09:22:50.179957",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -78,6 +78,10 @@
         }
       ],
       "insight_index": [
+        {
+          "kind": "delivery_gap",
+          "text": "Giovanni Fabbian 本场评分 4.48，比赛前预期的 6.56 低 2.08。"
+        },
         {
           "kind": "delivery_gap",
           "text": "Giovanni Daffara 本场评分 6.07，比赛前预期的 7.49 低 1.42。"
@@ -236,10 +240,6 @@
         },
         {
           "kind": "long_update",
-          "text": "Giovanni Fabbian 赛后长期评分由 6.56 调整为 6.45（-0.11）。"
-        },
-        {
-          "kind": "long_update",
           "text": "Sankhoun Diawara 赛后长期评分由 6.89 调整为 7.00（+0.11）。"
         },
         {
@@ -317,7 +317,7 @@
       ]
     },
     "1_provenance": {
-      "generated_utc": "2026-12-07T09:10:57.566399",
+      "generated_utc": "2026-12-07T09:22:50.180359",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -551,7 +551,7 @@
             "rating_long": 7.11,
             "rating_expected": 7.11,
             "rating_actual": 7.81,
-            "rating_updated_long": 7.1295,
+            "rating_updated_long": 7.11,
             "confidence": 0.82
           },
           {
@@ -575,7 +575,7 @@
             "rating_long": 7.22,
             "rating_expected": 7.22,
             "rating_actual": 6.66,
-            "rating_updated_long": 7.192,
+            "rating_updated_long": 7.22,
             "confidence": 0.74
           },
           {
@@ -625,7 +625,7 @@
             "rating_long": 6.74,
             "rating_expected": 6.74,
             "rating_actual": 6.11,
-            "rating_updated_long": 6.7188,
+            "rating_updated_long": 6.74,
             "confidence": 0.82
           },
           {
@@ -637,7 +637,7 @@
             "rating_long": 6.56,
             "rating_expected": 6.56,
             "rating_actual": 4.48,
-            "rating_updated_long": 6.4521,
+            "rating_updated_long": 6.56,
             "confidence": 0.7
           },
           {
@@ -725,7 +725,7 @@
             "rating_long": 7.22,
             "rating_expected": 7.22,
             "rating_actual": 7.11,
-            "rating_updated_long": 7.2146,
+            "rating_updated_long": 7.22,
             "confidence": 0.74
           },
           {
@@ -751,7 +751,7 @@
             "rating_long": 6.46,
             "rating_expected": 6.46,
             "rating_actual": 5.87,
-            "rating_updated_long": 6.4465,
+            "rating_updated_long": 6.46,
             "confidence": 0.9
           },
           {
@@ -1974,8 +1974,8 @@
                 {
                   "key": "finishing_xgot_minus_xg",
                   "label": "射术",
-                  "raw": 0.358,
-                  "score_0_100": 59.0,
+                  "raw": 0.53,
+                  "score_0_100": 63.3,
                   "state": "updated_long"
                 },
                 {
@@ -3374,8 +3374,8 @@
                 {
                   "key": "rating_avg_15m",
                   "label": "评分",
-                  "raw": 7.192,
-                  "score_0_100": 59.6,
+                  "raw": 7.22,
+                  "score_0_100": 61.0,
                   "state": "updated_long"
                 },
                 {
@@ -3576,8 +3576,8 @@
                 {
                   "key": "rating_avg_15m",
                   "label": "评分",
-                  "raw": 7.2146,
-                  "score_0_100": 60.7,
+                  "raw": 7.22,
+                  "score_0_100": 61.0,
                   "state": "updated_long"
                 },
                 {
@@ -3590,8 +3590,8 @@
                 {
                   "key": "finishing_xgot_minus_xg",
                   "label": "射术",
-                  "raw": 0.4647,
-                  "score_0_100": 61.6,
+                  "raw": 0.46,
+                  "score_0_100": 61.5,
                   "state": "updated_long"
                 },
                 {
@@ -3778,8 +3778,8 @@
                 {
                   "key": "rating_avg_15m",
                   "label": "评分",
-                  "raw": 7.1295,
-                  "score_0_100": 56.5,
+                  "raw": 7.11,
+                  "score_0_100": 55.5,
                   "state": "updated_long"
                 },
                 {
@@ -4391,8 +4391,8 @@
                 {
                   "key": "gk_goals_prevented",
                   "label": "扑救贡献",
-                  "raw": 2.4471,
-                  "score_0_100": 88.9,
+                  "raw": 2.33,
+                  "score_0_100": 86.6,
                   "state": "updated_long"
                 },
                 {
@@ -6606,8 +6606,8 @@
                 {
                   "key": "rating_avg_15m",
                   "label": "评分",
-                  "raw": 6.4521,
-                  "score_0_100": 22.6,
+                  "raw": 6.56,
+                  "score_0_100": 28.0,
                   "state": "updated_long"
                 },
                 {
@@ -6808,8 +6808,8 @@
                 {
                   "key": "rating_avg_15m",
                   "label": "评分",
-                  "raw": 6.7188,
-                  "score_0_100": 35.9,
+                  "raw": 6.74,
+                  "score_0_100": 37.0,
                   "state": "updated_long"
                 },
                 {
@@ -7010,8 +7010,8 @@
                 {
                   "key": "rating_avg_15m",
                   "label": "评分",
-                  "raw": 6.4465,
-                  "score_0_100": 22.3,
+                  "raw": 6.46,
+                  "score_0_100": 23.0,
                   "state": "updated_long"
                 },
                 {
@@ -7460,6 +7460,21 @@
       }
     },
     "5_insights": [
+      {
+        "kind": "delivery_gap",
+        "subject": "Giovanni Fabbian",
+        "direction": "negative",
+        "text": "Giovanni Fabbian 本场评分 4.48，比赛前预期的 6.56 低 2.08。",
+        "evidence": {
+          "rating_actual": 4.48,
+          "rating_expected": 6.56,
+          "delta": -2.08,
+          "phase": "post",
+          "provisional": false,
+          "source": "metric_card.rating_avg_15m:post"
+        },
+        "confidence": 0.95
+      },
       {
         "kind": "delivery_gap",
         "subject": "Giovanni Daffara",
@@ -7996,19 +8011,6 @@
       },
       {
         "kind": "long_update",
-        "subject": "Giovanni Fabbian",
-        "direction": "negative",
-        "text": "Giovanni Fabbian 赛后长期评分由 6.56 调整为 6.45（-0.11）。",
-        "evidence": {
-          "long": 6.56,
-          "updated_long": 6.4521,
-          "delta": -0.108,
-          "source": "src.core.insights"
-        },
-        "confidence": 0.7
-      },
-      {
-        "kind": "long_update",
         "subject": "Sankhoun Diawara",
         "direction": "positive",
         "text": "Sankhoun Diawara 赛后长期评分由 6.89 调整为 7.00（+0.11）。",
@@ -8421,17 +8423,6 @@
         "expected": 6.71
       },
       {
-        "player_name": "Giovanni Fabbian",
-        "team_key": "parma",
-        "line": "MID",
-        "metric": "rating_avg_15m",
-        "long": 6.56,
-        "updated_long": 6.4521,
-        "delta": -0.1079,
-        "actual": 4.48,
-        "expected": 6.56
-      },
-      {
         "player_name": "Simone Lontani",
         "team_key": "parma",
         "line": "FWD",
@@ -8553,17 +8544,6 @@
         "expected": 6.56
       },
       {
-        "player_name": "Alphadjo Cissè",
-        "team_key": "ac_milan",
-        "line": "MID",
-        "metric": "rating_avg_15m",
-        "long": 7.22,
-        "updated_long": 7.192,
-        "delta": -0.028,
-        "actual": 6.66,
-        "expected": 7.22
-      },
-      {
         "player_name": "Davide Bartesaghi",
         "team_key": "ac_milan",
         "line": "MID",
@@ -8584,28 +8564,6 @@
         "delta": -0.0214,
         "actual": 7.51,
         "expected": 7.82
-      },
-      {
-        "player_name": "Vincent Sierro",
-        "team_key": "parma",
-        "line": "MID",
-        "metric": "rating_avg_15m",
-        "long": 6.74,
-        "updated_long": 6.7188,
-        "delta": -0.0212,
-        "actual": 6.11,
-        "expected": 6.74
-      },
-      {
-        "player_name": "Ardon Jashari",
-        "team_key": "ac_milan",
-        "line": "MID",
-        "metric": "rating_avg_15m",
-        "long": 7.11,
-        "updated_long": 7.1295,
-        "delta": 0.0195,
-        "actual": 7.81,
-        "expected": 7.11
       },
       {
         "player_name": "Mike Maignan",
@@ -8639,17 +8597,6 @@
         "delta": 0.0155,
         "actual": 7.07,
         "expected": 6.9
-      },
-      {
-        "player_name": "El Bilal Touré",
-        "team_key": "parma",
-        "line": "FWD",
-        "metric": "rating_avg_15m",
-        "long": 6.46,
-        "updated_long": 6.4465,
-        "delta": -0.0135,
-        "actual": 5.87,
-        "expected": 6.46
       }
     ],
     "1b_team_context": {
@@ -9670,7 +9617,7 @@
           {
             "id": "fan.long_changes",
             "title": "长期评分的小幅变动",
-            "text": "把这场比赛的评分并进长期评分之后，26 名球员的长期评分有了小幅变动：上调 13 人，下调 13 人，变动最大的也只有 0.20 分。这只是算术上的更新，一场比赛不会改变对球员的评价。完整榜单在后文。",
+            "text": "把这场比赛的评分并进长期评分之后，21 名球员的长期评分有了小幅变动：上调 12 人，下调 9 人，变动最大的也只有 0.20 分。这只是算术上的更新，一场比赛不会改变对球员的评价。完整榜单在后文。",
             "bullets": [
               "上调最多的三人：",
               "Hans Nicolussi Caviglia（帕尔马，中场）：长期评分 6.21 变为 6.38（+0.17）。他赛前只有 76 分钟的数据，所以一场比赛就显得变动大。",
@@ -9679,12 +9626,12 @@
               "下调最多的三人：",
               "Giovanni Daffara（帕尔马，门将）：长期评分 7.49 变为 7.29（-0.20）。",
               "Christian Ordóñez（帕尔马，中场）：长期评分 6.71 变为 6.60（-0.11）。",
-              "Giovanni Fabbian（帕尔马，中场）：长期评分 6.56 变为 6.45（-0.11）。"
+              "Simone Lontani（帕尔马，前锋）：长期评分 6.85 变为 6.76（-0.09）。"
             ],
             "evidence": {
-              "adjusted": 26,
-              "up": 13,
-              "down": 13,
+              "adjusted": 21,
+              "up": 12,
+              "down": 9,
               "source": "sections.5b_updated_long_board"
             },
             "see": "board"
@@ -9692,7 +9639,7 @@
           {
             "id": "fan.favourite",
             "title": "赛前谁更被看好",
-            "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
+            "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），按长期水平（平滑后的场均值），AC米兰每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
             "bullets": [],
             "evidence": {
               "home_attack_expected": 1.96,
@@ -9912,9 +9859,9 @@
           {
             "id": "director.long_updates",
             "title": "长期评分的算术更新",
-            "text": "把本场评分按出场分钟并入长期评分后，26 名球员的长期评分变动达到0.01，变动最大的一人是 0.20 分，其中 2 人是小样本球员。这是算术上的加权平均，不是重新评估，也不是统计意义上的后验估计；一场比赛不足以改变对球员的评价，替补短时间出场和吃红牌的评分也被并了进去。",
+            "text": "把本场评分按出场分钟并入长期评分后，21 名球员的长期评分变动达到0.01，变动最大的一人是 0.20 分，其中 2 人是小样本球员。这是算术上的加权平均，不是重新评估，也不是统计意义上的后验估计；一场比赛不足以改变对球员的评价。本场出场不足45分钟的球员按平均评分的定义不计入，长期评分不变；吃红牌的评分照常并入。",
             "bullets": [
-              "上调 13 人：",
+              "上调 12 人：",
               "Hans Nicolussi Caviglia（帕尔马，中场）：长期评分 6.21 变为 6.38（+0.17），本场评分 6.58，赛前预期 6.21。赛前样本只有 76 分钟，变动大是因为底数小。",
               "Abdoulaye Ndiaye（帕尔马，后卫）：长期评分 6.86 变为 6.99（+0.13），本场评分 7.32，赛前预期 6.86。赛前样本只有 234 分钟，变动大是因为底数小。",
               "Sankhoun Diawara（AC米兰，后卫）：长期评分 6.89 变为 7.00（+0.11），本场评分 7.66，赛前预期 6.89。",
@@ -9925,28 +9872,23 @@
               "Mandela Keita（帕尔马，中场）：长期评分 6.87 变为 6.93（+0.06），本场评分 7.58，赛前预期 6.87。",
               "Luka Modrić（AC米兰，中场）：长期评分 7.23 变为 7.29（+0.06），本场评分 7.74，赛前预期 7.23。",
               "Yunus Musah（AC米兰，中场）：长期评分 6.56 变为 6.60（+0.04），本场评分 7.22，赛前预期 6.56。",
-              "Ardon Jashari（AC米兰，中场）：长期评分 7.11 变为 7.13（+0.02），本场评分 7.81，赛前预期 7.11。",
               "Mike Maignan（AC米兰，门将）：长期评分 7.08 变为 7.10（+0.02），本场评分 7.29，赛前预期 7.08。",
               "Mariano Troilo（帕尔马，后卫）：长期评分 6.90 变为 6.92（+0.02），本场评分 7.07，赛前预期 6.90。",
-              "下调 13 人：",
+              "下调 9 人：",
               "Giovanni Daffara（帕尔马，门将）：长期评分 7.49 变为 7.29（-0.20），本场评分 6.07，赛前预期 7.49。",
               "Christian Ordóñez（帕尔马，中场）：长期评分 6.71 变为 6.60（-0.11），本场评分 5.78，赛前预期 6.71。",
-              "Giovanni Fabbian（帕尔马，中场）：长期评分 6.56 变为 6.45（-0.11），本场评分 4.48，赛前预期 6.56。",
               "Simone Lontani（帕尔马，前锋）：长期评分 6.85 变为 6.76（-0.09），本场评分 5.70，赛前预期 6.85。",
               "Nesta Elphege（帕尔马，前锋）：长期评分 6.08 变为 6.02（-0.06），本场评分 5.69，赛前预期 6.08。",
               "Gonçalo Ramos（AC米兰，前锋）：长期评分 6.87 变为 6.82（-0.05），本场评分 6.28，赛前预期 6.87。",
               "Christian Pulisic（AC米兰，前锋）：长期评分 7.60 变为 7.55（-0.05），本场评分 7.02，赛前预期 7.60。",
-              "Alphadjo Cissè（AC米兰，中场）：长期评分 7.22 变为 7.19（-0.03），本场评分 6.66，赛前预期 7.22。",
               "Davide Bartesaghi（AC米兰，中场）：长期评分 6.74 变为 6.72（-0.02），本场评分 6.54，赛前预期 6.74。",
               "Adrien Rabiot（AC米兰，中场）：长期评分 7.82 变为 7.80（-0.02），本场评分 7.51，赛前预期 7.82。",
-              "Vincent Sierro（帕尔马，中场）：长期评分 6.74 变为 6.72（-0.02），本场评分 6.11，赛前预期 6.74。",
-              "Diego Moreira（AC米兰，前锋）：长期评分 7.90 变为 7.88（-0.02），本场评分 7.73，赛前预期 7.90。",
-              "El Bilal Touré（帕尔马，前锋）：长期评分 6.46 变为 6.45（-0.01），本场评分 5.87，赛前预期 6.46。"
+              "Diego Moreira（AC米兰，前锋）：长期评分 7.90 变为 7.88（-0.02），本场评分 7.73，赛前预期 7.90。"
             ],
             "evidence": {
-              "adjusted": 26,
-              "up": 13,
-              "down": 13,
+              "adjusted": 21,
+              "up": 12,
+              "down": 9,
               "max_abs_delta": 0.2029,
               "source": "sections.5b_updated_long_board"
             },
@@ -10196,6 +10138,10 @@
     "insight_index": [
       {
         "kind": "delivery_gap",
+        "text": "Giovanni Fabbian 本场评分 4.48，比赛前预期的 6.56 低 2.08。"
+      },
+      {
+        "kind": "delivery_gap",
         "text": "Giovanni Daffara 本场评分 6.07，比赛前预期的 7.49 低 1.42。"
       },
       {
@@ -10349,10 +10295,6 @@
       {
         "kind": "long_update",
         "text": "Fikayo Tomori 赛后长期评分由 7.12 调整为 7.20（+0.08）。"
-      },
-      {
-        "kind": "long_update",
-        "text": "Giovanni Fabbian 赛后长期评分由 6.56 调整为 6.45（-0.11）。"
       },
       {
         "kind": "long_update",
@@ -12454,19 +12396,19 @@
             "long": 0.38,
             "expected": 0.38,
             "actual": 0.15,
-            "updated_long": 0.358,
+            "updated_long": 0.53,
             "unit": "raw",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Diego Moreira].finishing_xgot_minus_xg",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "cumulative_add(long, actual)",
             "missing_reason": "",
             "match_minutes": 90.0,
             "kind": "residual",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.23,
-              "updated_long_minus_long": -0.022,
+              "updated_long_minus_long": 0.15,
               "expected_minus_long": 0.0
             }
           },
@@ -14727,19 +14669,19 @@
             "long": 7.22,
             "expected": 7.22,
             "actual": 6.66,
-            "updated_long": 7.192,
+            "updated_long": 7.22,
             "unit": "rating_0_10",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Alphadjo Cissè].rating_avg_15m",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "unchanged(appearance under 45 minutes is outside the average rating)",
             "missing_reason": "",
             "match_minutes": 34.0,
             "kind": "rating",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.56,
-              "updated_long_minus_long": -0.028,
+              "updated_long_minus_long": 0.0,
               "expected_minus_long": 0.0
             }
           },
@@ -15086,19 +15028,19 @@
             "long": 7.22,
             "expected": 7.22,
             "actual": 7.11,
-            "updated_long": 7.2146,
+            "updated_long": 7.22,
             "unit": "rating_0_10",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Omari Hutchinson].rating_avg_15m",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "unchanged(appearance under 45 minutes is outside the average rating)",
             "missing_reason": "",
             "match_minutes": 33.0,
             "kind": "rating",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.11,
-              "updated_long_minus_long": -0.0054,
+              "updated_long_minus_long": 0.0,
               "expected_minus_long": 0.0
             }
           },
@@ -15326,19 +15268,19 @@
             "long": 0.49,
             "expected": 0.49,
             "actual": -0.03,
-            "updated_long": 0.4647,
+            "updated_long": 0.46,
             "unit": "raw",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Omari Hutchinson].finishing_xgot_minus_xg",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "cumulative_add(long, actual)",
             "missing_reason": "",
             "match_minutes": 33.0,
             "kind": "residual",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.52,
-              "updated_long_minus_long": -0.0253,
+              "updated_long_minus_long": -0.03,
               "expected_minus_long": 0.0
             }
           },
@@ -15445,19 +15387,19 @@
             "long": 7.11,
             "expected": 7.11,
             "actual": 7.81,
-            "updated_long": 7.1295,
+            "updated_long": 7.11,
             "unit": "rating_0_10",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Ardon Jashari].rating_avg_15m",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "unchanged(appearance under 45 minutes is outside the average rating)",
             "missing_reason": "",
             "match_minutes": 22.0,
             "kind": "rating",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": 0.7,
-              "updated_long_minus_long": 0.0195,
+              "updated_long_minus_long": 0.0,
               "expected_minus_long": 0.0
             }
           },
@@ -15685,19 +15627,19 @@
             "long": 0.3,
             "expected": 0.3,
             "actual": 0.03,
-            "updated_long": 0.2925,
+            "updated_long": 0.33,
             "unit": "raw",
             "source_long": "outputs/ac_milan_report.json:engine1.core_players_by_9dims[player_name=Ardon Jashari].finishing_xgot_minus_xg",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "cumulative_add(long, actual)",
             "missing_reason": "",
             "match_minutes": 22.0,
             "kind": "residual",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.27,
-              "updated_long_minus_long": -0.0075,
+              "updated_long_minus_long": 0.03,
               "expected_minus_long": 0.0
             }
           },
@@ -16764,19 +16706,19 @@
             "long": 2.96,
             "expected": 2.96,
             "actual": -0.63,
-            "updated_long": 2.4471,
+            "updated_long": 2.33,
             "unit": "raw",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Daffara].gk_goals_prevented",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "cumulative_add(long, actual)",
             "missing_reason": "",
             "match_minutes": 90.0,
             "kind": "residual",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -3.59,
-              "updated_long_minus_long": -0.5129,
+              "updated_long_minus_long": -0.63,
               "expected_minus_long": 0.0
             }
           },
@@ -20333,19 +20275,19 @@
             "long": 6.56,
             "expected": 6.56,
             "actual": 4.48,
-            "updated_long": 6.4521,
+            "updated_long": 6.56,
             "unit": "rating_0_10",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Giovanni Fabbian].rating_avg_15m",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "unchanged(appearance under 45 minutes is outside the average rating)",
             "missing_reason": "",
             "match_minutes": 32.0,
             "kind": "rating",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -2.08,
-              "updated_long_minus_long": -0.1079,
+              "updated_long_minus_long": 0.0,
               "expected_minus_long": 0.0
             }
           },
@@ -20692,19 +20634,19 @@
             "long": 6.74,
             "expected": 6.74,
             "actual": 6.11,
-            "updated_long": 6.7188,
+            "updated_long": 6.74,
             "unit": "rating_0_10",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=Vincent Sierro].rating_avg_15m",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "unchanged(appearance under 45 minutes is outside the average rating)",
             "missing_reason": "",
             "match_minutes": 22.0,
             "kind": "rating",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.63,
-              "updated_long_minus_long": -0.0212,
+              "updated_long_minus_long": 0.0,
               "expected_minus_long": 0.0
             }
           },
@@ -21051,19 +20993,19 @@
             "long": 6.46,
             "expected": 6.46,
             "actual": 5.87,
-            "updated_long": 6.4465,
+            "updated_long": 6.46,
             "unit": "rating_0_10",
             "source_long": "outputs/parma_report.json:engine1.core_players_by_9dims[player_name=El Bilal Touré].rating_avg_15m",
             "source_expected": "src.core.expectancy",
             "source_actual": "ft:data/fixtures/match_5749770_ft.json",
-            "source_updated_long": "minute_weighted_blend(long, actual, minutes)",
+            "source_updated_long": "unchanged(appearance under 45 minutes is outside the average rating)",
             "missing_reason": "",
             "match_minutes": 22.0,
             "kind": "rating",
             "quality": "ok",
             "deltas": {
               "actual_minus_expected": -0.59,
-              "updated_long_minus_long": -0.0135,
+              "updated_long_minus_long": 0.0,
               "expected_minus_long": 0.0
             }
           },
@@ -23115,8 +23057,8 @@
               {
                 "key": "finishing_xgot_minus_xg",
                 "label": "射术",
-                "raw": 0.358,
-                "score_0_100": 59.0,
+                "raw": 0.53,
+                "score_0_100": 63.3,
                 "state": "updated_long"
               },
               {
@@ -24515,8 +24457,8 @@
               {
                 "key": "rating_avg_15m",
                 "label": "评分",
-                "raw": 7.192,
-                "score_0_100": 59.6,
+                "raw": 7.22,
+                "score_0_100": 61.0,
                 "state": "updated_long"
               },
               {
@@ -24717,8 +24659,8 @@
               {
                 "key": "rating_avg_15m",
                 "label": "评分",
-                "raw": 7.2146,
-                "score_0_100": 60.7,
+                "raw": 7.22,
+                "score_0_100": 61.0,
                 "state": "updated_long"
               },
               {
@@ -24731,8 +24673,8 @@
               {
                 "key": "finishing_xgot_minus_xg",
                 "label": "射术",
-                "raw": 0.4647,
-                "score_0_100": 61.6,
+                "raw": 0.46,
+                "score_0_100": 61.5,
                 "state": "updated_long"
               },
               {
@@ -24919,8 +24861,8 @@
               {
                 "key": "rating_avg_15m",
                 "label": "评分",
-                "raw": 7.1295,
-                "score_0_100": 56.5,
+                "raw": 7.11,
+                "score_0_100": 55.5,
                 "state": "updated_long"
               },
               {
@@ -25532,8 +25474,8 @@
               {
                 "key": "gk_goals_prevented",
                 "label": "扑救贡献",
-                "raw": 2.4471,
-                "score_0_100": 88.9,
+                "raw": 2.33,
+                "score_0_100": 86.6,
                 "state": "updated_long"
               },
               {
@@ -27747,8 +27689,8 @@
               {
                 "key": "rating_avg_15m",
                 "label": "评分",
-                "raw": 6.4521,
-                "score_0_100": 22.6,
+                "raw": 6.56,
+                "score_0_100": 28.0,
                 "state": "updated_long"
               },
               {
@@ -27949,8 +27891,8 @@
               {
                 "key": "rating_avg_15m",
                 "label": "评分",
-                "raw": 6.7188,
-                "score_0_100": 35.9,
+                "raw": 6.74,
+                "score_0_100": 37.0,
                 "state": "updated_long"
               },
               {
@@ -28151,8 +28093,8 @@
               {
                 "key": "rating_avg_15m",
                 "label": "评分",
-                "raw": 6.4465,
-                "score_0_100": 22.3,
+                "raw": 6.46,
+                "score_0_100": 23.0,
                 "state": "updated_long"
               },
               {
@@ -28601,6 +28543,21 @@
     }
   },
   "insights": [
+    {
+      "kind": "delivery_gap",
+      "subject": "Giovanni Fabbian",
+      "direction": "negative",
+      "text": "Giovanni Fabbian 本场评分 4.48，比赛前预期的 6.56 低 2.08。",
+      "evidence": {
+        "rating_actual": 4.48,
+        "rating_expected": 6.56,
+        "delta": -2.08,
+        "phase": "post",
+        "provisional": false,
+        "source": "metric_card.rating_avg_15m:post"
+      },
+      "confidence": 0.95
+    },
     {
       "kind": "delivery_gap",
       "subject": "Giovanni Daffara",
@@ -29137,19 +29094,6 @@
     },
     {
       "kind": "long_update",
-      "subject": "Giovanni Fabbian",
-      "direction": "negative",
-      "text": "Giovanni Fabbian 赛后长期评分由 6.56 调整为 6.45（-0.11）。",
-      "evidence": {
-        "long": 6.56,
-        "updated_long": 6.4521,
-        "delta": -0.108,
-        "source": "src.core.insights"
-      },
-      "confidence": 0.7
-    },
-    {
-      "kind": "long_update",
       "subject": "Sankhoun Diawara",
       "direction": "positive",
       "text": "Sankhoun Diawara 赛后长期评分由 6.89 调整为 7.00（+0.11）。",
@@ -29422,7 +29366,7 @@
   },
   "appendix": {
     "ft_snapshot_path": "data/fixtures/match_5749770_ft.json",
-    "updated_long_method": "minute_weighted_blend(long, actual, minutes) — offline reproducible approximation; NOT a Bayesian posterior. Full re-sync + analyze should overwrite; never hand-edit.",
+    "updated_long_method": "minute_weighted_blend(long, actual, minutes) for rates and ratings; cumulative_add(long, actual) for running totals; the average rating is unchanged by appearances under 45 minutes. Offline reproducible approximation, NOT a Bayesian posterior and not a re-run of the sliding window. Full re-sync + analyze should overwrite; never hand-edit.",
     "role": "赛后能力兑现与长期修正",
     "legacy_post_match_audit": "可选附录；Brier/LogLoss 等模型自检不得压过四态主叙事",
     "design_amendments": "docs/DESIGN_AMENDMENTS_V2.2.md",
@@ -30227,17 +30171,6 @@
       "expected": 6.71
     },
     {
-      "player_name": "Giovanni Fabbian",
-      "team_key": "parma",
-      "line": "MID",
-      "metric": "rating_avg_15m",
-      "long": 6.56,
-      "updated_long": 6.4521,
-      "delta": -0.1079,
-      "actual": 4.48,
-      "expected": 6.56
-    },
-    {
       "player_name": "Simone Lontani",
       "team_key": "parma",
       "line": "FWD",
@@ -30359,17 +30292,6 @@
       "expected": 6.56
     },
     {
-      "player_name": "Alphadjo Cissè",
-      "team_key": "ac_milan",
-      "line": "MID",
-      "metric": "rating_avg_15m",
-      "long": 7.22,
-      "updated_long": 7.192,
-      "delta": -0.028,
-      "actual": 6.66,
-      "expected": 7.22
-    },
-    {
       "player_name": "Davide Bartesaghi",
       "team_key": "ac_milan",
       "line": "MID",
@@ -30390,28 +30312,6 @@
       "delta": -0.0214,
       "actual": 7.51,
       "expected": 7.82
-    },
-    {
-      "player_name": "Vincent Sierro",
-      "team_key": "parma",
-      "line": "MID",
-      "metric": "rating_avg_15m",
-      "long": 6.74,
-      "updated_long": 6.7188,
-      "delta": -0.0212,
-      "actual": 6.11,
-      "expected": 6.74
-    },
-    {
-      "player_name": "Ardon Jashari",
-      "team_key": "ac_milan",
-      "line": "MID",
-      "metric": "rating_avg_15m",
-      "long": 7.11,
-      "updated_long": 7.1295,
-      "delta": 0.0195,
-      "actual": 7.81,
-      "expected": 7.11
     },
     {
       "player_name": "Mike Maignan",
@@ -30445,17 +30345,6 @@
       "delta": 0.0155,
       "actual": 7.07,
       "expected": 6.9
-    },
-    {
-      "player_name": "El Bilal Touré",
-      "team_key": "parma",
-      "line": "FWD",
-      "metric": "rating_avg_15m",
-      "long": 6.46,
-      "updated_long": 6.4465,
-      "delta": -0.0135,
-      "actual": 5.87,
-      "expected": 6.46
     }
   ],
   "audience_views": {
@@ -30541,7 +30430,7 @@
         {
           "id": "fan.long_changes",
           "title": "长期评分的小幅变动",
-          "text": "把这场比赛的评分并进长期评分之后，26 名球员的长期评分有了小幅变动：上调 13 人，下调 13 人，变动最大的也只有 0.20 分。这只是算术上的更新，一场比赛不会改变对球员的评价。完整榜单在后文。",
+          "text": "把这场比赛的评分并进长期评分之后，21 名球员的长期评分有了小幅变动：上调 12 人，下调 9 人，变动最大的也只有 0.20 分。这只是算术上的更新，一场比赛不会改变对球员的评价。完整榜单在后文。",
           "bullets": [
             "上调最多的三人：",
             "Hans Nicolussi Caviglia（帕尔马，中场）：长期评分 6.21 变为 6.38（+0.17）。他赛前只有 76 分钟的数据，所以一场比赛就显得变动大。",
@@ -30550,12 +30439,12 @@
             "下调最多的三人：",
             "Giovanni Daffara（帕尔马，门将）：长期评分 7.49 变为 7.29（-0.20）。",
             "Christian Ordóñez（帕尔马，中场）：长期评分 6.71 变为 6.60（-0.11）。",
-            "Giovanni Fabbian（帕尔马，中场）：长期评分 6.56 变为 6.45（-0.11）。"
+            "Simone Lontani（帕尔马，前锋）：长期评分 6.85 变为 6.76（-0.09）。"
           ],
           "evidence": {
-            "adjusted": 26,
-            "up": 13,
-            "down": 13,
+            "adjusted": 21,
+            "up": 12,
+            "down": 9,
             "source": "sections.5b_updated_long_board"
           },
           "see": "board"
@@ -30563,7 +30452,7 @@
         {
           "id": "fan.favourite",
           "title": "赛前谁更被看好",
-          "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
+          "text": "赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），按长期水平（平滑后的场均值），AC米兰每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。",
           "bullets": [],
           "evidence": {
             "home_attack_expected": 1.96,
@@ -30783,9 +30672,9 @@
         {
           "id": "director.long_updates",
           "title": "长期评分的算术更新",
-          "text": "把本场评分按出场分钟并入长期评分后，26 名球员的长期评分变动达到0.01，变动最大的一人是 0.20 分，其中 2 人是小样本球员。这是算术上的加权平均，不是重新评估，也不是统计意义上的后验估计；一场比赛不足以改变对球员的评价，替补短时间出场和吃红牌的评分也被并了进去。",
+          "text": "把本场评分按出场分钟并入长期评分后，21 名球员的长期评分变动达到0.01，变动最大的一人是 0.20 分，其中 2 人是小样本球员。这是算术上的加权平均，不是重新评估，也不是统计意义上的后验估计；一场比赛不足以改变对球员的评价。本场出场不足45分钟的球员按平均评分的定义不计入，长期评分不变；吃红牌的评分照常并入。",
           "bullets": [
-            "上调 13 人：",
+            "上调 12 人：",
             "Hans Nicolussi Caviglia（帕尔马，中场）：长期评分 6.21 变为 6.38（+0.17），本场评分 6.58，赛前预期 6.21。赛前样本只有 76 分钟，变动大是因为底数小。",
             "Abdoulaye Ndiaye（帕尔马，后卫）：长期评分 6.86 变为 6.99（+0.13），本场评分 7.32，赛前预期 6.86。赛前样本只有 234 分钟，变动大是因为底数小。",
             "Sankhoun Diawara（AC米兰，后卫）：长期评分 6.89 变为 7.00（+0.11），本场评分 7.66，赛前预期 6.89。",
@@ -30796,28 +30685,23 @@
             "Mandela Keita（帕尔马，中场）：长期评分 6.87 变为 6.93（+0.06），本场评分 7.58，赛前预期 6.87。",
             "Luka Modrić（AC米兰，中场）：长期评分 7.23 变为 7.29（+0.06），本场评分 7.74，赛前预期 7.23。",
             "Yunus Musah（AC米兰，中场）：长期评分 6.56 变为 6.60（+0.04），本场评分 7.22，赛前预期 6.56。",
-            "Ardon Jashari（AC米兰，中场）：长期评分 7.11 变为 7.13（+0.02），本场评分 7.81，赛前预期 7.11。",
             "Mike Maignan（AC米兰，门将）：长期评分 7.08 变为 7.10（+0.02），本场评分 7.29，赛前预期 7.08。",
             "Mariano Troilo（帕尔马，后卫）：长期评分 6.90 变为 6.92（+0.02），本场评分 7.07，赛前预期 6.90。",
-            "下调 13 人：",
+            "下调 9 人：",
             "Giovanni Daffara（帕尔马，门将）：长期评分 7.49 变为 7.29（-0.20），本场评分 6.07，赛前预期 7.49。",
             "Christian Ordóñez（帕尔马，中场）：长期评分 6.71 变为 6.60（-0.11），本场评分 5.78，赛前预期 6.71。",
-            "Giovanni Fabbian（帕尔马，中场）：长期评分 6.56 变为 6.45（-0.11），本场评分 4.48，赛前预期 6.56。",
             "Simone Lontani（帕尔马，前锋）：长期评分 6.85 变为 6.76（-0.09），本场评分 5.70，赛前预期 6.85。",
             "Nesta Elphege（帕尔马，前锋）：长期评分 6.08 变为 6.02（-0.06），本场评分 5.69，赛前预期 6.08。",
             "Gonçalo Ramos（AC米兰，前锋）：长期评分 6.87 变为 6.82（-0.05），本场评分 6.28，赛前预期 6.87。",
             "Christian Pulisic（AC米兰，前锋）：长期评分 7.60 变为 7.55（-0.05），本场评分 7.02，赛前预期 7.60。",
-            "Alphadjo Cissè（AC米兰，中场）：长期评分 7.22 变为 7.19（-0.03），本场评分 6.66，赛前预期 7.22。",
             "Davide Bartesaghi（AC米兰，中场）：长期评分 6.74 变为 6.72（-0.02），本场评分 6.54，赛前预期 6.74。",
             "Adrien Rabiot（AC米兰，中场）：长期评分 7.82 变为 7.80（-0.02），本场评分 7.51，赛前预期 7.82。",
-            "Vincent Sierro（帕尔马，中场）：长期评分 6.74 变为 6.72（-0.02），本场评分 6.11，赛前预期 6.74。",
-            "Diego Moreira（AC米兰，前锋）：长期评分 7.90 变为 7.88（-0.02），本场评分 7.73，赛前预期 7.90。",
-            "El Bilal Touré（帕尔马，前锋）：长期评分 6.46 变为 6.45（-0.01），本场评分 5.87，赛前预期 6.46。"
+            "Diego Moreira（AC米兰，前锋）：长期评分 7.90 变为 7.88（-0.02），本场评分 7.73，赛前预期 7.90。"
           ],
           "evidence": {
-            "adjusted": 26,
-            "up": 13,
-            "down": 13,
+            "adjusted": 21,
+            "up": 12,
+            "down": 9,
             "max_abs_delta": 0.2029,
             "source": "sections.5b_updated_long_board"
           },
@@ -31059,17 +30943,17 @@
     "ac_milan:Alphadjo Cissè": {
       "fan": "平均评分 7.22，属于较高。相对的短板：容易丢球权、抢断拦截少、创造机会少。本场：第 57 分钟替补上场。本场评分 6.66，低于赛前预期的 7.22。",
       "coach": "赛前体能负荷正常（近14天出场 103 分钟）。要留意的短板：容易丢球权、抢断拦截少、创造机会少。发挥起伏偏大（评分波动率 0.186）。在场影响 -0.49（他在场时球队机会净差更低，只是线索）。本场：第 57 分钟替补上场。本场评分 6.66，低于赛前预期的 7.22。",
-      "director": "近期样本 647 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.186，起伏偏大。在场影响 -0.49：他在场时球队的机会净差更低。本场之后长期评分由 7.22 调整为 7.19（-0.03）。"
+      "director": "近期样本 647 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.186，起伏偏大。在场影响 -0.49：他在场时球队的机会净差更低。本场之后长期评分仍是 7.22（出场不足45分钟不计入平均评分，或变动不到0.01）。"
     },
     "ac_milan:Omari Hutchinson": {
       "fan": "平均评分 7.22，属于较高。相对的短板：个人射门机会少。本场：第 57 分钟替补上场。本场评分 7.11，和赛前预期的 7.22 接近。",
       "coach": "赛前体能负荷正常（近14天出场 162 分钟）。要留意的短板：个人射门机会少。发挥起伏偏大（评分波动率 0.169）。本场：第 57 分钟替补上场。本场评分 7.11，和赛前预期的 7.22 接近。",
-      "director": "近期样本 644 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.169，起伏偏大。在场影响 +0.28：他在场时球队的机会净差更高。本场之后长期评分由 7.22 调整为 7.21（-0.01）。"
+      "director": "近期样本 644 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.169，起伏偏大。在场影响 +0.28：他在场时球队的机会净差更高。本场之后长期评分仍是 7.22（出场不足45分钟不计入平均评分，或变动不到0.01）。"
     },
     "ac_milan:Ardon Jashari": {
       "fan": "平均评分 7.11，属于较高。特点：向前推进的传球多、护球稳，很少丢球权。本场：第 68 分钟替补上场，第 83 分钟进球。本场评分 7.81，高于赛前预期的 7.11。",
       "coach": "赛前体能负荷正常（近14天出场 180 分钟）。可以依靠：向前推进的传球多、护球稳，很少丢球权。在场影响 +0.67（他在场时球队机会净差更高，只是线索）。本场：第 68 分钟替补上场，第 83 分钟进球。本场评分 7.81，高于赛前预期的 7.11。",
-      "director": "近期样本 767 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 100.0%。评分波动率 0.103，发挥稳定。在场影响 +0.67：他在场时球队的机会净差更高。本场之后长期评分由 7.11 调整为 7.13（+0.02）。"
+      "director": "近期样本 767 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 100.0%。评分波动率 0.103，发挥稳定。在场影响 +0.67：他在场时球队的机会净差更高。本场之后长期评分仍是 7.11（出场不足45分钟不计入平均评分，或变动不到0.01）。"
     },
     "ac_milan:Strahinja Pavlović": {
       "fan": "平均评分 6.99，属于中等。特点：争顶赢得多、一对一很少被过、向前推进的传球多、被过和丢球都少。本场：第 83 分钟替补上场。本场没有评分数据。",
@@ -31139,17 +31023,17 @@
     "parma:Giovanni Fabbian": {
       "fan": "平均评分 6.56，属于中等。特点：护球稳，很少丢球权。相对的短板：向前推进的传球少、抢断拦截少。本场：第 58 分钟替补上场，第 70 分钟黄牌，第 90+5 分钟直接红牌。本场评分 4.48，低于赛前预期的 6.56。",
       "coach": "赛前体能负荷正常（近14天出场 59 分钟）。可以依靠：护球稳，很少丢球权。要留意的短板：向前推进的传球少、抢断拦截少。本场：第 58 分钟替补上场，第 70 分钟黄牌，第 90+5 分钟直接红牌。本场评分 4.48，低于赛前预期的 6.56。",
-      "director": "近期样本 585 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 86.7%。评分波动率 0.113，发挥稳定。在场影响 -0.23：他在场时球队的机会净差更低。本场之后长期评分由 6.56 调整为 6.45（-0.11）。"
+      "director": "近期样本 585 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 86.7%。评分波动率 0.113，发挥稳定。在场影响 -0.23：他在场时球队的机会净差更低。本场之后长期评分仍是 6.56（出场不足45分钟不计入平均评分，或变动不到0.01）。"
     },
     "parma:Vincent Sierro": {
       "fan": "平均评分 6.74，属于中等。各项数据比较均衡，没有特别突出或特别弱的一项。本场：第 68 分钟替补上场。本场评分 6.11，低于赛前预期的 6.74。",
       "coach": "赛前近14天没有出场记录。雷达图上没有达到强项或短板分数线的项目，相对最高的是推进传球。本场：第 68 分钟替补上场。本场评分 6.11，低于赛前预期的 6.74。",
-      "director": "近期样本 633 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 73.3%。评分波动率 0.119，发挥稳定。在场影响 -0.05：有他没他差别不大。本场之后长期评分由 6.74 调整为 6.72（-0.02）。"
+      "director": "近期样本 633 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 73.3%。评分波动率 0.119，发挥稳定。在场影响 -0.05：有他没他差别不大。本场之后长期评分仍是 6.74（出场不足45分钟不计入平均评分，或变动不到0.01）。"
     },
     "parma:El Bilal Touré": {
       "fan": "平均评分 6.46，属于偏低。相对的短板：创造机会少、个人射门机会少。本场：第 68 分钟替补上场。本场评分 5.87，低于赛前预期的 6.46。",
       "coach": "赛前体能负荷正常（近14天出场 90 分钟）。要留意的短板：创造机会少、个人射门机会少。在场影响 +0.70（他在场时球队机会净差更高，只是线索）。本场：第 68 分钟替补上场。本场评分 5.87，低于赛前预期的 6.46。",
-      "director": "近期样本 943 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.093，发挥稳定。在场影响 +0.70：他在场时球队的机会净差更高。本场之后长期评分由 6.46 调整为 6.45（-0.01）。"
+      "director": "近期样本 943 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.093，发挥稳定。在场影响 +0.70：他在场时球队的机会净差更高。本场之后长期评分仍是 6.46（出场不足45分钟不计入平均评分，或变动不到0.01）。"
     },
     "parma:Pontus Almqvist": {
       "fan": "近期没有可信的评分数据。特点：创造机会多。相对的短板：向前推进的传球少。近期出场时间少，这些数据只能当参考。本场：第 85 分钟替补上场。本场没有评分数据。",
