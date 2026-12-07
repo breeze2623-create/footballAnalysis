@@ -74,12 +74,28 @@ python -m src.sim.plan_checklist
 - 真人级 D1 `tests/test_human_accept_milan_parma.py`（雷达可用性、provisional、四态、口径、Moreira 半场噪声回归）
 - 对抗 D0 `tests/test_adversarial_integrity.py`（空 brief / 无 Actual / 无 provisional / 假 0 分不得 false-green）
 - 可读性 D2 `tests/test_report_readability.py`（三视角齐全且有数值依据、每个章节都渲染、正文无字段名和状态码、缺失值显示为“—”、离线验收样本不得覆盖正式报告）
+- 通用性 D3 `tests/test_any_fixture.py`（交叉验证的判断由本场数据触发，换一场比赛不会因为写死的判断而失败）
+- 可移植 D4 `tests/test_portable_package.py`（程序包在只有标准库的环境里复现参考结果、改动过程序文件会被发现、执行计划里的命令和字段都真实存在）
 
 `STATUS` 必须为 `PASS`（`fail_count>0` 即失败；`NEEDS_REVIEW` 仅在无 FAIL 时允许；`APPROVED` 仅当 `STATUS==PASS`）。样例：`outputs/briefs/scenario_validate_ac_milan_vs_parma.json`、`outputs/briefs/plan_checklist_ac_milan_vs_parma.json`、`outputs/briefs/strict_acceptance_harness_ac_milan_vs_parma.json`。
 
 ```bash
 python -m pytest -q
 ```
+
+## 在聊天沙箱里运行（ChatGPT 等）
+
+报告、球探和下面这几条命令只用 Python 标准库，可以在不能联网、不能安装依赖的沙箱里运行；`sync` / `verify` / `analyze` 需要浏览器驱动、数据库和网络，只能在本机运行。
+
+```bash
+python -m src.cli package      # 生成 dist/football_analyst_chatgpt.zip（程序 + 样例数据 + 执行计划 + 校验清单）
+python -m src.cli doctor       # 程序包是否完整；样例报告在当前环境能否复现打包时的参考结果
+python -m src.cli inventory    # 已有数据的球队和比赛，以及每种报告现成可用的命令参数
+python -m src.cli ingest <文件>...   # 把上传的数据文件按内容识别后放到程序读取的位置（也接受 zip）
+python -m src.cli show <报告.md> [--section 章节名 | --player 球员名] [--part N]   # 原文打印报告的一部分
+```
+
+部署步骤：把 zip 上传到对话（或放进 Project、自定义 GPT 的文件里），再把 `docs/chatgpt_execution_plan.md` 的全文粘贴给模型。沙箱不能取数：新比赛的球队长期数据、半场分析和全场原始数据要先在本机生成，再上传并用 `ingest` 归位。
 
 ## 架构分层
 

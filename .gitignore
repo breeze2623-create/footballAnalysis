@@ -9,3 +9,6 @@ data/*.duckdb.tmp
 
 # Offline acceptance samples (manual veto ticked by a script) — never a deliverable
 outputs/acceptance/
+
+# Built by `python -m src.cli package`
+dist/

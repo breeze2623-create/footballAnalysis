@@ -1,15 +1,16 @@
+"""Command line entry.
+
+Report, scout and sandbox commands run on the standard library alone. The data commands
+(sync / verify / analyze) need a browser driver, a database and network access, so they
+import those dependencies only when they run.
+"""
+from __future__ import annotations
+
 import argparse
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from src.db import get_conn, upsert_row
-from src.fetcher_fotmob import (
-    FotMobFetcher, extract_fixtures, parse_and_store_league_baselines,
-    parse_and_store_match, _parse_utc, _to_int,
-)
-from src.fetcher_tm import sync_tm_injuries
-from src.engine1_talent import run_engine1
-from src.engine2_fatigue import run_engine2
 
 OUT_DIR = Path("outputs")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -18,6 +19,13 @@ def load_cfg(team_key: str) -> dict:
     return json.loads(Path(f"config/{team_key}.json").read_text(encoding="utf-8"))
 
 def cmd_sync(cfg: dict, limit: int, headed: bool, exclude_match_ids: list[int] | None = None) -> None:
+    from src.db import get_conn, upsert_row
+    from src.fetcher_fotmob import (
+        FotMobFetcher, extract_fixtures, parse_and_store_league_baselines,
+        parse_and_store_match, _parse_utc, _to_int,
+    )
+    from src.fetcher_tm import sync_tm_injuries
+
     conn = get_conn()
     tid = cfg["fotmob_team_id"]
     exclude_set = set(exclude_match_ids or [])
@@ -81,6 +89,8 @@ def cmd_sync(cfg: dict, limit: int, headed: bool, exclude_match_ids: list[int] |
 
 def cmd_verify(cfg: dict) -> None:
     """确定性数据完整性自检，供 Cursor 判断是否需要修补字段映射。"""
+    from src.db import get_conn
+
     conn = get_conn()
     tid = cfg["fotmob_team_id"]
     m_df = conn.execute("SELECT * FROM fact_matches_all_comps WHERE team_id = ?", [tid]).df()
@@ -126,6 +136,10 @@ def cmd_verify(cfg: dict) -> None:
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 def cmd_analyze(cfg: dict) -> None:
+    from src.db import get_conn
+    from src.engine1_talent import run_engine1
+    from src.engine2_fatigue import run_engine2
+
     conn = get_conn()
     report = {
         "team": cfg["team_name"],
@@ -138,6 +152,10 @@ def cmd_analyze(cfg: dict) -> None:
     print(f"✅ 双引擎报告已生成：{out_file}")
 
 def main():
+    # Reports are Chinese text; a console on a legacy code page must not crash while printing them.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Football Quant Dual-Engine CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("sync", "verify", "analyze"):
@@ -186,7 +204,34 @@ def main():
     sub.add_parser("accept", help="真人级硬验收（human-grade pytest）")
     sub.add_parser("strict-accept", help="对抗+真人+simulate 代码硬验收 harness")
 
+    # Sandbox commands: standard library only, no network (see src/portable.py).
+    sub.add_parser("doctor", help="检查程序包是否完整、样例报告能否在当前环境复现")
+    sub.add_parser("inventory", help="列出已有数据的球队和比赛，以及现在能生成的报告")
+    p_ingest = sub.add_parser("ingest", help="把上传的数据文件按内容识别后放到程序读取的位置")
+    p_ingest.add_argument("paths", nargs="+")
+    p_show = sub.add_parser("show", help="原文打印报告（Markdown 版）的某个章节")
+    p_show.add_argument("path")
+    p_show.add_argument("--section", default=None)
+    p_show.add_argument("--player", default=None)
+    p_show.add_argument("--part", type=int, default=1)
+    p_package = sub.add_parser("package", help="打包成可以上传到聊天沙箱的 zip")
+    p_package.add_argument("--out", default=None)
+
     args = ap.parse_args()
+
+    if args.cmd in ("doctor", "inventory", "ingest", "show", "package"):
+        from src import portable
+        if args.cmd == "doctor":
+            raise SystemExit(portable.doctor())
+        if args.cmd == "inventory":
+            raise SystemExit(portable.inventory())
+        if args.cmd == "ingest":
+            raise SystemExit(portable.ingest(args.paths))
+        if args.cmd == "show":
+            raise SystemExit(portable.show(args.path, args.section, args.part, args.player))
+        out = Path(args.out) if args.out else portable.DEFAULT_ZIP
+        print(json.dumps(portable.build_package(out), ensure_ascii=False, indent=2))
+        return
 
     if args.cmd in ("sync", "verify", "analyze"):
         cfg = load_cfg(args.team)
@@ -221,7 +266,7 @@ def main():
         if args.cmd == "brief":
             print(
                 "WARNING: `brief` 已弃用，请改用 `python -m src.cli report ...`；本次仍生成详细报告（不略缩）。",
-                file=__import__("sys").stderr,
+                file=sys.stderr,
             )
         if args.phase == "pre":
             from src.briefing.pre import build_pre_brief
