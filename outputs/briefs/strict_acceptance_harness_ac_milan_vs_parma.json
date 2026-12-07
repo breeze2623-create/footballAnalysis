@@ -3,7 +3,7 @@
   "pytest": {
     "cmd": "/usr/bin/python3 -m pytest -q tests/test_adversarial_integrity.py tests/test_human_accept_milan_parma.py tests/test_framework.py tests/test_report_readability.py",
     "returncode": 0,
-    "stdout_tail": "........................................................................ [ 64%]\n.......................................                                  [100%]\n111 passed in 1.95s\n",
+    "stdout_tail": "........................................................................ [ 64%]\n........................................                                 [100%]\n112 passed in 1.91s\n",
     "stderr_tail": "",
     "STATUS": "PASS"
   },

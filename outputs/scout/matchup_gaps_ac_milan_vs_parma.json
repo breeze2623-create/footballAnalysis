@@ -487,10 +487,10 @@
       {
         "claim": "AC米兰整体创造机会的能力强",
         "home_evidence": {
-          "npxg_pm": 1.54
+          "home_npxg_pm": 1.54
         },
         "away_evidence": {
-          "npxga_pm": 1.68
+          "away_npxga_pm": 1.68
         },
         "status": "consistent",
         "note": "主队创造的机会多，同时客队放给对手的机会也多，两边数据才算互相印证"

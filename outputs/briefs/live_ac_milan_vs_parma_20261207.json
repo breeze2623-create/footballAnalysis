@@ -2,7 +2,7 @@
   "document_kind": "detailed_report",
   "phase": "live",
   "fixture": "ac_milan vs parma",
-  "generated_utc": "2026-12-07T09:22:49.729966",
+  "generated_utc": "2026-12-07T10:14:17.140110",
   "narrative_order": [
     "① 数据溯源",
     "② 长期能力差（Long）",
@@ -189,7 +189,7 @@
       ]
     },
     "1_provenance": {
-      "generated_utc": "2026-12-07T09:22:49.730397",
+      "generated_utc": "2026-12-07T10:14:17.140531",
       "core_minutes_threshold": 270,
       "home": {
         "team": "AC Milan",
@@ -4480,10 +4480,10 @@
         {
           "claim": "AC米兰整体创造机会的能力强",
           "home_evidence": {
-            "npxg_pm": 1.54
+            "home_npxg_pm": 1.54
           },
           "away_evidence": {
-            "npxga_pm": 1.68
+            "away_npxga_pm": 1.68
           },
           "status": "consistent",
           "note": "主队创造的机会多，同时客队放给对手的机会也多，两边数据才算互相印证"
@@ -18806,10 +18806,10 @@
       {
         "claim": "AC米兰整体创造机会的能力强",
         "home_evidence": {
-          "npxg_pm": 1.54
+          "home_npxg_pm": 1.54
         },
         "away_evidence": {
-          "npxga_pm": 1.68
+          "away_npxga_pm": 1.68
         },
         "status": "consistent",
         "note": "主队创造的机会多，同时客队放给对手的机会也多，两边数据才算互相印证"
