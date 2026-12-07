@@ -32,7 +32,7 @@
       },
       "gs_weighted_xg_p90": {
         "long": 0.13,
-        "expected": 0.13,
+        "expected": 0.1356,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
@@ -43,12 +43,12 @@
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0
+          "expected_minus_long": 0.0056
         }
       },
       "gs_weighted_xa_p90": {
         "long": 0.17,
-        "expected": 0.17,
+        "expected": 0.1773,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
@@ -59,12 +59,12 @@
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0
+          "expected_minus_long": 0.0073
         }
       },
       "chances_created_p90": {
         "long": 1.36,
-        "expected": 1.36,
+        "expected": 1.4188,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
@@ -75,12 +75,12 @@
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0
+          "expected_minus_long": 0.0588
         }
       },
       "progression_passes_p90": {
         "long": 12.1,
-        "expected": 12.1,
+        "expected": 12.6227,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
@@ -91,7 +91,7 @@
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0
+          "expected_minus_long": 0.5227
         }
       },
       "pass_acc_pct": {
@@ -128,7 +128,7 @@
       },
       "possession_lost_p90": {
         "long": 1.2,
-        "expected": 1.2,
+        "expected": 1.272,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
@@ -139,12 +139,12 @@
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0
+          "expected_minus_long": 0.072
         }
       },
       "dribbled_past_p90": {
         "long": 0.41,
-        "expected": 0.41,
+        "expected": 0.4264,
         "actual": null,
         "updated_long": null,
         "unit": "p90",
@@ -155,7 +155,7 @@
         "deltas": {
           "actual_minus_expected": null,
           "updated_long_minus_long": null,
-          "expected_minus_long": 0.0
+          "expected_minus_long": 0.0164
         }
       },
       "def_actions_p90": {
@@ -287,7 +287,9 @@
         }
       }
     },
-    "notes": []
+    "notes": [
+      "已叠加对手上下文对位修正（保守收缩）"
+    ]
   },
   "radar": {
     "player_name": "Adrien Rabiot",
@@ -399,15 +401,15 @@
           {
             "key": "chances_created_p90",
             "label": "创机串联",
-            "raw": 1.36,
-            "score_0_100": 54.4,
+            "raw": 1.4188,
+            "score_0_100": 56.8,
             "state": "expected"
           },
           {
             "key": "progression_passes_p90",
             "label": "推进",
-            "raw": 12.1,
-            "score_0_100": 60.5,
+            "raw": 12.6227,
+            "score_0_100": 63.1,
             "state": "expected"
           },
           {
@@ -420,8 +422,8 @@
           {
             "key": "possession_lost_p90",
             "label": "丢球控制",
-            "raw": 1.2,
-            "score_0_100": 60.0,
+            "raw": 1.272,
+            "score_0_100": 57.6,
             "state": "expected"
           },
           {
@@ -442,7 +444,9 @@
       }
     }
   },
-  "notes": [],
+  "notes": [
+    "已叠加对手上下文对位修正（保守收缩）"
+  ],
   "validation": {
     "STATUS": "PASS",
     "fail_count": 0,
