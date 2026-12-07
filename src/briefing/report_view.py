@@ -64,6 +64,9 @@ from src.core.glossary import (
     injury_label,
     is_number,
     line_label,
+    LIVE_ACTUAL_KEYS,
+    MULTI_MATCH_ONLY_KEYS,
+    POST_ACTUAL_KEYS,
     load_label,
     metric_info,
     rating_band,
@@ -540,7 +543,7 @@ def _match_live(d: DocView) -> List[Optional[Dict[str, Any]]]:
         ("半场比分", f"{d.hn} {_i(sc.get('home'))} 比 {_i(sc.get('away'))} {d.an}" if is_number(sc.get("home")) else None),
         ("阵型", f"{d.hn} {forms.get('home')}，{d.an} {forms.get('away')}" if forms.get("home") and forms.get("away") else None),
         ("球队半场评分", f"{d.hn} {_n(ratings.get('home'))}，{d.an} {_n(ratings.get('away'))}" if is_number(ratings.get("home")) else None),
-        ("数据快照时间", fmt_utc(live.get("snapshot_generated_utc"))),
+        ("半场分析生成时间", fmt_utc(live.get("snapshot_generated_utc"))),
     ]))
     blocks.append(NOTE("warn", "以下都是半场时的临时数据", "赛后可能被数据商修正；数值只覆盖上半场。"))
     home, away = (live.get("teams") or {}).get("home") or {}, (live.get("teams") or {}).get("away") or {}
@@ -622,6 +625,14 @@ def _match_live(d: DocView) -> List[Optional[Dict[str, Any]]]:
             continue
         bench.sort(key=lambda b: -(float(b["pre_rating_avg_15m"]) if is_number(b.get("pre_rating_avg_15m")) else -1.0))
         blocks.append(H(f"{d.name(side)}的板凳（长期数据）", 4))
+        cover = (live.get("bench_coverage") or {}).get(side) or {}
+        dropped = cover.get("without_long_data") or []
+        if dropped:
+            blocks.append(P(
+                f"替补名单上共 {_i(cover.get('listed'))} 人，下表列出有长期数据的 {len(bench)} 人；"
+                f"{'、'.join(str(n) for n in dropped)} 没有长期数据，没有列出。",
+                muted=True,
+            ))
         blocks.append(TABLE(
             ["球员", "位置", "平均评分", "预期进球", "预期助攻", "创造机会", "成功过人", "防守动作", "在场影响", "样本分钟", "赛前近14天分钟"],
             [
@@ -667,13 +678,13 @@ def _match_live(d: DocView) -> List[Optional[Dict[str, Any]]]:
     drain_rows = [[label, _plain(drain.get(key))] for key, label in LIVE_DRAIN_LABELS if key in drain]
     if drain_rows:
         blocks.append(H("对抗强度与消耗", 4))
-        blocks.append(TABLE(["项目", "数值"], drain_rows, caption="对抗事件数是双方身体对抗的总次数，数值越大说明比赛越耗体力。"))
+        blocks.append(TABLE(["项目", "数值"], drain_rows, caption="对抗与防守事件数是两队赢得的对抗、抢断、拦截和犯规次数的总和，不是身体对抗的总次数；数值越大说明比赛越耗体力。"))
     una = _unavailable_table(d, live.get("unavailable") or {})
     if una:
         blocks.append(H("本场缺阵名单", 4))
         blocks.append(una)
     for note in live.get("data_notes") or []:
-        blocks.append(NOTE("info", "数据源的原始备注", str(note)))
+        blocks.append(NOTE("info", "半场分析程序的备注", str(note)))
     return blocks
 
 
@@ -833,7 +844,7 @@ def _sec_teams(d: DocView) -> Optional[Dict[str, Any]]:
                 ]
                 for m in matrix
             ],
-            caption="单位是每场的预期进球。占优的判断规则：进攻方长期场均创造的机会加上防守方长期场均放出的机会，超过 2.64（联赛基准 1.32 的两倍），记为进攻方占优；否则记为防守方占优。",
+            caption="单位是每场的预期进球。占优的判断规则（两行相同）：进攻方长期场均创造的机会和防守方长期场均放出的机会，两者的平均值高于基准 1.32，记为进攻方占优；否则记为防守方占优。",
         ))
     hc, ac = d.context.get("home") or {}, d.context.get("away") or {}
     if hc and ac:
@@ -1004,15 +1015,19 @@ def _player_radar(d: DocView, side: str, card: Dict[str, Any]) -> List[Dict[str,
             for a in ax
         ])
     rows = [[lab] + [c[i] if i < len(c) else CELL("—") for c in cols] for i, lab in enumerate(labels)]
-    caption = "大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。"
+    caption = "大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心；只有“稳定性”和“负荷状态”在没有数据时按中性值画，小字里会注明。"
     if d.phase in ("live", "post"):
-        caption += "本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。"
+        caption += "本场的“推进传球”“护球”“少失误”统计范围可能比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。"
     return [
         COLS(
             [RADAR(labels, series, caption="越靠外越好。")],
             [TABLE(headers, rows, caption=caption)],
         )
     ]
+
+
+# Below this many minutes a per-90 figure is mostly the scaling factor (one dribble in 5 minutes reads as 18).
+SHORT_APPEARANCE_MINUTES = 30
 
 
 def _metric_table(d: DocView, card: Dict[str, Any]) -> Dict[str, Any]:
@@ -1034,6 +1049,10 @@ def _metric_table(d: DocView, card: Dict[str, Any]) -> Dict[str, Any]:
         lv, ev, av, uv = mv.get("long"), mv.get("expected"), mv.get("actual"), mv.get("updated_long")
         if all(v is None for v in (lv, ev, av, uv)):
             continue
+        if key == "gk_goals_prevented" and card.get("line") != "GK":
+            # The source row carries 0 for outfield players; the metric only exists for keepers.
+            rows.append([CELL(info.label, sub=better_label(key), tip=info.meaning)] + ["—"] * (len(headers) - 2) + [CELL("只适用于门将", "muted")])
+            continue
         row: List[Any] = [
             CELL(info.label, sub=better_label(key), tip=info.meaning),
             fmt_metric(key, lv),
@@ -1044,10 +1063,23 @@ def _metric_table(d: DocView, card: Dict[str, Any]) -> Dict[str, Any]:
             notes.append(MISSING_REASON_LABELS.get(str(mv.get("missing_reason")), "没有长期数据"))
         if live or post:
             row += [fmt_metric(key, av), _delta_cell(key, av, ev)]
+            mins = mv.get("match_minutes")
             if av is None:
-                notes.append("半场没有这项数据" if live else "本场没有这项数据")
+                wired = key in (LIVE_ACTUAL_KEYS if live else POST_ACTUAL_KEYS)
+                if key in MULTI_MATCH_ONLY_KEYS:
+                    notes.append("要多场比赛才能算，单场没有数值")
+                elif not wired:
+                    notes.append("这项的本场数据还没有接入报告")
+                else:
+                    notes.append("数据商没有给出这一项（可能是零，也可能是没有统计）")
+            elif info.kind == "sum":
+                notes.append("长期值是多场累计，本场是单场" + ("；赛后更新是两者相加" if post else ""))
             elif info.actual_caveat:
-                notes.append("本场数值的统计口径和长期值不同")
+                notes.append("本场数值的统计口径可能和长期值不同")
+            if post and av is not None and info.kind == "per90" and is_number(mins) and mins < SHORT_APPEARANCE_MINUTES:
+                notes.append(f"只出场 {_i(mins)} 分钟，折算到90分钟的数值没有参考意义")
+            if post and key == "rating_avg_15m" and av is not None and is_number(mins) and mins < 45:
+                notes.append("出场不足45分钟，不计入平均评分，长期评分不变")
         if post:
             row += [fmt_metric(key, uv), _delta_cell(key, uv, lv)]
         if not (live or post):
@@ -1410,7 +1442,7 @@ def _appendix_post(d: DocView) -> List[Optional[Dict[str, Any]]]:
                 [r.get("minute"), r.get("player"), _n(r.get("live_ht_xg"), 3), _n(r.get("post_audit_xg"), 3), _n(r.get("delta"), 3, signed=True)]
                 for r in revisions
             ],
-            caption="上半场每脚射门的预期进球，在半场时和赛后被数据商修正后的差别。这是赛中数据只能当临时参考的直接证据。",
+            caption="上半场每脚射门的预期进球，在半场时和赛后被数据商修正后的差别（修正幅度不到0.005的没有列出）。这是赛中数据只能当临时参考的直接证据。",
         ))
     key_players = audit.get("key_players_ht_vs_ft") or []
     if key_players:
@@ -1425,12 +1457,12 @@ def _appendix_post(d: DocView) -> List[Optional[Dict[str, Any]]]:
                     _n(r.get("ht_rating")),
                     _n(r.get("ft_rating")),
                     _i(r.get("goals")),
-                    _n(r.get("xg_ft")),
-                    _n(r.get("xa_ft")),
+                    _n(r.get("xg_ft")) if r.get("xg_ft") else "—",
+                    _n(r.get("xa_ft")) if r.get("xa_ft") else "—",
                 ]
                 for r in key_players
             ],
-            caption="关键球员半场和全场的对比。",
+            caption="关键球员半场和全场的对比。预期进球、预期助攻显示“—”，表示数据商没有给出这一项（可能是零，也可能是没有统计）。",
         ))
     return blocks
 
@@ -1480,7 +1512,7 @@ def _sec_appendix(d: DocView) -> Optional[Dict[str, Any]]:
         H("数据来源", 3),
         TABLE(["项目", d.hn, d.an], source_rows),
         KV(extra),
-        P("报告里的每一个数字都来自上面这些文件，没有手工填写的数字。标着“估算”的项目是数据源自己的估算；本场预期是按固定规则推算的，规则见术语表。", muted=True),
+        P("报告里的每一个数字都来自上面这些文件，没有手工填写的数字。其中有几类是推算值，不是实测值：本场预期、赛后更新、标着“估算”或“推算”的项目，以及按半场数据乘以2折算的数值。推算规则写在“术语表与阅读规则”里，规则里用到的常数（如基准 1.32、雷达图的上下限）是程序里设定的。", muted=True),
         H("方法的边界", 3),
         LIST(limits),
     ]))

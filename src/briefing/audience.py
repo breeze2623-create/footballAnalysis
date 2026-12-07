@@ -214,7 +214,8 @@ def radar_profile(radars: Dict[str, Any], card: Dict[str, Any]) -> Dict[str, Any
         # The stability axis falls back to a neutral value when no volatility exists: not a measurement.
         if k == "stability" and _mv(card, "consistency_cv") is None:
             continue
-        usable.append((str(a.get("label")), str(k), float(a["score_0_100"])))
+        # Judge on the whole-number score the reader sees (69.7 is printed as 70 and counts as 70).
+        usable.append((str(a.get("label")), str(k), float(round(float(a["score_0_100"])))))
     return {
         "strengths": sorted((x for x in usable if x[2] >= RADAR_STRENGTH_MIN), key=lambda x: -x[2]),
         "weaknesses": sorted((x for x in usable if x[2] <= RADAR_WEAKNESS_MAX), key=lambda x: x[2]),
@@ -316,8 +317,8 @@ def _fan_favourite(d: _Doc, background: bool = False) -> Optional[Dict[str, Any]
     if all(v is not None for v in longs):
         text += (
             f"按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），"
-            f"{d.hn}平均每场创造 {_f(longs[0])} 个预期进球、放给对手 {_f(longs[1])} 个；"
-            f"{d.an}平均每场创造 {_f(longs[2])} 个、放给对手 {_f(longs[3])} 个。"
+            f"按长期水平（平滑后的场均值），{d.hn}每场创造 {_f(longs[0])} 个预期进球、放给对手 {_f(longs[1])} 个；"
+            f"{d.an}每场创造 {_f(longs[2])} 个、放给对手 {_f(longs[3])} 个。"
         )
     text += (
         f"把两队放在一起推算，本场{d.hn}能创造约 {_f(ab.get('home_attack_expected'))} 个预期进球，"
@@ -1142,8 +1143,14 @@ def _coach_bench(d: _Doc) -> Optional[Dict[str, Any]]:
     for side in ("home", "away"):
         bench = list((d.live.get("bench") or {}).get(side) or [])
         bench.sort(key=lambda b: -(float(b["pre_rating_avg_15m"]) if is_number(b.get("pre_rating_avg_15m")) else -1.0))
+        cover = (d.live.get("bench_coverage") or {}).get(side) or {}
+        dropped = cover.get("without_long_data") or []
         if bench:
-            bullets.append(f"{d.name(side)}板凳 {len(bench)} 人：")
+            bullets.append(
+                f"{d.name(side)}板凳上有长期数据的 {len(bench)} 人"
+                + (f"（替补名单共 {int(cover.get('listed') or 0)} 人，{'、'.join(str(n) for n in dropped)} 没有长期数据，未列出）" if dropped else "")
+                + "："
+            )
         for b in bench:
             listed += 1
             mins = b.get("pre_window_mins")
@@ -1213,7 +1220,7 @@ def _coach_second_half(d: _Doc) -> Optional[Dict[str, Any]]:
 
 
 def _coach_live_caveats(d: _Doc) -> Optional[Dict[str, Any]]:
-    bullets = [f"数据源的原始备注：{n}" for n in d.live.get("data_notes") or []]
+    bullets = [f"半场分析程序的备注：{n}" for n in d.live.get("data_notes") or []]
     unavailable = _unavailable_lines(d, d.live.get("unavailable") or {})
     if unavailable:
         bullets.append(f"本场缺阵 {len(unavailable)} 人：")
@@ -1585,7 +1592,7 @@ def _dir_data_trust(d: _Doc) -> Optional[Dict[str, Any]]:
         bullets.append("本场的“推进传球”“丢失球权”与长期值统计口径不完全一致；“射术”“扑救贡献”的长期值是多场累计、本场值是单场。")
     if d.phase == "live":
         bullets.append("赛中数据是临时数据，可信度已统一打八五折。")
-        bullets += [f"数据源的原始备注：{n}" for n in d.live.get("data_notes") or []]
+        bullets += [f"半场分析程序的备注：{n}" for n in d.live.get("data_notes") or []]
     if d.phase == "post":
         bullets.append("赛后更新是把本场数据按出场分钟并入长期值的简单加权，不是统计意义上的后验估计；重新同步全量数据后应以重新计算的结果为准。")
     text = "下面是使用这份报告前需要知道的数据边界。"
@@ -1650,7 +1657,11 @@ def _dir_bench_assets(d: _Doc) -> Optional[Dict[str, Any]]:
                 small += 1
                 rating = f"平均评分 {_f(b.get('pre_rating_avg_15m'))}" if is_number(b.get("pre_rating_avg_15m")) else "没有可信的评分"
                 bullets.append(f"{b.get('player_name')}（{d.name(side)}，{line_label(b.get('line'))}）：近期只出场 {int(mins)} 分钟，{rating}。")
-    text = f"两队板凳共 {total} 人，其中 {small} 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。"
+    no_data = sum(len(((d.live.get("bench_coverage") or {}).get(side) or {}).get("without_long_data") or []) for side in ("home", "away"))
+    text = (
+        f"两队板凳上有长期数据的球员共 {total} 人，其中 {small} 人近期出场不足270分钟。他们如果登场，表现只能当作观察线索。"
+        + (f"另有 {no_data} 名替补没有任何长期数据，没有列出。" if no_data else "")
+    )
     return _item("director.bench_assets", "板凳上的小样本球员", text, _ev("sections.2c_live_state.bench", bench=total, small_sample=small), bullets, see="match")
 
 
@@ -1681,7 +1692,7 @@ def _dir_long_updates(d: _Doc) -> Optional[Dict[str, Any]]:
     text = (
         f"把本场评分按出场分钟并入长期评分后，{len(rows)} 名球员的长期评分变动达到0.01，变动最大的一人是 {_f(biggest)} 分，"
         f"其中 {small_n} 人是小样本球员。这是算术上的加权平均，不是重新评估，也不是统计意义上的后验估计；"
-        "一场比赛不足以改变对球员的评价，替补短时间出场和吃红牌的评分也被并了进去。"
+        "一场比赛不足以改变对球员的评价。本场出场不足45分钟的球员按平均评分的定义不计入，长期评分不变；吃红牌的评分照常并入。"
     )
     return _item(
         "director.long_updates",
@@ -1984,7 +1995,9 @@ def _director_note(d: _Doc, card: Dict[str, Any]) -> str:
         parts.append(f"带伤病标签「{injury_label(card.get('current_tm_injury'))}」。")
     if phase == "post":
         long_r, upd = _rating(card), _rating(card, "updated_long")
-        if long_r is not None and upd is not None:
+        if long_r is not None and upd is not None and abs(upd - long_r) < 0.005:
+            parts.append(f"本场之后长期评分仍是 {_f(long_r)}（出场不足45分钟不计入平均评分，或变动不到0.01）。")
+        elif long_r is not None and upd is not None:
             parts.append(f"本场之后长期评分由 {_f(long_r)} 调整为 {_f(upd)}（{_f(upd - long_r, signed=True)}）。")
         elif _rating(card, "actual") is None:
             parts.append("本场没有评分，长期评分不作调整。")
