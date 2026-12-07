@@ -7,15 +7,16 @@ from src.core.metric_card import PlayerCard, TeamCard
 
 
 def _insight(kind: str, subject: str, direction: str, text: str, evidence: Dict[str, Any], confidence: float) -> Dict[str, Any]:
+    ev = dict(evidence or {})
+    ev.setdefault("source", "src.core.insights")
     return {
         "kind": kind,
         "subject": subject,
         "direction": direction,  # negative | positive | neutral | risk
         "text": text,
-        "evidence": evidence,
+        "evidence": ev,
         "confidence": round(confidence, 3),
     }
-
 
 def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []

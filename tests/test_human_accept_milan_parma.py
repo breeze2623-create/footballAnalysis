@@ -46,6 +46,11 @@ def _assert_validation_clean(brief: Dict[str, Any], phase: str) -> None:
     v = brief["validation"]
     assert v["fail_count"] == 0, f"{phase} validation FAIL issues={v.get('issues')}"
     assert v["STATUS"] in ("PASS", "NEEDS_REVIEW")
+    assert "APPROVED" in v
+    # Offline fixture clears manual veto via offline_acceptance_bot; remaining NEEDS_REVIEW
+    # must not be integrity FAILs. APPROVED is True only when STATUS==PASS.
+    if v["STATUS"] == "PASS":
+        assert v["APPROVED"] is True
 
 
 def _radar_axes_ok(axes: List[Dict[str, Any]], ctx: str) -> None:

@@ -37,6 +37,32 @@ TEAM_METRIC_KEYS = [
 ]
 
 
+# Rate-like metrics where 0 can be a real observation; ratings must never invent 0.
+METRIC_KIND: Dict[str, str] = {
+    "rating_avg_15m": "rating",
+    "pass_acc_pct": "percentage",
+    "finishing_xgot_minus_xg": "residual",
+    "on_off_npxg_diff_p90": "residual",
+    "gk_goals_prevented": "residual",
+    "consistency_cv": "index",
+    "bayesian_smoothed_npxg_pm": "rate",
+    "bayesian_smoothed_npxga_pm": "rate",
+    "opp_adjusted_attack_excess_pm": "residual",
+    "opp_adjusted_defense_excess_pm": "residual",
+    "gk_goals_prevented_total": "residual",
+    "avg_half_pitch_tilt": "index",
+    "avg_proxy_ppda": "index",
+}
+
+
+def metric_kind(key: str) -> str:
+    if key in METRIC_KIND:
+        return METRIC_KIND[key]
+    if key.endswith("_p90") or key.endswith("_pm"):
+        return "rate"
+    return "raw"
+
+
 @dataclass
 class MetricValue:
     long: Optional[float] = None
@@ -48,6 +74,10 @@ class MetricValue:
     source_expected: str = ""
     source_actual: str = ""
     source_updated_long: str = ""
+    missing_reason: str = ""
+    match_minutes: Optional[float] = None
+    kind: str = "raw"
+    quality: str = "ok"  # ok | provisional | missing | not_observed
 
     def deltas(self) -> Dict[str, Optional[float]]:
         def _d(a: Optional[float], b: Optional[float]) -> Optional[float]:
@@ -234,6 +264,7 @@ def build_player_card(
         # Skip empty shells that only create validation noise.
         if long_v is None and exp_v is None and act_v is None and upd_v is None:
             continue
+        kind = metric_kind(k)
         metrics[k] = MetricValue(
             long=long_v,
             expected=exp_v,
@@ -244,6 +275,9 @@ def build_player_card(
             source_expected="expectancy.model" if exp_v is not None else "",
             source_actual="match_snapshot" if act_v is not None else "",
             source_updated_long=f"outputs/{team_key}_report.json:updated" if upd_v is not None else "",
+            kind=kind,
+            quality="ok" if long_v is not None else "missing",
+            missing_reason="" if long_v is not None else "absent_in_engine1_row",
         )
 
     return PlayerCard(

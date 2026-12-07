@@ -100,13 +100,14 @@ def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
     return out
 
 
-def _blend_updated(long_v: Optional[float], actual_v: Optional[float], window_mins: int, match_mins: float) -> Optional[float]:
+def _minute_weighted_blend(long_v: Optional[float], actual_v: Optional[float], window_mins: int, match_mins: float) -> Optional[float]:
+    """Reproducible offline blend. Not a Bayesian posterior — name must stay honest."""
     if long_v is None and actual_v is None:
         return None
     if long_v is None:
         return actual_v
     if actual_v is None:
-        return long_v
+        return None  # no observation ⇒ do not fabricate UpdatedLong
     w = max(window_mins, 1)
     m = max(match_mins, 1.0)
     return round((long_v * w + actual_v * m) / (w + m), 4)
@@ -125,34 +126,51 @@ def build_post_brief(
     for card in home_players + away_players:
         act = actuals.get(card.player_name)
         if not act:
+            # Nonparticipant / unmatched name: leave UpdatedLong null with explicit reason.
             for mv in card.metrics.values():
-                if mv.updated_long is None and mv.long is not None:
-                    mv.updated_long = mv.long
-                    mv.source_updated_long = "identity_no_ft_row"
+                mv.updated_long = None
+                mv.source_updated_long = ""
+                mv.quality = "not_observed"
+                mv.missing_reason = "not_observed_no_ft_row"
             continue
         match_mins = float(act.get("_minutes", 90))
+        observed_keys = set()
         for k, v in act.items():
             if k.startswith("_"):
                 continue
             if k not in card.metrics:
-                card.metrics[k] = MetricValue(long=None, expected=None)
+                card.metrics[k] = MetricValue(long=None, expected=None, kind="raw")
             mv = card.metrics[k]
             mv.actual = round(float(v), 4)
             mv.source_actual = f"ft:{ft_snapshot_path}"
-            mv.updated_long = _blend_updated(mv.long, mv.actual, card.window_mins, match_mins)
-            mv.source_updated_long = "bayesian_blend(long, actual, minutes)" if mv.updated_long is not None else ""
-        for mv in card.metrics.values():
-            if mv.updated_long is None and mv.long is not None:
-                mv.updated_long = mv.long
-                mv.source_updated_long = "identity_no_actual"
+            mv.match_minutes = match_mins
+            mv.quality = "ok"
+            mv.missing_reason = ""
+            mv.updated_long = _minute_weighted_blend(mv.long, mv.actual, card.window_mins, match_mins)
+            mv.source_updated_long = (
+                "minute_weighted_blend(long, actual, minutes)" if mv.updated_long is not None else ""
+            )
+            observed_keys.add(k)
+        # Metrics without an observed Actual stay null UpdatedLong (not identity).
+        for k, mv in card.metrics.items():
+            if k in observed_keys:
+                continue
+            mv.updated_long = None
+            mv.source_updated_long = ""
+            if not mv.missing_reason:
+                mv.missing_reason = "not_observed_for_metric"
+            if mv.quality == "ok" and mv.actual is None:
+                mv.quality = "not_observed"
 
     appendix: Dict[str, Any] = {
         "ft_snapshot_path": ft_snapshot_path,
         "updated_long_method": (
-            "分钟加权贝叶斯混合（离线可复现近似；完整 re-sync + analyze 后应以引擎输出覆盖，禁止手改）。"
+            "minute_weighted_blend(long, actual, minutes) — offline reproducible approximation; "
+            "NOT a Bayesian posterior. Full re-sync + analyze should overwrite; never hand-edit."
         ),
         "role": "赛后能力兑现与长期修正",
         "legacy_post_match_audit": "可选附录；Brier/LogLoss 等模型自检不得压过四态主叙事",
+        "design_amendments": "docs/DESIGN_AMENDMENTS_V2.2.md",
     }
     if audit_path and Path(audit_path).exists():
         audit = json.loads(Path(audit_path).read_text(encoding="utf-8"))

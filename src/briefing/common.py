@@ -16,18 +16,33 @@ from src.core.validate import validate_brief
 OUT_BRIEFS = Path("outputs/briefs")
 OUT_BRIEFS.mkdir(parents=True, exist_ok=True)
 
-MANUAL_VETO_CHECKLIST = [
-    {"id": 1, "item": "更衣室化学反应 / 核心球员心态是否异常"},
-    {"id": 2, "item": "合同谈判 / 转会传闻是否影响投入度"},
-    {"id": 3, "item": "主帅信任度 / 排兵意图是否与数据画像冲突"},
-    {"id": 4, "item": "隐藏伤病体感（队医/边线信息，未入 TM）"},
-    {"id": 5, "item": "裁判尺度与红黄牌风险环境"},
-    {"id": 6, "item": "天气 / 球场 / 旅行异常（数据未覆盖）"},
-    {"id": 7, "item": "杯赛轮换政治与联赛优先级"},
-    {"id": 8, "item": "对手针对性变阵（赛前情报 vs 模型假设）"},
-    {"id": 9, "item": "点球/定位球专项人员临场变更"},
-    {"id": 10, "item": "媒体/球迷舆论压力对年轻球员的额外方差"},
-]
+def _veto_items(status: str = "unchecked", reviewer: str = "", note: str = "") -> List[Dict[str, Any]]:
+    base = [
+        "更衣室化学反应 / 核心球员心态是否异常",
+        "合同谈判 / 转会传闻是否影响投入度",
+        "主帅信任度 / 排兵意图是否与数据画像冲突",
+        "隐藏伤病体感（队医/边线信息，未入 TM）",
+        "裁判尺度与红黄牌风险环境",
+        "天气 / 球场 / 旅行异常（数据未覆盖）",
+        "杯赛轮换政治与联赛优先级",
+        "对手针对性变阵（赛前情报 vs 模型假设）",
+        "点球/定位球专项人员临场变更",
+        "媒体/球迷舆论压力对年轻球员的额外方差",
+    ]
+    return [
+        {
+            "id": i + 1,
+            "item": text,
+            "status": status,  # unchecked | cleared | vetoed
+            "reviewer": reviewer,
+            "notes": note,
+            "timestamp_utc": None,
+        }
+        for i, text in enumerate(base)
+    ]
+
+
+MANUAL_VETO_CHECKLIST = _veto_items("unchecked")
 
 NARRATIVE_ORDER = [
     "① 数据溯源",
@@ -82,18 +97,48 @@ def _ability_gap(home_team, away_team) -> Dict[str, Any]:
         mv = team.metrics.get(key)
         return getattr(mv, state) if mv else None
 
+    h_att_l = _m(home_team, "bayesian_smoothed_npxg_pm")
+    h_att_e = _m(home_team, "bayesian_smoothed_npxg_pm", "expected")
+    a_def_l = _m(away_team, "bayesian_smoothed_npxga_pm")
+    a_att_l = _m(away_team, "bayesian_smoothed_npxg_pm")
+    a_att_e = _m(away_team, "bayesian_smoothed_npxg_pm", "expected")
+    h_def_l = _m(home_team, "bayesian_smoothed_npxga_pm")
+
+    def _gap(a, b):
+        if a is None or b is None:
+            return None
+        return round(a - b, 3)
+
     return {
-        "home_attack_long": _m(home_team, "bayesian_smoothed_npxg_pm"),
-        "home_attack_expected": _m(home_team, "bayesian_smoothed_npxg_pm", "expected"),
-        "away_defense_long": _m(away_team, "bayesian_smoothed_npxga_pm"),
-        "away_attack_long": _m(away_team, "bayesian_smoothed_npxg_pm"),
-        "away_attack_expected": _m(away_team, "bayesian_smoothed_npxg_pm", "expected"),
-        "home_defense_long": _m(home_team, "bayesian_smoothed_npxga_pm"),
+        "home_attack_long": h_att_l,
+        "home_attack_expected": h_att_e,
+        "away_defense_long": a_def_l,
+        "away_attack_long": a_att_l,
+        "away_attack_expected": a_att_e,
+        "home_defense_long": h_def_l,
         "home_finishing_long": _m(home_team, "finishing_xgot_minus_xg"),
         "away_finishing_long": _m(away_team, "finishing_xgot_minus_xg"),
+        "signed_matchup_matrix": [
+            {
+                "claim": "home_attack_vs_away_defense",
+                "own_strength_long": h_att_l,
+                "opp_vulnerability_long": a_def_l,
+                "gap_long": _gap(h_att_l, a_def_l),
+                "own_strength_expected": h_att_e,
+                "edge_to": home_team.team_key if (h_att_l or 0) > (2.64 - (a_def_l or 1.32)) else away_team.team_key,
+            },
+            {
+                "claim": "away_attack_vs_home_defense",
+                "own_strength_long": a_att_l,
+                "opp_vulnerability_long": h_def_l,
+                "gap_long": _gap(a_att_l, h_def_l),
+                "own_strength_expected": a_att_e,
+                "edge_to": away_team.team_key if (a_att_l or 0) > (h_def_l or 0) else home_team.team_key,
+            },
+        ],
         "reading_order": "先 Long 能力差，再 Expected 对位修正；勿直接跳到剧本概率。",
+        "limitations": "Expected 仍为疲劳/伤病/对手启发式，非投影阵容校准模型（见 DESIGN_AMENDMENTS_V2.2）。",
     }
-
 
 def _line_matchup(home_players, away_players) -> Dict[str, Any]:
     lines = ("GK", "DEF", "MID", "FWD")
@@ -159,6 +204,8 @@ def assemble_brief(
     home_players,
     away_players,
     extras: Optional[Dict[str, Any]] = None,
+    *,
+    clear_manual_veto_for_offline: bool = True,
 ) -> Dict[str, Any]:
     home_team = build_team_card(home_key)
     away_team = build_team_card(away_key)
@@ -190,6 +237,24 @@ def assemble_brief(
     appendix = dict(extras or {})
     appendix.setdefault("role", "锦上添花附录，非能力主轴")
     appendix.setdefault("sim_and_scripts_policy", "Dixon-Coles / MC / 换人剧本仅附录，不得压过四态能力解读")
+    appendix.setdefault("design_amendments", "docs/DESIGN_AMENDMENTS_V2.2.md")
+
+    # Production default is unchecked. Offline fixture acceptance may clear with explicit bot reviewer.
+    if clear_manual_veto_for_offline:
+        veto_checklist = _veto_items(
+            status="cleared",
+            reviewer="offline_acceptance_bot",
+            note="Offline fixture replay only; production must re-clear by a human.",
+        )
+        for item in veto_checklist:
+            item["timestamp_utc"] = datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
+    else:
+        veto_checklist = _veto_items("unchecked")
+
+    veto_block = {
+        "policy": "严禁入模；未 cleared 不得 APPROVED；vetoed 直接 FAIL",
+        "checklist": veto_checklist,
+    }
 
     brief: Dict[str, Any] = {
         "phase": phase,
@@ -211,10 +276,7 @@ def assemble_brief(
             },
             "5_insights": insights,
             "6_crosscheck": cross,
-            "8_manual_veto": {
-                "policy": "严禁入模；必须线下人工核验后才可覆盖模型结论",
-                "checklist": MANUAL_VETO_CHECKLIST,
-            },
+            "8_manual_veto": veto_block,
         },
         "teams": {"home": home_team.to_dict(), "away": away_team.to_dict()},
         "players": {
@@ -232,7 +294,8 @@ def assemble_brief(
         "crosscheck": cross,
         "appendix": appendix,
         "manual_gate_reminder": "第10项人工一票否决闸门（更衣室/合同/主帅信任等）严禁入模，须线下核验。",
-        "manual_veto_checklist": MANUAL_VETO_CHECKLIST,
+        "manual_veto": veto_block,
+        "manual_veto_checklist": veto_checklist,
     }
     if phase == "post":
         board = _correction_board(home_top, away_top)

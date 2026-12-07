@@ -8,7 +8,8 @@
         "STATUS": "PASS",
         "fail_count": 0,
         "review_count": 0,
-        "issues": []
+        "issues": [],
+        "APPROVED": true
       },
       "path": "outputs/scout/player_ac_milan_Adrien_Rabiot.json"
     },
@@ -18,7 +19,8 @@
         "STATUS": "PASS",
         "fail_count": 0,
         "review_count": 0,
-        "issues": []
+        "issues": [],
+        "APPROVED": true
       },
       "path": "outputs/scout/compare_Adrien_Rabiot_vs_Ardon_Jashari.json"
     },
@@ -28,7 +30,8 @@
         "STATUS": "PASS",
         "fail_count": 0,
         "review_count": 0,
-        "issues": []
+        "issues": [],
+        "APPROVED": true
       },
       "n": 8,
       "path": "outputs/scout/rank_ac_milan_MID_progression_passes_p90.json"
@@ -39,7 +42,8 @@
         "STATUS": "PASS",
         "fail_count": 0,
         "review_count": 0,
-        "issues": []
+        "issues": [],
+        "APPROVED": true
       },
       "path": "outputs/scout/matchup_gaps_ac_milan_vs_parma.json"
     },
@@ -50,6 +54,7 @@
         "fail_count": 0,
         "review_count": 0,
         "issues": [],
+        "APPROVED": true,
         "phase": "pre",
         "fixture": "ac_milan vs parma"
       },
@@ -68,6 +73,7 @@
         "fail_count": 0,
         "review_count": 0,
         "issues": [],
+        "APPROVED": true,
         "phase": "live",
         "fixture": "ac_milan vs parma"
       },
@@ -81,11 +87,12 @@
         "fail_count": 0,
         "review_count": 0,
         "issues": [],
+        "APPROVED": true,
         "phase": "post",
         "fixture": "ac_milan vs parma"
       },
       "path": "outputs/briefs/post_ac_milan_vs_parma_20261207.json",
-      "updated_metric_count": 369,
+      "updated_metric_count": 233,
       "four_state_player_count": 18
     },
     {
@@ -110,6 +117,6 @@
       "stderr_tail": ""
     }
   ],
-  "generated_utc": "2026-12-07T04:13:27.763404",
+  "generated_utc": "2026-12-07T04:15:54.329166",
   "fixture": "ac_milan vs parma"
 }
