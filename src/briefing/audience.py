@@ -264,7 +264,8 @@ def _unavailable_lines(d: _Doc, block: Dict[str, Any]) -> List[str]:
             if not row.get("name"):
                 continue
             kind = UNAVAILABLE_TYPE_LABELS.get(str(row.get("type")), "缺阵")
-            back = f"，预计回归：{return_label(row.get('return'))}" if row.get("return") else ""
+            when = return_label(row.get("return")) if row.get("return") else ""
+            back = "" if not when else (f"，{when}" if when == "已恢复训练" else f"，预计回归：{when}")
             lines.append(f"{row.get('name')}（{d.name(side)}）：{kind}{back}。")
     return lines
 
@@ -316,7 +317,7 @@ def _fan_favourite(d: _Doc, background: bool = False) -> Optional[Dict[str, Any]
     longs = [_num(ab.get(k)) for k in ("home_attack_long", "home_defense_long", "away_attack_long", "away_defense_long")]
     if all(v is not None for v in longs):
         text += (
-            f"按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），"
+            f"预期进球可以理解为“按机会质量该进几个球”。"
             f"按长期水平（平滑后的场均值），{d.hn}每场创造 {_f(longs[0])} 个预期进球、放给对手 {_f(longs[1])} 个；"
             f"{d.an}每场创造 {_f(longs[2])} 个、放给对手 {_f(longs[3])} 个。"
         )
@@ -1324,7 +1325,7 @@ def _coach_lines_delivery(d: _Doc) -> Optional[Dict[str, Any]]:
             n_total += len(pairs)
             act = sum(p[0] for p in pairs) / len(pairs)
             exp = sum(p[1] for p in pairs) / len(pairs)
-            parts.append(f"{line_label(line)} {len(pairs)} 人，平均本场评分 {_f(act)}，平均赛前预期 {_f(exp)}（{_f(act - exp, signed=True)}）")
+            parts.append(f"{line_label(line)} {len(pairs)} 人，平均本场评分 {_f(act)}，平均赛前预期 {_f(exp)}（{_f(round(act, 2) - round(exp, 2), signed=True)}）")
         if parts:
             bullets.append(f"{d.name(side)}：" + "；".join(parts) + "。")
     if not bullets:
@@ -1709,11 +1710,11 @@ def _dir_events(d: _Doc) -> Optional[Dict[str, Any]]:
     goals = d.story.get("goals") or []
     for g in goals:
         side = "home" if g.get("is_home") else "away"
-        bullets.append(f"进球：{g.get('player')}（{d.name(side)}），第 {g.get('minute')} 分钟。")
+        bullets.append(f"进球：{g.get('player')}（{d.name(side)}），第 {g.get('minute_label') or g.get('minute')} 分钟。")
     reds = [c for c in d.story.get("cards") or [] if c.get("card") in ("Red", "YellowRed")]
     for c in reds:
         side = "home" if c.get("is_home") else "away"
-        bullets.append(f"红牌：{c.get('player')}（{d.name(side)}），第 {c.get('minute')} 分钟。是否停赛以官方通报为准。")
+        bullets.append(f"红牌：{c.get('player')}（{d.name(side)}），第 {c.get('minute_label') or c.get('minute')} 分钟。是否停赛以官方通报为准。")
     potm = d.story.get("player_of_the_match") or {}
     if potm.get("player_name"):
         bullets.append(f"数据商评出的全场最佳：{potm.get('player_name')}（{d.team_label(potm.get('team_name'))}）。")

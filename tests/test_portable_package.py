@@ -168,6 +168,10 @@ def test_show_relays_sections_and_player_cards_verbatim(unpacked):
     missing = _cli(unpacked, "show", str(report), "--section", "不存在的章节")
     assert missing.returncode == 1 and "可用章节" in missing.stdout
 
+    # The web version has no Markdown headings: say so instead of listing nothing.
+    html = _cli(unpacked, "show", str(report.with_suffix(".html")))
+    assert html.returncode == 1 and "Markdown" in html.stdout
+
 
 def test_ingest_files_uploads_by_content_whatever_they_are_called(scratch, tmp_path):
     uploads = tmp_path / "uploads"
@@ -235,6 +239,13 @@ def test_plan_only_uses_commands_and_options_the_program_has(unpacked):
     assert {"coach_artifacts", "json_path"} <= set(result)
     doctor = json.loads(_cli(unpacked, "doctor").stdout)
     assert {"ok", "summary", "problems"} <= set(doctor) and "pytest" in doctor["optional_modules"]
+
+
+def test_plan_code_block_asks_for_the_zip_when_it_is_missing(tmp_path):
+    block = re.search(r"```python\n(.*?)```", PLAN, re.S).group(1)
+    with pytest.raises(SystemExit) as stop:
+        exec(block.replace('"/mnt/data"', repr(str(tmp_path))), {})
+    assert "重新上传" in str(stop.value)
 
 
 def test_plan_code_block_unpacks_the_upload_and_runs(upload, tmp_path, capsys):

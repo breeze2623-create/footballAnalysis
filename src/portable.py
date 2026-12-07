@@ -621,6 +621,9 @@ def show(path: str, section: Optional[str] = None, part: int = 1, player: Option
         return 1
     text = source.read_text(encoding="utf-8")
     sections = _sections(text)
+    if not sections:
+        print(f"{path} 里没有章节。请传 Markdown 版报告（.md）的路径，网页版（.html）不能用。")
+        return 1
     if section is None and player is None:
         print(f"报告：{source.as_posix()}")
         print("章节（字数，分成几部分）：")
