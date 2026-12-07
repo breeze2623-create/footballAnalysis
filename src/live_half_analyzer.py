@@ -325,6 +325,72 @@ def _extract_team_1h_metrics(
     }
 
 
+def _flatten_player_stats(pdata: Dict[str, Any]) -> Dict[str, Any]:
+    flat_p: Dict[str, Any] = {}
+    for sec in pdata.get("stats", []) or []:
+        for k, v in (sec.get("stats") or {}).items():
+            if isinstance(v, dict):
+                stat_obj = v.get("stat")
+                val = stat_obj if (isinstance(stat_obj, dict) and "total" in stat_obj) else (
+                    stat_obj.get("value") if isinstance(stat_obj, dict) else v
+                )
+                flat_p[k.strip().lower()] = val
+                if v.get("key"):
+                    flat_p[str(v["key"]).strip().lower()] = val
+            else:
+                flat_p[k.strip().lower()] = v
+    return flat_p
+
+
+# Output field -> provider keys it is read from. A field whose keys are all absent was not
+# published for this player; the row still carries 0 for it, so the absence is recorded here.
+_STAT_SOURCES: Dict[str, List[List[str]]] = {
+    "xg_1h": [["expected_goals", "expected goals (xg)"]],
+    "xa_1h": [["expected_assists", "expected assists (xa)"]],
+    "chances_created_1h": [["chances_created", "chances created"]],
+    "passes_final3rd_1h": [["passes_into_final_third", "passes into final third"]],
+    "dribbles_succ_att": [["successful dribbles", "dribbles_succeeded"]],
+    "dispossessed_1h": [["dispossessed"]],
+    "dribbled_past_1h": [["dribbled_past", "dribbled past"]],
+    "fouls_drawn_1h": [["was_fouled", "was fouled"]],
+    "passes_acc_tot": [["accurate passes", "accurate_passes"]],
+    "aerials_won_tot": [["aerial duels won", "aerials_won"]],
+    "def_actions_1h": [
+        ["matchstats.headers.tackles", "tackles won", "tackles"],
+        ["interceptions"],
+        ["shot_blocks", "blocks"],
+    ],
+}
+
+
+def _missing_stats(flat_p: Dict[str, Any]) -> List[str]:
+    """Fields the provider did not publish for this player (missing is not zero)."""
+    return [
+        field
+        for field, groups in _STAT_SOURCES.items()
+        if all(_pstat_val(_pget(flat_p, keys)) is None for keys in groups)
+    ]
+
+
+def _bench_coverage(match_json: Dict[str, Any], side_key: str, bench: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Substitutes named on the team sheet, and those dropped for having no long-term data row."""
+    lineup_side = (match_json.get("content", {}).get("lineup", {}) or {}).get(side_key, {}) or {}
+    listed = [str(s.get("name", "")) for s in lineup_side.get("subs", []) or []]
+    kept = {b["player_name"] for b in bench}
+    return {"listed": len(listed), "without_long_data": [n for n in listed if n not in kept]}
+
+
+def _live_data_note(shot_log: List[Dict[str, Any]]) -> str:
+    """Caveats about the half-time feed, derived from the shots themselves."""
+    parts: List[str] = []
+    if shot_log and all(not s.get("xgot") for s in shot_log):
+        parts.append("半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）")
+    for s in shot_log:
+        if s.get("is_saved_off_line"):
+            parts.append(f"{s.get('player')} 第 {s.get('minute')} 分钟的射门被门线解围：记为射正，但不算门将扑救")
+    return "；".join(parts) + "。" if parts else ""
+
+
 def _extract_players_1h(
     match_json: Dict[str, Any],
     team_id: int,
@@ -347,19 +413,7 @@ def _extract_players_1h(
     starters_out: List[Dict[str, Any]] = []
     for pid, sinfo in starters_info.items():
         pdata = pstats.get(str(pid), {}) or {}
-        flat_p: Dict[str, Any] = {}
-        for sec in pdata.get("stats", []) or []:
-            for k, v in (sec.get("stats") or {}).items():
-                if isinstance(v, dict):
-                    stat_obj = v.get("stat")
-                    val = stat_obj if (isinstance(stat_obj, dict) and "total" in stat_obj) else (
-                        stat_obj.get("value") if isinstance(stat_obj, dict) else v
-                    )
-                    flat_p[k.strip().lower()] = val
-                    if v.get("key"):
-                        flat_p[str(v["key"]).strip().lower()] = val
-                else:
-                    flat_p[k.strip().lower()] = v
+        flat_p = _flatten_player_stats(pdata)
 
         pname = str(pdata.get("name") or sinfo.get("name") or "")
         usual_pos = pdata.get("usualPosition")
@@ -432,6 +486,7 @@ def _extract_players_1h(
             "live_14d_mins_at_ht": live_14d,
             "projected_ft_14d_mins": proj_ft_14d,
             "projected_ft_load_light": proj_light,
+            "missing_stats": _missing_stats(flat_p),
         })
 
     line_order = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
@@ -631,7 +686,7 @@ def analyze_live_half(
             "home_team_ht_rating": (lu.get("homeTeam") or {}).get("rating"),
             "away_team_ht_rating": (lu.get("awayTeam") or {}).get("rating"),
             "pitch_width_detected": pitch_w,
-            "live_xgot_note": "FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。",
+            "live_xgot_note": _live_data_note(shot_log),
             "unavailable_home": [
                 {"name": u.get("name"), "type": (u.get("unavailability") or {}).get("type"), "return": (u.get("unavailability") or {}).get("expectedReturn")}
                 for u in ((lu.get("homeTeam") or {}).get("unavailable") or [])
@@ -663,8 +718,16 @@ def analyze_live_half(
             },
         },
         "engine1_live_1h_players_4lines": {
-            home_key: {"starters": home_starters, "bench_ammo": home_bench},
-            away_key: {"starters": away_starters, "bench_ammo": away_bench},
+            home_key: {
+                "starters": home_starters,
+                "bench_ammo": home_bench,
+                "bench_coverage": _bench_coverage(data, "homeTeam", home_bench),
+            },
+            away_key: {
+                "starters": away_starters,
+                "bench_ammo": away_bench,
+                "bench_coverage": _bench_coverage(data, "awayTeam", away_bench),
+            },
         },
         "engine2_live_fatigue_and_2h_sim": {
             "live_1h_physical_drain": {

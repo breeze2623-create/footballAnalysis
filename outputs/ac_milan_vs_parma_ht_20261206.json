@@ -23,7 +23,7 @@
     "home_team_ht_rating": 6.5,
     "away_team_ht_rating": 6.4,
     "pitch_width_detected": 68.0,
-    "live_xgot_note": "FotMob 实时半场接口尚未填充射门 xGOT（全为 0）；拉比奥第 23 分钟头球被门线解围 (isSavedOffLine=true)，故射正=1 但门将扑救=0。",
+    "live_xgot_note": "半场接口还没有给出每脚射门的射正质量（xGOT 全部为 0）；Adrien Rabiot 第 23 分钟的射门被门线解围：记为射正，但不算门将扑救。",
     "unavailable_home": [
       {
         "name": "Nirash Perera",
@@ -473,7 +473,17 @@
           "pre_14d_mins": 180,
           "live_14d_mins_at_ht": 225,
           "projected_ft_14d_mins": 270,
-          "projected_ft_load_light": "AMBER_WATCH"
+          "projected_ft_load_light": "AMBER_WATCH",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "chances_created_1h",
+            "dribbles_succ_att",
+            "dispossessed_1h",
+            "dribbled_past_1h",
+            "fouls_drawn_1h",
+            "aerials_won_tot"
+          ]
         },
         {
           "player_name": "Fikayo Tomori",
@@ -519,7 +529,10 @@
           "pre_14d_mins": 68,
           "live_14d_mins_at_ht": 113,
           "projected_ft_14d_mins": 158,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "dribbles_succ_att"
+          ]
         },
         {
           "player_name": "Sankhoun Diawara",
@@ -565,7 +578,11 @@
           "pre_14d_mins": 126,
           "live_14d_mins_at_ht": 171,
           "projected_ft_14d_mins": 216,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Koni De Winter",
@@ -611,7 +628,12 @@
           "pre_14d_mins": 143,
           "live_14d_mins_at_ht": 188,
           "projected_ft_14d_mins": 233,
-          "projected_ft_load_light": "AMBER_WATCH"
+          "projected_ft_load_light": "AMBER_WATCH",
+          "missing_stats": [
+            "xg_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Adrien Rabiot",
@@ -657,7 +679,11 @@
           "pre_14d_mins": 180,
           "live_14d_mins_at_ht": 225,
           "projected_ft_14d_mins": 270,
-          "projected_ft_load_light": "AMBER_WATCH"
+          "projected_ft_load_light": "AMBER_WATCH",
+          "missing_stats": [
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Luka Modrić",
@@ -703,7 +729,12 @@
           "pre_14d_mins": 0,
           "live_14d_mins_at_ht": 45,
           "projected_ft_14d_mins": 90,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Yunus Musah",
@@ -749,7 +780,10 @@
           "pre_14d_mins": 135,
           "live_14d_mins_at_ht": 180,
           "projected_ft_14d_mins": 225,
-          "projected_ft_load_light": "AMBER_WATCH"
+          "projected_ft_load_light": "AMBER_WATCH",
+          "missing_stats": [
+            "dribbles_succ_att"
+          ]
         },
         {
           "player_name": "Davide Bartesaghi",
@@ -795,7 +829,12 @@
           "pre_14d_mins": 0,
           "live_14d_mins_at_ht": 45,
           "projected_ft_14d_mins": 90,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Christian Pulisic",
@@ -841,7 +880,11 @@
           "pre_14d_mins": 134,
           "live_14d_mins_at_ht": 179,
           "projected_ft_14d_mins": 224,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "passes_final3rd_1h",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Gonçalo Ramos",
@@ -887,7 +930,14 @@
           "pre_14d_mins": 134,
           "live_14d_mins_at_ht": 179,
           "projected_ft_14d_mins": 224,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "passes_final3rd_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Diego Moreira",
@@ -933,7 +983,11 @@
           "pre_14d_mins": 180,
           "live_14d_mins_at_ht": 225,
           "projected_ft_14d_mins": 270,
-          "projected_ft_load_light": "AMBER_WATCH"
+          "projected_ft_load_light": "AMBER_WATCH",
+          "missing_stats": [
+            "xg_1h",
+            "fouls_drawn_1h"
+          ]
         }
       ],
       "bench_ammo": [
@@ -1063,7 +1117,14 @@
           "pre_def_actions_p90": 5.85,
           "pre_14d_mins": 6
         }
-      ]
+      ],
+      "bench_coverage": {
+        "listed": 11,
+        "without_long_data": [
+          "Matteo Pittarella",
+          "Lorenzo Ossola"
+        ]
+      }
     },
     "parma": {
       "starters": [
@@ -1111,7 +1172,17 @@
           "pre_14d_mins": 90,
           "live_14d_mins_at_ht": 135,
           "projected_ft_14d_mins": 180,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "chances_created_1h",
+            "dribbles_succ_att",
+            "dispossessed_1h",
+            "dribbled_past_1h",
+            "fouls_drawn_1h",
+            "aerials_won_tot"
+          ]
         },
         {
           "player_name": "Abdoulaye Ndiaye",
@@ -1157,7 +1228,12 @@
           "pre_14d_mins": 90,
           "live_14d_mins_at_ht": 135,
           "projected_ft_14d_mins": 180,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Mariano Troilo",
@@ -1203,7 +1279,13 @@
           "pre_14d_mins": 90,
           "live_14d_mins_at_ht": 135,
           "projected_ft_14d_mins": 180,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Diego Carlos",
@@ -1249,7 +1331,13 @@
           "pre_14d_mins": 0,
           "live_14d_mins_at_ht": 45,
           "projected_ft_14d_mins": 90,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Enrico Del Prato",
@@ -1295,7 +1383,13 @@
           "pre_14d_mins": 90,
           "live_14d_mins_at_ht": 135,
           "projected_ft_14d_mins": 180,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Mandela Keita",
@@ -1341,7 +1435,12 @@
           "pre_14d_mins": 90,
           "live_14d_mins_at_ht": 135,
           "projected_ft_14d_mins": 180,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Emanuele Valeri",
@@ -1387,7 +1486,12 @@
           "pre_14d_mins": 0,
           "live_14d_mins_at_ht": 45,
           "projected_ft_14d_mins": 90,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Hans Nicolussi Caviglia",
@@ -1433,7 +1537,11 @@
           "pre_14d_mins": 60,
           "live_14d_mins_at_ht": 105,
           "projected_ft_14d_mins": 150,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xa_1h",
+            "passes_final3rd_1h"
+          ]
         },
         {
           "player_name": "Christian Ordóñez",
@@ -1479,7 +1587,14 @@
           "pre_14d_mins": 0,
           "live_14d_mins_at_ht": 45,
           "projected_ft_14d_mins": 90,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "passes_final3rd_1h",
+            "dribbles_succ_att",
+            "fouls_drawn_1h"
+          ]
         },
         {
           "player_name": "Nesta Elphege",
@@ -1525,7 +1640,11 @@
           "pre_14d_mins": 90,
           "live_14d_mins_at_ht": 135,
           "projected_ft_14d_mins": 180,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xa_1h",
+            "dribbles_succ_att"
+          ]
         },
         {
           "player_name": "Simone Lontani",
@@ -1571,7 +1690,12 @@
           "pre_14d_mins": 0,
           "live_14d_mins_at_ht": 45,
           "projected_ft_14d_mins": 90,
-          "projected_ft_load_light": "GREEN_OK"
+          "projected_ft_load_light": "GREEN_OK",
+          "missing_stats": [
+            "xg_1h",
+            "xa_1h",
+            "fouls_drawn_1h"
+          ]
         }
       ],
       "bench_ammo": [
@@ -1757,7 +1881,13 @@
           "pre_def_actions_p90": 2.97,
           "pre_14d_mins": 31
         }
-      ]
+      ],
+      "bench_coverage": {
+        "listed": 14,
+        "without_long_data": [
+          "Simone Ghidotti"
+        ]
+      }
     }
   },
   "engine2_live_fatigue_and_2h_sim": {

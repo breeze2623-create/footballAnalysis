@@ -43,9 +43,11 @@ def _parse_dribbles_succ(raw: Any) -> Optional[float]:
 def _starter_row_from_ht(p: Dict[str, Any]) -> Dict[str, float]:
     """Map HT analyzer fields; only emit keys that exist on the source row (missing ≠ 0)."""
     row: Dict[str, float] = {}
+    # The analyzer writes 0 for stats the provider did not publish and lists them here.
+    unpublished = set(p.get("missing_stats") or [])
 
     def _put(dst: str, src: str, scale: float = 2.0) -> None:
-        if src not in p or p.get(src) is None:
+        if src not in p or p.get(src) is None or src in unpublished:
             return
         try:
             row[dst] = float(p.get(src)) * scale
@@ -60,7 +62,7 @@ def _starter_row_from_ht(p: Dict[str, Any]) -> Dict[str, float]:
     _put("possession_lost_p90", "dispossessed_1h")
     _put("fouls_drawn_p90", "fouls_drawn_1h")
     _put("progression_passes_p90", "passes_final3rd_1h")
-    if "dribbles_succ_att" in p and p.get("dribbles_succ_att") is not None:
+    if "dribbles_succ_att" in p and p.get("dribbles_succ_att") is not None and "dribbles_succ_att" not in unpublished:
         drib = _parse_dribbles_succ(p.get("dribbles_succ_att"))
         if drib is not None:
             row["dribbles_succ_p90"] = drib * 2.0
@@ -227,6 +229,10 @@ def _load_live_state(snapshot_path: str, home_key: str, away_key: str) -> Dict[s
         "tempo": funnel.get("tempo_15min_1h") or [],
         "momentum": funnel.get("momentum_summary_1h") or {},
         "bench": {"home": _bench(home_key), "away": _bench(away_key)},
+        "bench_coverage": {
+            "home": (players.get(home_key) or {}).get("bench_coverage") or {},
+            "away": (players.get(away_key) or {}).get("bench_coverage") or {},
+        },
         "load_projection": {"home": _projection(home_key), "away": _projection(away_key)},
         "unavailable": {
             "home": prov.get("unavailable_home") or [],
