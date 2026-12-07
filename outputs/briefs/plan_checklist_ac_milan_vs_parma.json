@@ -1,7 +1,7 @@
 {
   "STATUS": "PASS",
   "fail_count": 0,
-  "pass_count": 48,
+  "pass_count": 61,
   "checks": [
     {
       "id": "file:src/core/metric_card.py",
@@ -50,6 +50,26 @@
     },
     {
       "id": "file:src/briefing/post.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/briefing/audience.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/briefing/report_view.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/briefing/render.py",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "file:src/core/glossary.py",
       "ok": true,
       "detail": "present"
     },
@@ -141,7 +161,7 @@
     {
       "id": "B1_sections",
       "ok": true,
-      "detail": "0_executive_summary,1_provenance,2_ability_gap,3_line_matchup,4_radar_wall,5_insights,6_crosscheck,8_manual_veto"
+      "detail": "0_audience_views,0_executive_summary,1_provenance,1b_team_context,2_ability_gap,3_line_matchup,3b_small_sample_watch,4_radar_wall,5_insights,6_crosscheck,8_manual_veto"
     },
     {
       "id": "B1_manual_veto_10",
@@ -151,7 +171,7 @@
     {
       "id": "B1_insights_have_evidence",
       "ok": true,
-      "detail": "n=26"
+      "detail": "n=25"
     },
     {
       "id": "B1_prior_visible",
@@ -219,6 +239,51 @@
       "detail": "scout=7.82, pre=7.82"
     },
     {
+      "id": "audience_views:pre",
+      "ok": true,
+      "detail": "{'fan': 5, 'coach': 8, 'director': 7}"
+    },
+    {
+      "id": "player_notes:pre",
+      "ok": true,
+      "detail": "notes=37, players=37"
+    },
+    {
+      "id": "report_files:pre",
+      "ok": true,
+      "detail": "{'html': 'outputs/acceptance/pre_ac_milan_vs_parma_20261207.html', 'markdown': 'outputs/acceptance/pre_ac_milan_vs_parma_20261207.md'}"
+    },
+    {
+      "id": "audience_views:live",
+      "ok": true,
+      "detail": "{'fan': 6, 'coach': 9, 'director': 7}"
+    },
+    {
+      "id": "player_notes:live",
+      "ok": true,
+      "detail": "notes=22, players=22"
+    },
+    {
+      "id": "report_files:live",
+      "ok": true,
+      "detail": "{'html': 'outputs/acceptance/live_ac_milan_vs_parma_20261207.html', 'markdown': 'outputs/acceptance/live_ac_milan_vs_parma_20261207.md'}"
+    },
+    {
+      "id": "audience_views:post",
+      "ok": true,
+      "detail": "{'fan': 7, 'coach': 8, 'director': 8}"
+    },
+    {
+      "id": "player_notes:post",
+      "ok": true,
+      "detail": "notes=32, players=32"
+    },
+    {
+      "id": "report_files:post",
+      "ok": true,
+      "detail": "{'html': 'outputs/acceptance/post_ac_milan_vs_parma_20261207.html', 'markdown': 'outputs/acceptance/post_ac_milan_vs_parma_20261207.md'}"
+    },
+    {
       "id": "insight_kind:injury_drag",
       "ok": true,
       "detail": "present_kinds=['delivery_gap', 'finishing_variance', 'gk_variance', 'injury_drag', 'long_update', 'matchup_edge', 'small_sample', 'system_value', 'team_attack', 'team_defense', 'team_finishing', 'volatility']"
@@ -245,7 +310,7 @@
     }
   ],
   "fails": [],
-  "generated_utc": "2026-12-07T06:38:21.735222",
+  "generated_utc": "2026-12-07T09:10:55.903582",
   "fixture": "ac_milan vs parma",
   "plan": "Framework-first Agent 定稿 V2.1"
 }

@@ -3,6 +3,7 @@
   "home": {
     "team_key": "ac_milan",
     "team_name": "AC Milan",
+    "team_name_zh": "AC米兰",
     "matches_with_xg": 15,
     "imputed_cup_matches": 0,
     "metrics": {
@@ -184,6 +185,7 @@
   "away": {
     "team_key": "parma",
     "team_name": "Parma",
+    "team_name_zh": "帕尔马",
     "matches_with_xg": 15,
     "imputed_cup_matches": 0,
     "metrics": {
@@ -370,7 +372,7 @@
       "axes": [
         {
           "key": "bayesian_smoothed_npxg_pm",
-          "label": "创造",
+          "label": "创造机会",
           "raw": 1.54,
           "score_0_100": 64.6,
           "state": "long"
@@ -384,7 +386,7 @@
         },
         {
           "key": "bayesian_smoothed_npxga_pm",
-          "label": "防守(低更好)",
+          "label": "防守",
           "raw": 1.34,
           "score_0_100": 55.0,
           "state": "long"
@@ -398,14 +400,14 @@
         },
         {
           "key": "avg_proxy_ppda",
-          "label": "压迫(低更好)",
+          "label": "逼抢",
           "raw": 4.87,
           "score_0_100": 79.2,
           "state": "long"
         },
         {
           "key": "avg_half_pitch_tilt",
-          "label": "控制Tilt",
+          "label": "控场",
           "raw": 0.525,
           "score_0_100": 61.1,
           "state": "long"
@@ -419,7 +421,7 @@
       "axes": [
         {
           "key": "bayesian_smoothed_npxg_pm",
-          "label": "创造",
+          "label": "创造机会",
           "raw": 0.99,
           "score_0_100": 22.3,
           "state": "long"
@@ -433,7 +435,7 @@
         },
         {
           "key": "bayesian_smoothed_npxga_pm",
-          "label": "防守(低更好)",
+          "label": "防守",
           "raw": 1.68,
           "score_0_100": 26.7,
           "state": "long"
@@ -447,14 +449,14 @@
         },
         {
           "key": "avg_proxy_ppda",
-          "label": "压迫(低更好)",
+          "label": "逼抢",
           "raw": 5.8,
           "score_0_100": 68.9,
           "state": "long"
         },
         {
           "key": "avg_half_pitch_tilt",
-          "label": "控制Tilt",
+          "label": "控场",
           "raw": 0.306,
           "score_0_100": 12.4,
           "state": "long"
@@ -479,11 +481,11 @@
     }
   ],
   "crosscheck": {
-    "home": "AC Milan",
-    "away": "Parma",
+    "home": "AC米兰",
+    "away": "帕尔马",
     "rows": [
       {
-        "claim": "AC Milan 中路/整体创造强",
+        "claim": "AC米兰整体创造机会的能力强",
         "home_evidence": {
           "npxg_pm": 1.54
         },
@@ -491,10 +493,10 @@
           "npxga_pm": 1.68
         },
         "status": "consistent",
-        "note": "主队高 NPxG 且客队高 NPxGA 才算强一致"
+        "note": "主队创造的机会多，同时客队放给对手的机会也多，两边数据才算互相印证"
       },
       {
-        "claim": "Parma 进攻创造偏弱",
+        "claim": "帕尔马创造机会的能力偏弱",
         "home_evidence": {
           "home_npxga_pm": 1.34
         },
@@ -502,7 +504,7 @@
           "away_npxg_pm": 0.99
         },
         "status": "consistent",
-        "note": "需客队自身 NPxG 低来证实，而非只看主队防守"
+        "note": "要由客队自己创造的机会少来证实，而不是只看主队防守好"
       }
     ],
     "summary": {

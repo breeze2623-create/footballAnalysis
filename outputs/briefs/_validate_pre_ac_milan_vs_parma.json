@@ -1,9 +1,16 @@
 {
-  "STATUS": "PASS",
+  "STATUS": "NEEDS_REVIEW",
   "fail_count": 0,
-  "review_count": 0,
-  "issues": [],
-  "APPROVED": true,
+  "review_count": 1,
+  "issues": [
+    {
+      "level": "NEEDS_REVIEW",
+      "code": "manual_veto_pending",
+      "message": "存在未核查人工否决项，禁止 APPROVED 交付",
+      "path": ""
+    }
+  ],
+  "APPROVED": false,
   "phase": "pre",
   "fixture": "ac_milan vs parma"
 }

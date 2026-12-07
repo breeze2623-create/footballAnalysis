@@ -731,7 +731,7 @@
         },
         {
           "key": "gs_weighted_xg_p90",
-          "label": "终结xG",
+          "label": "预期进球",
           "raw": 0.4,
           "score_0_100": 57.1,
           "state": "long"
@@ -745,21 +745,21 @@
         },
         {
           "key": "chances_created_p90",
-          "label": "创机",
+          "label": "创造机会",
           "raw": 2.2,
           "score_0_100": 88.0,
           "state": "long"
         },
         {
           "key": "dribbles_succ_p90",
-          "label": "持球抗压",
+          "label": "过人",
           "raw": 1.93,
           "score_0_100": 77.2,
           "state": "long"
         },
         {
           "key": "fouls_drawn_p90",
-          "label": "争顶造犯",
+          "label": "造犯规",
           "raw": 1.25,
           "score_0_100": 50.0,
           "state": "long"
@@ -780,14 +780,14 @@
         },
         {
           "key": "chances_created_p90",
-          "label": "创机串联",
+          "label": "创造机会",
           "raw": 0.37,
           "score_0_100": 14.8,
           "state": "long"
         },
         {
           "key": "progression_passes_p90",
-          "label": "推进",
+          "label": "推进传球",
           "raw": 11.93,
           "score_0_100": 59.7,
           "state": "long"
@@ -801,7 +801,7 @@
         },
         {
           "key": "possession_lost_p90",
-          "label": "丢球控制",
+          "label": "护球",
           "raw": 0.57,
           "score_0_100": 81.0,
           "state": "long"

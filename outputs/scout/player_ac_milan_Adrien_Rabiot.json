@@ -371,14 +371,14 @@
       },
       {
         "key": "chances_created_p90",
-        "label": "创机串联",
+        "label": "创造机会",
         "raw": 1.36,
         "score_0_100": 54.4,
         "state": "long"
       },
       {
         "key": "progression_passes_p90",
-        "label": "推进",
+        "label": "推进传球",
         "raw": 12.1,
         "score_0_100": 60.5,
         "state": "long"
@@ -392,7 +392,7 @@
       },
       {
         "key": "possession_lost_p90",
-        "label": "丢球控制",
+        "label": "护球",
         "raw": 1.2,
         "score_0_100": 60.0,
         "state": "long"
@@ -424,14 +424,14 @@
           },
           {
             "key": "chances_created_p90",
-            "label": "创机串联",
+            "label": "创造机会",
             "raw": 1.36,
             "score_0_100": 54.4,
             "state": "long"
           },
           {
             "key": "progression_passes_p90",
-            "label": "推进",
+            "label": "推进传球",
             "raw": 12.1,
             "score_0_100": 60.5,
             "state": "long"
@@ -445,7 +445,7 @@
           },
           {
             "key": "possession_lost_p90",
-            "label": "丢球控制",
+            "label": "护球",
             "raw": 1.2,
             "score_0_100": 60.0,
             "state": "long"
@@ -473,14 +473,14 @@
           },
           {
             "key": "chances_created_p90",
-            "label": "创机串联",
+            "label": "创造机会",
             "raw": 1.36,
             "score_0_100": 54.4,
             "state": "expected"
           },
           {
             "key": "progression_passes_p90",
-            "label": "推进",
+            "label": "推进传球",
             "raw": 12.1,
             "score_0_100": 60.5,
             "state": "expected"
@@ -494,7 +494,7 @@
           },
           {
             "key": "possession_lost_p90",
-            "label": "丢球控制",
+            "label": "护球",
             "raw": 1.2,
             "score_0_100": 60.0,
             "state": "expected"

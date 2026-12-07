@@ -1,330 +1,2649 @@
-# ac_milan vs parma — POST 详细报告
+# AC米兰 对 帕尔马 — 赛后详细报告
 
-- document_kind: detailed_report
-- validation: PASS fail=0 APPROVED=True
-- JSON paths: `radars.players` · `radars.teams` · `sections.4_radar_wall` · `insights` · `crosscheck`
-- 政策: 汇总可导航；正文雷达/MetricCard/洞察不略缩
+终场比分：AC米兰 1 比 0 帕尔马，AC米兰获胜。
 
-## 0 · 汇总（导航）
-AC Milan 攻击 Long=1.54→Expected=1.96；Parma 失守 Long=1.68；射术 2.53 vs -1.46
-- roster: {'home': 16, 'away': 16} · insights: 59
-  - [delivery_gap] Giovanni Daffara 本场评分 Actual=6.07 vs Expected=7.49（Δ=-1.42）。
-  - [delivery_gap] Simone Lontani 本场评分 Actual=5.7 vs Expected=6.85（Δ=-1.15）。
-  - [delivery_gap] Christian Ordóñez 本场评分 Actual=5.78 vs Expected=6.71（Δ=-0.93）。
-  - [delivery_gap] Emanuele Valeri 本场评分 Actual=7.88 vs Expected=6.99（Δ=+0.89）。
-  - [delivery_gap] Koni De Winter 本场评分 Actual=7.65 vs Expected=6.82（Δ=+0.83）。
-  - [delivery_gap] Sankhoun Diawara 本场评分 Actual=7.66 vs Expected=6.89（Δ=+0.77）。
-  - [delivery_gap] Mandela Keita 本场评分 Actual=7.58 vs Expected=6.87（Δ=+0.71）。
-  - [delivery_gap] Ardon Jashari 本场评分 Actual=7.81 vs Expected=7.11（Δ=+0.70）。
-  - [delivery_gap] Yunus Musah 本场评分 Actual=7.22 vs Expected=6.56（Δ=+0.66）。
-  - [delivery_gap] Vincent Sierro 本场评分 Actual=6.11 vs Expected=6.74（Δ=-0.63）。
-  - [delivery_gap] El Bilal Touré 本场评分 Actual=5.87 vs Expected=6.46（Δ=-0.59）。
-  - [delivery_gap] Gonçalo Ramos 本场评分 Actual=6.28 vs Expected=6.87（Δ=-0.59）。
-  - [delivery_gap] Christian Pulisic 本场评分 Actual=7.02 vs Expected=7.6（Δ=-0.58）。
-  - [delivery_gap] Alphadjo Cissè 本场评分 Actual=6.66 vs Expected=7.22（Δ=-0.56）。
-  - [delivery_gap] Luka Modrić 本场评分 Actual=7.74 vs Expected=7.23（Δ=+0.51）。
-  - [delivery_gap] Abdoulaye Ndiaye 本场评分 Actual=7.32 vs Expected=6.86（Δ=+0.46）。
-  - [delivery_gap] Diego Carlos 本场评分 Actual=6.7 vs Expected=6.28（Δ=+0.42）。
-  - [delivery_gap] Nesta Elphege 本场评分 Actual=5.69 vs Expected=6.08（Δ=-0.39）。
-  - [delivery_gap] Fikayo Tomori 本场评分 Actual=7.5 vs Expected=7.12（Δ=+0.38）。
-  - [delivery_gap] Hans Nicolussi Caviglia 本场评分 Actual=6.58 vs Expected=6.21（Δ=+0.37）。
-  - [finishing_variance] El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。
-  - [finishing_variance] Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。
-  - [long_update] Emanuele Valeri 长期画像修正：Long 6.99 → UpdatedLong 7.0676（Δ=+0.08）。
-  - [long_update] Gonçalo Ramos 长期画像修正：Long 6.87 → UpdatedLong 6.8179（Δ=-0.05）。
-  - [long_update] Koni De Winter 长期画像修正：Long 6.82 → UpdatedLong 6.8916（Δ=+0.07）。
-  - [long_update] Mandela Keita 长期画像修正：Long 6.87 → UpdatedLong 6.9345（Δ=+0.06）。
-  - [system_value] El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。
-  - [system_value] Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。
-  - [long_update] Luka Modrić 长期画像修正：Long 7.23 → UpdatedLong 7.288（Δ=+0.06）。
-  - [system_value] Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。
-  - [team_attack] AC Milan 长期创造能力偏强（NPxG=1.54）。
-  - [team_defense] Parma 长期防守漏斗偏软（NPxGA=1.68）。
-  - [team_finishing] Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。
-  - [long_update] Simone Lontani 长期画像修正：Long 6.85 → UpdatedLong 6.7555（Δ=-0.09）。
-  - [matchup_edge] 对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。
-  - [finishing_variance] Matija Frigan 射术长期为负（xGOT-xG=-0.2），创造与进球之间存在转化方差。
-  - [long_update] Christian Ordóñez 长期画像修正：Long 6.71 → UpdatedLong 6.601（Δ=-0.11）。
-  - [long_update] Diego Carlos 长期画像修正：Long 6.28 → UpdatedLong 6.3503（Δ=+0.07）。
-  - [long_update] Fikayo Tomori 长期画像修正：Long 7.12 → UpdatedLong 7.1966（Δ=+0.08）。
-  - [long_update] Giovanni Fabbian 长期画像修正：Long 6.56 → UpdatedLong 6.4521（Δ=-0.11）。
-  - [long_update] Sankhoun Diawara 长期画像修正：Long 6.89 → UpdatedLong 6.9997（Δ=+0.11）。
-  - [system_value] Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。
-  - [volatility] Alphadjo Cissè 波动率偏高（CV=0.186），单场偏离长期画像的概率更大，需降置信解读。
-  - [volatility] Omari Hutchinson 波动率偏高（CV=0.169），单场偏离长期画像的概率更大，需降置信解读。
-  - [volatility] Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。
-  - [finishing_variance] Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。
-  - [gk_variance] Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。
-  - [long_update] Giovanni Daffara 长期画像修正：Long 7.49 → UpdatedLong 7.2871（Δ=-0.20）。
-  - [long_update] Nesta Elphege 长期画像修正：Long 6.08 → UpdatedLong 6.0191（Δ=-0.06）。
-  - [volatility] Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。
-  - [volatility] Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。
-  - [volatility] Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。
-  - [finishing_variance] Francesco Camarda 射术长期为负（xGOT-xG=-0.76），创造与进球之间存在转化方差。
-  - [long_update] Abdoulaye Ndiaye 长期画像修正：Long 6.86 → UpdatedLong 6.9878（Δ=+0.13）。
-  - [long_update] Hans Nicolussi Caviglia 长期画像修正：Long 6.21 → UpdatedLong 6.3847（Δ=+0.17）。
-  - [small_sample] Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。
-  - [small_sample] Francesco Camarda 样本不足（119' < 270'），禁止把短窗表现当稳定能力结论。
-  - [small_sample] Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。
-  - [small_sample] Pontus Almqvist 样本不足（156' < 270'），禁止把短窗表现当稳定能力结论。
+- **赛事**：Serie A 第 14 轮
+- **开球时间**：北京时间 2026-12-07 03:45（协调世界时 12-06 19:45）
+- **主场球队**：AC米兰
+- **长期数据截至**：2026-12-06 03:47（协调世界时）
+- **报告生成时间**：2026-12-07 09:10（协调世界时）
 
-## 球队雷达
-- **ac_milan** (long): 创造=64.60(raw=1.54), 射术=100(raw=2.53), 防守(低更好)=55(raw=1.34), 门将=38.20(raw=0.29), 压迫(低更好)=79.20(raw=4.87), 控制Tilt=61.10(raw=0.53)
-- **parma** (long): 创造=22.30(raw=0.99), 射术=13.50(raw=-1.46), 防守(低更好)=26.70(raw=1.68), 门将=50.20(raw=1.01), 压迫(低更好)=68.90(raw=5.80), 控制Tilt=12.40(raw=0.31)
-- **ac_milan_expected** (expected): 创造=96.90(raw=1.96), 射术=100(raw=2.53), 防守(低更好)=82.90(raw=1.00), 门将=38.20(raw=0.29), 压迫(低更好)=79.20(raw=4.87), 控制Tilt=61.10(raw=0.53)
-- **parma_expected** (expected): 创造=23.50(raw=1.00), 射术=13.50(raw=-1.46), 防守(低更好)=3.30(raw=1.96), 门将=50.20(raw=1.01), 压迫(低更好)=68.90(raw=5.80), 控制Tilt=12.40(raw=0.31)
+> **待人工复核，尚未放行** 数据校验没有发现错误，但还有需要人确认的事项，所以这份报告只代表数据侧的结论，不能当作最终放行的依据。
+> - 人工核查清单 10 项中还有 10 项没有核查（见“人工核查清单”一节）
 
-## 球员雷达 / MetricCard
-- **Mike Maignan** (GK) L/E/A/U=7.08/7.08/7.29/7.10 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Mike Maignan']`
-  - long: 评分=54, GoalsPrevented=36, 出击/防守动作=0.80, 传球推进=43.20, 失误控制=100, 负荷健康=85
-  - expected: 评分=54, GoalsPrevented=36, 出击/防守动作=0.80, 传球推进=43.20, 失误控制=100, 负荷健康=85
-  - actual: 评分=64.50, 出击/防守动作=0, 传球推进=25, 负荷健康=85
-  - updated_long: 评分=54.90, 出击/防守动作=0.80, 传球推进=41.50, 负荷健康=85
-  - metrics Long/Expected: aerials_won_p90=0.12/0.12; cards_p90=0.19/0.19; chances_created_p90=0/0; consistency_cv=0.12/0.12; def_actions_p90=0.05/0.05; dribbled_past_p90=0/0; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=0/0; fouls_drawn_p90=0.14/0.14; gk_goals_prevented=-0.20/-0.20; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0/0; pass_acc_pct=74.50/74.50; possession_lost_p90=0/0; progression_passes_p90=8.63/8.63; rating_avg_15m=7.08/7.08
-- **Fikayo Tomori** (DEF) L/E/A/U=7.12/7.12/7.50/7.20 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Fikayo Tomori']`
-  - long: 评分=56, 对抗/空中=33.70, 防守动作=77.30, 被过控制=75.60, 推进=67.20, 失误控制=64.30
-  - expected: 评分=56, 对抗/空中=32.60, 防守动作=74.80, 被过控制=76.40, 推进=67.20, 失误控制=65
-  - actual: 评分=75, 对抗/空中=0, 防守动作=54.90, 被过控制=100, 推进=27.40, 失误控制=100
-  - updated_long: 评分=59.80, 对抗/空中=26.90, 防守动作=72.80, 被过控制=80.50, 推进=59.20, 失误控制=71.50
-  - metrics Long/Expected: aerials_won_p90=1.01/0.98; cards_p90=0.28/0.28; chances_created_p90=0.71/0.71; consistency_cv=0.05/0.05; def_actions_p90=4.64/4.49; dribbled_past_p90=0.61/0.59; dribbles_succ_p90=0.56/0.56; finishing_xgot_minus_xg=-0.21/-0.21; fouls_drawn_p90=0.86/0.86; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.16/0.16; gs_weighted_xg_p90=0.07/0.07; on_off_npxg_diff_p90=2.06/2.06; pass_acc_pct=87.90/87.90; possession_lost_p90=0.46/0.46; progression_passes_p90=13.45/13.45; rating_avg_15m=7.12/7.12
-- **Koni De Winter** (DEF) L/E/A/U=6.82/6.82/7.65/6.89 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Koni De Winter']`
-  - long: 评分=41, 对抗/空中=55.70, 防守动作=56, 被过控制=94.40, 推进=61.50, 失误控制=83
-  - expected: 评分=41, 对抗/空中=53.80, 防守动作=54.20, 被过控制=94.60, 推进=61.50, 失误控制=83.20
-  - actual: 评分=82.50, 对抗/空中=66.70, 防守动作=66.70, 被过控制=100, 推进=5, 失误控制=66.70
-  - updated_long: 评分=44.60, 对抗/空中=56.60, 防守动作=56.90, 被过控制=94.90, 推进=56.60, 失误控制=81.60
-  - metrics Long/Expected: aerials_won_p90=1.67/1.61; cards_p90=0.38/0.38; chances_created_p90=0.23/0.23; consistency_cv=0.11/0.11; def_actions_p90=3.36/3.25; dribbled_past_p90=0.14/0.14; dribbles_succ_p90=0.43/0.43; finishing_xgot_minus_xg=-0.04/-0.04; fouls_drawn_p90=0.65/0.65; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0/0; pass_acc_pct=92.30/92.30; possession_lost_p90=0.37/0.37; progression_passes_p90=12.30/12.30; rating_avg_15m=6.82/6.82
-- **Sankhoun Diawara** (DEF) L/E/A/U=6.89/6.89/7.66/7.00 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Sankhoun Diawara']`
-  - long: 评分=44.50, 对抗/空中=66, 防守动作=65.30, 被过控制=67.60, 推进=46.50, 失误控制=44
-  - expected: 评分=44.50, 对抗/空中=63.80, 防守动作=63.20, 被过控制=68.70, 推进=46.50, 失误控制=44.90
-  - actual: 评分=83, 对抗/空中=33.30, 防守动作=50, 被过控制=100, 推进=15, 失误控制=100
-  - updated_long: 评分=50, 对抗/空中=61.30, 防守动作=63.20, 被过控制=72.20, 推进=42, 失误控制=52
-  - metrics Long/Expected: aerials_won_p90=1.98/1.91; cards_p90=0.33/0.33; chances_created_p90=0.09/0.09; consistency_cv=0.05/0.05; def_actions_p90=3.92/3.79; dribbled_past_p90=0.81/0.78; dribbles_succ_p90=0.43/0.43; finishing_xgot_minus_xg=0.04/0.04; fouls_drawn_p90=0.67/0.67; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0/0; on_off_npxg_diff_p90=-0.10/-0.10; pass_acc_pct=90.30/90.30; possession_lost_p90=0.87/0.87; progression_passes_p90=9.30/9.30; rating_avg_15m=6.89/6.89
-- **Diego Moreira** (FWD) L/E/A/U=7.90/7.90/7.73/7.88 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Diego Moreira']`
-  - long: 评分=95, 终结xG=44.30, 射术=59.50, 创机=61.20, 持球抗压=100, 争顶造犯=58.80
-  - expected: 评分=95, 终结xG=46.20, 射术=59.50, 创机=63.80, 持球抗压=100, 争顶造犯=58.80
-  - actual: 评分=86.50, 终结xG=4.30, 射术=53.80, 创机=100, 持球抗压=0, 争顶造犯=40
-  - updated_long: 评分=94.20, 终结xG=40.50, 射术=59, 创机=74.50, 持球抗压=100, 争顶造犯=57
-  - metrics Long/Expected: aerials_won_p90=0.43/0.43; cards_p90=0.21/0.21; chances_created_p90=1.53/1.60; consistency_cv=0.10/0.10; def_actions_p90=3.21/3.21; dribbled_past_p90=0.81/0.84; dribbles_succ_p90=3.56/3.56; finishing_xgot_minus_xg=0.38/0.38; fouls_drawn_p90=1.47/1.47; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.22/0.23; gs_weighted_xg_p90=0.31/0.32; on_off_npxg_diff_p90=-0.71/-0.71; pass_acc_pct=84.70/84.70; possession_lost_p90=1.55/1.64; progression_passes_p90=10.32/10.77; rating_avg_15m=7.90/7.90
-- **Luka Modrić** (MID) L/E/A/U=7.23/7.23/7.74/7.29 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Luka Modrić']`
-  - long: 评分=61.50, 创机串联=58.80, 推进=100, 防守动作=51.30, 丢球控制=69, 稳定性=65.50
-  - expected: 评分=61.50, 创机串联=61.30, 推进=100, 防守动作=51.30, 丢球控制=67.10, 稳定性=65.50
-  - actual: 评分=87, 创机串联=80, 推进=75, 防守动作=50, 丢球控制=100, 稳定性=65.50
-  - updated_long: 评分=64.40, 创机串联=61.20, 推进=100, 防守动作=51.20, 丢球控制=72.50, 稳定性=65.50
-  - metrics Long/Expected: aerials_won_p90=0.37/0.37; cards_p90=0.13/0.13; chances_created_p90=1.47/1.53; consistency_cv=0.07/0.07; def_actions_p90=3.08/3.08; dribbled_past_p90=1.68/1.75; dribbles_succ_p90=0.51/0.51; finishing_xgot_minus_xg=0/0; fouls_drawn_p90=0.45/0.45; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.09/0.09; gs_weighted_xg_p90=0.01/0.01; on_off_npxg_diff_p90=-0.15/-0.15; pass_acc_pct=92.20/92.20; possession_lost_p90=0.93/0.99; progression_passes_p90=28.62/29.86; rating_avg_15m=7.23/7.23
-- **Yunus Musah** (MID) L/E/A/U=6.56/6.56/7.22/6.60 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Yunus Musah']`
-  - long: 评分=28, 创机串联=14.80, 推进=59.70, 防守动作=33.30, 丢球控制=81, 稳定性=51.10
-  - expected: 评分=28, 创机串联=15.40, 推进=62.20, 防守动作=33.30, 丢球控制=79.90, 稳定性=51.10
-  - actual: 评分=61, 创机串联=64.30, 推进=24.10, 防守动作=80.40, 丢球控制=100, 稳定性=51.10
-  - updated_long: 评分=29.90, 创机串联=17.60, 推进=57.60, 防守动作=36, 丢球控制=82.10, 稳定性=51.10
-  - metrics Long/Expected: aerials_won_p90=0.66/0.66; cards_p90=0/0; chances_created_p90=0.37/0.39; consistency_cv=0.09/0.09; def_actions_p90=2/2; dribbled_past_p90=0.20/0.21; dribbles_succ_p90=0.33/0.33; finishing_xgot_minus_xg=-0.22/-0.22; fouls_drawn_p90=1.57/1.57; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.03/0.03; gs_weighted_xg_p90=0.02/0.02; on_off_npxg_diff_p90=-0.77/-0.77; pass_acc_pct=93.80/93.80; possession_lost_p90=0.57/0.60; progression_passes_p90=11.93/12.45; rating_avg_15m=6.56/6.56
-- **Davide Bartesaghi** (MID) L/E/A/U=6.74/6.74/6.54/6.72 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Davide Bartesaghi']`
-  - long: 评分=37, 创机串联=73.60, 推进=57.60, 防守动作=63.30, 丢球控制=55.70, 稳定性=0
-  - expected: 评分=37, 创机串联=76.80, 推进=60.10, 防守动作=63.30, 丢球控制=53, 稳定性=0
-  - actual: 评分=27, 创机串联=0, 推进=39.50, 防守动作=26.30, 丢球控制=100, 稳定性=0
-  - updated_long: 评分=35.90, 创机串联=65.70, 推进=55.70, 防守动作=59.40, 丢球控制=60.40, 稳定性=0
-  - metrics Long/Expected: aerials_won_p90=1.06/1.06; cards_p90=0/0; chances_created_p90=1.84/1.92; consistency_cv=0.15/0.15; def_actions_p90=3.80/3.80; dribbled_past_p90=1.46/1.52; dribbles_succ_p90=1.16/1.16; finishing_xgot_minus_xg=-1.12/-1.12; fouls_drawn_p90=0.41/0.41; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.19/0.20; gs_weighted_xg_p90=0.28/0.29; on_off_npxg_diff_p90=0.48/0.48; pass_acc_pct=78/78; possession_lost_p90=1.33/1.41; progression_passes_p90=11.52/12.02; rating_avg_15m=6.74/6.74
-- **Adrien Rabiot** (MID) L/E/A/U=7.82/7.82/7.51/7.80 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Adrien Rabiot']`
-  - long: 评分=91, 创机串联=54.40, 推进=60.50, 防守动作=47.30, 丢球控制=60, 稳定性=48.20
-  - expected: 评分=91, 创机串联=56.80, 推进=63.10, 防守动作=47.30, 丢球控制=57.60, 稳定性=48.20
-  - actual: 评分=75.50, 创机串联=52.90, 推进=52.90, 防守动作=88.20, 丢球控制=100, 稳定性=48.20
-  - updated_long: 评分=89.90, 创机串联=54.30, 推进=60, 防守动作=50.20, 丢球控制=62.80, 稳定性=48.20
-  - metrics Long/Expected: aerials_won_p90=1.29/1.29; cards_p90=0.20/0.20; chances_created_p90=1.36/1.42; consistency_cv=0.09/0.09; def_actions_p90=2.84/2.84; dribbled_past_p90=0.41/0.43; dribbles_succ_p90=0.43/0.43; finishing_xgot_minus_xg=1.15/1.15; fouls_drawn_p90=1.01/1.01; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.17/0.18; gs_weighted_xg_p90=0.13/0.14; on_off_npxg_diff_p90=-0.62/-0.62; pass_acc_pct=84.30/84.30; possession_lost_p90=1.20/1.27; progression_passes_p90=12.10/12.62; rating_avg_15m=7.82/7.82
-- **Christian Pulisic** (FWD) L/E/A/U=7.60/7.60/7.02/7.55 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Christian Pulisic']`
-  - long: 评分=80, 终结xG=57.10, 射术=83, 创机=88, 持球抗压=77.20, 争顶造犯=50
-  - expected: 评分=80, 终结xG=59.60, 射术=83, 创机=91.80, 持球抗压=77.20, 争顶造犯=50
-  - actual: 评分=51, 终结xG=28.20, 创机=43.90, 持球抗压=87.80
-  - updated_long: 评分=77.50, 终结xG=54.70, 创机=84.30, 持球抗压=78.10
-  - metrics Long/Expected: aerials_won_p90=0.77/0.77; cards_p90=0.20/0.20; chances_created_p90=2.20/2.29; consistency_cv=0.10/0.10; def_actions_p90=1.04/1.04; dribbled_past_p90=0.71/0.74; dribbles_succ_p90=1.93/1.93; finishing_xgot_minus_xg=1.32/1.32; fouls_drawn_p90=1.25/1.25; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.28/0.29; gs_weighted_xg_p90=0.40/0.42; on_off_npxg_diff_p90=0.94/0.94; pass_acc_pct=88.90/88.90; possession_lost_p90=1.90/2.01; progression_passes_p90=10.12/10.56; rating_avg_15m=7.60/7.60
-- **Gonçalo Ramos** (FWD) L/E/A/U=6.87/6.87/6.28/6.82 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Gonçalo Ramos']`
-  - long: 评分=43.50, 终结xG=57.10, 射术=44, 创机=36, 持球抗压=29.20, 争顶造犯=68.80
-  - expected: 评分=43.50, 终结xG=59.60, 射术=44, 创机=37.60, 持球抗压=29.20, 争顶造犯=68.80
-  - actual: 评分=14, 终结xG=24.30, 创机=0, 持球抗压=0
-  - updated_long: 评分=40.90, 终结xG=54.20, 创机=32.80, 持球抗压=26.60
-  - metrics Long/Expected: aerials_won_p90=2.51/2.51; cards_p90=0.19/0.19; chances_created_p90=0.90/0.94; consistency_cv=0.08/0.08; def_actions_p90=0.65/0.65; dribbled_past_p90=0.69/0.72; dribbles_succ_p90=0.73/0.73; finishing_xgot_minus_xg=-0.24/-0.24; fouls_drawn_p90=1.72/1.72; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.09/0.09; gs_weighted_xg_p90=0.40/0.42; on_off_npxg_diff_p90=-1.37/-1.37; pass_acc_pct=79.10/79.10; possession_lost_p90=0.96/1.02; progression_passes_p90=4.36/4.55; rating_avg_15m=6.87/6.87
-- **Alphadjo Cissè** (MID) L/E/A/U=7.22/7.22/6.66/7.19 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Alphadjo Cissè']`
-  - long: 评分=61, 创机串联=20.80, 推进=31.20, 防守动作=9.70, 丢球控制=9.30, 稳定性=0
-  - expected: 评分=61, 创机串联=21.70, 推进=32.50, 防守动作=9.70, 丢球控制=3.90, 稳定性=0
-  - actual: 评分=33, 创机串联=100, 防守动作=0, 丢球控制=0, 稳定性=0
-  - updated_long: 评分=59.60, 创机串联=25, 防守动作=9.20, 丢球控制=5, 稳定性=0
-  - metrics Long/Expected: aerials_won_p90=1.40/1.40; cards_p90=0.28/0.28; chances_created_p90=0.52/0.54; consistency_cv=0.19/0.19; def_actions_p90=0.58/0.58; dribbled_past_p90=0.80/0.83; dribbles_succ_p90=1.51/1.51; finishing_xgot_minus_xg=1.54/1.54; fouls_drawn_p90=2.68/2.68; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.05/0.05; gs_weighted_xg_p90=0.70/0.73; on_off_npxg_diff_p90=-0.49/-0.49; pass_acc_pct=87.20/87.20; possession_lost_p90=2.72/2.88; progression_passes_p90=6.24/6.51; rating_avg_15m=7.22/7.22
-- **Omari Hutchinson** (FWD) L/E/A/U=7.22/7.22/7.11/7.21 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Omari Hutchinson']`
-  - long: 评分=61, 终结xG=30, 射术=62.30, 创机=55.20, 持球抗压=62.40, 争顶造犯=40.80
-  - expected: 评分=61, 终结xG=31.30, 射术=62.30, 创机=57.60, 持球抗压=62.40, 争顶造犯=40.80
-  - actual: 评分=55.50, 终结xG=35.10, 射术=49.20, 创机=100, 持球抗压=100, 争顶造犯=100
-  - updated_long: 评分=60.70, 终结xG=30.20, 射术=61.60, 创机=63.10, 持球抗压=64.70, 争顶造犯=44.10
-  - metrics Long/Expected: aerials_won_p90=0.15/0.15; cards_p90=0.14/0.14; chances_created_p90=1.38/1.44; consistency_cv=0.17/0.17; def_actions_p90=2.03/2.03; dribbled_past_p90=1.03/1.07; dribbles_succ_p90=1.56/1.56; finishing_xgot_minus_xg=0.49/0.49; fouls_drawn_p90=1.02/1.02; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.21/0.22; gs_weighted_xg_p90=0.21/0.22; on_off_npxg_diff_p90=0.28/0.28; pass_acc_pct=87.30/87.30; possession_lost_p90=1.58/1.67; progression_passes_p90=6.54/6.82; rating_avg_15m=7.22/7.22
-- **Ardon Jashari** (MID) L/E/A/U=7.11/7.11/7.81/7.13 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Ardon Jashari']`
-  - long: 评分=55.50, 创机串联=31.20, 推进=86.50, 防守动作=39.50, 丢球控制=79, 稳定性=39
-  - expected: 评分=55.50, 创机串联=32.50, 推进=90.30, 防守动作=39.50, 丢球控制=77.70, 稳定性=39
-  - actual: 评分=90.50, 创机串联=0, 推进=40.90, 防守动作=100, 丢球控制=100, 稳定性=39
-  - updated_long: 评分=56.50, 创机串联=30.30, 推进=85.30, 防守动作=44.10, 丢球控制=79.60, 稳定性=39
-  - metrics Long/Expected: aerials_won_p90=0.78/0.78; cards_p90=0/0; chances_created_p90=0.78/0.81; consistency_cv=0.10/0.10; def_actions_p90=2.37/2.37; dribbled_past_p90=0.58/0.60; dribbles_succ_p90=0.36/0.36; finishing_xgot_minus_xg=0.30/0.30; fouls_drawn_p90=0.61/0.61; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.04/0.04; gs_weighted_xg_p90=0.05/0.05; on_off_npxg_diff_p90=0.67/0.67; pass_acc_pct=91.30/91.30; possession_lost_p90=0.63/0.67; progression_passes_p90=17.31/18.06; rating_avg_15m=7.11/7.11
-- **Strahinja Pavlović** (DEF) L/E/A/U=6.99/6.99/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Strahinja Pavlović']`
-  - long: 评分=49.50, 对抗/空中=97, 防守动作=51.30, 被过控制=85.60, 推进=78.80, 失误控制=73.70
-  - expected: 评分=49.50, 对抗/空中=93.80, 防守动作=49.60, 被过控制=86.10, 推进=78.80, 失误控制=74.10
-  - actual: 对抗/空中=100, 防守动作=0, 被过控制=100, 失误控制=100
-  - updated_long: 对抗/空中=99.40, 防守动作=50.90, 被过控制=85.70, 失误控制=73.90
-  - metrics Long/Expected: aerials_won_p90=2.91/2.81; cards_p90=0.30/0.30; chances_created_p90=0.22/0.22; consistency_cv=0.11/0.11; def_actions_p90=3.08/2.98; dribbled_past_p90=0.36/0.35; dribbles_succ_p90=0.21/0.21; finishing_xgot_minus_xg=-0.31/-0.31; fouls_drawn_p90=1.27/1.27; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.05/0.05; gs_weighted_xg_p90=0.09/0.09; on_off_npxg_diff_p90=0.33/0.33; pass_acc_pct=91.50/91.50; possession_lost_p90=0.43/0.43; progression_passes_p90=15.76/15.76; rating_avg_15m=6.99/6.99
-- **Francesco Camarda** (FWD) L/E/A/U=6.35/6.35/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['ac_milan:Francesco Camarda']`
-  - long: 评分=17.50, 终结xG=100, 射术=31, 创机=36.80, 持球抗压=67.20, 争顶造犯=100
-  - expected: 评分=17.50, 终结xG=100, 射术=31, 创机=38.40, 持球抗压=67.20, 争顶造犯=100
-  - actual: 创机=0
-  - updated_long: 创机=34.50
-  - metrics Long/Expected: aerials_won_p90=1.37/1.37; cards_p90=0/0; chances_created_p90=0.92/0.96; def_actions_p90=0/0; dribbled_past_p90=0.46/0.48; dribbles_succ_p90=1.68/1.68; finishing_xgot_minus_xg=-0.76/-0.76; fouls_drawn_p90=2.62/2.62; gk_goals_prevented=0/0; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0.81/0.84; pass_acc_pct=66.70/66.70; possession_lost_p90=3.58/3.79; progression_passes_p90=3.98/4.15; rating_avg_15m=6.35/6.35
-- **Giovanni Daffara** (GK) L/E/A/U=7.49/7.49/6.07/7.29 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Giovanni Daffara']`
-  - long: 评分=74.50, GoalsPrevented=99.20, 出击/防守动作=0, 传球推进=51.30, 失误控制=100, 负荷健康=85
-  - expected: 评分=74.50, GoalsPrevented=99.20, 出击/防守动作=0, 传球推进=51.30, 失误控制=100, 负荷健康=85
-  - actual: 评分=3.50, GoalsPrevented=27.40, 出击/防守动作=0, 传球推进=10, 负荷健康=85
-  - updated_long: 评分=64.40, GoalsPrevented=88.90, 出击/防守动作=0, 传球推进=45.40, 负荷健康=85
-  - metrics Long/Expected: aerials_won_p90=0/0; cards_p90=0/0; chances_created_p90=0/0; consistency_cv=0.16/0.16; def_actions_p90=0/0; dribbled_past_p90=0/0; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=0/0; fouls_drawn_p90=0.41/0.41; gk_goals_prevented=2.96/2.96; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0/0; on_off_npxg_diff_p90=-0.58/-0.58; pass_acc_pct=64/64; possession_lost_p90=0/0; progression_passes_p90=10.27/10.27; rating_avg_15m=7.49/7.49
-- **Diego Carlos** (DEF) L/E/A/U=6.28/6.28/6.70/6.35 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Diego Carlos']`
-  - long: 评分=14, 对抗/空中=49, 防守动作=76, 被过控制=92, 推进=83.40, 失误控制=93.30
-  - expected: 评分=14, 对抗/空中=50.10, 防守动作=77.70, 被过控制=91.80, 推进=83.40, 失误控制=93.20
-  - actual: 评分=35, 对抗/空中=70.60, 防守动作=88.20, 被过控制=57.60, 推进=21.20, 失误控制=64.70
-  - updated_long: 评分=17.50, 对抗/空中=52.60, 防守动作=78, 被过控制=86.30, 推进=73, 失误控制=88.50
-  - metrics Long/Expected: aerials_won_p90=1.47/1.50; cards_p90=0.21/0.21; chances_created_p90=0/0; consistency_cv=0.10/0.10; def_actions_p90=4.56/4.66; dribbled_past_p90=0.20/0.20; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=-0.03/-0.03; fouls_drawn_p90=0.20/0.20; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.05/0.05; gs_weighted_xg_p90=0.02/0.02; on_off_npxg_diff_p90=-0.50/-0.50; pass_acc_pct=85.90/85.90; possession_lost_p90=0/0; progression_passes_p90=16.68/16.68; rating_avg_15m=6.28/6.28
-- **Mariano Troilo** (DEF) L/E/A/U=6.90/6.90/7.07/6.92 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Mariano Troilo']`
-  - long: 评分=45, 对抗/空中=55.70, 防守动作=74.20, 被过控制=74.80, 推进=65, 失误控制=73
-  - expected: 评分=45, 对抗/空中=56.90, 防守动作=75.80, 被过控制=74.20, 推进=65, 失误控制=72.50
-  - actual: 评分=53.50, 对抗/空中=100, 防守动作=33.30, 被过控制=100, 推进=30, 失误控制=100
-  - updated_long: 评分=45.80, 对抗/空中=59.70, 防守动作=70.50, 被过控制=77.10, 推进=61.80, 失误控制=75.50
-  - metrics Long/Expected: aerials_won_p90=1.67/1.71; cards_p90=0.30/0.30; chances_created_p90=0.24/0.24; consistency_cv=0.10/0.10; def_actions_p90=4.45/4.55; dribbled_past_p90=0.63/0.64; dribbles_succ_p90=0.60/0.60; finishing_xgot_minus_xg=-0.28/-0.28; fouls_drawn_p90=0.87/0.87; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.05/0.05; pass_acc_pct=82.40/82.40; possession_lost_p90=0.18/0.18; progression_passes_p90=12.99/12.99; rating_avg_15m=6.90/6.90
-- **Abdoulaye Ndiaye** (DEF) L/E/A/U=6.86/6.86/7.32/6.99 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Abdoulaye Ndiaye']`
-  - long: 评分=43, 对抗/空中=50.70, 防守动作=72.20, 被过控制=76.40, 推进=32.90, 失误控制=47.30
-  - expected: 评分=43, 对抗/空中=51.80, 防守动作=73.80, 被过控制=75.90, 推进=32.90, 失误控制=46.90
-  - actual: 评分=66, 对抗/空中=33.30, 防守动作=33.30, 被过控制=100, 推进=10, 失误控制=100
-  - updated_long: 评分=49.40, 对抗/空中=45.90, 防守动作=61.40, 被过控制=83, 推进=26.50, 失误控制=62
-  - metrics Long/Expected: aerials_won_p90=1.52/1.55; cards_p90=0.77/0.77; chances_created_p90=0/0; consistency_cv=0.05/0.05; def_actions_p90=4.33/4.43; dribbled_past_p90=0.59/0.60; dribbles_succ_p90=0.49/0.49; finishing_xgot_minus_xg=-0.10/-0.10; fouls_drawn_p90=2.25/2.25; gk_goals_prevented=0/0; gs_weighted_xa_p90=0/0; gs_weighted_xg_p90=0.06/0.06; on_off_npxg_diff_p90=-0.06/-0.06; pass_acc_pct=83.70/83.70; possession_lost_p90=0.99/0.99; progression_passes_p90=6.57/6.57; rating_avg_15m=6.86/6.86
-- **Enrico Del Prato** (DEF) L/E/A/U=6.64/6.64/6.55/6.63 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Enrico Del Prato']`
-  - long: 评分=32, 对抗/空中=47.70, 防守动作=52.30, 被过控制=88.80, 推进=47.10, 失误控制=86.30
-  - expected: 评分=32, 对抗/空中=48.70, 防守动作=53.50, 被过控制=88.60, 推进=47.10, 失误控制=86.10
-  - actual: 评分=27.50, 对抗/空中=33.30, 防守动作=16.70, 被过控制=100, 推进=25, 失误控制=100
-  - updated_long: 评分=31.60, 对抗/空中=46.40, 防守动作=49.10, 被过控制=89.80, 推进=45.10, 失误控制=87.60
-  - metrics Long/Expected: aerials_won_p90=1.43/1.46; cards_p90=0.30/0.30; chances_created_p90=0.31/0.31; consistency_cv=0.10/0.10; def_actions_p90=3.14/3.21; dribbled_past_p90=0.28/0.29; dribbles_succ_p90=0.18/0.18; finishing_xgot_minus_xg=-1.03/-1.03; fouls_drawn_p90=0.56/0.56; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0.10/0.10; pass_acc_pct=82.20/82.20; possession_lost_p90=0.13/0.13; progression_passes_p90=9.42/9.42; rating_avg_15m=6.64/6.64
-- **Christian Ordóñez** (MID) L/E/A/U=6.71/6.71/5.78/6.60 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Christian Ordóñez']`
-  - long: 评分=35.50, 创机串联=39.20, 推进=38.80, 防守动作=61.80, 丢球控制=63.70, 稳定性=61.40
-  - expected: 评分=35.50, 创机串联=39.30, 推进=38.90, 防守动作=61.80, 丢球控制=61.50, 稳定性=61.40
-  - actual: 评分=0, 创机串联=0, 防守动作=44.10, 丢球控制=11.80, 稳定性=61.40
-  - updated_long: 评分=30, 创机串联=34.60, 防守动作=59.80, 丢球控制=57.60, 稳定性=61.40
-  - metrics Long/Expected: aerials_won_p90=0.33/0.33; cards_p90=0/0; chances_created_p90=0.98/0.98; consistency_cv=0.08/0.08; def_actions_p90=3.71/3.71; dribbled_past_p90=0.83/0.86; dribbles_succ_p90=1.07/1.07; finishing_xgot_minus_xg=-0.35/-0.35; fouls_drawn_p90=1.85/1.85; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.14/0.14; gs_weighted_xg_p90=0.07/0.07; on_off_npxg_diff_p90=0.10/0.10; pass_acc_pct=89.90/89.90; possession_lost_p90=1.09/1.16; progression_passes_p90=7.77/7.79; rating_avg_15m=6.71/6.71
-- **Hans Nicolussi Caviglia** (MID) L/E/A/U=6.21/6.21/6.58/6.38 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Hans Nicolussi Caviglia']`
-  - long: 评分=10.50, 创机串联=46, 推进=47, 防守动作=19.20, 丢球控制=100, 稳定性=55
-  - expected: 评分=10.50, 创机串联=46.10, 推进=47.10, 防守动作=19.20, 丢球控制=100, 稳定性=55
-  - actual: 评分=29, 创机串联=0, 防守动作=100, 丢球控制=100, 稳定性=55
-  - updated_long: 评分=19.20, 创机串联=24.30, 防守动作=62.20, 丢球控制=100, 稳定性=55
-  - metrics Long/Expected: aerials_won_p90=0/0; cards_p90=1.18/1.18; chances_created_p90=1.15/1.15; def_actions_p90=1.15/1.15; dribbled_past_p90=0/0; dribbles_succ_p90=1.77/1.77; finishing_xgot_minus_xg=0.24/0.24; fouls_drawn_p90=2.30/2.30; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.13/0.13; pass_acc_pct=77.10/77.10; possession_lost_p90=0/0; progression_passes_p90=9.39/9.41; rating_avg_15m=6.21/6.21
-- **Mandela Keita** (MID) L/E/A/U=6.87/6.87/7.58/6.93 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Mandela Keita']`
-  - long: 评分=43.50, 创机串联=26.80, 推进=30.80, 防守动作=72.20, 丢球控制=60.30, 稳定性=56.90
-  - expected: 评分=43.50, 创机串联=26.90, 推进=30.90, 防守动作=72.20, 丢球控制=58, 稳定性=56.90
-  - actual: 评分=79, 创机串联=80, 推进=40, 防守动作=100, 丢球控制=66.70, 稳定性=56.90
-  - updated_long: 评分=46.70, 创机串联=31.60, 推进=31.60, 防守动作=74.70, 丢球控制=60.90, 稳定性=56.90
-  - metrics Long/Expected: aerials_won_p90=1.02/1.02; cards_p90=0/0; chances_created_p90=0.67/0.67; consistency_cv=0.08/0.08; def_actions_p90=4.33/4.33; dribbled_past_p90=0.83/0.86; dribbles_succ_p90=0.99/0.99; finishing_xgot_minus_xg=-0.07/-0.07; fouls_drawn_p90=1.74/1.74; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.02/0.02; pass_acc_pct=85.90/85.90; possession_lost_p90=1.19/1.26; progression_passes_p90=6.16/6.17; rating_avg_15m=6.87/6.87
-- **Emanuele Valeri** (MID) L/E/A/U=6.99/6.99/7.88/7.07 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Emanuele Valeri']`
-  - long: 评分=49.50, 创机串联=97.60, 推进=41.20, 防守动作=42.20, 丢球控制=86.30, 稳定性=64.10
-  - expected: 评分=49.50, 创机串联=97.80, 推进=41.20, 防守动作=42.20, 丢球控制=85.50, 稳定性=64.10
-  - actual: 评分=94, 创机串联=80, 推进=30, 防守动作=83.30, 丢球控制=66.70, 稳定性=64.10
-  - updated_long: 评分=53.40, 创机串联=96.10, 推进=40.20, 防守动作=45.80, 丢球控制=84.60, 稳定性=64.10
-  - metrics Long/Expected: aerials_won_p90=0.58/0.58; cards_p90=0.10/0.10; chances_created_p90=2.44/2.45; consistency_cv=0.07/0.07; def_actions_p90=2.53/2.53; dribbled_past_p90=1.07/1.11; dribbles_succ_p90=0.34/0.34; finishing_xgot_minus_xg=-0.11/-0.11; fouls_drawn_p90=0.98/0.98; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.23/0.23; gs_weighted_xg_p90=0.01/0.01; on_off_npxg_diff_p90=0.66/0.66; pass_acc_pct=71.40/71.40; possession_lost_p90=0.41/0.43; progression_passes_p90=8.23/8.25; rating_avg_15m=6.99/6.99
-- **Nesta Elphege** (FWD) L/E/A/U=6.08/6.08/5.69/6.02 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Nesta Elphege']`
-  - long: 评分=4, 终结xG=50, 射术=30, 创机=43.20, 持球抗压=30, 争顶造犯=23.60
-  - expected: 评分=4, 终结xG=50.10, 射术=30, 创机=43.30, 持球抗压=30, 争顶造犯=23.60
-  - actual: 评分=0, 终结xG=83.20, 创机=0, 持球抗压=0, 争顶造犯=42.40
-  - updated_long: 评分=1, 终结xG=55.20, 创机=36.50, 持球抗压=25.30, 争顶造犯=26.50
-  - metrics Long/Expected: aerials_won_p90=3.96/3.96; cards_p90=0.20/0.20; chances_created_p90=1.08/1.08; consistency_cv=0.13/0.13; def_actions_p90=0.19/0.19; dribbled_past_p90=0.14/0.15; dribbles_succ_p90=0.75/0.75; finishing_xgot_minus_xg=-0.80/-0.80; fouls_drawn_p90=0.59/0.59; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.01/0.01; gs_weighted_xg_p90=0.35/0.35; on_off_npxg_diff_p90=-0.52/-0.52; pass_acc_pct=81.20/81.20; possession_lost_p90=0.93/0.99; progression_passes_p90=2.77/2.78; rating_avg_15m=6.08/6.08
-- **Simone Lontani** (FWD) L/E/A/U=6.85/6.85/5.70/6.76 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Simone Lontani']`
-  - long: 评分=42.50, 终结xG=35.70, 射术=58.80, 创机=13.20, 持球抗压=55.20, 争顶造犯=75.20
-  - expected: 评分=42.50, 终结xG=35.80, 射术=58.80, 创机=13.20, 持球抗压=55.20, 争顶造犯=75.20
-  - actual: 评分=0, 创机=0, 持球抗压=62.10
-  - updated_long: 评分=37.80, 创机=12.10, 持球抗压=55.80
-  - metrics Long/Expected: aerials_won_p90=0.24/0.24; cards_p90=0.14/0.14; chances_created_p90=0.33/0.33; consistency_cv=0.13/0.13; def_actions_p90=2.75/2.75; dribbled_past_p90=1.41/1.47; dribbles_succ_p90=1.38/1.38; finishing_xgot_minus_xg=0.35/0.35; fouls_drawn_p90=1.88/1.88; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.02/0.02; gs_weighted_xg_p90=0.25/0.25; on_off_npxg_diff_p90=0.46/0.46; pass_acc_pct=69.70/69.70; possession_lost_p90=1.44/1.53; progression_passes_p90=5.35/5.36; rating_avg_15m=6.85/6.85
-- **Giovanni Fabbian** (MID) L/E/A/U=6.56/6.56/4.48/6.45 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Giovanni Fabbian']`
-  - long: 评分=28, 创机串联=38, 推进=24.60, 防守动作=27.80, 丢球控制=85, 稳定性=31.20
-  - expected: 评分=28, 创机串联=38.10, 推进=24.60, 防守动作=27.80, 丢球控制=84.10, 稳定性=31.20
-  - actual: 评分=0, 创机串联=0, 推进=28.10, 防守动作=0, 丢球控制=0, 稳定性=31.20
-  - updated_long: 评分=22.60, 创机串联=36, 推进=24.70, 防守动作=26.40, 丢球控制=76.10, 稳定性=31.20
-  - metrics Long/Expected: aerials_won_p90=2.31/2.31; cards_p90=0/0; chances_created_p90=0.95/0.95; consistency_cv=0.11/0.11; def_actions_p90=1.67/1.67; dribbled_past_p90=0.60/0.62; dribbles_succ_p90=0.16/0.16; finishing_xgot_minus_xg=-0.18/-0.18; fouls_drawn_p90=2.12/2.12; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.06/0.06; gs_weighted_xg_p90=0.15/0.15; on_off_npxg_diff_p90=-0.23/-0.23; pass_acc_pct=74.10/74.10; possession_lost_p90=0.45/0.48; progression_passes_p90=4.91/4.92; rating_avg_15m=6.56/6.56
-- **Vincent Sierro** (MID) L/E/A/U=6.74/6.74/6.11/6.72 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Vincent Sierro']`
-  - long: 评分=37, 创机串联=43.60, 推进=63, 防守动作=43.70, 丢球控制=53, 稳定性=25.50
-  - expected: 评分=37, 创机串联=43.70, 推进=63.20, 防守动作=43.70, 丢球控制=50.20, 稳定性=25.50
-  - actual: 评分=5.50, 创机串联=0, 推进=20.50, 防守动作=68.20, 丢球控制=100, 稳定性=25.50
-  - updated_long: 评分=35.90, 创机串联=42.10, 推进=61.60, 防守动作=44.50, 丢球控制=54.60, 稳定性=25.50
-  - metrics Long/Expected: aerials_won_p90=1.05/1.05; cards_p90=0.14/0.14; chances_created_p90=1.09/1.09; consistency_cv=0.12/0.12; def_actions_p90=2.62/2.62; dribbled_past_p90=1.06/1.10; dribbles_succ_p90=0.32/0.32; finishing_xgot_minus_xg=-0.04/-0.04; fouls_drawn_p90=0.80/0.80; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.14/0.14; gs_weighted_xg_p90=0.14/0.14; on_off_npxg_diff_p90=-0.05/-0.05; pass_acc_pct=80.10/80.10; possession_lost_p90=1.41/1.49; progression_passes_p90=12.60/12.63; rating_avg_15m=6.74/6.74
-- **El Bilal Touré** (FWD) L/E/A/U=6.46/6.46/5.87/6.45 overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:El Bilal Touré']`
-  - long: 评分=23, 终结xG=21.40, 射术=40, 创机=20, 持球抗压=34, 争顶造犯=43.20
-  - expected: 评分=23, 终结xG=21.50, 射术=40, 创机=20, 持球抗压=34, 争顶造犯=43.20
-  - actual: 评分=0, 终结xG=5.80, 创机=0, 持球抗压=0, 争顶造犯=100
-  - updated_long: 评分=22.30, 终结xG=21.10, 创机=19.50, 持球抗压=33.20, 争顶造犯=45.90
-  - metrics Long/Expected: aerials_won_p90=3.31/3.31; cards_p90=0/0; chances_created_p90=0.50/0.50; consistency_cv=0.09/0.09; def_actions_p90=1.53/1.53; dribbled_past_p90=0.18/0.19; dribbles_succ_p90=0.85/0.85; finishing_xgot_minus_xg=-0.40/-0.40; fouls_drawn_p90=1.08/1.08; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.03/0.03; gs_weighted_xg_p90=0.15/0.15; on_off_npxg_diff_p90=0.70/0.70; pass_acc_pct=68.90/68.90; possession_lost_p90=1.25/1.32; progression_passes_p90=3.11/3.12; rating_avg_15m=6.46/6.46
-- **Pontus Almqvist** (MID) L/E/A/U=—/—/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Pontus Almqvist']`
-  - long: 创机串联=80.40, 推进=13, 防守动作=49.50, 丢球控制=39.70, 稳定性=55
-  - expected: 创机串联=80.60, 推进=13, 防守动作=49.50, 丢球控制=36, 稳定性=55
-  - actual: 创机串联=0, 防守动作=100, 丢球控制=100, 稳定性=55
-  - updated_long: 创机串联=77.90, 防守动作=57.30, 丢球控制=41.50, 稳定性=55
-  - metrics Long/Expected: aerials_won_p90=1.15/1.15; cards_p90=0.58/0.58; chances_created_p90=2.01/2.01; def_actions_p90=2.97/2.97; dribbled_past_p90=2.01/2.09; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=0.11/0.11; fouls_drawn_p90=2.27/2.27; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.13/0.13; gs_weighted_xg_p90=0.18/0.18; pass_acc_pct=80/80; possession_lost_p90=1.81/1.92; progression_passes_p90=2.59/2.60
-- **Matija Frigan** (FWD) L/E/A/U=6.21/6.21/—/— overlays=['long', 'expected', 'actual', 'updated_long'] path=`radars.players['parma:Matija Frigan']`
-  - long: 评分=10.50, 终结xG=25.70, 射术=45, 创机=59.20, 持球抗压=0, 争顶造犯=86
-  - expected: 评分=10.50, 终结xG=25.80, 射术=45, 创机=59.30, 持球抗压=0, 争顶造犯=86
-  - actual: 创机=0, 持球抗压=0
-  - updated_long: 创机=58.10, 持球抗压=0
-  - metrics Long/Expected: aerials_won_p90=0.92/0.92; cards_p90=0/0; chances_created_p90=1.48/1.48; def_actions_p90=1.50/1.50; dribbled_past_p90=0/0; dribbles_succ_p90=0/0; finishing_xgot_minus_xg=-0.20/-0.20; fouls_drawn_p90=2.15/2.15; gk_goals_prevented=0/0; gs_weighted_xa_p90=0.09/0.09; gs_weighted_xg_p90=0.18/0.18; on_off_npxg_diff_p90=0.01/0.01; pass_acc_pct=70.70/70.70; possession_lost_p90=0.44/0.47; progression_passes_p90=2.88/2.89; rating_avg_15m=6.21/6.21
+## 目录
 
-## 洞察
-- [delivery_gap] Giovanni Daffara 本场评分 Actual=6.07 vs Expected=7.49（Δ=-1.42）。 evidence={"rating_actual": 6.07, "rating_expected": 7.49, "delta": -1.42, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Simone Lontani 本场评分 Actual=5.7 vs Expected=6.85（Δ=-1.15）。 evidence={"rating_actual": 5.7, "rating_expected": 6.85, "delta": -1.15, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Christian Ordóñez 本场评分 Actual=5.78 vs Expected=6.71（Δ=-0.93）。 evidence={"rating_actual": 5.78, "rating_expected": 6.71, "delta": -0.93, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Emanuele Valeri 本场评分 Actual=7.88 vs Expected=6.99（Δ=+0.89）。 evidence={"rating_actual": 7.88, "rating_expected": 6.99, "delta": 0.89, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Koni De Winter 本场评分 Actual=7.65 vs Expected=6.82（Δ=+0.83）。 evidence={"rating_actual": 7.65, "rating_expected": 6.82, "delta": 0.83, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Sankhoun Diawara 本场评分 Actual=7.66 vs Expected=6.89（Δ=+0.77）。 evidence={"rating_actual": 7.66, "rating_expected": 6.89, "delta": 0.77, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Mandela Keita 本场评分 Actual=7.58 vs Expected=6.87（Δ=+0.71）。 evidence={"rating_actual": 7.58, "rating_expected": 6.87, "delta": 0.71, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Ardon Jashari 本场评分 Actual=7.81 vs Expected=7.11（Δ=+0.70）。 evidence={"rating_actual": 7.81, "rating_expected": 7.11, "delta": 0.7, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Yunus Musah 本场评分 Actual=7.22 vs Expected=6.56（Δ=+0.66）。 evidence={"rating_actual": 7.22, "rating_expected": 6.56, "delta": 0.66, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Vincent Sierro 本场评分 Actual=6.11 vs Expected=6.74（Δ=-0.63）。 evidence={"rating_actual": 6.11, "rating_expected": 6.74, "delta": -0.63, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] El Bilal Touré 本场评分 Actual=5.87 vs Expected=6.46（Δ=-0.59）。 evidence={"rating_actual": 5.87, "rating_expected": 6.46, "delta": -0.59, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Gonçalo Ramos 本场评分 Actual=6.28 vs Expected=6.87（Δ=-0.59）。 evidence={"rating_actual": 6.28, "rating_expected": 6.87, "delta": -0.59, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Christian Pulisic 本场评分 Actual=7.02 vs Expected=7.6（Δ=-0.58）。 evidence={"rating_actual": 7.02, "rating_expected": 7.6, "delta": -0.58, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Alphadjo Cissè 本场评分 Actual=6.66 vs Expected=7.22（Δ=-0.56）。 evidence={"rating_actual": 6.66, "rating_expected": 7.22, "delta": -0.56, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Luka Modrić 本场评分 Actual=7.74 vs Expected=7.23（Δ=+0.51）。 evidence={"rating_actual": 7.74, "rating_expected": 7.23, "delta": 0.51, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Abdoulaye Ndiaye 本场评分 Actual=7.32 vs Expected=6.86（Δ=+0.46）。 evidence={"rating_actual": 7.32, "rating_expected": 6.86, "delta": 0.46, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Diego Carlos 本场评分 Actual=6.7 vs Expected=6.28（Δ=+0.42）。 evidence={"rating_actual": 6.7, "rating_expected": 6.28, "delta": 0.42, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Nesta Elphege 本场评分 Actual=5.69 vs Expected=6.08（Δ=-0.39）。 evidence={"rating_actual": 5.69, "rating_expected": 6.08, "delta": -0.39, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Fikayo Tomori 本场评分 Actual=7.5 vs Expected=7.12（Δ=+0.38）。 evidence={"rating_actual": 7.5, "rating_expected": 7.12, "delta": 0.38, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [delivery_gap] Hans Nicolussi Caviglia 本场评分 Actual=6.58 vs Expected=6.21（Δ=+0.37）。 evidence={"rating_actual": 6.58, "rating_expected": 6.21, "delta": 0.37, "phase": "post", "provisional": false, "source": "metric_card.rating_avg_15m:post"}
-- [finishing_variance] El Bilal Touré 射术长期为负（xGOT-xG=-0.4），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.4, "line": "FWD", "source": "src.core.insights"}
-- [finishing_variance] Gonçalo Ramos 射术长期为负（xGOT-xG=-0.24），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.24, "line": "FWD", "source": "src.core.insights"}
-- [long_update] Emanuele Valeri 长期画像修正：Long 6.99 → UpdatedLong 7.0676（Δ=+0.08）。 evidence={"long": 6.99, "updated_long": 7.0676, "delta": 0.078, "source": "src.core.insights"}
-- [long_update] Gonçalo Ramos 长期画像修正：Long 6.87 → UpdatedLong 6.8179（Δ=-0.05）。 evidence={"long": 6.87, "updated_long": 6.8179, "delta": -0.052, "source": "src.core.insights"}
-- [long_update] Koni De Winter 长期画像修正：Long 6.82 → UpdatedLong 6.8916（Δ=+0.07）。 evidence={"long": 6.82, "updated_long": 6.8916, "delta": 0.072, "source": "src.core.insights"}
-- [long_update] Mandela Keita 长期画像修正：Long 6.87 → UpdatedLong 6.9345（Δ=+0.06）。 evidence={"long": 6.87, "updated_long": 6.9345, "delta": 0.064, "source": "src.core.insights"}
-- [system_value] El Bilal Touré 属于高体系贡献型：On-Off=0.7 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 0.7, "gs_weighted_xg_p90": 0.15, "source": "src.core.insights"}
-- [system_value] Emanuele Valeri 属于高体系贡献型：On-Off=0.66 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 0.66, "gs_weighted_xg_p90": 0.01, "source": "src.core.insights"}
-- [long_update] Luka Modrić 长期画像修正：Long 7.23 → UpdatedLong 7.288（Δ=+0.06）。 evidence={"long": 7.23, "updated_long": 7.288, "delta": 0.058, "source": "src.core.insights"}
-- [system_value] Ardon Jashari 属于高体系贡献型：On-Off=0.67 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 0.67, "gs_weighted_xg_p90": 0.05, "source": "src.core.insights"}
-- [team_attack] AC Milan 长期创造能力偏强（NPxG=1.54）。 evidence={"npxg_pm": 1.54, "source": "src.core.insights"}
-- [team_defense] Parma 长期防守漏斗偏软（NPxGA=1.68）。 evidence={"npxga_pm": 1.68, "source": "src.core.insights"}
-- [team_finishing] Parma 射术长期为负（xGOT-xG=-1.46），创造不一定转化为进球。 evidence={"finishing": -1.46, "source": "src.core.insights"}
-- [long_update] Simone Lontani 长期画像修正：Long 6.85 → UpdatedLong 6.7555（Δ=-0.09）。 evidence={"long": 6.85, "updated_long": 6.7555, "delta": -0.095, "source": "src.core.insights"}
-- [matchup_edge] 对位上看，AC Milan 创造（1.54）对 Parma 防守漏斗（NPxGA 1.68）具备压制基础。 evidence={"own_npxg": 1.54, "opp_npxga": 1.68, "source": "src.core.insights"}
-- [finishing_variance] Matija Frigan 射术长期为负（xGOT-xG=-0.2），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.2, "line": "FWD", "source": "src.core.insights"}
-- [long_update] Christian Ordóñez 长期画像修正：Long 6.71 → UpdatedLong 6.601（Δ=-0.11）。 evidence={"long": 6.71, "updated_long": 6.601, "delta": -0.109, "source": "src.core.insights"}
-- [long_update] Diego Carlos 长期画像修正：Long 6.28 → UpdatedLong 6.3503（Δ=+0.07）。 evidence={"long": 6.28, "updated_long": 6.3503, "delta": 0.07, "source": "src.core.insights"}
-- [long_update] Fikayo Tomori 长期画像修正：Long 7.12 → UpdatedLong 7.1966（Δ=+0.08）。 evidence={"long": 7.12, "updated_long": 7.1966, "delta": 0.077, "source": "src.core.insights"}
-- [long_update] Giovanni Fabbian 长期画像修正：Long 6.56 → UpdatedLong 6.4521（Δ=-0.11）。 evidence={"long": 6.56, "updated_long": 6.4521, "delta": -0.108, "source": "src.core.insights"}
-- [long_update] Sankhoun Diawara 长期画像修正：Long 6.89 → UpdatedLong 6.9997（Δ=+0.11）。 evidence={"long": 6.89, "updated_long": 6.9997, "delta": 0.11, "source": "src.core.insights"}
-- [system_value] Fikayo Tomori 属于高体系贡献型：On-Off=2.06 高于表面进攻产量，不宜只看个人 xG。 evidence={"on_off_npxg_diff_p90": 2.06, "gs_weighted_xg_p90": 0.07, "source": "src.core.insights"}
-- [volatility] Alphadjo Cissè 波动率偏高（CV=0.186），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.186, "window_mins": 647, "source": "src.core.insights"}
-- [volatility] Omari Hutchinson 波动率偏高（CV=0.169），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.169, "window_mins": 644, "source": "src.core.insights"}
-- [volatility] Simone Lontani 波动率偏高（CV=0.1343），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.1343, "window_mins": 648, "source": "src.core.insights"}
-- [finishing_variance] Nesta Elphege 射术长期为负（xGOT-xG=-0.8），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.8, "line": "FWD", "source": "src.core.insights"}
-- [gk_variance] Giovanni Daffara 门将拯救项 GoalsPrevented=2.96，需与球队 NPxGA 交叉解读。 evidence={"gk_goals_prevented": 2.96, "source": "src.core.insights"}
-- [long_update] Giovanni Daffara 长期画像修正：Long 7.49 → UpdatedLong 7.2871（Δ=-0.20）。 evidence={"long": 7.49, "updated_long": 7.2871, "delta": -0.203, "source": "src.core.insights"}
-- [long_update] Nesta Elphege 长期画像修正：Long 6.08 → UpdatedLong 6.0191（Δ=-0.06）。 evidence={"long": 6.08, "updated_long": 6.0191, "delta": -0.061, "source": "src.core.insights"}
-- [volatility] Davide Bartesaghi 波动率偏高（CV=0.1531），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.1531, "window_mins": 473, "source": "src.core.insights"}
-- [volatility] Giovanni Daffara 波动率偏高（CV=0.163），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.163, "window_mins": 540, "source": "src.core.insights"}
-- [volatility] Nesta Elphege 波动率偏高（CV=0.1276），单场偏离长期画像的概率更大，需降置信解读。 evidence={"consistency_cv": 0.1276, "window_mins": 459, "source": "src.core.insights"}
-- [finishing_variance] Francesco Camarda 射术长期为负（xGOT-xG=-0.76），创造与进球之间存在转化方差。 evidence={"finishing_xgot_minus_xg": -0.76, "line": "FWD", "source": "src.core.insights"}
-- [long_update] Abdoulaye Ndiaye 长期画像修正：Long 6.86 → UpdatedLong 6.9878（Δ=+0.13）。 evidence={"long": 6.86, "updated_long": 6.9878, "delta": 0.128, "source": "src.core.insights"}
-- [long_update] Hans Nicolussi Caviglia 长期画像修正：Long 6.21 → UpdatedLong 6.3847（Δ=+0.17）。 evidence={"long": 6.21, "updated_long": 6.3847, "delta": 0.175, "source": "src.core.insights"}
-- [small_sample] Abdoulaye Ndiaye 样本不足（234' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 234, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
-- [small_sample] Francesco Camarda 样本不足（119' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 119, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
-- [small_sample] Hans Nicolussi Caviglia 样本不足（76' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 76, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
-- [small_sample] Pontus Almqvist 样本不足（156' < 270'），禁止把短窗表现当稳定能力结论。 evidence={"window_mins": 156, "sample_tier": "small_sample", "threshold": 270, "source": "src.core.insights"}
+- 怎么读这份报告（写给：球迷、教练、体育总监）
+- 球迷视角（写给：球迷）
+- 教练视角（写给：教练）
+- 体育总监视角（写给：体育总监）
+- 比赛事实（全场）（写给：球迷、教练、体育总监）
+- 球队对比（写给：球迷、教练、体育总监）
+- 分线对位（写给：教练、体育总监）
+- 球员档案（写给：球迷、教练、体育总监）
+- 长期评分更新榜（写给：球迷、教练、体育总监）
+- 全部洞察（写给：球迷、教练、体育总监）
+- 两队数据交叉验证（写给：教练、体育总监）
+- 人工核查清单（写给：教练、体育总监）
+- 附录（写给：球迷、教练、体育总监）
+- 术语表与阅读规则（写给：球迷、教练、体育总监）
+
+## 怎么读这份报告
+
+*写给：球迷、教练、体育总监*
+
+这份报告同时写给三类读者。每类读者在前面有一节自己的结论，后面的球队、球员和洞察明细是三类读者共用的依据，全部完整列出。
+
+| 读者 | 先读哪一节 | 想深入再看 | 这一节回答的问题 |
+| --- | --- | --- | --- |
+| 球迷 | 球迷视角 | “比赛事实”和“长期评分更新榜”；每张球员卡片的第一句话是写给球迷的；不懂的词查“术语表” | 这场比赛怎么看、该看谁、结果意味着什么 |
+| 教练 | 教练视角 | “比赛事实”里的换人和球队数据、“分线对位”；每张球员卡片有一句教练提示 | 对手哪里强、哪里能打、我的人能不能用 |
+| 体育总监 | 体育总监视角 | “长期评分更新榜”“人工核查清单”和附录里的模型复盘；每张球员卡片有一句总监提示 | 哪些球员是可靠资产、风险在哪、数据能信到什么程度 |
+
+### 四种数据状态
+
+| 数据状态 | 含义 | 本报告里有没有 |
+| --- | --- | --- |
+| 长期水平 | 到本场开赛前为止的稳定水平（默认取最近约900分钟出场的数据）。这是判断一个球员“本来有多强”的基准。 | 有 |
+| 本场预期 | 在长期水平上，按近14天体能负荷、伤病标签和本场对手强弱做小幅调整后的预期。未计入主场优势，也不是预测首发。 | 有 |
+| 本场实际 | 本场比赛里实际打出来的数据。赛中报告里是临时数据，赛后可能被数据商修正。 | 有 |
+| 赛后更新 | 把本场实际按出场分钟并入长期水平后的新长期值。只在赛后出现，且只对本场有数据的指标计算。 | 有 |
+
+*所有球员和球队的数字都属于这四种状态之一。先看长期水平，再看本场预期，最后才看本场实际。*
+
+### 颜色和标记
+
+- “—”表示没有数据。没有数据不等于0，报告不会用0来填补缺失。
+- 绿色数字表示比对照值更好，红色数字表示更差。对“越低越好”的指标（比如被过、丢失球权），数值变小才是变好。
+- 负荷灯按近14天的出场分钟划分：绿灯正常，黄灯需要关注，红灯偏高，“无记录”表示近14天没有出场。
+- 雷达图每一项是0到100分，越靠外越好，“越低越好”的指标已经反过来画。这是固定刻度，不是联赛排名。
+
+> **赛后更新是简单加权，不是重新建模** 赛后更新把本场数据按出场分钟并入长期水平，所以单场比赛带来的变化很小。本场没有数据的指标不会更新。
+
+## 球迷视角
+
+*写给：球迷*
+
+这一节回答：这场比赛怎么看、该看谁、结果意味着什么？
+
+### 比赛结果
+
+终场比分：AC米兰 1 比 0 帕尔马，AC米兰获胜。比赛地点：Stadio Giuseppe Meazza，Milano，现场观众 72233 人。
+
+- 进球：第 83 分钟，第 68 分钟替补上场的 Ardon Jashari（AC米兰），倒钩射门。
+- 直接红牌：第 90+5 分钟，Giovanni Fabbian（帕尔马）。
+- 数据商评出的全场最佳：Emanuele Valeri（帕尔马），评分 7.9。
+
+*明细见“比赛事实”一节。*
+
+### 场面数据
+
+控球率：AC米兰 65%，帕尔马 35%。射门：AC米兰 19 次，帕尔马 4 次；其中射正 4 次和 0 次。按机会质量算，AC米兰的预期进球是 1.50，帕尔马是 0.61。角球 11 比 0。
+
+*明细见“比赛事实”一节。*
+
+### 谁踢得好，谁踢得不好
+
+共有 28 名球员拿到了本场评分（数据商 FotMob 打的分，满分10分）。吃到红牌的球员评分会被大幅拉低。
+
+**评分最高的三人：**
+
+- Emanuele Valeri（帕尔马，中场）：本场评分 7.88。
+- Ardon Jashari（AC米兰，中场）：本场评分 7.81。
+- Luka Modrić（AC米兰，中场）：本场评分 7.74。
+
+**评分最低的三人：**
+
+- Giovanni Fabbian（帕尔马，中场）：本场评分 4.48。
+- Nesta Elphege（帕尔马，前锋）：本场评分 5.69。
+- Simone Lontani（帕尔马，前锋）：本场评分 5.70。
+
+*明细见“球员档案”一节。*
+
+### 谁让人意外
+
+拿本场评分和赛前预期比较：11 人明显高于预期，10 人明显低于预期（相差达到 0.35 分才算）。一场比赛的起伏不代表球员水平变了；每名球员的本场评分见球员档案。
+
+**明显高于赛前预期的（差距最大的三人）：**
+
+- Emanuele Valeri（帕尔马，中场）：本场评分 7.88，赛前预期 6.99，高 0.89。
+- Koni De Winter（AC米兰，后卫）：本场评分 7.65，赛前预期 6.82，高 0.83。
+- Sankhoun Diawara（AC米兰，后卫）：本场评分 7.66，赛前预期 6.89，高 0.77。
+
+**明显低于赛前预期的（差距最大的三人）：**
+
+- Giovanni Fabbian（帕尔马，中场）：本场评分 4.48，赛前预期 6.56，低 2.08。
+- Giovanni Daffara（帕尔马，门将）：本场评分 6.07，赛前预期 7.49，低 1.42。
+- Simone Lontani（帕尔马，前锋）：本场评分 5.70，赛前预期 6.85，低 1.15。
+
+*明细见“球员档案”一节。*
+
+### 长期评分的小幅变动
+
+把这场比赛的评分并进长期评分之后，26 名球员的长期评分有了小幅变动：上调 13 人，下调 13 人，变动最大的也只有 0.20 分。这只是算术上的更新，一场比赛不会改变对球员的评价。完整榜单在后文。
+
+**上调最多的三人：**
+
+- Hans Nicolussi Caviglia（帕尔马，中场）：长期评分 6.21 变为 6.38（+0.17）。他赛前只有 76 分钟的数据，所以一场比赛就显得变动大。
+- Abdoulaye Ndiaye（帕尔马，后卫）：长期评分 6.86 变为 6.99（+0.13）。他赛前只有 234 分钟的数据，所以一场比赛就显得变动大。
+- Sankhoun Diawara（AC米兰，后卫）：长期评分 6.89 变为 7.00（+0.11）。
+
+**下调最多的三人：**
+
+- Giovanni Daffara（帕尔马，门将）：长期评分 7.49 变为 7.29（-0.20）。
+- Christian Ordóñez（帕尔马，中场）：长期评分 6.71 变为 6.60（-0.11）。
+- Giovanni Fabbian（帕尔马，中场）：长期评分 6.56 变为 6.45（-0.11）。
+
+*明细见“长期评分更新榜”一节。*
+
+### 赛前谁更被看好
+
+赛前数据上，AC米兰更被看好。按近期比赛的机会质量算（预期进球可以理解为“按机会质量该进几个球”），AC米兰平均每场创造 1.54 个预期进球、放给对手 1.34 个；帕尔马平均每场创造 0.99 个、放给对手 1.68 个。把两队放在一起推算，本场AC米兰能创造约 1.96 个预期进球，帕尔马约 1.00 个。这个推算没有计入主场优势。
+
+*明细见“球队对比”一节。*
+
+### 缺阵与伤病
+
+本场有 1 人因伤被换下，另有 9 人在赛前就已经缺阵。
+
+- 本场因伤下场：Adrien Rabiot（AC米兰），第 68 分钟被换下。
+
+**本场缺阵 9 人（来自数据商的阵容信息）：**
+
+- Nirash Perera（AC米兰）：停赛，预计回归：2026年12月上旬。
+- Mario Gila（AC米兰）：伤病，预计回归：约1到2周。
+- Pietro Terracciano（AC米兰）：伤病，预计回归：2026年12月中旬。
+- Matteo Gabbia（AC米兰）：伤病，预计回归：2027年1月上旬。
+- Alexis Saelemaekers（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Ruben Loftus-Cheek（AC米兰）：伤病，预计回归：已恢复训练。
+- Samuel Chukwueze（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Djibril Diallo（帕尔马）：国家队征召，预计回归：2026年12月中旬。
+- Sascha Britschgi（帕尔马）：伤病，预计回归：2026年12月中旬。
+
+*明细见“比赛事实”一节。*
+
+## 教练视角
+
+*写给：教练*
+
+这一节回答：对手哪里强、哪里能打、我的人能不能用？
+
+### 结果与过程
+
+终场 AC米兰 1 比 0 帕尔马。
+
+- 预期进球：AC米兰 1.50，帕尔马 0.61。
+- 射门：AC米兰 19，帕尔马 4。
+- 射正：AC米兰 4，帕尔马 0。
+- 对方禁区内触球：AC米兰 44，帕尔马 5。
+- 角球：AC米兰 11，帕尔马 0。
+- 控球率（%）：AC米兰 65，帕尔马 35。
+- 对照赛前推算：AC米兰赛前预期创造 1.96 个非点球预期进球，实际 1.50 个；帕尔马赛前预期 1.00 个，实际 0.61 个。
+
+*明细见“比赛事实”一节。*
+
+### 换人记录
+
+两队共换人 10 次，其中 1 次被数据商标记为因伤下场。替补球员出场时间短，评分和数据的偶然性更大；报告没有换人前后的分段数据，所以这里只列事实，不评价换人的效果。
+
+- 第 57 分钟，AC米兰：Alphadjo Cissè 换下 Yunus Musah。Alphadjo Cissè：出场 34 分钟，本场评分 6.66。
+- 第 57 分钟，AC米兰：Omari Hutchinson 换下 Davide Bartesaghi。Omari Hutchinson：出场 33 分钟，本场评分 7.11。
+- 第 58 分钟，帕尔马：Giovanni Fabbian 换下 Simone Lontani。Giovanni Fabbian：出场 32 分钟，本场评分 4.48。
+- 第 68 分钟，帕尔马：Vincent Sierro 换下 Hans Nicolussi Caviglia。Vincent Sierro：出场 22 分钟，本场评分 6.11。
+- 第 68 分钟，帕尔马：El Bilal Touré 换下 Christian Ordóñez。El Bilal Touré：出场 22 分钟，本场评分 5.87。
+- 第 68 分钟，AC米兰：Ardon Jashari 换下 Adrien Rabiot（数据商标记为因伤下场）。Ardon Jashari：出场 22 分钟，本场评分 7.81，第 83 分钟进球。
+- 第 82 分钟，AC米兰：Francesco Camarda 换下 Christian Pulisic。Francesco Camarda：出场 8 分钟。
+- 第 83 分钟，AC米兰：Strahinja Pavlović 换下 Fikayo Tomori。Strahinja Pavlović：出场 8 分钟。
+- 第 85 分钟，帕尔马：Matija Frigan 换下 Nesta Elphege。Matija Frigan：出场 5 分钟。
+- 第 85 分钟，帕尔马：Pontus Almqvist 换下 Diego Carlos。Pontus Almqvist：出场 5 分钟。
+
+*明细见“比赛事实”一节。*
+
+### 球员兑现偏差
+
+本场评分和赛前预期相差达到 0.35 分的全部球员，用来复盘谁兑现了水平、谁没有。名单里首发和替补混在一起，替补出场时间短，评分的偶然性更大；吃到红牌的球员评分会被大幅拉低。
+
+**AC米兰低于预期 3 人，高于预期 6 人：**
+
+- Gonçalo Ramos（AC米兰，前锋）：本场评分 6.28，赛前预期 6.87，低 0.59。
+- Christian Pulisic（AC米兰，前锋）：本场评分 7.02，赛前预期 7.60，低 0.58。
+- Alphadjo Cissè（AC米兰，中场）：本场评分 6.66，赛前预期 7.22，低 0.56。
+- Koni De Winter（AC米兰，后卫）：本场评分 7.65，赛前预期 6.82，高 0.83。
+- Sankhoun Diawara（AC米兰，后卫）：本场评分 7.66，赛前预期 6.89，高 0.77。
+- Ardon Jashari（AC米兰，中场）：本场评分 7.81，赛前预期 7.11，高 0.70。
+- Yunus Musah（AC米兰，中场）：本场评分 7.22，赛前预期 6.56，高 0.66。
+- Luka Modrić（AC米兰，中场）：本场评分 7.74，赛前预期 7.23，高 0.51。
+- Fikayo Tomori（AC米兰，后卫）：本场评分 7.50，赛前预期 7.12，高 0.38。
+
+**帕尔马低于预期 7 人，高于预期 5 人：**
+
+- Giovanni Fabbian（帕尔马，中场）：本场评分 4.48，赛前预期 6.56，低 2.08。
+- Giovanni Daffara（帕尔马，门将）：本场评分 6.07，赛前预期 7.49，低 1.42。
+- Simone Lontani（帕尔马，前锋）：本场评分 5.70，赛前预期 6.85，低 1.15。
+- Christian Ordóñez（帕尔马，中场）：本场评分 5.78，赛前预期 6.71，低 0.93。
+- Vincent Sierro（帕尔马，中场）：本场评分 6.11，赛前预期 6.74，低 0.63。
+- El Bilal Touré（帕尔马，前锋）：本场评分 5.87，赛前预期 6.46，低 0.59。
+- Nesta Elphege（帕尔马，前锋）：本场评分 5.69，赛前预期 6.08，低 0.39。
+- Emanuele Valeri（帕尔马，中场）：本场评分 7.88，赛前预期 6.99，高 0.89。
+- Mandela Keita（帕尔马，中场）：本场评分 7.58，赛前预期 6.87，高 0.71。
+- Abdoulaye Ndiaye（帕尔马，后卫）：本场评分 7.32，赛前预期 6.86，高 0.46。
+- Diego Carlos（帕尔马，后卫）：本场评分 6.70，赛前预期 6.28，高 0.42。
+- Hans Nicolussi Caviglia（帕尔马，中场）：本场评分 6.58，赛前预期 6.21，高 0.37。
+
+*明细见“球员档案”一节。*
+
+### 各条线的兑现情况
+
+按位置把有评分的球员平均一下，看哪条线兑现了水平、哪条线没有。人数少的位置平均值波动大。
+
+- AC米兰：门将 1 人，平均本场评分 7.29，平均赛前预期 7.08（+0.21）；后卫 3 人，平均本场评分 7.60，平均赛前预期 6.94（+0.66）；中场 6 人，平均本场评分 7.25，平均赛前预期 7.11（+0.13）；前锋 4 人，平均本场评分 7.04，平均赛前预期 7.40（-0.36）。
+- 帕尔马：门将 1 人，平均本场评分 6.07，平均赛前预期 7.49（-1.42）；后卫 4 人，平均本场评分 6.91，平均赛前预期 6.67（+0.24）；中场 6 人，平均本场评分 6.40，平均赛前预期 6.68（-0.28）；前锋 3 人，平均本场评分 5.75，平均赛前预期 6.46（-0.71）。
+
+*明细见“分线对位”一节。*
+
+### 纪律
+
+全场共出示 3 张牌，其中红牌 1 张。红牌会带来停赛，具体场次以官方通报为准，数据里没有这项信息。
+
+- 第 49 分钟，Abdoulaye Ndiaye（帕尔马）：黄牌。
+- 第 70 分钟，Giovanni Fabbian（帕尔马）：黄牌。
+- 第 90+5 分钟，Giovanni Fabbian（帕尔马）：直接红牌。
+
+*明细见“比赛事实”一节。*
+
+### 对位结论
+
+先看长期水平，再看按对手推算的本场预期。本场预期没有计入主场优势，也不依赖预测首发。
+
+- AC米兰进攻对帕尔马防守：AC米兰长期场均创造 1.54 个预期进球，帕尔马长期场均放给对手 1.68 个，推算本场AC米兰能创造 1.96 个。
+- 帕尔马进攻对AC米兰防守：帕尔马长期场均创造 0.99 个，AC米兰长期场均放给对手 1.34 个，推算本场帕尔马能创造 1.00 个。
+- AC米兰按对手强弱修正后：进攻每场比这些对手平时放给别人的多打出 0.12 个预期进球，防守每场把这些对手压得比平时低 0.08 个。
+- 帕尔马按对手强弱修正后：进攻每场比这些对手平时放给别人的少打出 0.55 个预期进球，防守每场让这些对手比平时多打出 0.30 个。
+
+*明细见“球队对比”一节。*
+
+### 读数提醒与缺阵名单
+
+28 名球员有本场评分。球员的本场数据按实际出场分钟折算成每90分钟，出场时间越短，数值越容易失真。本场的“推进传球”和“丢失球权”与长期值的统计口径不完全一致；“射术”和“扑救贡献”的长期值是多场累计、本场值是单场。这四项不宜直接拿本场减长期。报告里的负荷灯是赛前算的，没有计入这场比赛的出场时间。
+
+**本场缺阵 9 人：**
+
+- Nirash Perera（AC米兰）：停赛，预计回归：2026年12月上旬。
+- Mario Gila（AC米兰）：伤病，预计回归：约1到2周。
+- Pietro Terracciano（AC米兰）：伤病，预计回归：2026年12月中旬。
+- Matteo Gabbia（AC米兰）：伤病，预计回归：2027年1月上旬。
+- Alexis Saelemaekers（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Ruben Loftus-Cheek（AC米兰）：伤病，预计回归：已恢复训练。
+- Samuel Chukwueze（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Djibril Diallo（帕尔马）：国家队征召，预计回归：2026年12月中旬。
+- Sascha Britschgi（帕尔马）：伤病，预计回归：2026年12月中旬。
+
+*明细见“术语表与阅读规则”一节。*
+
+### 这份报告现在能不能用
+
+人工核查清单共 10 项，还有 10 项没有核查。清单里是数据看不到的因素：更衣室状态、合同与转会、主帅意图、隐藏伤病、裁判尺度、天气与旅行等。核查完成之前，这份报告只代表数据侧的结论，不能当作最终放行的依据。两队数据交叉验证共 2 条：互相印证 2 条，证据偏弱 0 条，互相矛盾 0 条。
+
+*明细见“人工核查清单”一节。*
+
+## 体育总监视角
+
+*写给：体育总监*
+
+这一节回答：哪些球员是可靠资产、风险在哪、这些数据能信到什么程度？
+
+### 长期评分的算术更新
+
+把本场评分按出场分钟并入长期评分后，26 名球员的长期评分变动达到0.01，变动最大的一人是 0.20 分，其中 2 人是小样本球员。这是算术上的加权平均，不是重新评估，也不是统计意义上的后验估计；一场比赛不足以改变对球员的评价，替补短时间出场和吃红牌的评分也被并了进去。
+
+**上调 13 人：**
+
+- Hans Nicolussi Caviglia（帕尔马，中场）：长期评分 6.21 变为 6.38（+0.17），本场评分 6.58，赛前预期 6.21。赛前样本只有 76 分钟，变动大是因为底数小。
+- Abdoulaye Ndiaye（帕尔马，后卫）：长期评分 6.86 变为 6.99（+0.13），本场评分 7.32，赛前预期 6.86。赛前样本只有 234 分钟，变动大是因为底数小。
+- Sankhoun Diawara（AC米兰，后卫）：长期评分 6.89 变为 7.00（+0.11），本场评分 7.66，赛前预期 6.89。
+- Emanuele Valeri（帕尔马，中场）：长期评分 6.99 变为 7.07（+0.08），本场评分 7.88，赛前预期 6.99。
+- Fikayo Tomori（AC米兰，后卫）：长期评分 7.12 变为 7.20（+0.08），本场评分 7.50，赛前预期 7.12。
+- Koni De Winter（AC米兰，后卫）：长期评分 6.82 变为 6.89（+0.07），本场评分 7.65，赛前预期 6.82。
+- Diego Carlos（帕尔马，后卫）：长期评分 6.28 变为 6.35（+0.07），本场评分 6.70，赛前预期 6.28。
+- Mandela Keita（帕尔马，中场）：长期评分 6.87 变为 6.93（+0.06），本场评分 7.58，赛前预期 6.87。
+- Luka Modrić（AC米兰，中场）：长期评分 7.23 变为 7.29（+0.06），本场评分 7.74，赛前预期 7.23。
+- Yunus Musah（AC米兰，中场）：长期评分 6.56 变为 6.60（+0.04），本场评分 7.22，赛前预期 6.56。
+- Ardon Jashari（AC米兰，中场）：长期评分 7.11 变为 7.13（+0.02），本场评分 7.81，赛前预期 7.11。
+- Mike Maignan（AC米兰，门将）：长期评分 7.08 变为 7.10（+0.02），本场评分 7.29，赛前预期 7.08。
+- Mariano Troilo（帕尔马，后卫）：长期评分 6.90 变为 6.92（+0.02），本场评分 7.07，赛前预期 6.90。
+
+**下调 13 人：**
+
+- Giovanni Daffara（帕尔马，门将）：长期评分 7.49 变为 7.29（-0.20），本场评分 6.07，赛前预期 7.49。
+- Christian Ordóñez（帕尔马，中场）：长期评分 6.71 变为 6.60（-0.11），本场评分 5.78，赛前预期 6.71。
+- Giovanni Fabbian（帕尔马，中场）：长期评分 6.56 变为 6.45（-0.11），本场评分 4.48，赛前预期 6.56。
+- Simone Lontani（帕尔马，前锋）：长期评分 6.85 变为 6.76（-0.09），本场评分 5.70，赛前预期 6.85。
+- Nesta Elphege（帕尔马，前锋）：长期评分 6.08 变为 6.02（-0.06），本场评分 5.69，赛前预期 6.08。
+- Gonçalo Ramos（AC米兰，前锋）：长期评分 6.87 变为 6.82（-0.05），本场评分 6.28，赛前预期 6.87。
+- Christian Pulisic（AC米兰，前锋）：长期评分 7.60 变为 7.55（-0.05），本场评分 7.02，赛前预期 7.60。
+- Alphadjo Cissè（AC米兰，中场）：长期评分 7.22 变为 7.19（-0.03），本场评分 6.66，赛前预期 7.22。
+- Davide Bartesaghi（AC米兰，中场）：长期评分 6.74 变为 6.72（-0.02），本场评分 6.54，赛前预期 6.74。
+- Adrien Rabiot（AC米兰，中场）：长期评分 7.82 变为 7.80（-0.02），本场评分 7.51，赛前预期 7.82。
+- Vincent Sierro（帕尔马，中场）：长期评分 6.74 变为 6.72（-0.02），本场评分 6.11，赛前预期 6.74。
+- Diego Moreira（AC米兰，前锋）：长期评分 7.90 变为 7.88（-0.02），本场评分 7.73，赛前预期 7.90。
+- El Bilal Touré（帕尔马，前锋）：长期评分 6.46 变为 6.45（-0.01），本场评分 5.87，赛前预期 6.46。
+
+*明细见“长期评分更新榜”一节。*
+
+### 单场兑现与预期的差距
+
+28 名有本场评分的球员里，11 人明显高于赛前预期，10 人明显低于预期。单场偏差是噪声和状态的混合，要连续多场同向才值得调整对球员的评价。
+
+**高于预期 11 人：**
+
+- Emanuele Valeri（帕尔马，中场）：本场评分 7.88，赛前预期 6.99，高 0.89。
+- Koni De Winter（AC米兰，后卫）：本场评分 7.65，赛前预期 6.82，高 0.83。
+- Sankhoun Diawara（AC米兰，后卫）：本场评分 7.66，赛前预期 6.89，高 0.77。
+- Mandela Keita（帕尔马，中场）：本场评分 7.58，赛前预期 6.87，高 0.71。
+- Ardon Jashari（AC米兰，中场）：本场评分 7.81，赛前预期 7.11，高 0.70。
+- Yunus Musah（AC米兰，中场）：本场评分 7.22，赛前预期 6.56，高 0.66。
+- Luka Modrić（AC米兰，中场）：本场评分 7.74，赛前预期 7.23，高 0.51。
+- Abdoulaye Ndiaye（帕尔马，后卫）：本场评分 7.32，赛前预期 6.86，高 0.46。
+- Diego Carlos（帕尔马，后卫）：本场评分 6.70，赛前预期 6.28，高 0.42。
+- Fikayo Tomori（AC米兰，后卫）：本场评分 7.50，赛前预期 7.12，高 0.38。
+- Hans Nicolussi Caviglia（帕尔马，中场）：本场评分 6.58，赛前预期 6.21，高 0.37。
+
+**低于预期 10 人：**
+
+- Giovanni Fabbian（帕尔马，中场）：本场评分 4.48，赛前预期 6.56，低 2.08。
+- Giovanni Daffara（帕尔马，门将）：本场评分 6.07，赛前预期 7.49，低 1.42。
+- Simone Lontani（帕尔马，前锋）：本场评分 5.70，赛前预期 6.85，低 1.15。
+- Christian Ordóñez（帕尔马，中场）：本场评分 5.78，赛前预期 6.71，低 0.93。
+- Vincent Sierro（帕尔马，中场）：本场评分 6.11，赛前预期 6.74，低 0.63。
+- Gonçalo Ramos（AC米兰，前锋）：本场评分 6.28，赛前预期 6.87，低 0.59。
+- El Bilal Touré（帕尔马，前锋）：本场评分 5.87，赛前预期 6.46，低 0.59。
+- Christian Pulisic（AC米兰，前锋）：本场评分 7.02，赛前预期 7.60，低 0.58。
+- Alphadjo Cissè（AC米兰，中场）：本场评分 6.66，赛前预期 7.22，低 0.56。
+- Nesta Elphege（帕尔马，前锋）：本场评分 5.69，赛前预期 6.08，低 0.39。
+
+*明细见“球员档案”一节。*
+
+### 资产相关事件
+
+本场与球员资产直接相关的事件。
+
+- 进球：Ardon Jashari（AC米兰），第 83 分钟。
+- 红牌：Giovanni Fabbian（帕尔马），第 90 分钟。是否停赛以官方通报为准。
+- 数据商评出的全场最佳：Emanuele Valeri（帕尔马）。
+
+**本场缺阵 9 人：**
+
+- Nirash Perera（AC米兰）：停赛，预计回归：2026年12月上旬。
+- Mario Gila（AC米兰）：伤病，预计回归：约1到2周。
+- Pietro Terracciano（AC米兰）：伤病，预计回归：2026年12月中旬。
+- Matteo Gabbia（AC米兰）：伤病，预计回归：2027年1月上旬。
+- Alexis Saelemaekers（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Ruben Loftus-Cheek（AC米兰）：伤病，预计回归：已恢复训练。
+- Samuel Chukwueze（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Djibril Diallo（帕尔马）：国家队征召，预计回归：2026年12月中旬。
+- Sascha Britschgi（帕尔马）：伤病，预计回归：2026年12月中旬。
+
+*明细见“比赛事实”一节。*
+
+### 模型与数据复盘
+
+赛前模型给实际赛果的概率是 65.0%（布莱尔分数 0.1863，越低越准）。半场时的推演给实际赛果的概率是 58.3%。单场比赛不足以评价模型好坏，需要多场累计。
+
+- AC米兰上半场预期进球：半场时的临时数据是 0.57，赛后数据商修正为 0.80（+0.23）。
+- 帕尔马上半场预期进球：半场时的临时数据是 0.57，赛后数据商修正为 0.57（0.00）。
+- 这说明赛中数据确实会被事后修正，赛中报告只能当临时参考。
+
+*明细见“附录”一节。*
+
+### 近期评分高且稳定的球员
+
+本场出场球员里同时满足四个条件的共 7 人：核心样本、平均评分不低于 7.0、评分波动率低于 0.12、没有伤病标签。这是“近期评分高而且起伏小”的名单，分数线是固定的，差一点的球员不会入选。它不衡量可用性，也不含年龄、合同等信息；样本分钟少或近14天没有出场的球员请结合每行的数字判断。这里用的是赛前的长期评分，本场之后的更新见“长期评分的算术更新”。
+
+**AC米兰 7 人：**
+
+- Diego Moreira（前锋）：平均评分 7.90，评分波动率 0.103，近期样本 849 分钟，大名单出勤率 86.7%。
+- Adrien Rabiot（中场）：平均评分 7.82，评分波动率 0.092，近期样本 916 分钟，大名单出勤率 86.7%。
+- Christian Pulisic（前锋）：平均评分 7.60，评分波动率 0.096，近期样本 885 分钟，大名单出勤率 100.0%。
+- Luka Modrić（中场）：平均评分 7.23，评分波动率 0.071，近期样本 702 分钟，近14天没有出场，大名单出勤率 86.7%。
+- Fikayo Tomori（后卫）：平均评分 7.12，评分波动率 0.051，近期样本 325 分钟，大名单出勤率 73.3%。
+- Ardon Jashari（中场）：平均评分 7.11，评分波动率 0.103，近期样本 767 分钟，大名单出勤率 100.0%。
+- Mike Maignan（门将）：平均评分 7.08，评分波动率 0.118，近期样本 927 分钟，大名单出勤率 93.3%。
+- 帕尔马：没有球员同时满足这四个条件。
+
+*明细见“球员档案”一节。*
+
+### 风险台账
+
+统计范围是本场出场球员。伤病、发挥起伏、近期负荷分别统计，同一名球员可能出现在不止一类里。伤病标签不分轻重，回归时间只有缺阵名单里有。负荷灯是赛前算的，没有计入这场比赛的出场时间。
+
+**本场因伤下场 1 人：**
+
+- Adrien Rabiot（AC米兰）：第 68 分钟被换下，数据商标记为因伤。伤情数据里没有。
+- 带伤病标签 0 人。
+
+**本场缺阵 9 人（数据商的阵容信息，含伤病、停赛和国家队征召）：**
+
+- Nirash Perera（AC米兰）：停赛，预计回归：2026年12月上旬。
+- Mario Gila（AC米兰）：伤病，预计回归：约1到2周。
+- Pietro Terracciano（AC米兰）：伤病，预计回归：2026年12月中旬。
+- Matteo Gabbia（AC米兰）：伤病，预计回归：2027年1月上旬。
+- Alexis Saelemaekers（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Ruben Loftus-Cheek（AC米兰）：伤病，预计回归：已恢复训练。
+- Samuel Chukwueze（AC米兰）：伤病，预计回归：2027年1月中旬。
+- Djibril Diallo（帕尔马）：国家队征召，预计回归：2026年12月中旬。
+- Sascha Britschgi（帕尔马）：伤病，预计回归：2026年12月中旬。
+
+**发挥起伏偏大 6 人：**
+
+- Alphadjo Cissè（AC米兰，中场）：评分波动率 0.186，平均评分 7.22。
+- Omari Hutchinson（AC米兰，前锋）：评分波动率 0.169，平均评分 7.22。
+- Giovanni Daffara（帕尔马，门将）：评分波动率 0.163，平均评分 7.49。
+- Davide Bartesaghi（AC米兰，中场）：评分波动率 0.153，平均评分 6.74。
+- Simone Lontani（帕尔马，前锋）：评分波动率 0.134，平均评分 6.85。
+- Nesta Elphege（帕尔马，前锋）：评分波动率 0.128，平均评分 6.08。
+- 赛前负荷偏高 0 人。
+
+*明细见“球员档案”一节。*
+
+### 数据能信到什么程度
+
+下面是使用这份报告前需要知道的数据边界。
+
+- AC米兰：基于 15 场有完整机会数据的比赛，其中 0 场杯赛数据是用中位数补的；数据截至 2026-12-06 03:47（协调世界时）。
+- 帕尔马：基于 15 场有完整机会数据的比赛，其中 0 场杯赛数据是用中位数补的；数据截至 2026-12-06 04:03（协调世界时）。
+- 球员数据可信度：高 16 人，中 12 人，低 4 人。
+- 本场预期是按体能、伤病、对手强弱做的经验调整，不是按预测首发校准的模型，也没有计入主场优势。
+- 雷达图的分数按固定上下限换算，不是联赛排名百分位；门将沿用场上球员的刻度，“防守动作”和“少失误”两项对门将参考意义有限。
+- 本场的“推进传球”“丢失球权”与长期值统计口径不完全一致；“射术”“扑救贡献”的长期值是多场累计、本场值是单场。
+- 赛后更新是把本场数据按出场分钟并入长期值的简单加权，不是统计意义上的后验估计；重新同步全量数据后应以重新计算的结果为准。
+
+*明细见“附录”一节。*
+
+### 这份报告现在能不能用
+
+人工核查清单共 10 项，还有 10 项没有核查。清单里是数据看不到的因素：更衣室状态、合同与转会、主帅意图、隐藏伤病、裁判尺度、天气与旅行等。核查完成之前，这份报告只代表数据侧的结论，不能当作最终放行的依据。两队数据交叉验证共 2 条：互相印证 2 条，证据偏弱 0 条，互相矛盾 0 条。
+
+*明细见“人工核查清单”一节。*
+
+## 比赛事实（全场）
+
+*写给：球迷、教练、体育总监*
+
+终场结果和全场数据。赛果和红黄牌是解读球员表现的背景，能力判断仍以球员档案为准。
+
+- **终场比分**：AC米兰 1 比 0 帕尔马
+- **赛事**：Serie A 第 14 轮
+- **开球时间**：北京时间 2026-12-07 03:45（协调世界时 12-06 19:45）
+- **比赛地点**：Stadio Giuseppe Meazza，Milano
+- **现场观众**：72233 人
+- **主裁判**：Daniele Chiffi
+- **天气**：3 摄氏度，晴
+- **阵型**：AC米兰 3-4-2-1，帕尔马 3-5-2
+- **主教练**：AC米兰 Ruben Amorim，帕尔马 Alberto Gilardino
+- **数据商评出的全场最佳**：Emanuele Valeri（帕尔马），评分 7.9
+
+#### 比赛事件
+
+| 分钟 | 事件 | 球队 | 详情 |
+| --- | --- | --- | --- |
+| 49 | 黄牌 | 帕尔马 | Abdoulaye Ndiaye |
+| 57 | 换人 | AC米兰 | Alphadjo Cissè 换下 Yunus Musah |
+| 57 | 换人 | AC米兰 | Omari Hutchinson 换下 Davide Bartesaghi |
+| 58 | 换人 | 帕尔马 | Giovanni Fabbian 换下 Simone Lontani |
+| 68 | 换人 | 帕尔马 | Vincent Sierro 换下 Hans Nicolussi Caviglia |
+| 68 | 换人 | 帕尔马 | El Bilal Touré 换下 Christian Ordóñez |
+| 68 | 换人 | AC米兰 | Ardon Jashari 换下 Adrien Rabiot（数据商标记为因伤下场） |
+| 70 | 黄牌 | 帕尔马 | Giovanni Fabbian |
+| 82 | 换人 | AC米兰 | Francesco Camarda 换下 Christian Pulisic |
+| 83 | 换人 | AC米兰 | Strahinja Pavlović 换下 Fikayo Tomori |
+| 83 | 进球 | AC米兰 | Ardon Jashari，倒钩射门，比分变为 1 比 0 |
+| 85 | 换人 | 帕尔马 | Matija Frigan 换下 Nesta Elphege |
+| 85 | 换人 | 帕尔马 | Pontus Almqvist 换下 Diego Carlos |
+| 90+5 | 直接红牌 | 帕尔马 | Giovanni Fabbian |
+
+#### 全场球队数据：关键数据
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 控球率（%） | 65 | 35 |
+| 预期进球 xG | 1.50 | 0.61 |
+| 射门 | 19 | 4 |
+| 射正 | 4 | 0 |
+| 对方禁区内触球 | 44 | 5 |
+| 绝佳机会 | 1 | 1 |
+| 错失绝佳机会 | 1 | 1 |
+| 成功传球（成功率） | 557 (89%) | 280 (79%) |
+| 黄牌 | 0 | 2 |
+| 角球 | 11 | 0 |
+
+#### 全场球队数据：射门
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 射门 | 19 | 4 |
+| 射偏 | 10 | 3 |
+| 射正 | 4 | 0 |
+| 被封堵的射门 | 5 | 1 |
+| 击中门框 | 0 | 0 |
+| 禁区内射门 | 13 | 2 |
+| 禁区外射门 | 6 | 2 |
+
+#### 全场球队数据：预期进球
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 预期进球 xG | 1.50 | 0.61 |
+| 运动战 xG | 1.27 | 0.61 |
+| 定位球 xG | 0.22 | 0.00 |
+| 非点球 xG | 1.50 | 0.61 |
+| 射正质量 xGOT | 0.37 | 0.00 |
+
+#### 全场球队数据：传球
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 传球 | 627 | 356 |
+| 成功传球（成功率） | 557 (89%) | 280 (79%) |
+| 本方半场传球 | 235 | 190 |
+| 对方半场传球 | 322 | 90 |
+| 成功长传（成功率） | 25 (50%) | 17 (33%) |
+| 成功传中（成功率） | 9 (24%) | 1 (20%) |
+| 界外球 | 17 | 16 |
+| 对方禁区内触球 | 44 | 5 |
+| 越位 | 1 | 1 |
+
+#### 全场球队数据：防守
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 抢断 | 21 | 18 |
+| 拦截 | 6 | 6 |
+| 封堵射门 | 1 | 6 |
+| 解围 | 17 | 47 |
+| 门将扑救 | 0 | 2 |
+
+#### 全场球队数据：对抗
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 赢得对抗 | 50 | 46 |
+| 赢得地面对抗（成功率） | 37 (51%) | 35 (49%) |
+| 赢得争顶（成功率） | 13 (54%) | 11 (46%) |
+| 成功过人（成功率） | 5 (42%) | 8 (42%) |
+
+#### 全场球队数据：纪律
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 黄牌 | 0 | 2 |
+| 红牌 | 0 | 1 |
+| 犯规 | 9 | 11 |
+
+#### 首发名单
+
+| AC米兰 | 帕尔马 |
+| --- | --- |
+| Mike Maignan | Giovanni Daffara |
+| Fikayo Tomori | Diego Carlos |
+| Koni De Winter | Mariano Troilo |
+| Sankhoun Diawara | Abdoulaye Ndiaye |
+| Diego Moreira | Enrico Del Prato |
+| Luka Modrić | Christian Ordóñez |
+| Yunus Musah | Hans Nicolussi Caviglia |
+| Davide Bartesaghi | Mandela Keita |
+| Adrien Rabiot | Emanuele Valeri |
+| Christian Pulisic | Nesta Elphege |
+| Gonçalo Ramos | Simone Lontani |
+
+#### 本场缺阵名单
+
+| 球员 | 球队 | 原因 | 预计回归 |
+| --- | --- | --- | --- |
+| Nirash Perera | AC米兰 | 停赛 | 2026年12月上旬 |
+| Mario Gila | AC米兰 | 伤病 | 约1到2周 |
+| Pietro Terracciano | AC米兰 | 伤病 | 2026年12月中旬 |
+| Matteo Gabbia | AC米兰 | 伤病 | 2027年1月上旬 |
+| Alexis Saelemaekers | AC米兰 | 伤病 | 2027年1月中旬 |
+| Ruben Loftus-Cheek | AC米兰 | 伤病 | 已恢复训练 |
+| Samuel Chukwueze | AC米兰 | 伤病 | 2027年1月中旬 |
+| Djibril Diallo | 帕尔马 | 国家队征召 | 2026年12月中旬 |
+| Sascha Britschgi | 帕尔马 | 伤病 | 2026年12月中旬 |
+
+*预计回归时间来自数据商，可能滞后。*
+
+## 球队对比
+
+*写给：球迷、教练、体育总监*
+
+两支球队近期比赛的整体表现。长期水平是基准，本场预期是把两队放在一起推算的结果，没有计入主场优势。
+
+| 指标 | AC米兰 长期水平 | AC米兰 本场预期 | 帕尔马 长期水平 | 帕尔马 本场预期 | 长期水平占优的一方 |
+| --- | --- | --- | --- | --- | --- |
+| 场均创造的机会（NPxG）（越高越好） | 1.54 | 1.96 | 0.99 | 1.00 | AC米兰 |
+| 场均放给对手的机会（NPxGA）（越低越好） | 1.34 | 1.00 | 1.68 | 1.96 | AC米兰 |
+| 进攻超额（按对手强弱修正）（越高越好） | 0.12 | 0.12 | -0.55 | -0.55 | AC米兰 |
+| 防守超额（按对手强弱修正）（越高越好） | 0.08 | 0.08 | -0.30 | -0.30 | AC米兰 |
+| 全队射术（越高越好） | 2.53 | 2.53 | -1.46 | -1.46 | AC米兰 |
+| 门将扑救贡献（越高越好） | 0.29 | 0.29 | 1.01 | 1.01 | 帕尔马 |
+| 控场（场地倾斜度）（越高越好） | 52.5% | 52.5% | 30.6% | 30.6% | AC米兰 |
+| 防守动作密度（近似逼抢）（越低越好） | 4.87 | 4.87 | 5.80 | 5.80 | AC米兰 |
+
+*本场预期只对“创造的机会”和“放给对手的机会”两项按对手推算，其余指标沿用长期水平。“门将扑救贡献”是全队所有比赛的累计，和门将卡片里的个人值统计范围不同。每个指标的含义见术语表。*
+
+*雷达图（AC米兰 长期水平、帕尔马 长期水平、AC米兰 本场预期、帕尔马 本场预期）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | AC米兰 长期 | 帕尔马 长期 | AC米兰 本场预期 | 帕尔马 本场预期 |
+| --- | --- | --- | --- | --- |
+| 创造机会 | 64.6 | 22.3 | 96.9 | 23.5 |
+| 射术 | 100.0 | 13.5 | 100.0 | 13.5 |
+| 防守 | 55.0 | 26.7 | 82.9 | 3.3 |
+| 门将 | 38.2 | 50.2 | 38.2 | 50.2 |
+| 逼抢 | 79.2 | 68.9 | 79.2 | 68.9 |
+| 控场 | 61.1 | 12.4 | 61.1 | 12.4 |
+
+*雷达图上的分数（满分100）。“防守”和“逼抢”原本是越低越好，这里已经反过来，分数高就是好。*
+
+### 攻防对位
+
+| 对位 | 进攻方长期场均创造 | 防守方长期场均放出 | 进攻方本场预期创造 | 占优的一方 |
+| --- | --- | --- | --- | --- |
+| AC米兰的进攻 对 帕尔马的防守 | 1.54 | 1.68 | 1.96 | AC米兰 |
+| 帕尔马的进攻 对 AC米兰的防守 | 0.99 | 1.34 | 1.00 | AC米兰 |
+
+*单位是每场的预期进球。占优的判断规则：进攻方长期场均创造的机会加上防守方长期场均放出的机会，超过 2.64（联赛基准 1.32 的两倍），记为进攻方占优；否则记为防守方占优。*
+
+### 机会从哪里来
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 运动战机会净差 | +3.76 | -11.44 |
+| 定位球机会净差 | +0.28 | -2.33 |
+| 胶着局面的机会净差 | +4.02 | -9.87 |
+| 统计的比赛场次 | 15 | 15 |
+
+*机会净差是创造的预期进球减去放给对手的预期进球，按近期比赛累计，正数表示占优。*
+
+#### AC米兰的射门位置（五条通道）
+
+| 通道 | 创造的预期进球 | 射门次数 | 放给对手的预期进球 | 对手射门次数 |
+| --- | --- | --- | --- | --- |
+| 左边路 | 0.00 | 0 | 0.05 | 1 |
+| 左肋 | 1.72 | 27 | 2.16 | 39 |
+| 中路 | 19.14 | 100 | 13.43 | 94 |
+| 右肋 | 2.93 | 41 | 3.19 | 45 |
+| 右边路 | 0.00 | 0 | 0.02 | 1 |
+
+*按射门发生时的横向位置划分（不含点球，只算11人对11人）。统计的是射门地点，不是进攻发起的路线。*
+
+#### 帕尔马的射门位置（五条通道）
+
+| 通道 | 创造的预期进球 | 射门次数 | 放给对手的预期进球 | 对手射门次数 |
+| --- | --- | --- | --- | --- |
+| 左边路 | 0.02 | 1 | 0.00 | 0 |
+| 左肋 | 1.36 | 27 | 3.54 | 55 |
+| 中路 | 9.48 | 87 | 16.21 | 127 |
+| 右肋 | 1.90 | 37 | 4.59 | 59 |
+| 右边路 | 0.01 | 1 | 0.02 | 1 |
+
+*按射门发生时的横向位置划分（不含点球，只算11人对11人）。统计的是射门地点，不是进攻发起的路线。*
+
+### 赛前的休息与旅行
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 上一场比赛 | 对 Cagliari（Serie A，11-30） | 对 Frosinone（Serie A，11-28） |
+| 赛前休息时间 | 144 小时 | 198 小时 |
+| 休息是否不足72小时 | 否 | 否 |
+| 比对手多休息 | -53.8 小时 | +53.8 小时 |
+| 近7天客场往返的直线距离 | 约 1396 公里 | 没有客场旅行 |
+| 上一场对手的防守动作密度（越低越密） | 5.65 | 1.69 |
+| 上一场的对抗事件数 | 178 | 226 |
+| 上一场是否踢了加时 | 否 | 否 |
+| 上一场少一人作战的分钟 | 0 | 0 |
+| 上一场是否低控球高消耗 | 否 | 否 |
+
+*休息和旅行数据是开赛前的状态。*
+
+## 分线对位
+
+*写给：教练、体育总监*
+
+把两队同一位置的球员放在一起看。每个位置内先列主队、再列客队，各自按长期评分从高到低排列。本场评分和赛前预期相差达到0.35分时标绿（高于预期）或标红（低于预期）。
+
+### 门将
+
+| 球员 | 球队 | 平均评分（长期） | 本场预期 | 本场评分 | 赛后更新 | 赛前负荷灯 | 伤病标签 | 样本分钟 | 数据可信度 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mike Maignan | AC米兰 | 7.08（较高） | 7.08 | 7.29 | 7.10 | 绿灯（近14天 180 分钟） | 无 | 927 | 高（0.90） |
+| Giovanni Daffara | 帕尔马 | 7.49（较高） | 7.49 | 6.07 | 7.29 | 绿灯（近14天 90 分钟） | 无 | 540 | 中（0.62） |
+
+### 后卫
+
+| 球员 | 球队 | 平均评分（长期） | 本场预期 | 本场评分 | 赛后更新 | 赛前负荷灯 | 伤病标签 | 样本分钟 | 数据可信度 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fikayo Tomori | AC米兰 | 7.12（较高） | 7.12 | 7.50 | 7.20 | 绿灯（近14天 68 分钟） | 无 | 325 | 中（0.70） |
+| Strahinja Pavlović | AC米兰 | 6.99（中等） | 6.99 | — | — | 无记录（近14天 0 分钟） | 无 | 910 | 高（0.90） |
+| Sankhoun Diawara | AC米兰 | 6.89（中等） | 6.89 | 7.66 | 7.00 | 绿灯（近14天 126 分钟） | 无 | 542 | 中（0.70） |
+| Koni De Winter | AC米兰 | 6.82（中等） | 6.82 | 7.65 | 6.89 | 绿灯（近14天 143 分钟） | 无 | 953 | 高（0.90） |
+| Mariano Troilo | 帕尔马 | 6.90（中等） | 6.90 | 7.07 | 6.92 | 绿灯（近14天 90 分钟） | 无 | 900 | 高（0.90） |
+| Abdoulaye Ndiaye | 帕尔马 | 6.86（中等） | 6.86 | 7.32 | 6.99 | 绿灯（近14天 90 分钟） | 无 | 234（小样本） | 低（0.35） |
+| Enrico Del Prato | 帕尔马 | 6.64（中等） | 6.64 | 6.55 | 6.63 | 绿灯（近14天 90 分钟） | 无 | 900 | 高（0.90） |
+| Diego Carlos | 帕尔马 | 6.28（偏低） | 6.28 | 6.70 | 6.35 | 无记录（近14天 0 分钟） | 无 | 423 | 中（0.70） |
+
+### 中场
+
+| 球员 | 球队 | 平均评分（长期） | 本场预期 | 本场评分 | 赛后更新 | 赛前负荷灯 | 伤病标签 | 样本分钟 | 数据可信度 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Adrien Rabiot | AC米兰 | 7.82（很高） | 7.82 | 7.51 | 7.80 | 绿灯（近14天 180 分钟） | 无 | 916 | 高（0.90） |
+| Luka Modrić | AC米兰 | 7.23（较高） | 7.23 | 7.74 | 7.29 | 无记录（近14天 0 分钟） | 无 | 702 | 高（0.82） |
+| Alphadjo Cissè | AC米兰 | 7.22（较高） | 7.22 | 6.66 | 7.19 | 绿灯（近14天 103 分钟） | 无 | 647 | 中（0.74） |
+| Ardon Jashari | AC米兰 | 7.11（较高） | 7.11 | 7.81 | 7.13 | 绿灯（近14天 180 分钟） | 无 | 767 | 高（0.82） |
+| Davide Bartesaghi | AC米兰 | 6.74（中等） | 6.74 | 6.54 | 6.72 | 无记录（近14天 0 分钟） | 无 | 473 | 中（0.62） |
+| Yunus Musah | AC米兰 | 6.56（中等） | 6.56 | 7.22 | 6.60 | 绿灯（近14天 135 分钟） | 无 | 919 | 高（0.90） |
+| Emanuele Valeri | 帕尔马 | 6.99（中等） | 6.99 | 7.88 | 7.07 | 无记录（近14天 0 分钟） | 无 | 942 | 高（0.90） |
+| Mandela Keita | 帕尔马 | 6.87（中等） | 6.87 | 7.58 | 6.93 | 绿灯（近14天 90 分钟） | 无 | 900 | 高（0.90） |
+| Vincent Sierro | 帕尔马 | 6.74（中等） | 6.74 | 6.11 | 6.72 | 无记录（近14天 0 分钟） | 无 | 633 | 高（0.82） |
+| Christian Ordóñez | 帕尔马 | 6.71（中等） | 6.71 | 5.78 | 6.60 | 无记录（近14天 0 分钟） | 无 | 512 | 中（0.70） |
+| Giovanni Fabbian | 帕尔马 | 6.56（中等） | 6.56 | 4.48 | 6.45 | 绿灯（近14天 59 分钟） | 无 | 585 | 中（0.70） |
+| Hans Nicolussi Caviglia | 帕尔马 | 6.21（偏低） | 6.21 | 6.58 | 6.38 | 绿灯（近14天 60 分钟） | 无 | 76（小样本） | 低（0.35） |
+| Pontus Almqvist | 帕尔马 | — | — | — | — | 绿灯（近14天 31 分钟） | 无 | 156（小样本） | 低（0.35） |
+
+### 前锋
+
+| 球员 | 球队 | 平均评分（长期） | 本场预期 | 本场评分 | 赛后更新 | 赛前负荷灯 | 伤病标签 | 样本分钟 | 数据可信度 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Diego Moreira | AC米兰 | 7.90（很高） | 7.90 | 7.73 | 7.88 | 绿灯（近14天 180 分钟） | 无 | 849 | 高（0.82） |
+| Christian Pulisic | AC米兰 | 7.60（很高） | 7.60 | 7.02 | 7.55 | 绿灯（近14天 134 分钟） | 无 | 885 | 高（0.82） |
+| Omari Hutchinson | AC米兰 | 7.22（较高） | 7.22 | 7.11 | 7.21 | 绿灯（近14天 162 分钟） | 无 | 644 | 中（0.74） |
+| Gonçalo Ramos | AC米兰 | 6.87（中等） | 6.87 | 6.28 | 6.82 | 绿灯（近14天 134 分钟） | 无 | 930 | 高（0.90） |
+| Francesco Camarda | AC米兰 | 6.35（偏低） | 6.35 | — | — | 无记录（近14天 0 分钟） | 无 | 119（小样本） | 低（0.35） |
+| Simone Lontani | 帕尔马 | 6.85（中等） | 6.85 | 5.70 | 6.76 | 无记录（近14天 0 分钟） | 无 | 648 | 中（0.74） |
+| El Bilal Touré | 帕尔马 | 6.46（偏低） | 6.46 | 5.87 | 6.45 | 绿灯（近14天 90 分钟） | 无 | 943 | 高（0.90） |
+| Matija Frigan | 帕尔马 | 6.21（偏低） | 6.21 | — | — | 绿灯（近14天 19 分钟） | 无 | 275 | 中（0.70） |
+| Nesta Elphege | 帕尔马 | 6.08（偏低） | 6.08 | 5.69 | 6.02 | 绿灯（近14天 90 分钟） | 无 | 459 | 中（0.62） |
+
+## 球员档案
+
+*写给：球迷、教练、体育总监*
+
+共 32 人：两队本场全部出场球员（首发和替补）。每张卡片依次是：基本状态、写给三类读者的一句话、雷达图、全部指标。点球员姓名一行可以收起或展开卡片。
+
+### AC米兰（16 人）
+
+名单：Mike Maignan（门将）、Fikayo Tomori（后卫）、Koni De Winter（后卫）、Sankhoun Diawara（后卫）、Diego Moreira（前锋）、Luka Modrić（中场）、Yunus Musah（中场）、Davide Bartesaghi（中场）、Adrien Rabiot（中场）、Christian Pulisic（前锋）、Gonçalo Ramos（前锋）、Alphadjo Cissè（中场）、Omari Hutchinson（前锋）、Ardon Jashari（中场）、Strahinja Pavlović（后卫）、Francesco Camarda（前锋）
+
+#### Mike Maignan · 门将 · AC米兰
+
+`平均评分 7.08（较高）`　`核心样本 927 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 180 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.08，属于较高。扑救贡献累计 -0.20：按对手射正质量算，多丢了 0.20 球。本场：首发。本场评分 7.29，和赛前预期的 7.08 接近。
+- **写给教练**：赛前体能负荷正常（近14天出场 180 分钟）。扑救贡献累计 -0.20：按对手射正质量算，多丢了 0.20 球。本场：首发。本场评分 7.29，和赛前预期的 7.08 接近。
+- **写给体育总监**：近期样本 927 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 93.3%。评分波动率 0.118，发挥稳定。在场或不在场的时间不足180分钟，算不出在场影响。本场之后长期评分由 7.08 调整为 7.10（+0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 54（7.08） | 54（7.08） | 64（7.29） | 55（7.10） |
+| 扑救贡献 | 36（-0.20） | 36（-0.20） | — | — |
+| 防守动作 | 1（0.05） | 1（0.05） | 0（0.00） | 1（0.05） |
+| 推进传球 | 43（8.63） | 43（8.63） | 25（5.00） | 42（8.31） |
+| 少失误 | 100（被过加丢球 0.00） | 100（被过加丢球 0.00） | — | — |
+| 负荷状态 | 85（绿灯） | 85（绿灯） | 85（绿灯） | 85（绿灯） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.08 | 7.08 | 7.29 | +0.21 | 7.10 | +0.02 |   |
+| 预期进球 xG（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 推进传球（越高越好） | 8.63 | 8.63 | 5.00 | -3.63 | 8.31 | -0.32 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 74.5% | 74.5% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 被过（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 防守动作（越高越好） | 0.05 | 0.05 | 0.00 | -0.05 | 0.05 | 0.00 |   |
+| 争顶成功（越高越好） | 0.12 | 0.12 | — | — | — | — | 本场没有这项数据 |
+| 造犯规（越高越好） | 0.14 | 0.14 | 1.00 | +0.86 | 0.22 | +0.08 |   |
+| 射术（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | -0.20 | -0.20 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.118 | 0.118 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.19 | 0.19 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Fikayo Tomori · 后卫 · AC米兰
+
+`平均评分 7.12（较高）`　`核心样本 325 分钟`　`数据可信度 中（0.70）`　`赛前负荷 绿灯（近14天 68 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.12，属于较高。特点：抢断拦截活跃、一对一很少被过。本场：首发，第 83 分钟被换下。本场评分 7.50，高于赛前预期的 7.12。
+- **写给教练**：赛前体能负荷正常（近14天出场 68 分钟）。可以依靠：抢断拦截活跃、一对一很少被过。在场影响 +2.06（他在场时球队机会净差更高，只是线索）。本场：首发，第 83 分钟被换下。本场评分 7.50，高于赛前预期的 7.12。
+- **写给体育总监**：近期样本 325 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 73.3%。评分波动率 0.051，发挥稳定。在场影响 +2.06：他在场时球队的机会净差更高。本场之后长期评分由 7.12 调整为 7.20（+0.08）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 56（7.12） | 56（7.12） | 75（7.50） | 60（7.20） |
+| 争顶 | 34（1.01） | 33（0.98） | 0（0.00） | 27（0.81） |
+| 防守动作 | 77（4.64） | 75（4.49） | 55（3.29） | 73（4.37） |
+| 防被过 | 76（0.61） | 76（0.59） | 100（0.00） | 80（0.49） |
+| 推进传球 | 67（13.45） | 67（13.45） | 27（5.49） | 59（11.85） |
+| 少失误 | 64（被过加丢球 1.07） | 65（被过加丢球 1.05） | 100（被过加丢球 0.00） | 72（被过加丢球 0.85） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.12 | 7.12 | 7.50 | +0.38 | 7.20 | +0.08 |   |
+| 预期进球 xG（越高越好） | 0.07 | 0.07 | 0.07 | 0.00 | 0.07 | 0.00 |   |
+| 预期助攻 xA（越高越好） | 0.16 | 0.16 | 0.02 | -0.14 | 0.13 | -0.03 |   |
+| 创造机会（越高越好） | 0.71 | 0.71 | 0.00 | -0.71 | 0.57 | -0.14 |   |
+| 推进传球（越高越好） | 13.45 | 13.45 | 5.49 | -7.96 | 11.85 | -1.60 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 87.9% | 87.9% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.56 | 0.56 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.46 | 0.46 | 0.00 | -0.46 | 0.37 | -0.09 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.61 | 0.59 | 0.00 | -0.59 | 0.49 | -0.12 |   |
+| 防守动作（越高越好） | 4.64 | 4.49 | 3.29 | -1.19 | 4.37 | -0.27 |   |
+| 争顶成功（越高越好） | 1.01 | 0.98 | 0.00 | -0.98 | 0.81 | -0.20 |   |
+| 造犯规（越高越好） | 0.86 | 0.86 | 1.10 | +0.24 | 0.91 | +0.05 |   |
+| 射术（越高越好） | -0.21 | -0.21 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 2.06 | 2.06 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.051 | 0.051 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.28 | 0.28 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Koni De Winter · 后卫 · AC米兰
+
+`平均评分 6.82（中等）`　`核心样本 953 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 143 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.82，属于中等。特点：一对一很少被过、被过和丢球都少。本场：首发。本场评分 7.65，高于赛前预期的 6.82。
+- **写给教练**：赛前体能负荷正常（近14天出场 143 分钟）。可以依靠：一对一很少被过、被过和丢球都少。本场：首发。本场评分 7.65，高于赛前预期的 6.82。
+- **写给体育总监**：近期样本 953 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.112，发挥稳定。在场或不在场的时间不足180分钟，算不出在场影响。本场之后长期评分由 6.82 调整为 6.89（+0.07）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 41（6.82） | 41（6.82） | 82（7.65） | 45（6.89） |
+| 争顶 | 56（1.67） | 54（1.61） | 67（2.00） | 57（1.70） |
+| 防守动作 | 56（3.36） | 54（3.25） | 67（4.00） | 57（3.42） |
+| 防被过 | 94（0.14） | 95（0.14） | 100（0.00） | 95（0.13） |
+| 推进传球 | 62（12.30） | 62（12.30） | 5（1.00） | 57（11.32） |
+| 少失误 | 83（被过加丢球 0.51） | 83（被过加丢球 0.51） | 67（被过加丢球 1.00） | 82（被过加丢球 0.55） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.82 | 6.82 | 7.65 | +0.83 | 6.89 | +0.07 |   |
+| 预期进球 xG（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.01 | 0.01 | 0.18 | +0.17 | 0.02 | +0.01 |   |
+| 创造机会（越高越好） | 0.23 | 0.23 | 1.00 | +0.77 | 0.30 | +0.07 |   |
+| 推进传球（越高越好） | 12.30 | 12.30 | 1.00 | -11.30 | 11.32 | -0.98 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 92.3% | 92.3% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.43 | 0.43 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.37 | 0.37 | 1.00 | +0.63 | 0.42 | +0.05 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.14 | 0.14 | 0.00 | -0.14 | 0.13 | -0.01 |   |
+| 防守动作（越高越好） | 3.36 | 3.25 | 4.00 | +0.75 | 3.42 | +0.06 |   |
+| 争顶成功（越高越好） | 1.67 | 1.61 | 2.00 | +0.39 | 1.70 | +0.03 |   |
+| 造犯规（越高越好） | 0.65 | 0.65 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.04 | -0.04 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.112 | 0.112 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.38 | 0.38 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Sankhoun Diawara · 后卫 · AC米兰
+
+`平均评分 6.89（中等）`　`核心样本 542 分钟`　`数据可信度 中（0.70）`　`赛前负荷 绿灯（近14天 126 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.89，属于中等。各项数据比较均衡，没有特别突出或特别弱的一项。本场：首发。本场评分 7.66，高于赛前预期的 6.89。
+- **写给教练**：赛前体能负荷正常（近14天出场 126 分钟）。雷达图上没有达到强项或短板分数线的项目，相对最高的是防被过。本场：首发。本场评分 7.66，高于赛前预期的 6.89。
+- **写给体育总监**：近期样本 542 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 93.3%。评分波动率 0.045，发挥稳定。在场影响 -0.10：他在场时球队的机会净差更低。本场之后长期评分由 6.89 调整为 7.00（+0.11）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 44（6.89） | 44（6.89） | 83（7.66） | 50（7.00） |
+| 争顶 | 66（1.98） | 64（1.91） | 33（1.00） | 61（1.84） |
+| 防守动作 | 65（3.92） | 63（3.79） | 50（3.00） | 63（3.79） |
+| 防被过 | 68（0.81） | 69（0.78） | 100（0.00） | 72（0.69） |
+| 推进传球 | 46（9.30） | 46（9.30） | 15（3.00） | 42（8.40） |
+| 少失误 | 44（被过加丢球 1.68） | 45（被过加丢球 1.65） | 100（被过加丢球 0.00） | 52（被过加丢球 1.44） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.89 | 6.89 | 7.66 | +0.77 | 7.00 | +0.11 |   |
+| 预期进球 xG（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.01 | 0.01 | 0.02 | +0.01 | 0.01 | 0.00 |   |
+| 创造机会（越高越好） | 0.09 | 0.09 | 0.00 | -0.09 | 0.08 | -0.01 |   |
+| 推进传球（越高越好） | 9.30 | 9.30 | 3.00 | -6.30 | 8.40 | -0.90 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 90.3% | 90.3% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.43 | 0.43 | 0.00 | -0.43 | 0.37 | -0.06 |   |
+| 丢失球权（越低越好） | 0.87 | 0.87 | 0.00 | -0.87 | 0.75 | -0.12 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.81 | 0.78 | 0.00 | -0.78 | 0.69 | -0.12 |   |
+| 防守动作（越高越好） | 3.92 | 3.79 | 3.00 | -0.79 | 3.79 | -0.13 |   |
+| 争顶成功（越高越好） | 1.98 | 1.91 | 1.00 | -0.91 | 1.84 | -0.14 |   |
+| 造犯规（越高越好） | 0.67 | 0.67 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 0.04 | 0.04 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.10 | -0.10 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.045 | 0.045 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.33 | 0.33 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Diego Moreira · 前锋 · AC米兰
+
+`平均评分 7.90（很高）`　`核心样本 849 分钟`　`数据可信度 高（0.82）`　`赛前负荷 绿灯（近14天 180 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.90，属于很高。特点：持球过人多。本场：首发。本场评分 7.73，和赛前预期的 7.90 接近。
+- **写给教练**：赛前体能负荷正常（近14天出场 180 分钟）。可以依靠：持球过人多。在场影响 -0.71（他在场时球队机会净差更低，只是线索）。本场：首发。本场评分 7.73，和赛前预期的 7.90 接近。
+- **写给体育总监**：近期样本 849 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 86.7%。评分波动率 0.103，发挥稳定。在场影响 -0.71：他在场时球队的机会净差更低。本场之后长期评分由 7.90 调整为 7.88（-0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 95（7.90） | 95（7.90） | 86（7.73） | 94（7.88） |
+| 预期进球 | 44（0.31） | 46（0.32） | 4（0.03） | 40（0.28） |
+| 射术 | 60（0.38） | 60（0.38） | 54（0.15） | 59（0.36） |
+| 创造机会 | 61（1.53） | 64（1.60） | 100（5.00） | 74（1.86） |
+| 过人 | 100（3.56） | 100（3.56） | 0（0.00） | 100（3.22） |
+| 造犯规 | 59（1.47） | 59（1.47） | 40（1.00） | 57（1.43） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.90 | 7.90 | 7.73 | -0.17 | 7.88 | -0.02 |   |
+| 预期进球 xG（越高越好） | 0.31 | 0.32 | 0.03 | -0.29 | 0.28 | -0.03 |   |
+| 预期助攻 xA（越高越好） | 0.22 | 0.23 | 0.25 | +0.02 | 0.22 | 0.00 |   |
+| 创造机会（越高越好） | 1.53 | 1.60 | 5.00 | +3.40 | 1.86 | +0.33 |   |
+| 推进传球（越高越好） | 10.32 | 10.77 | 7.00 | -3.77 | 10.00 | -0.32 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 84.7% | 84.7% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 3.56 | 3.56 | 0.00 | -3.56 | 3.22 | -0.34 |   |
+| 丢失球权（越低越好） | 1.55 | 1.64 | 2.00 | +0.36 | 1.59 | +0.04 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.81 | 0.84 | 1.00 | +0.16 | 0.83 | +0.02 |   |
+| 防守动作（越高越好） | 3.21 | 3.21 | 1.00 | -2.21 | 3.00 | -0.21 |   |
+| 争顶成功（越高越好） | 0.43 | 0.43 | 1.00 | +0.57 | 0.48 | +0.05 |   |
+| 造犯规（越高越好） | 1.47 | 1.47 | 1.00 | -0.47 | 1.43 | -0.04 |   |
+| 射术（越高越好） | 0.38 | 0.38 | 0.15 | -0.23 | 0.36 | -0.02 | 本场数值的统计口径和长期值不同 |
+| 在场影响 On-Off（越高越好） | -0.71 | -0.71 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.103 | 0.103 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.21 | 0.21 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Luka Modrić · 中场 · AC米兰
+
+`平均评分 7.23（较高）`　`核心样本 702 分钟`　`数据可信度 高（0.82）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.23，属于较高。特点：向前推进的传球多。本场：首发。本场评分 7.74，高于赛前预期的 7.23。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：向前推进的传球多。本场：首发。本场评分 7.74，高于赛前预期的 7.23。
+- **写给体育总监**：近期样本 702 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 86.7%。评分波动率 0.071，发挥稳定。在场影响 -0.15：他在场时球队的机会净差更低。本场之后长期评分由 7.23 调整为 7.29（+0.06）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 62（7.23） | 62（7.23） | 87（7.74） | 64（7.29） |
+| 创造机会 | 59（1.47） | 61（1.53） | 80（2.00） | 61（1.53） |
+| 推进传球 | 100（28.62） | 100（29.86） | 75（15.00） | 100（27.07） |
+| 防守动作 | 51（3.08） | 51（3.08） | 50（3.00） | 51（3.07） |
+| 护球 | 69（0.93） | 67（0.99） | 100（0.00） | 72（0.82） |
+| 稳定性 | 66（波动率 0.071） | 66（波动率 0.071） | 66（波动率 0.071） | 66（波动率 0.071） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.23 | 7.23 | 7.74 | +0.51 | 7.29 | +0.06 |   |
+| 预期进球 xG（越高越好） | 0.01 | 0.01 | 0.15 | +0.14 | 0.03 | +0.02 |   |
+| 预期助攻 xA（越高越好） | 0.09 | 0.09 | 0.11 | +0.02 | 0.09 | 0.00 |   |
+| 创造机会（越高越好） | 1.47 | 1.53 | 2.00 | +0.47 | 1.53 | +0.06 |   |
+| 推进传球（越高越好） | 28.62 | 29.86 | 15.00 | -14.86 | 27.07 | -1.55 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 92.2% | 92.2% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.51 | 0.51 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.93 | 0.99 | 0.00 | -0.99 | 0.82 | -0.11 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 1.68 | 1.75 | 4.00 | +2.25 | 1.94 | +0.26 |   |
+| 防守动作（越高越好） | 3.08 | 3.08 | 3.00 | -0.08 | 3.07 | -0.01 |   |
+| 争顶成功（越高越好） | 0.37 | 0.37 | 0.00 | -0.37 | 0.33 | -0.04 |   |
+| 造犯规（越高越好） | 0.45 | 0.45 | 1.00 | +0.55 | 0.51 | +0.06 |   |
+| 射术（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.15 | -0.15 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.071 | 0.071 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.13 | 0.13 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Yunus Musah · 中场 · AC米兰
+
+`平均评分 6.56（中等）`　`核心样本 919 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 135 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.56，属于中等。特点：护球稳，很少丢球权。相对的短板：创造机会少。本场：首发，第 57 分钟被换下。本场评分 7.22，高于赛前预期的 6.56。
+- **写给教练**：赛前体能负荷正常（近14天出场 135 分钟）。可以依靠：护球稳，很少丢球权。要留意的短板：创造机会少。在场影响 -0.77（他在场时球队机会净差更低，只是线索）。本场：首发，第 57 分钟被换下。本场评分 7.22，高于赛前预期的 6.56。
+- **写给体育总监**：近期样本 919 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.089，发挥稳定。在场影响 -0.77：他在场时球队的机会净差更低。本场之后长期评分由 6.56 调整为 6.60（+0.04）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 28（6.56） | 28（6.56） | 61（7.22） | 30（6.60） |
+| 创造机会 | 15（0.37） | 15（0.39） | 64（1.61） | 18（0.44） |
+| 推进传球 | 60（11.93） | 62（12.45） | 24（4.82） | 58（11.52） |
+| 防守动作 | 33（2.00） | 33（2.00） | 80（4.82） | 36（2.16） |
+| 护球 | 81（0.57） | 80（0.60） | 100（0.00） | 82（0.54） |
+| 稳定性 | 51（波动率 0.089） | 51（波动率 0.089） | 51（波动率 0.089） | 51（波动率 0.089） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.56 | 6.56 | 7.22 | +0.66 | 6.60 | +0.04 |   |
+| 预期进球 xG（越高越好） | 0.02 | 0.02 | 0.74 | +0.72 | 0.06 | +0.04 |   |
+| 预期助攻 xA（越高越好） | 0.03 | 0.03 | 0.03 | 0.00 | 0.03 | 0.00 |   |
+| 创造机会（越高越好） | 0.37 | 0.39 | 1.61 | +1.22 | 0.44 | +0.07 |   |
+| 推进传球（越高越好） | 11.93 | 12.45 | 4.82 | -7.62 | 11.52 | -0.41 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 93.8% | 93.8% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.33 | 0.33 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.57 | 0.60 | 0.00 | -0.60 | 0.54 | -0.03 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.20 | 0.21 | 0.00 | -0.21 | 0.19 | -0.01 |   |
+| 防守动作（越高越好） | 2.00 | 2.00 | 4.82 | +2.82 | 2.16 | +0.16 |   |
+| 争顶成功（越高越好） | 0.66 | 0.66 | 0.00 | -0.66 | 0.62 | -0.04 |   |
+| 造犯规（越高越好） | 1.57 | 1.57 | 3.21 | +1.64 | 1.66 | +0.09 |   |
+| 射术（越高越好） | -0.22 | -0.22 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.77 | -0.77 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.089 | 0.089 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Davide Bartesaghi · 中场 · AC米兰
+
+`平均评分 6.74（中等）`　`核心样本 473 分钟`　`数据可信度 中（0.62）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.74，属于中等。特点：创造机会多。本场：首发，第 57 分钟被换下。本场评分 6.54，和赛前预期的 6.74 接近。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：创造机会多。发挥起伏偏大（评分波动率 0.153）。在场影响 +0.48（他在场时球队机会净差更高，只是线索）。本场：首发，第 57 分钟被换下。本场评分 6.54，和赛前预期的 6.74 接近。
+- **写给体育总监**：近期样本 473 分钟（核心样本），数据可信度中（0.62）。大名单出勤率 86.7%。评分波动率 0.153，起伏偏大。在场影响 +0.48：他在场时球队的机会净差更高。本场之后长期评分由 6.74 调整为 6.72（-0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 37（6.74） | 37（6.74） | 27（6.54） | 36（6.72） |
+| 创造机会 | 74（1.84） | 77（1.92） | 0（0.00） | 66（1.64） |
+| 推进传球 | 58（11.52） | 60（12.02） | 40（7.89） | 56（11.13） |
+| 防守动作 | 63（3.80） | 63（3.80） | 26（1.58） | 59（3.56） |
+| 护球 | 56（1.33） | 53（1.41） | 100（0.00） | 60（1.19） |
+| 稳定性 | 0（波动率 0.153） | 0（波动率 0.153） | 0（波动率 0.153） | 0（波动率 0.153） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.74 | 6.74 | 6.54 | -0.20 | 6.72 | -0.02 |   |
+| 预期进球 xG（越高越好） | 0.28 | 0.29 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.19 | 0.20 | 0.02 | -0.18 | 0.17 | -0.02 |   |
+| 创造机会（越高越好） | 1.84 | 1.92 | 0.00 | -1.92 | 1.64 | -0.20 |   |
+| 推进传球（越高越好） | 11.52 | 12.02 | 7.89 | -4.12 | 11.13 | -0.39 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 78.0% | 78.0% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.16 | 1.16 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 1.33 | 1.41 | 0.00 | -1.41 | 1.19 | -0.14 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 1.46 | 1.52 | 0.00 | -1.52 | 1.30 | -0.16 |   |
+| 防守动作（越高越好） | 3.80 | 3.80 | 1.58 | -2.22 | 3.56 | -0.24 |   |
+| 争顶成功（越高越好） | 1.06 | 1.06 | 1.58 | +0.52 | 1.12 | +0.06 |   |
+| 造犯规（越高越好） | 0.41 | 0.41 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -1.12 | -1.12 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.48 | 0.48 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.153 | 0.153 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Adrien Rabiot · 中场 · AC米兰
+
+`平均评分 7.82（很高）`　`核心样本 916 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 180 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.82，属于很高。各项数据比较均衡，没有特别突出或特别弱的一项。本场：首发，第 68 分钟被换下（数据商标记为因伤）。本场评分 7.51，和赛前预期的 7.82 接近。
+- **写给教练**：赛前体能负荷正常（近14天出场 180 分钟）。雷达图上没有达到强项或短板分数线的项目，相对最高的是推进传球。在场影响 -0.62（他在场时球队机会净差更低，只是线索）。本场：首发，第 68 分钟被换下（数据商标记为因伤）。本场评分 7.51，和赛前预期的 7.82 接近。
+- **写给体育总监**：近期样本 916 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 86.7%。评分波动率 0.092，发挥稳定。在场影响 -0.62：他在场时球队的机会净差更低。本场之后长期评分由 7.82 调整为 7.80（-0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 91（7.82） | 91（7.82） | 76（7.51） | 90（7.80） |
+| 创造机会 | 54（1.36） | 57（1.42） | 53（1.32） | 54（1.36） |
+| 推进传球 | 60（12.10） | 63（12.62） | 53（10.59） | 60（12.00） |
+| 防守动作 | 47（2.84） | 47（2.84） | 88（5.29） | 50（3.01） |
+| 护球 | 60（1.20） | 58（1.27） | 100（0.00） | 63（1.12） |
+| 稳定性 | 48（波动率 0.092） | 48（波动率 0.092） | 48（波动率 0.092） | 48（波动率 0.092） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.82 | 7.82 | 7.51 | -0.31 | 7.80 | -0.02 |   |
+| 预期进球 xG（越高越好） | 0.13 | 0.14 | 0.32 | +0.18 | 0.14 | +0.01 |   |
+| 预期助攻 xA（越高越好） | 0.17 | 0.18 | 0.12 | -0.06 | 0.17 | 0.00 |   |
+| 创造机会（越高越好） | 1.36 | 1.42 | 1.32 | -0.10 | 1.36 | 0.00 |   |
+| 推进传球（越高越好） | 12.10 | 12.62 | 10.59 | -2.03 | 12.00 | -0.10 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 84.3% | 84.3% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.43 | 0.43 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 1.20 | 1.27 | 0.00 | -1.27 | 1.12 | -0.08 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.41 | 0.43 | 0.00 | -0.43 | 0.38 | -0.03 |   |
+| 防守动作（越高越好） | 2.84 | 2.84 | 5.29 | +2.45 | 3.01 | +0.17 |   |
+| 争顶成功（越高越好） | 1.29 | 1.29 | 1.32 | +0.03 | 1.29 | 0.00 |   |
+| 造犯规（越高越好） | 1.01 | 1.01 | 3.97 | +2.96 | 1.21 | +0.20 |   |
+| 射术（越高越好） | 1.15 | 1.15 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.62 | -0.62 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.092 | 0.092 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.20 | 0.20 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Christian Pulisic · 前锋 · AC米兰
+
+`平均评分 7.60（很高）`　`核心样本 885 分钟`　`数据可信度 高（0.82）`　`赛前负荷 绿灯（近14天 134 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.60，属于很高。特点：创造机会多、射门质量好于机会质量、持球过人多。本场：首发，第 82 分钟被换下。本场评分 7.02，低于赛前预期的 7.60。
+- **写给教练**：赛前体能负荷正常（近14天出场 134 分钟）。可以依靠：创造机会多、射门质量好于机会质量、持球过人多。在场影响 +0.94（他在场时球队机会净差更高，只是线索）。本场：首发，第 82 分钟被换下。本场评分 7.02，低于赛前预期的 7.60。
+- **写给体育总监**：近期样本 885 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 100.0%。评分波动率 0.096，发挥稳定。在场影响 +0.94：他在场时球队的机会净差更高。本场之后长期评分由 7.60 调整为 7.55（-0.05）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 80（7.60） | 80（7.60） | 51（7.02） | 78（7.55） |
+| 预期进球 | 57（0.40） | 60（0.42） | 28（0.20） | 55（0.38） |
+| 射术 | 83（1.32） | 83（1.32） | — | — |
+| 创造机会 | 88（2.20） | 92（2.29） | 44（1.10） | 84（2.11） |
+| 过人 | 77（1.93） | 77（1.93） | 88（2.20） | 78（1.95） |
+| 造犯规 | 50（1.25） | 50（1.25） | — | — |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.60 | 7.60 | 7.02 | -0.58 | 7.55 | -0.05 |   |
+| 预期进球 xG（越高越好） | 0.40 | 0.42 | 0.20 | -0.22 | 0.38 | -0.02 |   |
+| 预期助攻 xA（越高越好） | 0.28 | 0.29 | 0.09 | -0.20 | 0.26 | -0.02 |   |
+| 创造机会（越高越好） | 2.20 | 2.29 | 1.10 | -1.20 | 2.11 | -0.09 |   |
+| 推进传球（越高越好） | 10.12 | 10.56 | 1.10 | -9.46 | 9.35 | -0.77 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 88.9% | 88.9% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.93 | 1.93 | 2.20 | +0.27 | 1.95 | +0.02 |   |
+| 丢失球权（越低越好） | 1.90 | 2.01 | 3.29 | +1.28 | 2.02 | +0.12 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.71 | 0.74 | 1.10 | +0.36 | 0.74 | +0.03 |   |
+| 防守动作（越高越好） | 1.04 | 1.04 | 1.10 | +0.06 | 1.04 | 0.00 |   |
+| 争顶成功（越高越好） | 0.77 | 0.77 | 0.00 | -0.77 | 0.70 | -0.07 |   |
+| 造犯规（越高越好） | 1.25 | 1.25 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 1.32 | 1.32 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.94 | 0.94 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.096 | 0.096 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.20 | 0.20 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Gonçalo Ramos · 前锋 · AC米兰
+
+`平均评分 6.87（中等）`　`核心样本 930 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 134 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.87，属于中等。相对的短板：很少持球过人。本场：首发。本场评分 6.28，低于赛前预期的 6.87。
+- **写给教练**：赛前体能负荷正常（近14天出场 134 分钟）。要留意的短板：很少持球过人。在场影响 -1.37（他在场时球队机会净差更低，只是线索）。本场：首发。本场评分 6.28，低于赛前预期的 6.87。
+- **写给体育总监**：近期样本 930 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 93.3%。评分波动率 0.081，发挥稳定。在场影响 -1.37：他在场时球队的机会净差更低。本场之后长期评分由 6.87 调整为 6.82（-0.05）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 44（6.87） | 44（6.87） | 14（6.28） | 41（6.82） |
+| 预期进球 | 57（0.40） | 60（0.42） | 24（0.17） | 54（0.38） |
+| 射术 | 44（-0.24） | 44（-0.24） | — | — |
+| 创造机会 | 36（0.90） | 38（0.94） | 0（0.00） | 33（0.82） |
+| 过人 | 29（0.73） | 29（0.73） | 0（0.00） | 27（0.67） |
+| 造犯规 | 69（1.72） | 69（1.72） | — | — |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.87 | 6.87 | 6.28 | -0.59 | 6.82 | -0.05 |   |
+| 预期进球 xG（越高越好） | 0.40 | 0.42 | 0.17 | -0.25 | 0.38 | -0.02 |   |
+| 预期助攻 xA（越高越好） | 0.09 | 0.09 | 0.01 | -0.08 | 0.08 | -0.01 |   |
+| 创造机会（越高越好） | 0.90 | 0.94 | 0.00 | -0.94 | 0.82 | -0.08 |   |
+| 推进传球（越高越好） | 4.36 | 4.55 | 1.00 | -3.55 | 4.06 | -0.30 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 79.1% | 79.1% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.73 | 0.73 | 0.00 | -0.73 | 0.67 | -0.06 |   |
+| 丢失球权（越低越好） | 0.96 | 1.02 | 2.00 | +0.98 | 1.05 | +0.09 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.69 | 0.72 | 0.00 | -0.72 | 0.63 | -0.06 |   |
+| 防守动作（越高越好） | 0.65 | 0.65 | 0.00 | -0.65 | 0.59 | -0.06 |   |
+| 争顶成功（越高越好） | 2.51 | 2.51 | 4.00 | +1.49 | 2.64 | +0.13 |   |
+| 造犯规（越高越好） | 1.72 | 1.72 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.24 | -0.24 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -1.37 | -1.37 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.081 | 0.081 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.19 | 0.19 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Alphadjo Cissè · 中场 · AC米兰
+
+`平均评分 7.22（较高）`　`核心样本 647 分钟`　`数据可信度 中（0.74）`　`赛前负荷 绿灯（近14天 103 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.22，属于较高。相对的短板：容易丢球权、抢断拦截少、创造机会少。本场：第 57 分钟替补上场。本场评分 6.66，低于赛前预期的 7.22。
+- **写给教练**：赛前体能负荷正常（近14天出场 103 分钟）。要留意的短板：容易丢球权、抢断拦截少、创造机会少。发挥起伏偏大（评分波动率 0.186）。在场影响 -0.49（他在场时球队机会净差更低，只是线索）。本场：第 57 分钟替补上场。本场评分 6.66，低于赛前预期的 7.22。
+- **写给体育总监**：近期样本 647 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.186，起伏偏大。在场影响 -0.49：他在场时球队的机会净差更低。本场之后长期评分由 7.22 调整为 7.19（-0.03）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 61（7.22） | 61（7.22） | 33（6.66） | 60（7.19） |
+| 创造机会 | 21（0.52） | 22（0.54） | 100（2.65） | 25（0.63） |
+| 推进传球 | 31（6.24） | 32（6.51） | — | — |
+| 防守动作 | 10（0.58） | 10（0.58） | 0（0.00） | 9（0.55） |
+| 护球 | 9（2.72） | 4（2.88） | 0（5.29） | 5（2.85） |
+| 稳定性 | 0（波动率 0.186） | 0（波动率 0.186） | 0（波动率 0.186） | 0（波动率 0.186） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.22 | 7.22 | 6.66 | -0.56 | 7.19 | -0.03 |   |
+| 预期进球 xG（越高越好） | 0.70 | 0.73 | 0.08 | -0.65 | 0.67 | -0.03 |   |
+| 预期助攻 xA（越高越好） | 0.05 | 0.05 | 0.61 | +0.56 | 0.08 | +0.03 |   |
+| 创造机会（越高越好） | 0.52 | 0.54 | 2.65 | +2.10 | 0.63 | +0.11 |   |
+| 推进传球（越高越好） | 6.24 | 6.51 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 87.2% | 87.2% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.51 | 1.51 | 5.29 | +3.78 | 1.70 | +0.19 |   |
+| 丢失球权（越低越好） | 2.72 | 2.88 | 5.29 | +2.41 | 2.85 | +0.13 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.80 | 0.83 | 0.00 | -0.83 | 0.76 | -0.04 |   |
+| 防守动作（越高越好） | 0.58 | 0.58 | 0.00 | -0.58 | 0.55 | -0.03 |   |
+| 争顶成功（越高越好） | 1.40 | 1.40 | 2.65 | +1.25 | 1.46 | +0.06 |   |
+| 造犯规（越高越好） | 2.68 | 2.68 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 1.54 | 1.54 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.49 | -0.49 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.186 | 0.186 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.28 | 0.28 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Omari Hutchinson · 前锋 · AC米兰
+
+`平均评分 7.22（较高）`　`核心样本 644 分钟`　`数据可信度 中（0.74）`　`赛前负荷 绿灯（近14天 162 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.22，属于较高。相对的短板：个人射门机会少。本场：第 57 分钟替补上场。本场评分 7.11，和赛前预期的 7.22 接近。
+- **写给教练**：赛前体能负荷正常（近14天出场 162 分钟）。要留意的短板：个人射门机会少。发挥起伏偏大（评分波动率 0.169）。本场：第 57 分钟替补上场。本场评分 7.11，和赛前预期的 7.22 接近。
+- **写给体育总监**：近期样本 644 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.169，起伏偏大。在场影响 +0.28：他在场时球队的机会净差更高。本场之后长期评分由 7.22 调整为 7.21（-0.01）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 61（7.22） | 61（7.22） | 56（7.11） | 61（7.21） |
+| 预期进球 | 30（0.21） | 31（0.22） | 35（0.25） | 30（0.21） |
+| 射术 | 62（0.49） | 62（0.49） | 49（-0.03） | 62（0.46） |
+| 创造机会 | 55（1.38） | 58（1.44） | 100（5.45） | 63（1.58） |
+| 过人 | 62（1.56） | 62（1.56） | 100（2.73） | 65（1.62） |
+| 造犯规 | 41（1.02） | 41（1.02） | 100（2.73） | 44（1.10） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.22 | 7.22 | 7.11 | -0.11 | 7.21 | -0.01 |   |
+| 预期进球 xG（越高越好） | 0.21 | 0.22 | 0.25 | +0.03 | 0.21 | 0.00 |   |
+| 预期助攻 xA（越高越好） | 0.21 | 0.22 | 0.30 | +0.08 | 0.21 | 0.00 |   |
+| 创造机会（越高越好） | 1.38 | 1.44 | 5.45 | +4.01 | 1.58 | +0.20 |   |
+| 推进传球（越高越好） | 6.54 | 6.82 | 2.73 | -4.10 | 6.35 | -0.19 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 87.3% | 87.3% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.56 | 1.56 | 2.73 | +1.17 | 1.62 | +0.06 |   |
+| 丢失球权（越低越好） | 1.58 | 1.67 | 2.73 | +1.05 | 1.64 | +0.06 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 1.03 | 1.07 | 2.73 | +1.66 | 1.11 | +0.08 |   |
+| 防守动作（越高越好） | 2.03 | 2.03 | 5.45 | +3.42 | 2.20 | +0.17 |   |
+| 争顶成功（越高越好） | 0.15 | 0.15 | 0.00 | -0.15 | 0.14 | -0.01 |   |
+| 造犯规（越高越好） | 1.02 | 1.02 | 2.73 | +1.71 | 1.10 | +0.08 |   |
+| 射术（越高越好） | 0.49 | 0.49 | -0.03 | -0.52 | 0.46 | -0.03 | 本场数值的统计口径和长期值不同 |
+| 在场影响 On-Off（越高越好） | 0.28 | 0.28 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.169 | 0.169 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.14 | 0.14 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Ardon Jashari · 中场 · AC米兰
+
+`平均评分 7.11（较高）`　`核心样本 767 分钟`　`数据可信度 高（0.82）`　`赛前负荷 绿灯（近14天 180 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.11，属于较高。特点：向前推进的传球多、护球稳，很少丢球权。本场：第 68 分钟替补上场，第 83 分钟进球。本场评分 7.81，高于赛前预期的 7.11。
+- **写给教练**：赛前体能负荷正常（近14天出场 180 分钟）。可以依靠：向前推进的传球多、护球稳，很少丢球权。在场影响 +0.67（他在场时球队机会净差更高，只是线索）。本场：第 68 分钟替补上场，第 83 分钟进球。本场评分 7.81，高于赛前预期的 7.11。
+- **写给体育总监**：近期样本 767 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 100.0%。评分波动率 0.103，发挥稳定。在场影响 +0.67：他在场时球队的机会净差更高。本场之后长期评分由 7.11 调整为 7.13（+0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 56（7.11） | 56（7.11） | 90（7.81） | 56（7.13） |
+| 创造机会 | 31（0.78） | 32（0.81） | 0（0.00） | 30（0.76） |
+| 推进传球 | 86（17.31） | 90（18.06） | 41（8.18） | 85（17.06） |
+| 防守动作 | 40（2.37） | 40（2.37） | 100（12.27） | 44（2.65） |
+| 护球 | 79（0.63） | 78（0.67） | 100（0.00） | 80（0.61） |
+| 稳定性 | 39（波动率 0.103） | 39（波动率 0.103） | 39（波动率 0.103） | 39（波动率 0.103） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.11 | 7.11 | 7.81 | +0.70 | 7.13 | +0.02 |   |
+| 预期进球 xG（越高越好） | 0.05 | 0.05 | 0.37 | +0.32 | 0.06 | +0.01 |   |
+| 预期助攻 xA（越高越好） | 0.04 | 0.04 | 0.45 | +0.41 | 0.05 | +0.01 |   |
+| 创造机会（越高越好） | 0.78 | 0.81 | 0.00 | -0.81 | 0.76 | -0.02 |   |
+| 推进传球（越高越好） | 17.31 | 18.06 | 8.18 | -9.88 | 17.06 | -0.25 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 91.3% | 91.3% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.36 | 0.36 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.63 | 0.67 | 0.00 | -0.67 | 0.61 | -0.02 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.58 | 0.60 | 0.00 | -0.60 | 0.56 | -0.02 |   |
+| 防守动作（越高越好） | 2.37 | 2.37 | 12.27 | +9.90 | 2.65 | +0.28 |   |
+| 争顶成功（越高越好） | 0.78 | 0.78 | 4.09 | +3.31 | 0.87 | +0.09 |   |
+| 造犯规（越高越好） | 0.61 | 0.61 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 0.30 | 0.30 | 0.03 | -0.27 | 0.29 | -0.01 | 本场数值的统计口径和长期值不同 |
+| 在场影响 On-Off（越高越好） | 0.67 | 0.67 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.103 | 0.103 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Strahinja Pavlović · 后卫 · AC米兰
+
+`平均评分 6.99（中等）`　`核心样本 910 分钟`　`数据可信度 高（0.90）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.99，属于中等。特点：争顶赢得多、一对一很少被过、向前推进的传球多、被过和丢球都少。本场：第 83 分钟替补上场。本场没有评分数据。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：争顶赢得多、一对一很少被过、向前推进的传球多、被过和丢球都少。本场：第 83 分钟替补上场。本场没有评分数据。
+- **写给体育总监**：近期样本 910 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 73.3%。评分波动率 0.106，发挥稳定。在场影响 +0.33：他在场时球队的机会净差更高。本场没有评分，长期评分不作调整。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 50（6.99） | 50（6.99） | — | — |
+| 争顶 | 97（2.91） | 94（2.81） | 100（11.25） | 99（2.98） |
+| 防守动作 | 51（3.08） | 50（2.98） | 0（0.00） | 51（3.05） |
+| 防被过 | 86（0.36） | 86（0.35） | 100（0.00） | 86（0.36） |
+| 推进传球 | 79（15.76） | 79（15.76） | — | — |
+| 少失误 | 74（被过加丢球 0.79） | 74（被过加丢球 0.78） | 100（被过加丢球 0.00） | 74（被过加丢球 0.78） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.99 | 6.99 | — | — | — | — | 本场没有这项数据 |
+| 预期进球 xG（越高越好） | 0.09 | 0.09 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.05 | 0.05 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.22 | 0.22 | 0.00 | -0.22 | 0.22 | 0.00 |   |
+| 推进传球（越高越好） | 15.76 | 15.76 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 91.5% | 91.5% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.21 | 0.21 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.43 | 0.43 | 0.00 | -0.43 | 0.43 | 0.00 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.36 | 0.35 | 0.00 | -0.35 | 0.36 | 0.00 |   |
+| 防守动作（越高越好） | 3.08 | 2.98 | 0.00 | -2.98 | 3.05 | -0.03 |   |
+| 争顶成功（越高越好） | 2.91 | 2.81 | 11.25 | +8.44 | 2.98 | +0.07 |   |
+| 造犯规（越高越好） | 1.27 | 1.27 | 11.25 | +9.98 | 1.36 | +0.09 |   |
+| 射术（越高越好） | -0.31 | -0.31 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.33 | 0.33 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.106 | 0.106 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.30 | 0.30 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Francesco Camarda · 前锋 · AC米兰
+
+`平均评分 6.35（偏低）`　`小样本 119 分钟`　`数据可信度 低（0.35）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.35，属于偏低。特点：能拿到高质量的射门机会、善于造犯规。近期出场时间少，这些数据只能当参考。本场：第 82 分钟替补上场。本场没有评分数据。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：能拿到高质量的射门机会、善于造犯规。近期样本不足270分钟，数据谨慎使用。本场：第 82 分钟替补上场。本场没有评分数据。
+- **写给体育总监**：近期样本 119 分钟（小样本），数据可信度低（0.35）。大名单出勤率 93.3%。有评分的场次太少，算不出评分波动率。在场或不在场的时间不足180分钟，算不出在场影响。本场没有评分，长期评分不作调整。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 18（6.35） | 18（6.35） | — | — |
+| 预期进球 | 100（0.81） | 100（0.84） | — | — |
+| 射术 | 31（-0.76） | 31（-0.76） | — | — |
+| 创造机会 | 37（0.92） | 38（0.96） | 0（0.00） | 34（0.86） |
+| 过人 | 67（1.68） | 67（1.68） | — | — |
+| 造犯规 | 100（2.62） | 100（2.62） | — | — |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.35 | 6.35 | — | — | — | — | 本场没有这项数据 |
+| 预期进球 xG（越高越好） | 0.81 | 0.84 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.92 | 0.96 | 0.00 | -0.96 | 0.86 | -0.06 |   |
+| 推进传球（越高越好） | 3.98 | 4.15 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 66.7% | 66.7% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.68 | 1.68 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 3.58 | 3.79 | 0.00 | -3.79 | 3.35 | -0.23 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.46 | 0.48 | 11.25 | +10.77 | 1.14 | +0.68 |   |
+| 防守动作（越高越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 争顶成功（越高越好） | 1.37 | 1.37 | 0.00 | -1.37 | 1.28 | -0.09 |   |
+| 造犯规（越高越好） | 2.62 | 2.62 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.76 | -0.76 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+### 帕尔马（16 人）
+
+名单：Giovanni Daffara（门将）、Diego Carlos（后卫）、Mariano Troilo（后卫）、Abdoulaye Ndiaye（后卫）、Enrico Del Prato（后卫）、Christian Ordóñez（中场）、Hans Nicolussi Caviglia（中场）、Mandela Keita（中场）、Emanuele Valeri（中场）、Nesta Elphege（前锋）、Simone Lontani（前锋）、Giovanni Fabbian（中场）、Vincent Sierro（中场）、El Bilal Touré（前锋）、Pontus Almqvist（中场）、Matija Frigan（前锋）
+
+#### Giovanni Daffara · 门将 · 帕尔马
+
+`平均评分 7.49（较高）`　`核心样本 540 分钟`　`数据可信度 中（0.62）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 7.49，属于较高。扑救贡献累计 +2.96：按对手射正质量算，少丢了 2.96 球。本场：首发。本场评分 6.07，低于赛前预期的 7.49。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。扑救贡献累计 +2.96：按对手射正质量算，少丢了 2.96 球。可以依靠：扑救贡献为正。发挥起伏偏大（评分波动率 0.163）。本场：首发。本场评分 6.07，低于赛前预期的 7.49。
+- **写给体育总监**：近期样本 540 分钟（核心样本），数据可信度中（0.62）。大名单出勤率 100.0%。评分波动率 0.163，起伏偏大。在场影响 -0.58：他在场时球队的机会净差更低。本场之后长期评分由 7.49 调整为 7.29（-0.20）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 74（7.49） | 74（7.49） | 4（6.07） | 64（7.29） |
+| 扑救贡献 | 99（2.96） | 99（2.96） | 27（-0.63） | 89（2.45） |
+| 防守动作 | 0（0.00） | 0（0.00） | 0（0.00） | 0（0.00） |
+| 推进传球 | 51（10.27） | 51（10.27） | 10（2.00） | 45（9.09） |
+| 少失误 | 100（被过加丢球 0.00） | 100（被过加丢球 0.00） | — | — |
+| 负荷状态 | 85（绿灯） | 85（绿灯） | 85（绿灯） | 85（绿灯） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 7.49 | 7.49 | 6.07 | -1.42 | 7.29 | -0.20 |   |
+| 预期进球 xG（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 推进传球（越高越好） | 10.27 | 10.27 | 2.00 | -8.27 | 9.09 | -1.18 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 64.0% | 64.0% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 被过（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 防守动作（越高越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 争顶成功（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 造犯规（越高越好） | 0.41 | 0.41 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.58 | -0.58 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 2.96 | 2.96 | -0.63 | -3.59 | 2.45 | -0.51 | 本场数值的统计口径和长期值不同 |
+| 评分波动率（越低越好） | 0.163 | 0.163 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Diego Carlos · 后卫 · 帕尔马
+
+`平均评分 6.28（偏低）`　`核心样本 423 分钟`　`数据可信度 中（0.70）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.28，属于偏低。特点：被过和丢球都少、一对一很少被过、向前推进的传球多、抢断拦截活跃。本场：首发，第 85 分钟被换下。本场评分 6.70，高于赛前预期的 6.28。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：被过和丢球都少、一对一很少被过、向前推进的传球多、抢断拦截活跃。在场影响 -0.50（他在场时球队机会净差更低，只是线索）。本场：首发，第 85 分钟被换下。本场评分 6.70，高于赛前预期的 6.28。
+- **写给体育总监**：近期样本 423 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 73.3%。评分波动率 0.098，发挥稳定。在场影响 -0.50：他在场时球队的机会净差更低。本场之后长期评分由 6.28 调整为 6.35（+0.07）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 14（6.28） | 14（6.28） | 35（6.70） | 18（6.35） |
+| 争顶 | 49（1.47） | 50（1.50） | 71（2.12） | 53（1.58） |
+| 防守动作 | 76（4.56） | 78（4.66） | 88（5.29） | 78（4.68） |
+| 防被过 | 92（0.20） | 92（0.20） | 58（1.06） | 86（0.34） |
+| 推进传球 | 83（16.68） | 83（16.68） | 21（4.24） | 73（14.60） |
+| 少失误 | 93（被过加丢球 0.20） | 93（被过加丢球 0.20） | 65（被过加丢球 1.06） | 88（被过加丢球 0.34） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.28 | 6.28 | 6.70 | +0.42 | 6.35 | +0.07 |   |
+| 预期进球 xG（越高越好） | 0.02 | 0.02 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.05 | 0.05 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 推进传球（越高越好） | 16.68 | 16.68 | 4.24 | -12.44 | 14.60 | -2.08 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 85.9% | 85.9% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.20 | 0.20 | 1.06 | +0.85 | 0.34 | +0.14 |   |
+| 防守动作（越高越好） | 4.56 | 4.66 | 5.29 | +0.63 | 4.68 | +0.12 |   |
+| 争顶成功（越高越好） | 1.47 | 1.50 | 2.12 | +0.62 | 1.58 | +0.11 |   |
+| 造犯规（越高越好） | 0.20 | 0.20 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.03 | -0.03 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.50 | -0.50 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.098 | 0.098 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.21 | 0.21 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Mariano Troilo · 后卫 · 帕尔马
+
+`平均评分 6.90（中等）`　`核心样本 900 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.90，属于中等。特点：一对一很少被过、抢断拦截活跃、被过和丢球都少。本场：首发。本场评分 7.07，和赛前预期的 6.90 接近。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。可以依靠：一对一很少被过、抢断拦截活跃、被过和丢球都少。本场：首发。本场评分 7.07，和赛前预期的 6.90 接近。
+- **写给体育总监**：近期样本 900 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.098，发挥稳定。在场或不在场的时间不足180分钟，算不出在场影响。本场之后长期评分由 6.90 调整为 6.92（+0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 45（6.90） | 45（6.90） | 54（7.07） | 46（6.92） |
+| 争顶 | 56（1.67） | 57（1.71） | 100（3.00） | 60（1.79） |
+| 防守动作 | 74（4.45） | 76（4.55） | 33（2.00） | 70（4.23） |
+| 防被过 | 75（0.63） | 74（0.64） | 100（0.00） | 77（0.57） |
+| 推进传球 | 65（12.99） | 65（12.99） | 30（6.00） | 62（12.35） |
+| 少失误 | 73（被过加丢球 0.81） | 72（被过加丢球 0.82） | 100（被过加丢球 0.00） | 76（被过加丢球 0.74） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.90 | 6.90 | 7.07 | +0.17 | 6.92 | +0.02 |   |
+| 预期进球 xG（越高越好） | 0.05 | 0.05 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.02 | 0.02 | 0.01 | -0.01 | 0.02 | 0.00 |   |
+| 创造机会（越高越好） | 0.24 | 0.24 | 0.00 | -0.24 | 0.22 | -0.02 |   |
+| 推进传球（越高越好） | 12.99 | 12.99 | 6.00 | -6.99 | 12.35 | -0.64 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 82.4% | 82.4% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.60 | 0.60 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.18 | 0.18 | 0.00 | -0.18 | 0.16 | -0.02 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.63 | 0.64 | 0.00 | -0.64 | 0.57 | -0.06 |   |
+| 防守动作（越高越好） | 4.45 | 4.55 | 2.00 | -2.55 | 4.23 | -0.22 |   |
+| 争顶成功（越高越好） | 1.67 | 1.71 | 3.00 | +1.29 | 1.79 | +0.12 |   |
+| 造犯规（越高越好） | 0.87 | 0.87 | 1.00 | +0.13 | 0.88 | +0.01 |   |
+| 射术（越高越好） | -0.28 | -0.28 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.098 | 0.098 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.30 | 0.30 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Abdoulaye Ndiaye · 后卫 · 帕尔马
+
+`平均评分 6.86（中等）`　`小样本 234 分钟`　`数据可信度 低（0.35）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.86，属于中等。特点：一对一很少被过、抢断拦截活跃。近期出场时间少，这些数据只能当参考。本场：首发，第 49 分钟黄牌。本场评分 7.32，高于赛前预期的 6.86。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。可以依靠：一对一很少被过、抢断拦截活跃。近期样本不足270分钟，数据谨慎使用。本场：首发，第 49 分钟黄牌。本场评分 7.32，高于赛前预期的 6.86。
+- **写给体育总监**：近期样本 234 分钟（小样本），数据可信度低（0.35）。大名单出勤率 86.7%。评分波动率 0.045，发挥稳定。在场影响 -0.06：有他没他差别不大。本场之后长期评分由 6.86 调整为 6.99（+0.13）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 43（6.86） | 43（6.86） | 66（7.32） | 49（6.99） |
+| 争顶 | 51（1.52） | 52（1.55） | 33（1.00） | 46（1.38） |
+| 防守动作 | 72（4.33） | 74（4.43） | 33（2.00） | 61（3.68） |
+| 防被过 | 76（0.59） | 76（0.60） | 100（0.00） | 83（0.43） |
+| 推进传球 | 33（6.57） | 33（6.57） | 10（2.00） | 26（5.30） |
+| 少失误 | 47（被过加丢球 1.58） | 47（被过加丢球 1.59） | 100（被过加丢球 0.00） | 62（被过加丢球 1.14） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.86 | 6.86 | 7.32 | +0.46 | 6.99 | +0.13 |   |
+| 预期进球 xG（越高越好） | 0.06 | 0.06 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 推进传球（越高越好） | 6.57 | 6.57 | 2.00 | -4.57 | 5.30 | -1.27 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 83.7% | 83.7% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.49 | 0.49 | 1.00 | +0.51 | 0.63 | +0.14 |   |
+| 丢失球权（越低越好） | 0.99 | 0.99 | 0.00 | -0.99 | 0.71 | -0.28 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.59 | 0.60 | 0.00 | -0.60 | 0.43 | -0.16 |   |
+| 防守动作（越高越好） | 4.33 | 4.43 | 2.00 | -2.43 | 3.68 | -0.65 |   |
+| 争顶成功（越高越好） | 1.52 | 1.55 | 1.00 | -0.55 | 1.38 | -0.14 |   |
+| 造犯规（越高越好） | 2.25 | 2.25 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.10 | -0.10 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.06 | -0.06 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.045 | 0.045 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.77 | 0.77 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Enrico Del Prato · 后卫 · 帕尔马
+
+`平均评分 6.64（中等）`　`核心样本 900 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.64，属于中等。特点：一对一很少被过、被过和丢球都少。本场：首发。本场评分 6.55，和赛前预期的 6.64 接近。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。可以依靠：一对一很少被过、被过和丢球都少。本场：首发。本场评分 6.55，和赛前预期的 6.64 接近。
+- **写给体育总监**：近期样本 900 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.096，发挥稳定。在场或不在场的时间不足180分钟，算不出在场影响。本场之后长期评分由 6.64 调整为 6.63（-0.01）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 32（6.64） | 32（6.64） | 28（6.55） | 32（6.63） |
+| 争顶 | 48（1.43） | 49（1.46） | 33（1.00） | 46（1.39） |
+| 防守动作 | 52（3.14） | 54（3.21） | 17（1.00） | 49（2.95） |
+| 防被过 | 89（0.28） | 89（0.29） | 100（0.00） | 90（0.25） |
+| 推进传球 | 47（9.42） | 47（9.42） | 25（5.00） | 45（9.02） |
+| 少失误 | 86（被过加丢球 0.41） | 86（被过加丢球 0.42） | 100（被过加丢球 0.00） | 88（被过加丢球 0.37） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.64 | 6.64 | 6.55 | -0.09 | 6.63 | -0.01 |   |
+| 预期进球 xG（越高越好） | 0.10 | 0.10 | 0.02 | -0.08 | 0.09 | -0.01 |   |
+| 预期助攻 xA（越高越好） | 0.01 | 0.01 | 0.01 | 0.00 | 0.01 | 0.00 |   |
+| 创造机会（越高越好） | 0.31 | 0.31 | 0.00 | -0.31 | 0.28 | -0.03 |   |
+| 推进传球（越高越好） | 9.42 | 9.42 | 5.00 | -4.42 | 9.02 | -0.40 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 82.2% | 82.2% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.18 | 0.18 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.13 | 0.13 | 0.00 | -0.13 | 0.12 | -0.01 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.28 | 0.29 | 0.00 | -0.29 | 0.25 | -0.03 |   |
+| 防守动作（越高越好） | 3.14 | 3.21 | 1.00 | -2.21 | 2.95 | -0.19 |   |
+| 争顶成功（越高越好） | 1.43 | 1.46 | 1.00 | -0.46 | 1.39 | -0.04 |   |
+| 造犯规（越高越好） | 0.56 | 0.56 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -1.03 | -1.03 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.096 | 0.096 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.30 | 0.30 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Christian Ordóñez · 中场 · 帕尔马
+
+`平均评分 6.71（中等）`　`核心样本 512 分钟`　`数据可信度 中（0.70）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.71，属于中等。各项数据比较均衡，没有特别突出或特别弱的一项。本场：首发，第 68 分钟被换下。本场评分 5.78，低于赛前预期的 6.71。
+- **写给教练**：赛前近14天没有出场记录。雷达图上没有达到强项或短板分数线的项目，相对最高的是护球。本场：首发，第 68 分钟被换下。本场评分 5.78，低于赛前预期的 6.71。
+- **写给体育总监**：近期样本 512 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 100.0%。评分波动率 0.076，发挥稳定。在场影响 +0.10：他在场时球队的机会净差更高。本场之后长期评分由 6.71 调整为 6.60（-0.11）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 36（6.71） | 36（6.71） | 0（5.78） | 30（6.60） |
+| 创造机会 | 39（0.98） | 39（0.98） | 0（0.00） | 35（0.87） |
+| 推进传球 | 39（7.77） | 39（7.79） | — | — |
+| 防守动作 | 62（3.71） | 62（3.71） | 44（2.65） | 60（3.59） |
+| 护球 | 64（1.09） | 62（1.16） | 12（2.65） | 58（1.27） |
+| 稳定性 | 61（波动率 0.076） | 61（波动率 0.076） | 61（波动率 0.076） | 61（波动率 0.076） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.71 | 6.71 | 5.78 | -0.93 | 6.60 | -0.11 |   |
+| 预期进球 xG（越高越好） | 0.07 | 0.07 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.14 | 0.14 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.98 | 0.98 | 0.00 | -0.98 | 0.87 | -0.11 |   |
+| 推进传球（越高越好） | 7.77 | 7.79 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 89.9% | 89.9% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.07 | 1.07 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 1.09 | 1.16 | 2.65 | +1.49 | 1.27 | +0.18 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.83 | 0.86 | 2.65 | +1.78 | 1.04 | +0.21 |   |
+| 防守动作（越高越好） | 3.71 | 3.71 | 2.65 | -1.06 | 3.59 | -0.12 |   |
+| 争顶成功（越高越好） | 0.33 | 0.33 | 1.32 | +0.99 | 0.45 | +0.12 |   |
+| 造犯规（越高越好） | 1.85 | 1.85 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.35 | -0.35 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.10 | 0.10 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.076 | 0.076 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Hans Nicolussi Caviglia · 中场 · 帕尔马
+
+`平均评分 6.21（偏低）`　`小样本 76 分钟`　`数据可信度 低（0.35）`　`赛前负荷 绿灯（近14天 60 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.21，属于偏低。特点：护球稳，很少丢球权。相对的短板：抢断拦截少。近期出场时间少，这些数据只能当参考。本场：首发，第 68 分钟被换下。本场评分 6.58，高于赛前预期的 6.21。
+- **写给教练**：赛前体能负荷正常（近14天出场 60 分钟）。可以依靠：护球稳，很少丢球权。要留意的短板：抢断拦截少。近期样本不足270分钟，数据谨慎使用。本场：首发，第 68 分钟被换下。本场评分 6.58，高于赛前预期的 6.21。
+- **写给体育总监**：近期样本 76 分钟（小样本），数据可信度低（0.35）。大名单出勤率 33.3%。有评分的场次太少，算不出评分波动率。在场或不在场的时间不足180分钟，算不出在场影响。本场之后长期评分由 6.21 调整为 6.38（+0.17）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 10（6.21） | 10（6.21） | 29（6.58） | 19（6.38） |
+| 创造机会 | 46（1.15） | 46（1.15） | 0（0.00） | 24（0.61） |
+| 推进传球 | 47（9.39） | 47（9.41） | — | — |
+| 防守动作 | 19（1.15） | 19（1.15） | 100（6.62） | 62（3.73） |
+| 护球 | 100（0.00） | 100（0.00） | 100（0.00） | 100（0.00） |
+| 稳定性 | 55（没有波动率数据，按中性值画） | 55（没有波动率数据，按中性值画） | 55（没有波动率数据，按中性值画） | 55（没有波动率数据，按中性值画） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.21 | 6.21 | 6.58 | +0.37 | 6.38 | +0.17 |   |
+| 预期进球 xG（越高越好） | 0.13 | 0.13 | 0.03 | -0.10 | 0.08 | -0.05 |   |
+| 预期助攻 xA（越高越好） | 0.02 | 0.02 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 1.15 | 1.15 | 0.00 | -1.15 | 0.61 | -0.54 |   |
+| 推进传球（越高越好） | 9.39 | 9.41 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 77.1% | 77.1% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.77 | 1.77 | 0.00 | -1.77 | 0.93 | -0.84 |   |
+| 丢失球权（越低越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 防守动作（越高越好） | 1.15 | 1.15 | 6.62 | +5.47 | 3.73 | +2.58 |   |
+| 争顶成功（越高越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 造犯规（越高越好） | 2.30 | 2.30 | 2.65 | +0.35 | 2.46 | +0.16 |   |
+| 射术（越高越好） | 0.24 | 0.24 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 1.18 | 1.18 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Mandela Keita · 中场 · 帕尔马
+
+`平均评分 6.87（中等）`　`核心样本 900 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.87，属于中等。特点：抢断拦截活跃。相对的短板：创造机会少。本场：首发。本场评分 7.58，高于赛前预期的 6.87。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。可以依靠：抢断拦截活跃。要留意的短板：创造机会少。本场：首发。本场评分 7.58，高于赛前预期的 6.87。
+- **写给体育总监**：近期样本 900 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.082，发挥稳定。在场或不在场的时间不足180分钟，算不出在场影响。本场之后长期评分由 6.87 调整为 6.93（+0.06）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 44（6.87） | 44（6.87） | 79（7.58） | 47（6.93） |
+| 创造机会 | 27（0.67） | 27（0.67） | 80（2.00） | 32（0.79） |
+| 推进传球 | 31（6.16） | 31（6.17） | 40（8.00） | 32（6.33） |
+| 防守动作 | 72（4.33） | 72（4.33） | 100（6.00） | 75（4.48） |
+| 护球 | 60（1.19） | 58（1.26） | 67（1.00） | 61（1.17） |
+| 稳定性 | 57（波动率 0.082） | 57（波动率 0.082） | 57（波动率 0.082） | 57（波动率 0.082） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.87 | 6.87 | 7.58 | +0.71 | 6.93 | +0.06 |   |
+| 预期进球 xG（越高越好） | 0.02 | 0.02 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.02 | 0.02 | 0.02 | 0.00 | 0.02 | 0.00 |   |
+| 创造机会（越高越好） | 0.67 | 0.67 | 2.00 | +1.33 | 0.79 | +0.12 |   |
+| 推进传球（越高越好） | 6.16 | 6.17 | 8.00 | +1.83 | 6.33 | +0.17 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 85.9% | 85.9% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.99 | 0.99 | 2.00 | +1.01 | 1.08 | +0.09 |   |
+| 丢失球权（越低越好） | 1.19 | 1.26 | 1.00 | -0.26 | 1.17 | -0.02 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.83 | 0.86 | 1.00 | +0.14 | 0.85 | +0.02 |   |
+| 防守动作（越高越好） | 4.33 | 4.33 | 6.00 | +1.67 | 4.48 | +0.15 |   |
+| 争顶成功（越高越好） | 1.02 | 1.02 | 1.00 | -0.02 | 1.02 | 0.00 |   |
+| 造犯规（越高越好） | 1.74 | 1.74 | 1.00 | -0.74 | 1.67 | -0.07 |   |
+| 射术（越高越好） | -0.07 | -0.07 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.082 | 0.082 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Emanuele Valeri · 中场 · 帕尔马
+
+`平均评分 6.99（中等）`　`核心样本 942 分钟`　`数据可信度 高（0.90）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.99，属于中等。特点：创造机会多、护球稳，很少丢球权。本场：首发。本场评分 7.88，高于赛前预期的 6.99。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：创造机会多、护球稳，很少丢球权。在场影响 +0.66（他在场时球队机会净差更高，只是线索）。本场：首发。本场评分 7.88，高于赛前预期的 6.99。
+- **写给体育总监**：近期样本 942 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.073，发挥稳定。在场影响 +0.66：他在场时球队的机会净差更高。本场之后长期评分由 6.99 调整为 7.07（+0.08）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 50（6.99） | 50（6.99） | 94（7.88） | 53（7.07） |
+| 创造机会 | 98（2.44） | 98（2.45） | 80（2.00） | 96（2.40） |
+| 推进传球 | 41（8.23） | 41（8.25） | 30（6.00） | 40（8.04） |
+| 防守动作 | 42（2.53） | 42（2.53） | 83（5.00） | 46（2.75） |
+| 护球 | 86（0.41） | 86（0.43） | 67（1.00） | 85（0.46） |
+| 稳定性 | 64（波动率 0.073） | 64（波动率 0.073） | 64（波动率 0.073） | 64（波动率 0.073） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.99 | 6.99 | 7.88 | +0.89 | 7.07 | +0.08 |   |
+| 预期进球 xG（越高越好） | 0.01 | 0.01 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.23 | 0.23 | 0.30 | +0.07 | 0.24 | +0.01 |   |
+| 创造机会（越高越好） | 2.44 | 2.45 | 2.00 | -0.45 | 2.40 | -0.04 |   |
+| 推进传球（越高越好） | 8.23 | 8.25 | 6.00 | -2.25 | 8.04 | -0.19 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 71.4% | 71.4% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.34 | 0.34 | 2.00 | +1.66 | 0.48 | +0.14 |   |
+| 丢失球权（越低越好） | 0.41 | 0.43 | 1.00 | +0.57 | 0.46 | +0.05 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 1.07 | 1.11 | 0.00 | -1.11 | 0.98 | -0.09 |   |
+| 防守动作（越高越好） | 2.53 | 2.53 | 5.00 | +2.47 | 2.75 | +0.22 |   |
+| 争顶成功（越高越好） | 0.58 | 0.58 | 2.00 | +1.42 | 0.70 | +0.12 |   |
+| 造犯规（越高越好） | 0.98 | 0.98 | 3.00 | +2.02 | 1.16 | +0.18 |   |
+| 射术（越高越好） | -0.11 | -0.11 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.66 | 0.66 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.073 | 0.073 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.10 | 0.10 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Nesta Elphege · 前锋 · 帕尔马
+
+`平均评分 6.08（偏低）`　`核心样本 459 分钟`　`数据可信度 中（0.62）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.08，属于偏低。相对的短板：很少造犯规、射门转化偏低、很少持球过人。本场：首发，第 85 分钟被换下。本场评分 5.69，低于赛前预期的 6.08。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。要留意的短板：很少造犯规、射门转化偏低、很少持球过人。发挥起伏偏大（评分波动率 0.128）。在场影响 -0.52（他在场时球队机会净差更低，只是线索）。本场：首发，第 85 分钟被换下。本场评分 5.69，低于赛前预期的 6.08。
+- **写给体育总监**：近期样本 459 分钟（核心样本），数据可信度中（0.62）。大名单出勤率 73.3%。评分波动率 0.128，起伏偏大。在场影响 -0.52：他在场时球队的机会净差更低。本场之后长期评分由 6.08 调整为 6.02（-0.06）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 4（6.08） | 4（6.08） | 0（5.69） | 1（6.02） |
+| 预期进球 | 50（0.35） | 50（0.35） | 83（0.58） | 55（0.39） |
+| 射术 | 30（-0.80） | 30（-0.80） | — | — |
+| 创造机会 | 43（1.08） | 43（1.08） | 0（0.00） | 36（0.91） |
+| 过人 | 30（0.75） | 30（0.75） | 0（0.00） | 25（0.63） |
+| 造犯规 | 24（0.59） | 24（0.59） | 42（1.06） | 26（0.66） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.08 | 6.08 | 5.69 | -0.39 | 6.02 | -0.06 |   |
+| 预期进球 xG（越高越好） | 0.35 | 0.35 | 0.58 | +0.23 | 0.39 | +0.04 |   |
+| 预期助攻 xA（越高越好） | 0.01 | 0.01 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 1.08 | 1.08 | 0.00 | -1.08 | 0.91 | -0.17 |   |
+| 推进传球（越高越好） | 2.77 | 2.78 | 2.12 | -0.66 | 2.67 | -0.10 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 81.2% | 81.2% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.75 | 0.75 | 0.00 | -0.75 | 0.63 | -0.12 |   |
+| 丢失球权（越低越好） | 0.93 | 0.99 | 2.12 | +1.13 | 1.12 | +0.19 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.14 | 0.15 | 0.00 | -0.15 | 0.12 | -0.02 |   |
+| 防守动作（越高越好） | 0.19 | 0.19 | 0.00 | -0.19 | 0.16 | -0.03 |   |
+| 争顶成功（越高越好） | 3.96 | 3.96 | 0.00 | -3.96 | 3.34 | -0.62 |   |
+| 造犯规（越高越好） | 0.59 | 0.59 | 1.06 | +0.47 | 0.66 | +0.07 |   |
+| 射术（越高越好） | -0.80 | -0.80 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.52 | -0.52 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.128 | 0.128 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.20 | 0.20 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Simone Lontani · 前锋 · 帕尔马
+
+`平均评分 6.85（中等）`　`核心样本 648 分钟`　`数据可信度 中（0.74）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.85，属于中等。特点：善于造犯规。相对的短板：创造机会少。本场：首发，第 58 分钟被换下。本场评分 5.70，低于赛前预期的 6.85。
+- **写给教练**：赛前近14天没有出场记录。可以依靠：善于造犯规。要留意的短板：创造机会少。发挥起伏偏大（评分波动率 0.134）。在场影响 +0.46（他在场时球队机会净差更高，只是线索）。本场：首发，第 58 分钟被换下。本场评分 5.70，低于赛前预期的 6.85。
+- **写给体育总监**：近期样本 648 分钟（核心样本），数据可信度中（0.74）。大名单出勤率 100.0%。评分波动率 0.134，起伏偏大。在场影响 +0.46：他在场时球队的机会净差更高。本场之后长期评分由 6.85 调整为 6.76（-0.09）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 42（6.85） | 42（6.85） | 0（5.70） | 38（6.76） |
+| 预期进球 | 36（0.25） | 36（0.25） | — | — |
+| 射术 | 59（0.35） | 59（0.35） | — | — |
+| 创造机会 | 13（0.33） | 13（0.33） | 0（0.00） | 12（0.30） |
+| 过人 | 55（1.38） | 55（1.38） | 62（1.55） | 56（1.39） |
+| 造犯规 | 75（1.88） | 75（1.88） | — | — |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.85 | 6.85 | 5.70 | -1.15 | 6.76 | -0.09 |   |
+| 预期进球 xG（越高越好） | 0.25 | 0.25 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.02 | 0.02 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.33 | 0.33 | 0.00 | -0.33 | 0.30 | -0.03 |   |
+| 推进传球（越高越好） | 5.35 | 5.36 | 1.55 | -3.81 | 5.04 | -0.31 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 69.7% | 69.7% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 1.38 | 1.38 | 1.55 | +0.17 | 1.39 | +0.01 |   |
+| 丢失球权（越低越好） | 1.44 | 1.53 | 1.55 | +0.03 | 1.45 | +0.01 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 1.41 | 1.47 | 0.00 | -1.47 | 1.29 | -0.12 |   |
+| 防守动作（越高越好） | 2.75 | 2.75 | 0.00 | -2.75 | 2.52 | -0.23 |   |
+| 争顶成功（越高越好） | 0.24 | 0.24 | 0.00 | -0.24 | 0.22 | -0.02 |   |
+| 造犯规（越高越好） | 1.88 | 1.88 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 0.35 | 0.35 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.46 | 0.46 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.134 | 0.134 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.14 | 0.14 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Giovanni Fabbian · 中场 · 帕尔马
+
+`平均评分 6.56（中等）`　`核心样本 585 分钟`　`数据可信度 中（0.70）`　`赛前负荷 绿灯（近14天 59 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.56，属于中等。特点：护球稳，很少丢球权。相对的短板：向前推进的传球少、抢断拦截少。本场：第 58 分钟替补上场，第 70 分钟黄牌，第 90+5 分钟直接红牌。本场评分 4.48，低于赛前预期的 6.56。
+- **写给教练**：赛前体能负荷正常（近14天出场 59 分钟）。可以依靠：护球稳，很少丢球权。要留意的短板：向前推进的传球少、抢断拦截少。本场：第 58 分钟替补上场，第 70 分钟黄牌，第 90+5 分钟直接红牌。本场评分 4.48，低于赛前预期的 6.56。
+- **写给体育总监**：近期样本 585 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 86.7%。评分波动率 0.113，发挥稳定。在场影响 -0.23：他在场时球队的机会净差更低。本场之后长期评分由 6.56 调整为 6.45（-0.11）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 28（6.56） | 28（6.56） | 0（4.48） | 23（6.45） |
+| 创造机会 | 38（0.95） | 38（0.95） | 0（0.00） | 36（0.90） |
+| 推进传球 | 25（4.91） | 25（4.92） | 28（5.62） | 25（4.95） |
+| 防守动作 | 28（1.67） | 28（1.67） | 0（0.00） | 26（1.58） |
+| 护球 | 85（0.45） | 84（0.48） | 0（5.62） | 76（0.72） |
+| 稳定性 | 31（波动率 0.113） | 31（波动率 0.113） | 31（波动率 0.113） | 31（波动率 0.113） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.56 | 6.56 | 4.48 | -2.08 | 6.45 | -0.11 |   |
+| 预期进球 xG（越高越好） | 0.15 | 0.15 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.06 | 0.06 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.95 | 0.95 | 0.00 | -0.95 | 0.90 | -0.05 |   |
+| 推进传球（越高越好） | 4.91 | 4.92 | 5.62 | +0.70 | 4.95 | +0.04 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 74.1% | 74.1% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.16 | 0.16 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 0.45 | 0.48 | 5.62 | +5.15 | 0.72 | +0.27 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.60 | 0.62 | 0.00 | -0.62 | 0.57 | -0.03 |   |
+| 防守动作（越高越好） | 1.67 | 1.67 | 0.00 | -1.67 | 1.58 | -0.09 |   |
+| 争顶成功（越高越好） | 2.31 | 2.31 | 0.00 | -2.31 | 2.19 | -0.12 |   |
+| 造犯规（越高越好） | 2.12 | 2.12 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.18 | -0.18 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.23 | -0.23 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.113 | 0.113 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Vincent Sierro · 中场 · 帕尔马
+
+`平均评分 6.74（中等）`　`核心样本 633 分钟`　`数据可信度 高（0.82）`　`赛前负荷 无记录`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.74，属于中等。各项数据比较均衡，没有特别突出或特别弱的一项。本场：第 68 分钟替补上场。本场评分 6.11，低于赛前预期的 6.74。
+- **写给教练**：赛前近14天没有出场记录。雷达图上没有达到强项或短板分数线的项目，相对最高的是推进传球。本场：第 68 分钟替补上场。本场评分 6.11，低于赛前预期的 6.74。
+- **写给体育总监**：近期样本 633 分钟（核心样本），数据可信度高（0.82）。大名单出勤率 73.3%。评分波动率 0.119，发挥稳定。在场影响 -0.05：有他没他差别不大。本场之后长期评分由 6.74 调整为 6.72（-0.02）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 37（6.74） | 37（6.74） | 6（6.11） | 36（6.72） |
+| 创造机会 | 44（1.09） | 44（1.09） | 0（0.00） | 42（1.05） |
+| 推进传球 | 63（12.60） | 63（12.63） | 20（4.09） | 62（12.31） |
+| 防守动作 | 44（2.62） | 44（2.62） | 68（4.09） | 44（2.67） |
+| 护球 | 53（1.41） | 50（1.49） | 100（0.00） | 55（1.36） |
+| 稳定性 | 26（波动率 0.119） | 26（波动率 0.119） | 26（波动率 0.119） | 26（波动率 0.119） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.74 | 6.74 | 6.11 | -0.63 | 6.72 | -0.02 |   |
+| 预期进球 xG（越高越好） | 0.14 | 0.14 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.14 | 0.14 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 1.09 | 1.09 | 0.00 | -1.09 | 1.05 | -0.04 |   |
+| 推进传球（越高越好） | 12.60 | 12.63 | 4.09 | -8.54 | 12.31 | -0.29 | 本场数值的统计口径和长期值不同 |
+| 传球成功率（越高越好） | 80.1% | 80.1% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.32 | 0.32 | — | — | — | — | 本场没有这项数据 |
+| 丢失球权（越低越好） | 1.41 | 1.49 | 0.00 | -1.49 | 1.36 | -0.05 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 1.06 | 1.10 | 0.00 | -1.10 | 1.02 | -0.04 |   |
+| 防守动作（越高越好） | 2.62 | 2.62 | 4.09 | +1.47 | 2.67 | +0.05 |   |
+| 争顶成功（越高越好） | 1.05 | 1.05 | 0.00 | -1.05 | 1.01 | -0.04 |   |
+| 造犯规（越高越好） | 0.80 | 0.80 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.04 | -0.04 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | -0.05 | -0.05 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.119 | 0.119 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.14 | 0.14 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### El Bilal Touré · 前锋 · 帕尔马
+
+`平均评分 6.46（偏低）`　`核心样本 943 分钟`　`数据可信度 高（0.90）`　`赛前负荷 绿灯（近14天 90 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.46，属于偏低。相对的短板：创造机会少、个人射门机会少。本场：第 68 分钟替补上场。本场评分 5.87，低于赛前预期的 6.46。
+- **写给教练**：赛前体能负荷正常（近14天出场 90 分钟）。要留意的短板：创造机会少、个人射门机会少。在场影响 +0.70（他在场时球队机会净差更高，只是线索）。本场：第 68 分钟替补上场。本场评分 5.87，低于赛前预期的 6.46。
+- **写给体育总监**：近期样本 943 分钟（核心样本），数据可信度高（0.90）。大名单出勤率 100.0%。评分波动率 0.093，发挥稳定。在场影响 +0.70：他在场时球队的机会净差更高。本场之后长期评分由 6.46 调整为 6.45（-0.01）。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 23（6.46） | 23（6.46） | 0（5.87） | 22（6.45） |
+| 预期进球 | 21（0.15） | 22（0.15） | 6（0.04） | 21（0.15） |
+| 射术 | 40（-0.40） | 40（-0.40） | — | — |
+| 创造机会 | 20（0.50） | 20（0.50） | 0（0.00） | 20（0.49） |
+| 过人 | 34（0.85） | 34（0.85） | 0（0.00） | 33（0.83） |
+| 造犯规 | 43（1.08） | 43（1.08） | 100（4.09） | 46（1.15） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.46 | 6.46 | 5.87 | -0.59 | 6.45 | -0.01 |   |
+| 预期进球 xG（越高越好） | 0.15 | 0.15 | 0.04 | -0.11 | 0.15 | 0.00 |   |
+| 预期助攻 xA（越高越好） | 0.03 | 0.03 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 0.50 | 0.50 | 0.00 | -0.50 | 0.49 | -0.01 |   |
+| 推进传球（越高越好） | 3.11 | 3.12 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 68.9% | 68.9% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.85 | 0.85 | 0.00 | -0.85 | 0.83 | -0.02 |   |
+| 丢失球权（越低越好） | 1.25 | 1.32 | 4.09 | +2.77 | 1.31 | +0.06 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.18 | 0.19 | 4.09 | +3.90 | 0.27 | +0.09 |   |
+| 防守动作（越高越好） | 1.53 | 1.53 | 0.00 | -1.53 | 1.50 | -0.03 |   |
+| 争顶成功（越高越好） | 3.31 | 3.31 | 0.00 | -3.31 | 3.23 | -0.08 |   |
+| 造犯规（越高越好） | 1.08 | 1.08 | 4.09 | +3.01 | 1.15 | +0.07 |   |
+| 射术（越高越好） | -0.40 | -0.40 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.70 | 0.70 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 评分波动率（越低越好） | 0.093 | 0.093 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Pontus Almqvist · 中场 · 帕尔马
+
+`没有可信的长期评分`　`小样本 156 分钟`　`数据可信度 低（0.35）`　`赛前负荷 绿灯（近14天 31 分钟）`　`没有伤病标签`
+
+- **写给球迷**：近期没有可信的评分数据。特点：创造机会多。相对的短板：向前推进的传球少。近期出场时间少，这些数据只能当参考。本场：第 85 分钟替补上场。本场没有评分数据。
+- **写给教练**：赛前体能负荷正常（近14天出场 31 分钟）。可以依靠：创造机会多。要留意的短板：向前推进的传球少。近期样本不足270分钟，数据谨慎使用。本场：第 85 分钟替补上场。本场没有评分数据。
+- **写给体育总监**：近期样本 156 分钟（小样本），数据可信度低（0.35）。大名单出勤率 80.0%。有评分的场次太少，算不出评分波动率。在场或不在场的时间不足180分钟，算不出在场影响。本场没有评分，长期评分不作调整。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | — | — | — | — |
+| 创造机会 | 80（2.01） | 81（2.01） | 0（0.00） | 78（1.95） |
+| 推进传球 | 13（2.59） | 13（2.60） | — | — |
+| 防守动作 | 50（2.97） | 50（2.97） | 100（18.00） | 57（3.44） |
+| 护球 | 40（1.81） | 36（1.92） | 100（0.00） | 42（1.75） |
+| 稳定性 | 55（没有波动率数据，按中性值画） | 55（没有波动率数据，按中性值画） | 55（没有波动率数据，按中性值画） | 55（没有波动率数据，按中性值画） |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 预期进球 xG（越高越好） | 0.18 | 0.18 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.13 | 0.13 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 2.01 | 2.01 | 0.00 | -2.01 | 1.95 | -0.06 |   |
+| 推进传球（越高越好） | 2.59 | 2.60 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 80.0% | 80.0% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.00 | 0.00 | 36.00 | +36.00 | 1.12 | +1.12 |   |
+| 丢失球权（越低越好） | 1.81 | 1.92 | 0.00 | -1.92 | 1.75 | -0.06 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 2.01 | 2.09 | 0.00 | -2.09 | 1.95 | -0.06 |   |
+| 防守动作（越高越好） | 2.97 | 2.97 | 18.00 | +15.03 | 3.44 | +0.47 |   |
+| 争顶成功（越高越好） | 1.15 | 1.15 | 0.00 | -1.15 | 1.11 | -0.04 |   |
+| 造犯规（越高越好） | 2.27 | 2.27 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | 0.11 | 0.11 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.58 | 0.58 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+#### Matija Frigan · 前锋 · 帕尔马
+
+`平均评分 6.21（偏低）`　`核心样本 275 分钟`　`数据可信度 中（0.70）`　`赛前负荷 绿灯（近14天 19 分钟）`　`没有伤病标签`
+
+- **写给球迷**：平均评分 6.21，属于偏低。特点：善于造犯规。相对的短板：很少持球过人、个人射门机会少。本场：第 85 分钟替补上场。本场没有评分数据。
+- **写给教练**：赛前体能负荷正常（近14天出场 19 分钟）。可以依靠：善于造犯规。要留意的短板：很少持球过人、个人射门机会少。本场：第 85 分钟替补上场。本场没有评分数据。
+- **写给体育总监**：近期样本 275 分钟（核心样本），数据可信度中（0.70）。大名单出勤率 100.0%。有评分的场次太少，算不出评分波动率。在场影响 +0.01：有他没他差别不大。本场没有评分，长期评分不作调整。
+
+*雷达图（长期水平、本场预期、本场实际、赛后更新）请看同名的网页版报告；各项分数见旁边的表格。*
+
+| 项目 | 长期水平 | 本场预期 | 本场实际 | 赛后更新 |
+| --- | --- | --- | --- | --- |
+| 评分 | 10（6.21） | 10（6.21） | — | — |
+| 预期进球 | 26（0.18） | 26（0.18） | — | — |
+| 射术 | 45（-0.20） | 45（-0.20） | — | — |
+| 创造机会 | 59（1.48） | 59（1.48） | 0（0.00） | 58（1.45） |
+| 过人 | 0（0.00） | 0（0.00） | 0（0.00） | 0（0.00） |
+| 造犯规 | 86（2.15） | 86（2.15） | — | — |
+
+*大字是雷达图上的分数（满分100），小字是原始数值。没有数据的项目画在圆心。本场的“推进传球”“护球”“少失误”统计范围比长期值窄，“射术”“扑救贡献”是单场值对多场累计，这几项不宜直接拿本场和长期比。*
+
+#### 全部指标
+
+| 指标 | 长期水平 | 本场预期 | 本场实际 | 实际比预期 | 赛后更新 | 更新比长期 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 平均评分（越高越好） | 6.21 | 6.21 | — | — | — | — | 本场没有这项数据 |
+| 预期进球 xG（越高越好） | 0.18 | 0.18 | — | — | — | — | 本场没有这项数据 |
+| 预期助攻 xA（越高越好） | 0.09 | 0.09 | — | — | — | — | 本场没有这项数据 |
+| 创造机会（越高越好） | 1.48 | 1.48 | 0.00 | -1.48 | 1.45 | -0.03 |   |
+| 推进传球（越高越好） | 2.88 | 2.89 | — | — | — | — | 本场没有这项数据 |
+| 传球成功率（越高越好） | 70.7% | 70.7% | — | — | — | — | 本场没有这项数据 |
+| 成功过人（越高越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 丢失球权（越低越好） | 0.44 | 0.47 | 0.00 | -0.47 | 0.43 | -0.01 | 本场数值的统计口径和长期值不同 |
+| 被过（越低越好） | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |   |
+| 防守动作（越高越好） | 1.50 | 1.50 | 0.00 | -1.50 | 1.47 | -0.03 |   |
+| 争顶成功（越高越好） | 0.92 | 0.92 | 0.00 | -0.92 | 0.90 | -0.02 |   |
+| 造犯规（越高越好） | 2.15 | 2.15 | — | — | — | — | 本场没有这项数据 |
+| 射术（越高越好） | -0.20 | -0.20 | — | — | — | — | 本场没有这项数据 |
+| 在场影响 On-Off（越高越好） | 0.01 | 0.01 | — | — | — | — | 本场没有这项数据 |
+| 扑救贡献（越高越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+| 纪律分（越低越好） | 0.00 | 0.00 | — | — | — | — | 本场没有这项数据 |
+
+*每90分钟类指标已经折算成踢满一场的量。本场实际按实际出场分钟折算。指标含义见术语表。*
+
+本场预期的调整依据：已按对手强弱做小幅对位修正。
+
+## 长期评分更新榜
+
+*写给：球迷、教练、体育总监*
+
+本场之后长期评分变动达到0.01的全部 26 名球员，按变动从上调最多到下调最多排列。变动是把本场评分按出场分钟并入长期评分的结果，幅度天然很小。
+
+| 球员 | 球队 | 位置 | 赛前长期评分 | 赛前预期 | 本场评分 | 赛后更新的长期评分 | 变动 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hans Nicolussi Caviglia | 帕尔马 | 中场 | 6.21 | 6.21 | 6.58 | 6.38 | +0.17 |
+| Abdoulaye Ndiaye | 帕尔马 | 后卫 | 6.86 | 6.86 | 7.32 | 6.99 | +0.13 |
+| Sankhoun Diawara | AC米兰 | 后卫 | 6.89 | 6.89 | 7.66 | 7.00 | +0.11 |
+| Emanuele Valeri | 帕尔马 | 中场 | 6.99 | 6.99 | 7.88 | 7.07 | +0.08 |
+| Fikayo Tomori | AC米兰 | 后卫 | 7.12 | 7.12 | 7.50 | 7.20 | +0.08 |
+| Koni De Winter | AC米兰 | 后卫 | 6.82 | 6.82 | 7.65 | 6.89 | +0.07 |
+| Diego Carlos | 帕尔马 | 后卫 | 6.28 | 6.28 | 6.70 | 6.35 | +0.07 |
+| Mandela Keita | 帕尔马 | 中场 | 6.87 | 6.87 | 7.58 | 6.93 | +0.06 |
+| Luka Modrić | AC米兰 | 中场 | 7.23 | 7.23 | 7.74 | 7.29 | +0.06 |
+| Yunus Musah | AC米兰 | 中场 | 6.56 | 6.56 | 7.22 | 6.60 | +0.04 |
+| Ardon Jashari | AC米兰 | 中场 | 7.11 | 7.11 | 7.81 | 7.13 | +0.02 |
+| Mike Maignan | AC米兰 | 门将 | 7.08 | 7.08 | 7.29 | 7.10 | +0.02 |
+| Mariano Troilo | 帕尔马 | 后卫 | 6.90 | 6.90 | 7.07 | 6.92 | +0.02 |
+| El Bilal Touré | 帕尔马 | 前锋 | 6.46 | 6.46 | 5.87 | 6.45 | -0.01 |
+| Diego Moreira | AC米兰 | 前锋 | 7.90 | 7.90 | 7.73 | 7.88 | -0.02 |
+| Vincent Sierro | 帕尔马 | 中场 | 6.74 | 6.74 | 6.11 | 6.72 | -0.02 |
+| Adrien Rabiot | AC米兰 | 中场 | 7.82 | 7.82 | 7.51 | 7.80 | -0.02 |
+| Davide Bartesaghi | AC米兰 | 中场 | 6.74 | 6.74 | 6.54 | 6.72 | -0.02 |
+| Alphadjo Cissè | AC米兰 | 中场 | 7.22 | 7.22 | 6.66 | 7.19 | -0.03 |
+| Christian Pulisic | AC米兰 | 前锋 | 7.60 | 7.60 | 7.02 | 7.55 | -0.05 |
+| Gonçalo Ramos | AC米兰 | 前锋 | 6.87 | 6.87 | 6.28 | 6.82 | -0.05 |
+| Nesta Elphege | 帕尔马 | 前锋 | 6.08 | 6.08 | 5.69 | 6.02 | -0.06 |
+| Simone Lontani | 帕尔马 | 前锋 | 6.85 | 6.85 | 5.70 | 6.76 | -0.09 |
+| Giovanni Fabbian | 帕尔马 | 中场 | 6.56 | 6.56 | 4.48 | 6.45 | -0.11 |
+| Christian Ordóñez | 帕尔马 | 中场 | 6.71 | 6.71 | 5.78 | 6.60 | -0.11 |
+| Giovanni Daffara | 帕尔马 | 门将 | 7.49 | 7.49 | 6.07 | 7.29 | -0.20 |
+
+## 全部洞察
+
+*写给：球迷、教练、体育总监*
+
+按规则从数据里自动找出的全部 59 条洞察，按主题分组，每条都附数据依据。前面三个读者视角引用的是同一批数据。
+
+### 本场兑现（20 条）
+
+`主要读者：球迷、教练`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| Giovanni Daffara 本场评分 6.07，比赛前预期的 7.49 低 1.42。 | 本场实际评分 6.07；本场预期评分 7.49；差值 -1.42 |
+| Simone Lontani 本场评分 5.70，比赛前预期的 6.85 低 1.15。 | 本场实际评分 5.70；本场预期评分 6.85；差值 -1.15 |
+| Christian Ordóñez 本场评分 5.78，比赛前预期的 6.71 低 0.93。 | 本场实际评分 5.78；本场预期评分 6.71；差值 -0.93 |
+| Emanuele Valeri 本场评分 7.88，比赛前预期的 6.99 高 0.89。 | 本场实际评分 7.88；本场预期评分 6.99；差值 0.89 |
+| Koni De Winter 本场评分 7.65，比赛前预期的 6.82 高 0.83。 | 本场实际评分 7.65；本场预期评分 6.82；差值 0.83 |
+| Sankhoun Diawara 本场评分 7.66，比赛前预期的 6.89 高 0.77。 | 本场实际评分 7.66；本场预期评分 6.89；差值 0.77 |
+| Mandela Keita 本场评分 7.58，比赛前预期的 6.87 高 0.71。 | 本场实际评分 7.58；本场预期评分 6.87；差值 0.71 |
+| Ardon Jashari 本场评分 7.81，比赛前预期的 7.11 高 0.70。 | 本场实际评分 7.81；本场预期评分 7.11；差值 0.70 |
+| Yunus Musah 本场评分 7.22，比赛前预期的 6.56 高 0.66。 | 本场实际评分 7.22；本场预期评分 6.56；差值 0.66 |
+| Vincent Sierro 本场评分 6.11，比赛前预期的 6.74 低 0.63。 | 本场实际评分 6.11；本场预期评分 6.74；差值 -0.63 |
+| El Bilal Touré 本场评分 5.87，比赛前预期的 6.46 低 0.59。 | 本场实际评分 5.87；本场预期评分 6.46；差值 -0.59 |
+| Gonçalo Ramos 本场评分 6.28，比赛前预期的 6.87 低 0.59。 | 本场实际评分 6.28；本场预期评分 6.87；差值 -0.59 |
+| Christian Pulisic 本场评分 7.02，比赛前预期的 7.60 低 0.58。 | 本场实际评分 7.02；本场预期评分 7.60；差值 -0.58 |
+| Alphadjo Cissè 本场评分 6.66，比赛前预期的 7.22 低 0.56。 | 本场实际评分 6.66；本场预期评分 7.22；差值 -0.56 |
+| Luka Modrić 本场评分 7.74，比赛前预期的 7.23 高 0.51。 | 本场实际评分 7.74；本场预期评分 7.23；差值 0.51 |
+| Abdoulaye Ndiaye 本场评分 7.32，比赛前预期的 6.86 高 0.46。 | 本场实际评分 7.32；本场预期评分 6.86；差值 0.46 |
+| Diego Carlos 本场评分 6.70，比赛前预期的 6.28 高 0.42。 | 本场实际评分 6.70；本场预期评分 6.28；差值 0.42 |
+| Nesta Elphege 本场评分 5.69，比赛前预期的 6.08 低 0.39。 | 本场实际评分 5.69；本场预期评分 6.08；差值 -0.39 |
+| Fikayo Tomori 本场评分 7.50，比赛前预期的 7.12 高 0.38。 | 本场实际评分 7.50；本场预期评分 7.12；差值 0.38 |
+| Hans Nicolussi Caviglia 本场评分 6.58，比赛前预期的 6.21 高 0.37。 | 本场实际评分 6.58；本场预期评分 6.21；差值 0.37 |
+
+### 长期评分更新（15 条）
+
+`主要读者：体育总监`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| Emanuele Valeri 赛后长期评分由 6.99 调整为 7.07（+0.08）。 | 长期评分 6.99；赛后更新评分 7.07；差值 0.08 |
+| Gonçalo Ramos 赛后长期评分由 6.87 调整为 6.82（-0.05）。 | 长期评分 6.87；赛后更新评分 6.82；差值 -0.05 |
+| Koni De Winter 赛后长期评分由 6.82 调整为 6.89（+0.07）。 | 长期评分 6.82；赛后更新评分 6.89；差值 0.07 |
+| Mandela Keita 赛后长期评分由 6.87 调整为 6.93（+0.06）。 | 长期评分 6.87；赛后更新评分 6.93；差值 0.06 |
+| Luka Modrić 赛后长期评分由 7.23 调整为 7.29（+0.06）。 | 长期评分 7.23；赛后更新评分 7.29；差值 0.06 |
+| Simone Lontani 赛后长期评分由 6.85 调整为 6.76（-0.10）。 | 长期评分 6.85；赛后更新评分 6.76；差值 -0.10 |
+| Christian Ordóñez 赛后长期评分由 6.71 调整为 6.60（-0.11）。 | 长期评分 6.71；赛后更新评分 6.60；差值 -0.11 |
+| Diego Carlos 赛后长期评分由 6.28 调整为 6.35（+0.07）。 | 长期评分 6.28；赛后更新评分 6.35；差值 0.07 |
+| Fikayo Tomori 赛后长期评分由 7.12 调整为 7.20（+0.08）。 | 长期评分 7.12；赛后更新评分 7.20；差值 0.08 |
+| Giovanni Fabbian 赛后长期评分由 6.56 调整为 6.45（-0.11）。 | 长期评分 6.56；赛后更新评分 6.45；差值 -0.11 |
+| Sankhoun Diawara 赛后长期评分由 6.89 调整为 7.00（+0.11）。 | 长期评分 6.89；赛后更新评分 7.00；差值 0.11 |
+| Giovanni Daffara 赛后长期评分由 7.49 调整为 7.29（-0.20）。 | 长期评分 7.49；赛后更新评分 7.29；差值 -0.20 |
+| Nesta Elphege 赛后长期评分由 6.08 调整为 6.02（-0.06）。 | 长期评分 6.08；赛后更新评分 6.02；差值 -0.06 |
+| Abdoulaye Ndiaye 赛后长期评分由 6.86 调整为 6.99（+0.13）。 | 长期评分 6.86；赛后更新评分 6.99；差值 0.13 |
+| Hans Nicolussi Caviglia 赛后长期评分由 6.21 调整为 6.38（+0.17）。 | 长期评分 6.21；赛后更新评分 6.38；差值 0.17 |
+
+### 对位优势（1 条）
+
+`主要读者：球迷、教练`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| 对位上，AC米兰的创造能力（场均创造 1.54 个预期进球）对上帕尔马偏松的防守（场均放给对手 1.68 个），有压制对手的基础。 | 本队场均创造的机会 1.54；对手场均放出的机会 1.68 |
+
+### 球队进攻（1 条）
+
+`主要读者：球迷、教练、体育总监`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| AC米兰长期创造机会的能力偏强（场均创造的机会 NPxG 为 1.54）。 | 场均创造的机会 1.54 |
+
+### 球队防守（1 条）
+
+`主要读者：球迷、教练、体育总监`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| 帕尔马长期放给对手的机会偏多（场均放给对手的机会 NPxGA 为 1.68）。 | 场均放给对手的机会 1.68 |
+
+### 球队射术（1 条）
+
+`主要读者：球迷、教练`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| 帕尔马把握机会的能力长期偏弱（全队射术累计 -1.46），创造出的机会不一定能变成进球。 | 全队射术（累计） -1.46 |
+
+### 体系价值（4 条）
+
+`主要读者：教练、体育总监`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| El Bilal Touré 的价值不只在个人数据：他在场时球队每90分钟的机会净差比他不在场时高 0.70，而他个人的预期进球只有每90分钟 0.15。 | 在场影响 On-Off 0.70；预期进球 xG（每90分钟） 0.15 |
+| Emanuele Valeri 的价值不只在个人数据：他在场时球队每90分钟的机会净差比他不在场时高 0.66，而他个人的预期进球只有每90分钟 0.01。 | 在场影响 On-Off 0.66；预期进球 xG（每90分钟） 0.01 |
+| Ardon Jashari 的价值不只在个人数据：他在场时球队每90分钟的机会净差比他不在场时高 0.67，而他个人的预期进球只有每90分钟 0.05。 | 在场影响 On-Off 0.67；预期进球 xG（每90分钟） 0.05 |
+| Fikayo Tomori 的价值不只在个人数据：他在场时球队每90分钟的机会净差比他不在场时高 2.06，这在个人进攻数据里看不出来。 | 在场影响 On-Off 2.06；预期进球 xG（每90分钟） 0.07 |
+
+### 射门转化（5 条）
+
+`主要读者：球迷、教练`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| El Bilal Touré 射门转化长期偏低：射正质量比机会质量累计少 0.40（射术 -0.40）。 | 射术（累计） -0.40；位置 前锋 |
+| Gonçalo Ramos 射门转化长期偏低：射正质量比机会质量累计少 0.24（射术 -0.24）。 | 射术（累计） -0.24；位置 前锋 |
+| Matija Frigan 射门转化长期偏低：射正质量比机会质量累计少 0.20（射术 -0.20）。 | 射术（累计） -0.20；位置 前锋 |
+| Nesta Elphege 射门转化长期偏低：射正质量比机会质量累计少 0.80（射术 -0.80）。 | 射术（累计） -0.80；位置 前锋 |
+| Francesco Camarda 射门转化长期偏低：射正质量比机会质量累计少 0.76（射术 -0.76）。 | 射术（累计） -0.76；位置 前锋 |
+
+### 门将扑救（1 条）
+
+`主要读者：球迷、教练`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| Giovanni Daffara 的扑救贡献为正：按对手射正质量算，累计少丢 2.96 球。需要和球队放给对手的机会多少一起看。 | 扑救贡献（累计） 2.96 |
+
+### 发挥稳定性（6 条）
+
+`主要读者：教练、体育总监`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| Alphadjo Cissè 发挥起伏偏大（评分波动率 0.186，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。 | 评分波动率 0.186；样本分钟 647 |
+| Omari Hutchinson 发挥起伏偏大（评分波动率 0.169，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。 | 评分波动率 0.169；样本分钟 644 |
+| Simone Lontani 发挥起伏偏大（评分波动率 0.134，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。 | 评分波动率 0.134；样本分钟 648 |
+| Davide Bartesaghi 发挥起伏偏大（评分波动率 0.153，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。 | 评分波动率 0.153；样本分钟 473 |
+| Giovanni Daffara 发挥起伏偏大（评分波动率 0.163，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。 | 评分波动率 0.163；样本分钟 540 |
+| Nesta Elphege 发挥起伏偏大（评分波动率 0.128，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。 | 评分波动率 0.128；样本分钟 459 |
+
+### 样本不足（4 条）
+
+`主要读者：体育总监`
+
+| 洞察 | 数据依据 |
+| --- | --- |
+| Abdoulaye Ndiaye 近期只出场 234 分钟，不到270分钟的门槛，数据只能当线索，不能当稳定水平。 | 样本分钟 234；样本类型 小样本；门槛（分钟） 270 |
+| Francesco Camarda 近期只出场 119 分钟，不到270分钟的门槛，数据只能当线索，不能当稳定水平。 | 样本分钟 119；样本类型 小样本；门槛（分钟） 270 |
+| Hans Nicolussi Caviglia 近期只出场 76 分钟，不到270分钟的门槛，数据只能当线索，不能当稳定水平。 | 样本分钟 76；样本类型 小样本；门槛（分钟） 270 |
+| Pontus Almqvist 近期只出场 156 分钟，不到270分钟的门槛，数据只能当线索，不能当稳定水平。 | 样本分钟 156；样本类型 小样本；门槛（分钟） 270 |
+
+## 两队数据交叉验证
+
+*写给：教练、体育总监*
+
+每个关于一支球队的判断，都要在对手的数据里找到对应的证据才算成立。证据偏弱或互相矛盾的判断会让报告停在“待人工复核”。
+
+共 2 条判断：互相印证 2 条，证据偏弱 0 条，互相矛盾 0 条。
+
+| 判断 | 一侧的证据 | 另一侧的证据 | 结论 | 判断规则 |
+| --- | --- | --- | --- | --- |
+| AC米兰整体创造机会的能力强 | 场均创造的机会 1.54 | 场均放给对手的机会 1.68 | 两队数据互相印证 | 主队创造的机会多，同时客队放给对手的机会也多，两边数据才算互相印证 |
+| 帕尔马创造机会的能力偏弱 | 主队场均放给对手的机会 1.34 | 客队场均创造的机会 0.99 | 两队数据互相印证 | 要由客队自己创造的机会少来证实，而不是只看主队防守好 |
+
+## 人工核查清单
+
+*写给：教练、体育总监*
+
+这些因素数据看不到，也不进入任何模型，必须由人在线下核查。只要有一项没核查，报告就不算放行；任何一项被否决，报告作废。
+
+| 序号 | 需要人工核查的事项 | 状态 | 核查人 | 备注 | 核查时间 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 更衣室气氛和核心球员的心态有没有异常 | 未核查 | — | — | — |
+| 2 | 合同谈判或转会传闻有没有影响球员的投入度 | 未核查 | — | — | — |
+| 3 | 主教练对球员的信任度和排兵意图，是否和数据画像相矛盾 | 未核查 | — | — | — |
+| 4 | 有没有数据里看不到的伤病（队医或场边已经发现、但还没有公开的） | 未核查 | — | — | — |
+| 5 | 主裁判的判罚尺度和红黄牌风险 | 未核查 | — | — | — |
+| 6 | 天气、场地、旅途有没有异常情况 | 未核查 | — | — | — |
+| 7 | 杯赛轮换安排和联赛的优先级 | 未核查 | — | — | — |
+| 8 | 对手有没有针对性的变阵（赛前情报和模型假设是否一致） | 未核查 | — | — | — |
+| 9 | 点球和定位球的主罚人有没有临时变动 | 未核查 | — | — | — |
+| 10 | 媒体和球迷的舆论压力对年轻球员的额外影响 | 未核查 | — | — | — |
+
+## 附录
+
+*写给：球迷、教练、体育总监*
+
+概率推演、数据来源和方法边界。附录里的概率只作参考。
+
+### 模型与数据复盘
+
+| 模型 | 给实际赛果的概率 | 布莱尔分数 | 对数损失 | 排序概率分数 | 实际比分在模型里的排名和概率 |
+| --- | --- | --- | --- | --- | --- |
+| 赛前模型 | 65.0% | 0.1863 | 0.4308 | 0.0709 | 第 4 位，9.67% |
+| 半场推演 | 58.3% | 0.2783 | 0.5396 | 0.0936 | 第 1 位，21.83% |
+
+*布莱尔分数、对数损失、排序概率分数都是越低越准。单场比赛不足以评价模型，需要多场累计。*
+
+| 分钟 | 球员 | 半场时的预期进球 | 赛后修正后的预期进球 | 修正幅度 |
+| --- | --- | --- | --- | --- |
+| 3 | Fikayo Tomori | 0.065 | 0.058 | -0.007 |
+| 19 | Adrien Rabiot | 0.119 | 0.091 | -0.028 |
+| 23 | Adrien Rabiot | 0.103 | 0.119 | +0.016 |
+| 31 | Nesta Elphege | 0.554 | 0.576 | +0.022 |
+| 36 | Hans Nicolussi Caviglia | 0.016 | 0.021 | +0.005 |
+| 38 | Christian Pulisic | 0.039 | 0.047 | +0.008 |
+| 40 | Yunus Musah | 0.205 | 0.456 | +0.251 |
+
+*上半场每脚射门的预期进球，在半场时和赛后被数据商修正后的差别。这是赛中数据只能当临时参考的直接证据。*
+
+| 球员 | 球队 | 角色 | 出场分钟 | 半场评分 | 全场评分 | 进球 | 全场预期进球 | 全场预期助攻 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ardon Jashari | AC米兰 | 替补 | 22 | — | 7.81 | 1 | 0.09 | 0.11 |
+| Luka Modrić | AC米兰 | 首发 | 90 | 6.65 | 7.74 | 0 | 0.15 | 0.11 |
+| Diego Moreira | AC米兰 | 首发 | 90 | 6.00 | 7.73 | 0 | 0.03 | 0.25 |
+| Koni De Winter | AC米兰 | 首发 | 90 | 6.45 | 7.65 | 0 | 0.00 | 0.18 |
+| Adrien Rabiot | AC米兰 | 首发 | 68 | 6.95 | 7.51 | 0 | 0.24 | 0.09 |
+| Fikayo Tomori | AC米兰 | 首发 | 82 | 6.93 | 7.50 | 0 | 0.06 | 0.02 |
+| Yunus Musah | AC米兰 | 首发 | 56 | 6.62 | 7.22 | 0 | 0.46 | 0.02 |
+| Omari Hutchinson | AC米兰 | 替补 | 33 | — | 7.11 | 0 | 0.09 | 0.11 |
+| Christian Pulisic | AC米兰 | 首发 | 82 | 6.28 | 7.02 | 0 | 0.18 | 0.08 |
+| Alphadjo Cissè | AC米兰 | 替补 | 34 | — | 6.66 | 0 | 0.03 | 0.23 |
+| Davide Bartesaghi | AC米兰 | 首发 | 57 | 6.01 | 6.54 | 0 | 0.00 | 0.01 |
+| Gonçalo Ramos | AC米兰 | 首发 | 90 | 6.05 | 6.28 | 0 | 0.17 | 0.01 |
+| Emanuele Valeri | 帕尔马 | 首发 | 90 | 6.99 | 7.88 | 0 | 0.00 | 0.30 |
+| Mandela Keita | 帕尔马 | 首发 | 90 | 7.41 | 7.58 | 0 | 0.00 | 0.02 |
+| Abdoulaye Ndiaye | 帕尔马 | 首发 | 90 | 7.02 | 7.32 | 0 | 0.00 | 0.00 |
+| Mariano Troilo | 帕尔马 | 首发 | 90 | 6.76 | 7.07 | 0 | 0.00 | 0.01 |
+| Giovanni Daffara | 帕尔马 | 首发 | 90 | 5.85 | 6.07 | 0 | 0.00 | 0.00 |
+| El Bilal Touré | 帕尔马 | 替补 | 22 | — | 5.87 | 0 | 0.01 | 0.00 |
+| Christian Ordóñez | 帕尔马 | 首发 | 68 | 5.85 | 5.78 | 0 | 0.00 | 0.00 |
+| Simone Lontani | 帕尔马 | 首发 | 58 | 5.72 | 5.70 | 0 | 0.00 | 0.00 |
+| Nesta Elphege | 帕尔马 | 首发 | 85 | 5.95 | 5.69 | 0 | 0.55 | 0.00 |
+| Giovanni Fabbian | 帕尔马 | 替补 | 32 | — | 4.48 | 0 | 0.00 | 0.00 |
+
+*关键球员半场和全场的对比。*
+
+### 数据来源
+
+| 项目 | AC米兰 | 帕尔马 |
+| --- | --- | --- |
+| 长期数据文件 | outputs/ac_milan_report.json | outputs/parma_report.json |
+| 有完整机会数据的比赛场次 | 15 | 15 |
+| 用中位数补数据的杯赛场次 | 0 | 0 |
+| 长期数据截至 | 2026-12-06 03:47（协调世界时） | 2026-12-06 04:03（协调世界时） |
+
+- **核心样本的门槛**：近期出场至少 270 分钟
+- **终场数据文件**：data/fixtures/match_5749770_ft.json
+- **模型复盘文件**：outputs/ac_milan_vs_parma_audit_20261206.json
+
+报告里的每一个数字都来自上面这些文件，没有手工填写的数字。标着“估算”的项目是数据源自己的估算；本场预期是按固定规则推算的，规则见术语表。
+
+### 方法的边界
+
+- 本场预期是按体能、伤病、对手强弱做的经验调整，不是按预测首发校准的模型，也没有计入主场优势。
+- 雷达图的分数按固定上下限换算，不是联赛排名百分位，也没有按具体位置（如中卫、边卫）细分。
+- 门将沿用场上球员的刻度，“防守动作”和“少失误”两项对门将参考意义有限。
+- 雷达图里“稳定性”在没有波动率数据时、“负荷状态”在近14天无出场记录时，按中性值绘制，并在表格里注明。
+- 伤病标签来自公开转会网站，可能滞后；是否能出场必须由队医和官方名单确认。
+- 本场的“推进传球”只统计传入进攻三区的传球，“丢失球权”只统计被抢断，都比长期值的统计范围窄，不宜直接相减。
+- “射术”和“扑救贡献”的长期值是近期多场累计，本场值是单场，量级不同。
+- 赛后更新是把本场数据按出场分钟并入长期值的简单加权，不是统计意义上的后验估计；重新同步全量数据后应以重新计算的结果为准。
+
+## 术语表与阅读规则
+
+*写给：球迷、教练、体育总监*
+
+术语的白话解释，以及报告里每个指标的含义。“数据字段”一列是结构化数据文件里对应的字段名，方便核对。
+
+### 常用术语
+
+| 术语 | 解释 |
+| --- | --- |
+| xG（预期进球） | 每次射门按位置、方式等估算出的进球概率。把一场比赛所有射门的 xG 加起来，就是“按机会质量该进几个球”。 |
+| NPxG | 不含点球的 xG。点球机会质量很高但偶然性大，去掉后更能反映运动战和定位球的真实创造力。 |
+| NPxGA | 对手对本队打出的 NPxG，也就是本队“放给对手的机会”。越低说明防守越好。 |
+| xGOT | 只统计射正的球，并考虑射门落点后的进球概率。xGOT 减去 xG 衡量“射得好不好”：机会一样，射得越刁钻数值越高。 |
+| xA（预期助攻） | 传球造出的射门机会值多少进球。传得越到位、接球人位置越好，数值越高。 |
+| 每90分钟 | 把数据折算成“踢满一场”的量，方便比较出场时间不同的球员。 |
+| 胶着比分加权 | 为了减少大比分“垃圾时间”数据的干扰：球员数据里，一场比赛分差不超过1球的时间占比越高，这场的权重越高，最低按三成计；球队的“胶着局面的机会净差”里，射门时分差不超过1球按全额，差2球按七成，差3球及以上按三成。 |
+| 防守动作密度（近似逼抢） | 对手在自己半场每传多少脚球，本队才做出一次防守动作。数值越低说明防守动作越密。它算的是全场所有防守动作，被压着打的球队也会显得很密，所以只能近似反映逼抢，不等同于通行的 PPDA。 |
+| 平均评分 | 数据商 FotMob 给球员每场比赛打的分，满分10分；报告里的“长期评分”“平均评分”是最近15场（单场出场至少45分钟）的平均值。 |
+| 雷达图上的项目 | 护球＝很少丢球权；防被过＝防守时很少被对手带球过掉；少失误＝被过和丢球权加起来少；负荷状态＝近14天出场多不多。 |
+| 大名单出勤率 | 球队的比赛里，他进入比赛大名单的场次占比。它不是出场率：进了大名单但没上场也算。 |
+| 绝佳机会 | 数据商标记的、正常情况下应该打进的机会。 |
+| 门将的球队值和个人值 | 球队的“门将扑救贡献”按全队所有比赛累计；门将卡片里的“扑救贡献”只累计他本人近期的出场。两者统计范围不同，不能相加核对。 |
+| 场地倾斜度 | 双方在各自进攻半场的传球里本队占多少。高于50%说明比赛更多在对方半场进行。 |
+| On-Off（在场影响） | 同一支球队，有他在场和没他在场时机会净差的差别。正数说明他在场球队整体更好。 |
+| 评分波动率 | 评分的标准差除以平均分。数值越小越稳定；达到0.12说明状态起伏偏大。 |
+| 核心样本与小样本 | 近期出场至少270分钟算核心样本，数据可当近期水平来读；不足270分钟算小样本，只能当线索。 |
+| 雷达图的0到100分 | 每个指标按固定的上下限换算成0到100分，越靠外越好（“越低越好”的指标已经反过来）。这是统一刻度，不是联赛排名百分位。 |
+
+### 阅读规则
+
+报告里所有“把数字说成文字”的地方都按下面的固定规则，没有主观判断。
+
+| 规则 | 内容 |
+| --- | --- |
+| 评分档位 | 平均评分达到7.5记为“很高”，7.0到7.5记为“较高”，6.5到7.0记为“中等”，低于6.5记为“偏低”。这是固定分数线，不是和联赛同位置球员比出来的排名；档位只是阅读辅助，数字本身才是依据。 |
+| 强项与短板 | 球员雷达图上某一项达到70分（满分100）记为强项，不高于30分记为短板；都没有时只指出相对最高和相对最低的一项。 |
+| 数据可信度 | 0到1之间的综合分：出场分钟越多越高，评分起伏大、近期负荷高或带伤病标签会扣分；赛中数据再打八五折。达到0.8记为“高”，0.6到0.8记为“中”，低于0.6记为“低”。 |
+| 负荷灯 | 按近14天各项赛事的出场分钟：达到315分钟为红灯，达到225分钟为黄灯，其余为绿灯；“无记录”表示近14天没有出场。 |
+| 球员的本场预期怎么算 | 长期水平乘以三个系数：体能（红灯下调10%，黄灯下调5%）、伤病（肌肉伤下调12%，其他伤病标签下调7%）、对手强弱（最多上下8%）。丢失球权、被过这类“越低越好”的指标反向上调。评分只按体能和伤病系数的一半幅度调整，不做对手修正。未计入主场优势。 |
+| 球队的本场预期怎么算 | 本场预期创造的机会 = 本队场均创造的机会 × 对手场均放出的机会 ÷ 1.32（联赛基准）；本场预期放给对手的机会同理。未计入主场优势，也不依赖预测首发。 |
+| 谁更被看好 | 比较两队“本场预期创造的机会”：相差达到0.3记为一方更被看好，否则记为势均力敌。 |
+| 球队特点 | 场均创造的机会达到1.45记为创造力强，不高于1.15记为偏弱；场均放给对手的机会达到1.55记为偏多，不高于1.15记为很少；全队射术累计达到+1.0记为把握机会好，不高于-1.0记为偏弱；控场达到55%记为压着对手踢，不高于45%记为被压着踢。其余都记为中等。 |
+| 兑现偏差 | 本场实际评分与本场预期评分相差达到0.35，才算“超出预期”或“低于预期”。 |
+| 核心资产 | 同时满足四条才列入：核心样本、平均评分不低于7.0、评分波动率低于0.12、没有伤病标签。 |
+| 体系价值 | 在场影响（On-Off）不低于0.40，而个人预期进球低于每90分钟0.25：说明贡献主要体现在球队整体，而不是个人数据。 |
+
+### 球员指标
+
+| 指标 | 含义 | 方向 | 本场数值的注意事项 | 数据字段 |
+| --- | --- | --- | --- | --- |
+| 平均评分 | 最近15场（单场出场至少45分钟）的 FotMob 评分平均值，满分10分。 | 越高越好 | — | `rating_avg_15m` |
+| 预期进球 xG | 按每次射门的机会质量估算“该进几个球”，折算成每90分钟；比分胶着的比赛权重更高。 | 越高越好 | — | `gs_weighted_xg_p90` |
+| 预期助攻 xA | 按传球造出的射门机会质量估算“该有几次助攻”，折算成每90分钟。 | 越高越好 | — | `gs_weighted_xa_p90` |
+| 创造机会 | 每90分钟送出多少次直接形成射门的传球。 | 越高越好 | — | `chances_created_p90` |
+| 推进传球 | 每90分钟把球向前送的次数：传入进攻三区的传球加上穿透防线的传球。 | 越高越好 | 本场数值只统计“传入进攻三区的传球”，不含“穿透防线的传球”，所以会比长期值偏低，两者不宜直接相减。 | `progression_passes_p90` |
+| 传球成功率 | 传球成功次数占传球总次数的比例。 | 越高越好 | — | `pass_acc_pct` |
+| 成功过人 | 每90分钟带球过掉对手的次数。 | 越高越好 | — | `dribbles_succ_p90` |
+| 丢失球权 | 每90分钟把球权丢给对手的次数（被抢断加上自己丢球）。 | 越低越好 | 本场数值只统计“被抢断”，不含“自己丢球”，所以会比长期值偏低（看起来更好），两者不宜直接相减。 | `possession_lost_p90` |
+| 被过 | 防守时每90分钟被对手带球过掉的次数。 | 越低越好 | — | `dribbled_past_p90` |
+| 防守动作 | 每90分钟的抢断成功、拦截、封堵次数之和。 | 越高越好 | — | `def_actions_p90` |
+| 争顶成功 | 每90分钟赢下的空中对抗次数。 | 越高越好 | — | `aerials_won_p90` |
+| 造犯规 | 每90分钟被对手犯规的次数。 | 越高越好 | — | `fouls_drawn_p90` |
+| 射术 | 射正球的质量（xGOT）减去机会本身的质量（xG）的累计值：正数表示射得比机会好，负数表示浪费了机会。 | 越高越好 | 长期值是近期多场的累计，本场数值是单场，量级不同；“赛后更新”把两者按分钟混合，只能当方向参考。 | `finishing_xgot_minus_xg` |
+| 在场影响 On-Off | 他在场时球队每90分钟的机会净差，减去他不在场时的机会净差；正数表示他在场球队踢得更好（在场、不在场都需满180分钟才计算）。 | 越高越好 | — | `on_off_npxg_diff_p90` |
+| 扑救贡献 | 门将按射正质量“本该丢的球”减去实际丢球的累计值：正数表示少丢了球。 | 越高越好 | 长期值是近期多场的累计，本场数值是单场，量级不同；“赛后更新”把两者按分钟混合，只能当方向参考。 | `gk_goals_prevented` |
+| 评分波动率 | 评分的标准差除以平均分；数值越小发挥越稳定，达到0.12视为起伏偏大。 | 越低越好 | — | `consistency_cv` |
+| 纪律分 | 每90分钟的吃牌量：黄牌记1，红牌记2。 | 越低越好 | — | `cards_p90` |
+
+### 球队指标
+
+| 指标 | 含义 | 方向 | 本场数值的注意事项 | 数据字段 |
+| --- | --- | --- | --- | --- |
+| 场均创造的机会（NPxG） | 每场比赛创造的非点球预期进球，可以理解为“按机会质量每场该进几个球”；比赛场次少时向联赛平均值收缩。 | 越高越好 | — | `bayesian_smoothed_npxg_pm` |
+| 场均放给对手的机会（NPxGA） | 每场比赛让对手获得的非点球预期进球，可以理解为“按机会质量每场该丢几个球”。 | 越低越好 | — | `bayesian_smoothed_npxga_pm` |
+| 进攻超额（按对手强弱修正） | 每场创造的机会，减去这些对手平时放给别人的机会；正数表示比别人更能打穿同样的对手。 | 越高越好 | — | `opp_adjusted_attack_excess_pm` |
+| 防守超额（按对手强弱修正） | 这些对手平时创造的机会，减去本队实际放给他们的机会；正数表示把对手压得比平时更低。 | 越高越好 | — | `opp_adjusted_defense_excess_pm` |
+| 全队射术 | 全队射正球的质量减去机会本身质量的累计值：正数表示把握机会好，负数表示浪费机会。 | 越高越好 | — | `finishing_xgot_minus_xg` |
+| 门将扑救贡献 | 按对手射正质量“本该丢的球”减去实际丢球的累计值：正数表示门将帮球队少丢了球。 | 越高越好 | — | `gk_goals_prevented_total` |
+| 控场（场地倾斜度） | 双方在各自进攻半场的传球中，本队所占的比例；高于50%表示更多时间把球压在对方半场。 | 越高越好 | — | `avg_half_pitch_tilt` |
+| 防守动作密度（近似逼抢） | 对手在自己半场每传多少脚球，本队才做出一次防守动作。它把全场任何位置的防守动作都算进去，所以被压着防守的球队数值也会偏低；不等同于通行的 PPDA，不能和外部数据比较。 | 越低越好 | — | `avg_proxy_ppda` |
+| 运动战机会净差 | 运动战中创造的 xG 减去放给对手的 xG，近期多场累计；正数表示运动战占优。 | 越高越好 | — | `open_play_xg_diff_total` |
+| 定位球机会净差 | 定位球中创造的 xG 减去放给对手的 xG，近期多场累计；正数表示定位球占优。 | 越高越好 | — | `set_play_xg_diff_total` |
+| 胶着局面的机会净差 | 只算11人对11人、不含点球，并且比分越接近权重越高的机会净差累计值。 | 越高越好 | — | `gs_weighted_11v11_npxg_diff` |
+
+### 样本类型
+
+| 类型 | 含义 |
+| --- | --- |
+| 核心样本 | 近期出场至少270分钟，数据可以当作近期水平来读 |
+| 小样本 | 近期出场不足270分钟，数据只能当线索，不能当结论 |
