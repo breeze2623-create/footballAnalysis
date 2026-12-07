@@ -3,7 +3,12 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from src.core.glossary import fmt_num, load_label
 from src.core.metric_card import PlayerCard, TeamCard
+
+
+def _team_label(team: TeamCard) -> str:
+    return team.team_name_zh or team.team_name
 
 
 def _insight(kind: str, subject: str, direction: str, text: str, evidence: Dict[str, Any], confidence: float) -> Dict[str, Any]:
@@ -29,7 +34,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "fatigue_drag",
             card.player_name,
             "negative",
-            f"{card.player_name} 存在疲劳先验：14天 {card.mins_14d}'（{card.load_light_14d}），本场 Expected 相对 Long 下调。",
+            f"{card.player_name} 近14天出场 {card.mins_14d} 分钟（负荷{load_label(card.load_light_14d)}），本场预期相应下调。",
             {
                 "mins_14d": card.mins_14d,
                 "load_light_14d": card.load_light_14d,
@@ -45,7 +50,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "injury_drag",
             card.player_name,
             "negative",
-            f"{card.player_name} 赛前伤病标签：{card.current_tm_injury}（muscle={card.is_muscle_injury}），Expected/置信同步下调。",
+            f"{card.player_name} 带{'肌肉' if card.is_muscle_injury else ''}伤病标签「{card.current_tm_injury}」，本场预期和数据可信度都已下调；能否出场需要人工确认。",
             {
                 "current_tm_injury": card.current_tm_injury,
                 "is_muscle_injury": card.is_muscle_injury,
@@ -63,7 +68,8 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
                 "system_value",
                 card.player_name,
                 "positive",
-                f"{card.player_name} 属于高体系贡献型：On-Off={on_off.long} 高于表面进攻产量，不宜只看个人 xG。",
+                f"{card.player_name} 的价值不只在个人数据：他在场时球队每90分钟的机会净差比他不在场时高 {fmt_num(on_off.long)}"
+                + (f"，而他个人的预期进球只有每90分钟 {fmt_num(surface)}。" if card.line in ("MID", "FWD") else "，这在个人进攻数据里看不出来。"),
                 {"on_off_npxg_diff_p90": on_off.long, "gs_weighted_xg_p90": surface},
                 card.confidence,
             ))
@@ -74,7 +80,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "volatility",
             card.player_name,
             "risk",
-            f"{card.player_name} 波动率偏高（CV={cv.long}），单场偏离长期画像的概率更大，需降置信解读。",
+            f"{card.player_name} 发挥起伏偏大（评分波动率 {fmt_num(cv.long, 3)}，达到0.12即视为偏大），单场表现偏离平时水平的可能性更高。",
             {"consistency_cv": cv.long, "window_mins": card.window_mins},
             max(0.4, card.confidence - 0.1),
         ))
@@ -84,7 +90,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "small_sample",
             card.player_name,
             "risk",
-            f"{card.player_name} 样本不足（{card.window_mins}' < 270'），禁止把短窗表现当稳定能力结论。",
+            f"{card.player_name} 近期只出场 {card.window_mins} 分钟，不到270分钟的门槛，数据只能当线索，不能当稳定水平。",
             {"window_mins": card.window_mins, "sample_tier": card.sample_tier, "threshold": 270},
             max(0.35, card.confidence - 0.15),
         ))
@@ -95,7 +101,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "finishing_variance",
             card.player_name,
             "negative",
-            f"{card.player_name} 射术长期为负（xGOT-xG={fin.long}），创造与进球之间存在转化方差。",
+            f"{card.player_name} 射门转化长期偏低：射正质量比机会质量累计少 {fmt_num(abs(fin.long))}（射术 {fmt_num(fin.long, signed=True)}）。",
             {"finishing_xgot_minus_xg": fin.long, "line": card.line},
             card.confidence,
         ))
@@ -106,7 +112,12 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
             "gk_variance",
             card.player_name,
             "positive" if gp.long > 0 else "negative",
-            f"{card.player_name} 门将拯救项 GoalsPrevented={gp.long}，需与球队 NPxGA 交叉解读。",
+            (
+                f"{card.player_name} 的扑救贡献为正：按对手射正质量算，累计少丢 {fmt_num(gp.long)} 球。"
+                if gp.long > 0
+                else f"{card.player_name} 的扑救贡献为负：按对手射正质量算，累计多丢 {fmt_num(abs(gp.long))} 球。"
+            )
+            + "需要和球队放给对手的机会多少一起看。",
             {"gk_goals_prevented": gp.long},
             card.confidence,
         ))
@@ -125,8 +136,9 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
                     "delivery_gap",
                     card.player_name,
                     direction,
-                    f"{card.player_name} 本场评分 Actual={rating.actual} vs Expected={rating.expected}（Δ={delta:+.2f}）"
-                    + ("；半场 provisional，勿改写长期能力。" if phase == "live" else "。"),
+                    f"{card.player_name} 本场评分 {fmt_num(rating.actual)}，比赛前预期的 {fmt_num(rating.expected)} "
+                    f"{'高' if delta > 0 else '低'} {fmt_num(abs(delta))}。"
+                    + ("这是赛中临时数据，不据此改变对他长期水平的判断。" if phase == "live" else ""),
                     {
                         "rating_actual": rating.actual,
                         "rating_expected": rating.expected,
@@ -145,7 +157,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
                 "long_update",
                 card.player_name,
                 "positive" if d > 0 else "negative",
-                f"{card.player_name} 长期画像修正：Long {rating.long} → UpdatedLong {rating.updated_long}（Δ={d:+.2f}）。",
+                f"{card.player_name} 赛后长期评分由 {fmt_num(rating.long)} 调整为 {fmt_num(rating.updated_long)}（{fmt_num(d, signed=True)}）。",
                 {"long": rating.long, "updated_long": rating.updated_long, "delta": round(d, 3)},
                 card.confidence,
             ))
@@ -159,11 +171,11 @@ def team_insights(team: TeamCard, opp: Optional[TeamCard] = None) -> List[Dict[s
     dn = team.metrics.get("bayesian_smoothed_npxga_pm")
     fin = team.metrics.get("finishing_xgot_minus_xg")
     if att and att.long is not None and att.long >= 1.45:
-        out.append(_insight("team_attack", team.team_name, "positive", f"{team.team_name} 长期创造能力偏强（NPxG={att.long}）。", {"npxg_pm": att.long}, 0.8))
+        out.append(_insight("team_attack", team.team_name, "positive", f"{_team_label(team)}长期创造机会的能力偏强（场均创造的机会 NPxG 为 {fmt_num(att.long)}）。", {"npxg_pm": att.long}, 0.8))
     if dn and dn.long is not None and dn.long >= 1.55:
-        out.append(_insight("team_defense", team.team_name, "negative", f"{team.team_name} 长期防守漏斗偏软（NPxGA={dn.long}）。", {"npxga_pm": dn.long}, 0.8))
+        out.append(_insight("team_defense", team.team_name, "negative", f"{_team_label(team)}长期放给对手的机会偏多（场均放给对手的机会 NPxGA 为 {fmt_num(dn.long)}）。", {"npxga_pm": dn.long}, 0.8))
     if fin and fin.long is not None and fin.long <= -1.0:
-        out.append(_insight("team_finishing", team.team_name, "negative", f"{team.team_name} 射术长期为负（xGOT-xG={fin.long}），创造不一定转化为进球。", {"finishing": fin.long}, 0.75))
+        out.append(_insight("team_finishing", team.team_name, "negative", f"{_team_label(team)}把握机会的能力长期偏弱（全队射术累计 {fmt_num(fin.long, signed=True)}），创造出的机会不一定能变成进球。", {"finishing": fin.long}, 0.75))
 
     if opp and att and dn:
         opp_att = opp.metrics.get("bayesian_smoothed_npxg_pm")
@@ -173,7 +185,7 @@ def team_insights(team: TeamCard, opp: Optional[TeamCard] = None) -> List[Dict[s
                 "matchup_edge",
                 f"{team.team_name} vs {opp.team_name}",
                 "positive",
-                f"对位上看，{team.team_name} 创造（{att.long}）对 {opp.team_name} 防守漏斗（NPxGA {opp_def.long}）具备压制基础。",
+                f"对位上，{_team_label(team)}的创造能力（场均创造 {fmt_num(att.long)} 个预期进球）对上{_team_label(opp)}偏松的防守（场均放给对手 {fmt_num(opp_def.long)} 个），有压制对手的基础。",
                 {"own_npxg": att.long, "opp_npxga": opp_def.long},
                 0.72,
             ))
@@ -182,7 +194,7 @@ def team_insights(team: TeamCard, opp: Optional[TeamCard] = None) -> List[Dict[s
                 "matchup_risk",
                 f"{team.team_name} vs {opp.team_name}",
                 "risk",
-                f"{team.team_name} 防守（NPxGA {dn.long}）面对 {opp.team_name} 进攻（NPxG {opp_att.long}）存在被压风险。",
+                f"{_team_label(team)}的防守（场均放给对手 {fmt_num(dn.long)} 个预期进球）面对{_team_label(opp)}的进攻（场均创造 {fmt_num(opp_att.long)} 个），有被压制的风险。",
                 {"own_npxga": dn.long, "opp_npxg": opp_att.long},
                 0.7,
             ))

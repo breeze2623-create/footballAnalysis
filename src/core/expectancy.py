@@ -16,19 +16,19 @@ from src.core.metric_card import (
 
 def fatigue_multiplier(load_light: str, mins_14d: int) -> Tuple[float, str]:
     if load_light == "RED_HIGH_RISK" or mins_14d >= 315:
-        return 0.90, "14天高负荷 RED，Expected 下调 10%"
+        return 0.90, "近14天负荷红灯，本场预期下调10%"
     if load_light == "AMBER_WATCH" or mins_14d >= 225:
-        return 0.95, "14天中高负荷 AMBER，Expected 下调 5%"
-    return 1.00, "负荷绿灯，Expected 不因疲劳下调"
+        return 0.95, "近14天负荷黄灯，本场预期下调5%"
+    return 1.00, "负荷正常，本场预期不因体能下调"
 
 
 def injury_multiplier(card: PlayerCard) -> Tuple[float, str]:
     inj = str(card.current_tm_injury or "None")
     if card.is_muscle_injury:
-        return 0.88, f"肌肉伤病先验（{inj}），Expected 下调 12%"
+        return 0.88, f"带肌肉伤病标签「{inj}」，本场预期下调12%"
     if inj not in ("None", "", "none"):
-        return 0.93, f"伤病/恢复先验（{inj}），Expected 下调 7%"
-    return 1.00, "无伤病先验"
+        return 0.93, f"带伤病标签「{inj}」，本场预期下调7%"
+    return 1.00, "没有伤病标签"
 
 
 def matchup_multipliers(
@@ -78,7 +78,7 @@ def apply_expected_to_card(
     if inj_m != 1.0:
         notes.append(inj_note)
     if opp_report:
-        notes.append("已叠加对手上下文对位修正（保守收缩）")
+        notes.append("已按对手强弱做小幅对位修正")
 
     for key, mv in card.metrics.items():
         if mv.long is None:

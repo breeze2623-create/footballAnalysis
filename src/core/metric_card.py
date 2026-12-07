@@ -141,11 +141,13 @@ class TeamCard:
     imputed_cup_matches: int = 0
     metrics: Dict[str, MetricValue] = field(default_factory=dict)
     provenance: Dict[str, Any] = field(default_factory=dict)
+    team_name_zh: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "team_key": self.team_key,
             "team_name": self.team_name,
+            "team_name_zh": self.team_name_zh or self.team_name,
             "matches_with_xg": self.matches_with_xg,
             "imputed_cup_matches": self.imputed_cup_matches,
             "metrics": {k: v.to_dict() for k, v in self.metrics.items()},
@@ -172,6 +174,22 @@ def load_team_report(team_key: str, outputs_dir: str = "outputs") -> Dict[str, A
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def team_display_name(team_key: str, fallback: str = "", config_dir: str = "config") -> str:
+    """Reader-facing team name from config (``team_name_zh``); falls back to the data name."""
+    from pathlib import Path
+    import json
+
+    path = Path(config_dir) / f"{team_key}.json"
+    if path.exists():
+        try:
+            name = json.loads(path.read_text(encoding="utf-8")).get("team_name_zh")
+        except (OSError, ValueError):
+            name = None
+        if isinstance(name, str) and name.strip():
+            return name.strip()
+    return fallback or team_key
+
+
 def build_team_card(team_key: str, report: Optional[Dict[str, Any]] = None, outputs_dir: str = "outputs") -> TeamCard:
     report = report or load_team_report(team_key, outputs_dir)
     e1 = report["engine1"]["team_engine1"]
@@ -186,6 +204,7 @@ def build_team_card(team_key: str, report: Optional[Dict[str, Any]] = None, outp
     return TeamCard(
         team_key=team_key,
         team_name=report.get("team", team_key),
+        team_name_zh=team_display_name(team_key, report.get("team", team_key)),
         matches_with_xg=int(e1.get("matches_with_xg", 0)),
         imputed_cup_matches=int(e1.get("imputed_cup_matches", 0)),
         metrics=metrics,
