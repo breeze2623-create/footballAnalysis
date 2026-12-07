@@ -18,7 +18,7 @@ import pytest
 import src.briefing.common as common
 from src.briefing.audience import AUDIENCES, AXIS_PHRASES, _PROFILE_SKIP, radar_profile
 from src.briefing.live import _load_live_state, build_live_brief
-from src.briefing.post import _parse_match_story, build_post_brief
+from src.briefing.post import CUMULATIVE_METRICS, _parse_match_story, build_post_brief
 from src.briefing.pre import build_pre_brief
 from src.briefing.render import render_report_html, render_report_markdown
 from src.briefing.report_view import SECTION_TITLES, build_report_view
@@ -26,6 +26,7 @@ from src.core import glossary
 from src.core.metric_card import PLAYER_METRIC_KEYS, TEAM_METRIC_KEYS, team_display_name
 from src.core.radar import LINE_AXES, TEAM_AXES
 from src.core.validate import validate_brief
+from src.live_half_analyzer import _STAT_SOURCES, _live_data_note, _missing_stats
 
 HOME, AWAY = "ac_milan", "parma"
 HT = "outputs/ac_milan_vs_parma_ht_20261206.json"
@@ -439,6 +440,122 @@ def test_added_time_and_injury_substitutions_are_kept(docs):
     assert rabiot["injured_out"] is True
     note = docs["post"]["player_notes"]["ac_milan:Adrien Rabiot"]["fan"]
     assert "第 68 分钟被换下" in note and "因伤" in note
+
+
+# ------------------------------------------------ numbers that would be wrong
+
+
+def _cards(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [p for side in ("home", "away") for p in doc["players"][side]]
+
+
+def test_stats_the_provider_did_not_publish_are_never_shown_as_zero(docs):
+    snapshot = json.loads(Path(HT).read_text(encoding="utf-8"))
+    field_to_metric = {
+        "xg_1h": "gs_weighted_xg_p90",
+        "xa_1h": "gs_weighted_xa_p90",
+        "chances_created_1h": "chances_created_p90",
+        "passes_final3rd_1h": "progression_passes_p90",
+        "dribbles_succ_att": "dribbles_succ_p90",
+        "dispossessed_1h": "possession_lost_p90",
+        "dribbled_past_1h": "dribbled_past_p90",
+        "fouls_drawn_1h": "fouls_drawn_p90",
+        "def_actions_1h": "def_actions_p90",
+    }
+    cards = {p["player_name"]: p for p in _cards(docs["live"])}
+    checked = 0
+    for team in snapshot["engine1_live_1h_players_4lines"].values():
+        for starter in team["starters"]:
+            for field in starter["missing_stats"]:
+                metric = field_to_metric.get(field)
+                if metric:
+                    assert (cards[starter["player_name"]]["metrics"].get(metric) or {}).get("actual") is None, (starter["player_name"], metric)
+                    checked += 1
+    assert checked >= 50
+
+
+def test_analyzer_records_which_stats_were_not_published():
+    assert set(_missing_stats({})) == set(_STAT_SOURCES)
+    published = {"expected_goals": 0.0, "interceptions": 2}
+    missing = _missing_stats(published)
+    assert "xg_1h" not in missing and "def_actions_1h" not in missing and "xa_1h" in missing
+
+
+def test_half_time_data_note_is_built_from_the_shots_not_hard_coded():
+    assert _live_data_note([]) == ""
+    note = _live_data_note([{"player": "A. Player", "minute": 7, "xgot": 0.0, "is_saved_off_line": True}])
+    assert "A. Player" in note and "7" in note and "Rabiot" not in note and "拉比奥" not in note
+
+
+@pytest.mark.parametrize("phase,allowed", [("live", glossary.LIVE_ACTUAL_KEYS), ("post", glossary.POST_ACTUAL_KEYS)])
+def test_match_values_only_exist_for_metrics_the_pipeline_reads(docs, phase, allowed):
+    seen = {k for p in _cards(docs[phase]) for k, mv in p["metrics"].items() if mv.get("actual") is not None}
+    assert seen and seen <= set(allowed)
+
+
+def test_running_totals_are_added_not_averaged_after_the_match(docs):
+    checked = 0
+    for p in _cards(docs["post"]):
+        for key in CUMULATIVE_METRICS:
+            mv = p["metrics"].get(key) or {}
+            if all(mv.get(s) is not None for s in ("long", "actual", "updated_long")):
+                assert mv["updated_long"] == pytest.approx(mv["long"] + mv["actual"], abs=1e-3), (p["player_name"], key)
+                # A good match can never lower a running total, nor a bad one raise it.
+                assert (mv["updated_long"] - mv["long"]) * mv["actual"] >= 0
+                checked += 1
+    assert checked >= 4
+
+
+def test_short_appearances_leave_the_average_rating_unchanged(docs):
+    post = docs["post"]
+    ratings = {p["player_name"]: p["metrics"].get("rating_avg_15m") or {} for p in _cards(post)}
+    short = {
+        name: mv for name, mv in ratings.items()
+        if (mv.get("match_minutes") or 90) < 45 and mv.get("actual") is not None and mv.get("long") is not None
+    }
+    assert len(short) >= 3, "fixture should contain substitutes who played under 45 minutes"
+    on_board = {r["player_name"] for r in post["sections"]["5b_updated_long_board"]}
+    for name, mv in short.items():
+        assert mv["updated_long"] == mv["long"], name
+        assert name not in on_board
+
+
+@pytest.mark.parametrize("phase", ["pre", "live", "post"])
+def test_both_matchup_rows_follow_the_rule_printed_under_the_table(docs, phase):
+    doc = docs[phase]
+    home, away = doc["teams"]["home"]["team_key"], doc["teams"]["away"]["team_key"]
+    rows = doc["sections"]["2_ability_gap"]["signed_matchup_matrix"]
+    assert len(rows) == 2
+    for row, (attacker, defender) in zip(rows, ((home, away), (away, home))):
+        favoured = attacker if (row["own_strength_long"] + row["opp_vulnerability_long"]) / 2 > 1.32 else defender
+        assert row["edge_to"] == favoured, row["claim"]
+
+
+def test_matchup_rule_is_the_same_whichever_side_attacks():
+    # 1.40 created against 1.50 conceded averages above the 1.32 baseline: attacker favoured,
+    # even though the attacker creates less than the defender concedes.
+    assert common.matchup_edge("att", "def", 1.40, 1.50) == "att"
+    assert common.matchup_edge("att", "def", 0.99, 1.34) == "def"
+    assert common.matchup_edge("att", "def", 1.54, 1.68) == "att"
+
+
+def test_an_injury_never_improves_a_negative_expectation(docs):
+    checked = 0
+    for p in _cards(docs["pre"]):
+        if not glossary.has_injury(p.get("current_tm_injury")):
+            continue
+        for key in ("on_off_npxg_diff_p90", "finishing_xgot_minus_xg"):
+            mv = p["metrics"].get(key) or {}
+            if mv.get("long") is not None and mv["long"] < 0:
+                assert mv["expected"] < mv["long"], (p["player_name"], key, mv["long"], mv["expected"])
+                checked += 1
+    assert checked >= 1
+
+
+@pytest.mark.parametrize("phase", ["pre", "live", "post"])
+def test_report_does_not_claim_to_contain_no_estimates(views, phase):
+    text = " ".join(_reader_strings(views[phase]))
+    assert "没有手工填写或估算的数字" not in text and "推算值" in text
 
 
 # -------------------------------------------------------------- match facts
