@@ -23,3 +23,14 @@ Response to independent design audit ([Independent design audit](bc-e964aaa8-590
 - Multi-fixture adversarial golden set beyond Milan–Parma  
 
 These remain **explicit gaps**; gates must fail closed when integrity rules above are violated.
+
+## Validate false-green closure (impl-audit follow-up)
+
+`validate_brief` must refuse hollow payloads even when MetricCards are locally well-formed:
+
+- roster too thin; insights `<3`; team radars `<2`; player radars `<8`; missing ability-first sections
+- live: Actual rating coverage + Actual radar overlays + `appendix.provisional=True`
+- post: four-state rating coverage + Actual/UpdatedLong radar overlays for observed players only
+- `require_actual=True` is a real MetricCard FAIL (not a no-op)
+- adversarial suite: `tests/test_adversarial_integrity.py`
+- code harness: `python -m src.cli strict-accept` → `outputs/briefs/strict_acceptance_harness_ac_milan_vs_parma.json`
