@@ -18,6 +18,46 @@ def _status(ok: bool, weak: bool = False) -> str:
     return "conflict"
 
 
+# A side's own creation that prompts a claim about its attack. Between the two lines nothing is claimed.
+ATTACK_CLAIMED_STRONG = 1.35
+ATTACK_CLAIMED_WEAK = 1.25
+
+
+def _attack_rows(attacker: TeamCard, defender: TeamCard, attacker_is_home: bool) -> List[Dict[str, Any]]:
+    """Claims about one side's attack, raised only when that side's own numbers prompt them.
+
+    The claim is then checked against the other side. Asserting "home creates a lot, away
+    creates little" for every fixture would report a conflict whenever it is simply untrue.
+    """
+    att = attacker.metrics.get("bayesian_smoothed_npxg_pm")
+    dfn = defender.metrics.get("bayesian_smoothed_npxga_pm")
+    if not (att and dfn and att.long is not None and dfn.long is not None):
+        return []
+    side, other = ("home", "away") if attacker_is_home else ("away", "home")
+    role, other_role = ("主队", "客队") if attacker_is_home else ("客队", "主队")
+    rows: List[Dict[str, Any]] = []
+    # Evidence keys name the side, so a reader can tell whose number each one is.
+    if att.long >= ATTACK_CLAIMED_STRONG:
+        evidence = {side: {f"{side}_npxg_pm": att.long}, other: {f"{other}_npxga_pm": dfn.long}}
+        rows.append({
+            "claim": f"{_team_label(attacker)}整体创造机会的能力强",
+            "home_evidence": evidence["home"],
+            "away_evidence": evidence["away"],
+            "status": _status(dfn.long >= 1.45, dfn.long >= 1.35),
+            "note": f"{role}创造的机会多，同时{other_role}放给对手的机会也多，两边数据才算互相印证",
+        })
+    if att.long <= ATTACK_CLAIMED_WEAK:
+        evidence = {side: {f"{side}_npxg_pm": att.long}, other: {f"{other}_npxga_pm": dfn.long}}
+        rows.append({
+            "claim": f"{_team_label(attacker)}创造机会的能力偏弱",
+            "home_evidence": evidence["home"],
+            "away_evidence": evidence["away"],
+            "status": _status(att.long <= 1.15, True),
+            "note": f"要由{role}自己创造的机会少来证实，而不是只看{other_role}防守好",
+        })
+    return rows
+
+
 def build_crosscheck(
     home: TeamCard,
     away: TeamCard,
@@ -27,32 +67,8 @@ def build_crosscheck(
     home_players = home_players or []
     away_players = away_players or []
     rows: List[Dict[str, Any]] = []
-
-    h_att = home.metrics.get("bayesian_smoothed_npxg_pm")
-    a_def = away.metrics.get("bayesian_smoothed_npxga_pm")
-    if h_att and a_def and h_att.long is not None and a_def.long is not None:
-        ok = h_att.long >= 1.35 and a_def.long >= 1.45
-        weak = h_att.long >= 1.25 and a_def.long >= 1.35
-        rows.append({
-            "claim": f"{_team_label(home)}整体创造机会的能力强",
-            "home_evidence": {"npxg_pm": h_att.long},
-            "away_evidence": {"npxga_pm": a_def.long},
-            "status": _status(ok, weak and not ok),
-            "note": "主队创造的机会多，同时客队放给对手的机会也多，两边数据才算互相印证",
-        })
-
-    a_att = away.metrics.get("bayesian_smoothed_npxg_pm")
-    h_def = home.metrics.get("bayesian_smoothed_npxga_pm")
-    if a_att and h_def and a_att.long is not None and h_def.long is not None:
-        # claim: away attack weak
-        ok = a_att.long <= 1.15
-        rows.append({
-            "claim": f"{_team_label(away)}创造机会的能力偏弱",
-            "home_evidence": {"home_npxga_pm": h_def.long},
-            "away_evidence": {"away_npxg_pm": a_att.long},
-            "status": _status(ok, a_att.long <= 1.25 and not ok),
-            "note": "要由客队自己创造的机会少来证实，而不是只看主队防守好",
-        })
+    rows += _attack_rows(home, away, attacker_is_home=True)
+    rows += _attack_rows(away, home, attacker_is_home=False)
 
     h_fin = home.metrics.get("finishing_xgot_minus_xg")
     a_gk = None
@@ -128,6 +144,25 @@ def build_crosscheck(
                 "away_evidence": {"def_actions_p90_avg": away_def_actions},
                 "status": "consistent" if strong else "conflict",
                 "note": "需要两边同时成立：本方前锋过人多，对方后卫防守动作少；证据不足时不提出",
+            })
+
+    if not rows:
+        # Nothing prompted a claim. Say so with both sides' numbers; an empty matrix reads as "not checked".
+        figures = {
+            side: {
+                key: team.metrics[metric].long
+                for key, metric in (("npxg_pm", "bayesian_smoothed_npxg_pm"), ("npxga_pm", "bayesian_smoothed_npxga_pm"))
+                if team.metrics.get(metric) and team.metrics[metric].long is not None
+            }
+            for side, team in (("home", home), ("away", away))
+        }
+        if figures["home"] and figures["away"]:
+            rows.append({
+                "claim": "两队长期创造和放出的机会都在中间区间，没有需要互相印证的强弱判断",
+                "home_evidence": figures["home"],
+                "away_evidence": figures["away"],
+                "status": "consistent",
+                "note": "只有一方的数据提示明显偏强或偏弱时才提出判断，这里没有",
             })
 
     conflict_n = sum(1 for r in rows if r["status"] == "conflict")

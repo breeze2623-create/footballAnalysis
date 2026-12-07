@@ -111,7 +111,9 @@ def validate_crosscheck(cross: Dict[str, Any]) -> List[Dict[str, Any]]:
         if isinstance(ae, dict) and set(ae.keys()) <= {"required"} and "required" in ae:
             issues.append(_issue("NEEDS_REVIEW", "crosscheck_placeholder_away", "客队证据仅为占位说明", f"crosscheck.rows[{i}]"))
         if row.get("status") == "conflict":
-            issues.append(_issue("FAIL", "crosscheck_conflict", f"冲突项未消解: {row.get('claim')}", f"crosscheck.rows[{i}]"))
+            # A collision between the two teams' long-term pictures is a football question for a person,
+            # not a data fault: it blocks release (NEEDS_REVIEW) and stays visible, but the report is still readable.
+            issues.append(_issue("NEEDS_REVIEW", "crosscheck_conflict", f"冲突项未消解: {row.get('claim')}", f"crosscheck.rows[{i}]"))
         if row.get("status") == "weak":
             issues.append(_issue("NEEDS_REVIEW", "crosscheck_weak", f"弱证据项: {row.get('claim')}", f"crosscheck.rows[{i}]"))
     return issues

@@ -240,6 +240,16 @@ def test_brief_approved_false_when_review():
     assert result["APPROVED"] is False
 
 
+def test_crosscheck_conflict_blocks_release_but_keeps_the_report_readable():
+    # The rule file, the design notes and the glossary all say a conflict needs human review.
+    brief = _minimal_passing_pre()
+    brief["crosscheck"]["rows"][0]["status"] = "conflict"
+    result = validate_brief(brief, "pre")
+    assert result["STATUS"] == "NEEDS_REVIEW"
+    assert result["APPROVED"] is False
+    assert any(i["code"] == "crosscheck_conflict" and i["level"] == "NEEDS_REVIEW" for i in result["issues"])
+
+
 def test_approved_only_when_pass():
     brief = _minimal_passing_pre()
     result = validate_brief(brief, "pre")
