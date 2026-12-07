@@ -25,17 +25,17 @@ AUDIT = "outputs/ac_milan_vs_parma_audit_20261206.json"
 
 @pytest.fixture(scope="module")
 def pre():
-    return build_pre_brief(HOME, AWAY)
+    return build_pre_brief(HOME, AWAY, offline_fixture_acceptance=True)
 
 
 @pytest.fixture(scope="module")
 def live():
-    return build_live_brief(HOME, AWAY, HT)
+    return build_live_brief(HOME, AWAY, HT, offline_fixture_acceptance=True)
 
 
 @pytest.fixture(scope="module")
 def post():
-    return build_post_brief(HOME, AWAY, FT, audit_path=AUDIT)
+    return build_post_brief(HOME, AWAY, FT, audit_path=AUDIT, offline_fixture_acceptance=True)
 
 
 def _players(brief: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -174,6 +174,15 @@ class TestLiveInquiryHumanAccept:
                 count += 1
         assert count >= 6, f"usable actual radars={count}"
 
+    def test_live_radar_overlay_axis_parity(self, live):
+        for key, radar in live["radars"]["players"].items():
+            ov = radar["overlays"]
+            base = [a.get("key") for a in ov["long"]["axes"]]
+            assert len(base) == 6
+            for st, block in ov.items():
+                keys = [a.get("key") for a in block["axes"]]
+                assert keys == base, f"{key}.{st} axis mismatch {keys} != {base}"
+
     def test_live_uses_ht_starters_not_season_xi(self, live):
         xi = (live.get("appendix") or {}).get("match_xi") or {}
         home_xi = set(xi.get("home_starters") or [])
@@ -284,6 +293,14 @@ class TestPostMatchHumanAccept:
     def test_post_insights_evidence(self, post):
         for it in post["insights"]:
             assert it.get("evidence"), it
+
+    def test_post_radar_overlay_axis_parity(self, post):
+        for key, radar in post["radars"]["players"].items():
+            ov = radar["overlays"]
+            base = [a.get("key") for a in ov["long"]["axes"]]
+            for st, block in ov.items():
+                keys = [a.get("key") for a in block["axes"]]
+                assert keys == base, f"{key}.{st} axis mismatch"
 
     def test_post_match_story_in_main_sections(self, post):
         story = post["sections"].get("2b_match_story") or post.get("match_story") or {}

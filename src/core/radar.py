@@ -6,8 +6,9 @@ from typing import Any, Dict, List, Optional
 from src.core.metric_card import PlayerCard, TeamCard
 
 LINE_AXES: Dict[str, List[Dict[str, Any]]] = {
+    # rating_avg_15m is first on every line so Long/Expected/Actual/UpdatedLong share identical vertices.
     "GK": [
-        {"key": "rating_avg_15m", "label": "扑救稳定", "higher_better": True},
+        {"key": "rating_avg_15m", "label": "评分", "higher_better": True},
         {"key": "gk_goals_prevented", "label": "GoalsPrevented", "higher_better": True},
         {"key": "def_actions_p90", "label": "出击/防守动作", "higher_better": True},
         {"key": "progression_passes_p90", "label": "传球推进", "higher_better": True},
@@ -15,28 +16,28 @@ LINE_AXES: Dict[str, List[Dict[str, Any]]] = {
         {"key": "load_health", "label": "负荷健康", "higher_better": True, "derive": "load_health"},
     ],
     "DEF": [
+        {"key": "rating_avg_15m", "label": "评分", "higher_better": True},
         {"key": "aerials_won_p90", "label": "对抗/空中", "higher_better": True},
         {"key": "def_actions_p90", "label": "防守动作", "higher_better": True},
         {"key": "dribbled_past_p90", "label": "被过控制", "higher_better": False},
         {"key": "progression_passes_p90", "label": "推进", "higher_better": True},
         {"key": "errors_proxy", "label": "失误控制", "higher_better": True, "derive": "errors_control"},
-        {"key": "load_health", "label": "负荷健康", "higher_better": True, "derive": "load_health"},
     ],
     "MID": [
+        {"key": "rating_avg_15m", "label": "评分", "higher_better": True},
         {"key": "chances_created_p90", "label": "创机串联", "higher_better": True},
         {"key": "progression_passes_p90", "label": "推进", "higher_better": True},
         {"key": "def_actions_p90", "label": "防守动作", "higher_better": True},
         {"key": "possession_lost_p90", "label": "丢球控制", "higher_better": False},
         {"key": "stability", "label": "稳定性", "higher_better": True, "derive": "stability"},
-        {"key": "load_health", "label": "负荷健康", "higher_better": True, "derive": "load_health"},
     ],
     "FWD": [
+        {"key": "rating_avg_15m", "label": "评分", "higher_better": True},
         {"key": "gs_weighted_xg_p90", "label": "终结xG", "higher_better": True},
         {"key": "finishing_xgot_minus_xg", "label": "射术", "higher_better": True},
         {"key": "chances_created_p90", "label": "创机", "higher_better": True},
         {"key": "dribbles_succ_p90", "label": "持球抗压", "higher_better": True},
         {"key": "fouls_drawn_p90", "label": "争顶造犯", "higher_better": True},
-        {"key": "on_off_npxg_diff_p90", "label": "On-Off贡献", "higher_better": True},
     ],
 }
 
@@ -119,31 +120,21 @@ def _metric_get(card: PlayerCard, key: str, state: str) -> Optional[float]:
 
 def player_radar(card: PlayerCard, state: str = "long") -> Dict[str, Any]:
     axes_def = list(LINE_AXES.get(card.line, LINE_AXES["MID"]))
-    # Match-state radars always expose rating delivery so HT/FT rating-only
-    # (or sparse event) observations still form a readable ≥3-axis shape.
-    if state in ("actual", "updated_long"):
-        if not any(ax["key"] == "rating_avg_15m" for ax in axes_def):
-            axes_def = [
-                {"key": "rating_avg_15m", "label": "当场评分", "higher_better": True},
-                *axes_def,
-            ]
     axes = []
     for ax in axes_def:
         key = ax["key"]
         raw = _metric_get(card, key, state)
         if ax.get("derive") == "load_health":
-            # Load is a Long-window context signal; only meaningful on long/expected.
+            # Context signal from workload board — same axis key on every state.
+            # On Actual/UpdatedLong keep the Long-window context value (not invented match load).
             if state in ("actual", "updated_long"):
-                raw, score = None, None
-            else:
-                score = raw
+                raw = _metric_get(card, key, "long")
+            score = raw
         elif ax.get("derive") == "stability":
             if state in ("actual", "updated_long"):
-                raw, score = None, None
-            else:
-                score = raw
+                raw = _metric_get(card, key, "long")
+            score = raw
         elif ax.get("derive") == "errors_control":
-            # raw is sum of risk events; lower better
             score = normalize(raw, "possession_lost_p90", higher_better=False) if raw is not None else None
         else:
             score = normalize(raw, key if key in ANCHORS else "rating_avg_15m", ax["higher_better"])

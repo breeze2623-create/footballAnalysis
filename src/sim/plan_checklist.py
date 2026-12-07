@@ -72,7 +72,7 @@ def run_plan_checklist(
     a4 = scout_matchup_gaps(home_key, away_key)
     checks.append(_check("A4_matchup_gaps", a4["validation"]["fail_count"] == 0 and bool(a4.get("crosscheck", {}).get("rows")), a4["validation"]["STATUS"]))
 
-    pre = build_pre_brief(home_key, away_key)
+    pre = build_pre_brief(home_key, away_key, offline_fixture_acceptance=True)
     checks.append(_check("B1_pre_fail_count", pre["validation"]["fail_count"] == 0, pre["validation"]["STATUS"]))
     checks.append(_check("B1_sections", all(k in pre.get("sections", {}) for k in (
         "1_provenance", "2_ability_gap", "3_line_matchup", "4_radar_wall", "5_insights", "6_crosscheck", "8_manual_veto"
@@ -90,7 +90,7 @@ def run_plan_checklist(
     checks.append(_check("B1_prior_visible", has_injury or has_exp_shrink, f"injury={has_injury}, shrink={has_exp_shrink}"))
     checks.append(_check("B1_sim_appendix_policy", "sim_and_scripts_policy" in (pre.get("appendix") or {}), "ok"))
 
-    live = build_live_brief(home_key, away_key, ht_path)
+    live = build_live_brief(home_key, away_key, ht_path, offline_fixture_acceptance=True)
     checks.append(_check("B2_live_fail_count", live["validation"]["fail_count"] == 0, live["validation"]["STATUS"]))
     checks.append(_check("B2_provisional", bool((live.get("appendix") or {}).get("provisional")), str((live.get("appendix") or {}).get("provisional"))))
     checks.append(_check(
@@ -106,7 +106,7 @@ def run_plan_checklist(
                     actual_n += 1
     checks.append(_check("B2_actuals", actual_n >= 5, f"actual_metric_count={actual_n}"))
 
-    post = build_post_brief(home_key, away_key, ft_path, audit_path=audit_path)
+    post = build_post_brief(home_key, away_key, ft_path, audit_path=audit_path, offline_fixture_acceptance=True)
     checks.append(_check("B3_post_fail_count", post["validation"]["fail_count"] == 0, post["validation"]["STATUS"]))
     four = 0
     for side in ("home", "away"):

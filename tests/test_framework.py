@@ -49,7 +49,7 @@ def test_scout_rank_mid_progression():
 
 def test_pre_and_post_brief_share_rating_long():
     scout = scout_player("Adrien Rabiot", team_key="ac_milan")
-    pre = build_pre_brief("ac_milan", "parma")
+    pre = build_pre_brief("ac_milan", "parma", offline_fixture_acceptance=True)
     scout_long = scout["player"]["metrics"]["rating_avg_15m"]["long"]
     pre_long = next(
         p["metrics"]["rating_avg_15m"]["long"]
@@ -64,6 +64,7 @@ def test_pre_and_post_brief_share_rating_long():
         "parma",
         "data/fixtures/match_5749770_ft.json",
         audit_path="outputs/ac_milan_vs_parma_audit_20261206.json",
+        offline_fixture_acceptance=True,
     )
     assert post["validation"]["fail_count"] == 0
     rabiot = next(p for p in post["players"]["home"] if p["player_name"] == "Adrien Rabiot")
@@ -109,7 +110,7 @@ def test_scenario_validate_milan_parma_pass():
 
 
 def test_brief_has_定稿_sections_and_manual_veto():
-    pre = build_pre_brief("ac_milan", "parma")
+    pre = build_pre_brief("ac_milan", "parma", offline_fixture_acceptance=True)
     for key in ("1_provenance", "2_ability_gap", "3_line_matchup", "4_radar_wall", "5_insights", "6_crosscheck", "8_manual_veto"):
         assert key in pre["sections"]
     assert len(pre["manual_veto_checklist"]) == 10
@@ -119,7 +120,7 @@ def test_brief_has_定稿_sections_and_manual_veto():
 def test_live_marks_provisional_and_reuses_analyzer():
     from src.briefing.live import build_live_brief
 
-    live = build_live_brief("ac_milan", "parma", "outputs/ac_milan_vs_parma_ht_20261206.json")
+    live = build_live_brief("ac_milan", "parma", "outputs/ac_milan_vs_parma_ht_20261206.json", offline_fixture_acceptance=True)
     assert live["appendix"]["provisional"] is True
     assert live["appendix"]["actual_source"] == "live_half_analyzer"
 
@@ -130,6 +131,7 @@ def test_post_has_updated_long_board():
         "parma",
         "data/fixtures/match_5749770_ft.json",
         audit_path="outputs/ac_milan_vs_parma_audit_20261206.json",
+        offline_fixture_acceptance=True,
     )
     assert post.get("updated_long_board")
     assert "5b_updated_long_board" in post["sections"]

@@ -233,7 +233,7 @@ def assemble_brief(
     away_players,
     extras: Optional[Dict[str, Any]] = None,
     *,
-    clear_manual_veto_for_offline: bool = True,
+    clear_manual_veto_for_offline: bool = False,
     home_priority_names: Optional[List[str]] = None,
     away_priority_names: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
@@ -284,8 +284,9 @@ def assemble_brief(
     appendix.setdefault("sim_and_scripts_policy", "Dixon-Coles / MC / 换人剧本仅附录，不得压过四态能力解读")
     appendix.setdefault("design_amendments", "docs/DESIGN_AMENDMENTS_V2.2.md")
 
-    # Production default is unchecked. Offline fixture acceptance may clear with explicit bot reviewer.
+    # Production default is unchecked. Offline fixture acceptance must opt in explicitly.
     if clear_manual_veto_for_offline:
+        appendix["offline_fixture_acceptance"] = True
         veto_checklist = _veto_items(
             status="cleared",
             reviewer="offline_acceptance_bot",
@@ -294,6 +295,7 @@ def assemble_brief(
         for item in veto_checklist:
             item["timestamp_utc"] = datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
     else:
+        appendix["offline_fixture_acceptance"] = False
         veto_checklist = _veto_items("unchecked")
 
     veto_block = {

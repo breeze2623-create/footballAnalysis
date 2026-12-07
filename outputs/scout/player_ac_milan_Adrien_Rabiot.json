@@ -363,6 +363,13 @@
     "state": "long",
     "axes": [
       {
+        "key": "rating_avg_15m",
+        "label": "评分",
+        "raw": 7.82,
+        "score_0_100": 91.0,
+        "state": "long"
+      },
+      {
         "key": "chances_created_p90",
         "label": "创机串联",
         "raw": 1.36,
@@ -396,13 +403,6 @@
         "raw": 48.2,
         "score_0_100": 48.2,
         "state": "long"
-      },
-      {
-        "key": "load_health",
-        "label": "负荷健康",
-        "raw": 85.0,
-        "score_0_100": 85.0,
-        "state": "long"
       }
     ]
   },
@@ -416,6 +416,13 @@
         "state": "long",
         "axes": [
           {
+            "key": "rating_avg_15m",
+            "label": "评分",
+            "raw": 7.82,
+            "score_0_100": 91.0,
+            "state": "long"
+          },
+          {
             "key": "chances_created_p90",
             "label": "创机串联",
             "raw": 1.36,
@@ -448,13 +455,6 @@
             "label": "稳定性",
             "raw": 48.2,
             "score_0_100": 48.2,
-            "state": "long"
-          },
-          {
-            "key": "load_health",
-            "label": "负荷健康",
-            "raw": 85.0,
-            "score_0_100": 85.0,
             "state": "long"
           }
         ]
@@ -465,6 +465,13 @@
         "state": "expected",
         "axes": [
           {
+            "key": "rating_avg_15m",
+            "label": "评分",
+            "raw": 7.82,
+            "score_0_100": 91.0,
+            "state": "expected"
+          },
+          {
             "key": "chances_created_p90",
             "label": "创机串联",
             "raw": 1.36,
@@ -497,13 +504,6 @@
             "label": "稳定性",
             "raw": 48.2,
             "score_0_100": 48.2,
-            "state": "expected"
-          },
-          {
-            "key": "load_health",
-            "label": "负荷健康",
-            "raw": 85.0,
-            "score_0_100": 85.0,
             "state": "expected"
           }
         ]

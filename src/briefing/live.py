@@ -32,17 +32,27 @@ def _parse_dribbles_succ(raw: Any) -> float:
 
 
 def _starter_row_from_ht(p: Dict[str, Any]) -> Dict[str, float]:
-    row = {
-        "gs_weighted_xg_p90": float(p.get("xg_1h") or 0) * 2.0,
-        "gs_weighted_xa_p90": float(p.get("xa_1h") or 0) * 2.0,
-        "chances_created_p90": float(p.get("chances_created_1h") or 0) * 2.0,
-        "def_actions_p90": float(p.get("def_actions_1h") or 0) * 2.0,
-        "dribbled_past_p90": float(p.get("dribbled_past_1h") or 0) * 2.0,
-        "possession_lost_p90": float(p.get("dispossessed_1h") or 0) * 2.0,
-        "dribbles_succ_p90": _parse_dribbles_succ(p.get("dribbles_succ_att")) * 2.0,
-        "fouls_drawn_p90": float(p.get("fouls_drawn_1h") or 0) * 2.0,
-        "progression_passes_p90": float(p.get("passes_final3rd_1h") or 0) * 2.0,
-    }
+    """Map HT analyzer fields; only emit keys that exist on the source row (missing ≠ 0)."""
+    row: Dict[str, float] = {}
+
+    def _put(dst: str, src: str, scale: float = 2.0) -> None:
+        if src not in p or p.get(src) is None:
+            return
+        try:
+            row[dst] = float(p.get(src)) * scale
+        except (TypeError, ValueError):
+            return
+
+    _put("gs_weighted_xg_p90", "xg_1h")
+    _put("gs_weighted_xa_p90", "xa_1h")
+    _put("chances_created_p90", "chances_created_1h")
+    _put("def_actions_p90", "def_actions_1h")
+    _put("dribbled_past_p90", "dribbled_past_1h")
+    _put("possession_lost_p90", "dispossessed_1h")
+    _put("fouls_drawn_p90", "fouls_drawn_1h")
+    _put("progression_passes_p90", "passes_final3rd_1h")
+    if "dribbles_succ_att" in p and p.get("dribbles_succ_att") is not None:
+        row["dribbles_succ_p90"] = _parse_dribbles_succ(p.get("dribbles_succ_att")) * 2.0
     ht_rating = p.get("ht_rating")
     if ht_rating is not None:
         try:
@@ -117,6 +127,8 @@ def build_live_brief(
     home_key: str,
     away_key: str,
     snapshot_path: str,
+    *,
+    offline_fixture_acceptance: bool = False,
 ) -> Dict[str, Any]:
     home_players = build_expected_roster(home_key, away_key)
     away_players = build_expected_roster(away_key, home_key)
@@ -160,6 +172,7 @@ def build_live_brief(
         home_players,
         away_players,
         extras=appendix,
+        clear_manual_veto_for_offline=offline_fixture_acceptance,
         home_priority_names=home_starters,
         away_priority_names=away_starters,
     )

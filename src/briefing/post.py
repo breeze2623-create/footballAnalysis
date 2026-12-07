@@ -30,15 +30,24 @@ def _flat_player_stats(pdata: Dict[str, Any]) -> Dict[str, Any]:
     return flat
 
 
-def _num(v: Any, default: float = 0.0) -> float:
+def _num_or_none(v: Any) -> Optional[float]:
     if v is None:
-        return default
+        return None
     if isinstance(v, dict):
-        v = v.get("value")
+        if "value" in v:
+            v = v.get("value")
+        elif "total" in v:
+            # present-but-zero totals still count as observed
+            try:
+                return float(v.get("total"))
+            except (TypeError, ValueError):
+                return None
+        else:
+            return None
     try:
         return float(v)
     except (TypeError, ValueError):
-        return default
+        return None
 
 
 def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
@@ -47,53 +56,64 @@ def _parse_ft_actuals(ft_path: Path) -> Dict[str, Dict[str, float]]:
     out: Dict[str, Dict[str, float]] = {}
     for _, pdata in pstats.items():
         flat = _flat_player_stats(pdata)
-        mins = _num(flat.get("minutes_played"), 0.0)
-        if mins <= 0:
+        mins = _num_or_none(flat.get("minutes_played"))
+        if mins is None or mins <= 0:
             mins = 90.0 if flat.get("rating_title") is not None else 0.0
         if mins <= 0:
             continue
         scale = 90.0 / mins
         # rating_title may be absent for short cameos — NEVER invent 0.0 as an Actual rating.
-        rating_raw = flat.get("rating_title")
-        rating = None
-        if rating_raw is not None:
-            rating = _num(rating_raw, default=float("nan"))
-            if rating != rating:  # NaN
-                rating = None
-            elif rating <= 0.0 or rating > 10.0:
-                rating = None
-        xg = _num(flat.get("expected_goals"), 0.0)
-        xa = _num(flat.get("expected_assists"), 0.0)
-        cc = _num(flat.get("chances_created"), 0.0)
-        prog = _num(flat.get("passes_into_final_third"), 0.0)
-        drib = flat.get("dribbles_succeeded")
-        drib_n = _num(drib.get("value") if isinstance(drib, dict) else drib, 0.0)
-        disp = _num(flat.get("dispossessed"), 0.0)
-        dp = _num(flat.get("dribbled_past"), 0.0)
-        tck = _num(flat.get("matchstats.headers.tackles"), 0.0)
-        inter = _num(flat.get("interceptions"), 0.0)
-        blocks = _num(flat.get("shot_blocks"), 0.0)
-        aerial = flat.get("aerials_won")
-        aerial_n = _num(aerial.get("value") if isinstance(aerial, dict) else aerial, 0.0)
-        fouled = _num(flat.get("was_fouled"), 0.0)
-        gp = _num(flat.get("goals_prevented"), 0.0)
-        xgot = _num(flat.get("expected_goals_on_target_variant"), 0.0)
+        rating = _num_or_none(flat.get("rating_title"))
+        if rating is not None and (rating <= 0.0 or rating > 10.0):
+            rating = None
 
-        row: Dict[str, float] = {
-            "gs_weighted_xg_p90": round(xg * scale, 4),
-            "gs_weighted_xa_p90": round(xa * scale, 4),
-            "chances_created_p90": round(cc * scale, 4),
-            "progression_passes_p90": round(prog * scale, 4),
-            "dribbles_succ_p90": round(drib_n * scale, 4),
-            "possession_lost_p90": round(disp * scale, 4),
-            "dribbled_past_p90": round(dp * scale, 4),
-            "def_actions_p90": round((tck + inter + blocks) * scale, 4),
-            "aerials_won_p90": round(aerial_n * scale, 4),
-            "fouls_drawn_p90": round(fouled * scale, 4),
-            "finishing_xgot_minus_xg": round(xgot - xg, 4),
-            "gk_goals_prevented": gp,
-            "_minutes": mins,
-        }
+        def _obs(key: str) -> Optional[float]:
+            """Only emit Actual when the source field is present (missing ≠ 0)."""
+            if key not in flat:
+                return None
+            return _num_or_none(flat.get(key))
+
+        xg = _obs("expected_goals")
+        xa = _obs("expected_assists")
+        cc = _obs("chances_created")
+        prog = _obs("passes_into_final_third")
+        drib_n = _obs("dribbles_succeeded")
+        disp = _obs("dispossessed")
+        dp = _obs("dribbled_past")
+        tck = _obs("matchstats.headers.tackles")
+        inter = _obs("interceptions")
+        blocks = _obs("shot_blocks")
+        aerial_n = _obs("aerials_won")
+        fouled = _obs("was_fouled")
+        gp = _obs("goals_prevented")
+        xgot = _obs("expected_goals_on_target_variant")
+
+        row: Dict[str, float] = {"_minutes": mins}
+        if xg is not None:
+            row["gs_weighted_xg_p90"] = round(xg * scale, 4)
+        if xa is not None:
+            row["gs_weighted_xa_p90"] = round(xa * scale, 4)
+        if cc is not None:
+            row["chances_created_p90"] = round(cc * scale, 4)
+        if prog is not None:
+            row["progression_passes_p90"] = round(prog * scale, 4)
+        if drib_n is not None:
+            row["dribbles_succ_p90"] = round(drib_n * scale, 4)
+        if disp is not None:
+            row["possession_lost_p90"] = round(disp * scale, 4)
+        if dp is not None:
+            row["dribbled_past_p90"] = round(dp * scale, 4)
+        def_parts = [v for v in (tck, inter, blocks) if v is not None]
+        if def_parts:
+            row["def_actions_p90"] = round(sum(def_parts) * scale, 4)
+        if aerial_n is not None:
+            row["aerials_won_p90"] = round(aerial_n * scale, 4)
+        if fouled is not None:
+            row["fouls_drawn_p90"] = round(fouled * scale, 4)
+        if xgot is not None and xg is not None:
+            row["finishing_xgot_minus_xg"] = round(xgot - xg, 4)
+        if gp is not None:
+            row["gk_goals_prevented"] = gp
         if rating is not None:
             row["rating_avg_15m"] = rating
         out[str(pdata.get("name"))] = row
@@ -191,6 +211,8 @@ def build_post_brief(
     away_key: str,
     ft_snapshot_path: str,
     audit_path: Optional[str] = None,
+    *,
+    offline_fixture_acceptance: bool = False,
 ) -> Dict[str, Any]:
     home_players = build_expected_roster(home_key, away_key)
     away_players = build_expected_roster(away_key, home_key)
@@ -283,6 +305,7 @@ def build_post_brief(
         home_players,
         away_players,
         extras=appendix,
+        clear_manual_veto_for_offline=offline_fixture_acceptance,
         home_priority_names=home_priority,
         away_priority_names=away_priority,
     )

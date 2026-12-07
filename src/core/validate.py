@@ -1,11 +1,16 @@
 """Validation gate for briefs and scout payloads."""
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional
 
 
 def _issue(level: str, code: str, message: str, path: str = "") -> Dict[str, Any]:
     return {"level": level, "code": code, "message": message, "path": path}
+
+
+def _is_number(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
 
 
 def validate_metric_card_payload(
@@ -31,24 +36,42 @@ def validate_metric_card_payload(
             issues.append(_issue("FAIL", "missing_expected", f"{mk} 有 long 但缺 expected", mk))
         if require_actual and mv.get("actual") is None and mv.get("long") is not None:
             issues.append(_issue("FAIL", "missing_actual", f"{mk} 要求 Actual 但缺失", mk))
-        # Fake zero rating is always FAIL (missing must stay null) — Long and Actual.
+
+        # Phase legality
+        if phase == "pre":
+            if mv.get("actual") is not None:
+                issues.append(_issue("FAIL", "phase_illegal_actual", f"pre 阶段不得有 Actual: {mk}", mk))
+            if mv.get("updated_long") is not None:
+                issues.append(_issue("FAIL", "phase_illegal_updated", f"pre 阶段不得有 UpdatedLong: {mk}", mk))
+        if phase == "live" and mv.get("updated_long") is not None:
+            issues.append(_issue("FAIL", "phase_illegal_updated", f"live 阶段不得有 UpdatedLong: {mk}", mk))
+
+        # Fake zero rating is always FAIL (missing must stay null).
         if mk == "rating_avg_15m" and mv.get("actual") == 0.0:
             issues.append(_issue("FAIL", "fake_zero_rating_actual", "rating Actual=0.0 视为数据腐蚀（缺评分不得填0）", mk))
         if mk == "rating_avg_15m" and mv.get("long") == 0.0:
             issues.append(_issue("FAIL", "fake_zero_rating_long", "rating Long=0.0 视为数据腐蚀（缺评分不得填0）", mk))
+
+        # Unconditional: no UpdatedLong without Actual observation
+        if mv.get("updated_long") is not None and mv.get("actual") is None:
+            issues.append(_issue("FAIL", "updated_without_observation", f"{mk} UpdatedLong 无 Actual 观测", mk))
         if require_updated and mv.get("actual") is not None and mv.get("updated_long") is None and mv.get("long") is not None:
             issues.append(_issue("FAIL", "missing_updated_after_actual", f"{mk} 有 actual 却缺 updated_long", mk))
-        if phase == "post" and mv.get("updated_long") is not None and mv.get("actual") is None:
-            # Identity/fake updates without observation
-            src = str(mv.get("source_updated_long") or "")
-            if "identity" in src or mv.get("quality") == "not_observed":
-                issues.append(_issue("FAIL", "updated_without_observation", f"{mk} UpdatedLong 无 Actual 观测", mk))
+
         for st in ("long", "expected", "actual", "updated_long"):
             v = mv.get(st)
             if v is None:
                 continue
-            if isinstance(v, bool) or not isinstance(v, (int, float)):
-                issues.append(_issue("FAIL", "non_numeric_metric", f"{mk}.{st} 非数值: {v}", mk))
+            if not _is_number(v):
+                issues.append(_issue("FAIL", "non_finite_metric", f"{mk}.{st} 非有限数值: {v}", mk))
+                continue
+            if mk == "rating_avg_15m" and st in ("long", "expected", "actual", "updated_long"):
+                if float(v) <= 0.0 or float(v) > 10.0:
+                    issues.append(_issue("FAIL", "rating_oob", f"{mk}.{st}={v} 超出评分域", mk))
+        if mv.get("actual") is not None and not str(mv.get("source_actual") or "").strip():
+            issues.append(_issue("FAIL", "actual_missing_source", f"{mk} 有 Actual 但缺 source_actual", mk))
+        if mv.get("updated_long") is not None and not str(mv.get("source_updated_long") or "").strip():
+            issues.append(_issue("FAIL", "updated_missing_source", f"{mk} 有 UpdatedLong 但缺 source_updated_long", mk))
     return issues
 
 
@@ -59,12 +82,12 @@ def validate_insights(insights: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if not ev or not isinstance(ev, dict):
             issues.append(_issue("FAIL", "insight_without_evidence", f"洞察缺少 evidence: {it.get('text', '')[:60]}", f"insights[{i}]"))
         else:
-            has_numeric = any(isinstance(v, (int, float)) and not isinstance(v, bool) for v in ev.values())
-            has_source = any(k in ev for k in ("source", "source_path", "source_long", "phase"))
+            has_numeric = any(_is_number(v) for v in ev.values())
+            src = ev.get("source") or ev.get("source_path") or ev.get("source_long")
             if not has_numeric:
                 issues.append(_issue("FAIL", "insight_evidence_no_numeric", "evidence 缺少数值锚点", f"insights[{i}]"))
-            if not has_source:
-                issues.append(_issue("FAIL", "insight_evidence_no_source", "evidence 缺少 source/source_path", f"insights[{i}]"))
+            if src is None or (isinstance(src, str) and not src.strip()):
+                issues.append(_issue("FAIL", "insight_evidence_no_source", "evidence 缺少有效 source/source_path", f"insights[{i}]"))
         if not it.get("kind") or not it.get("subject"):
             issues.append(_issue("FAIL", "insight_incomplete", "洞察缺少 kind/subject", f"insights[{i}]"))
     return issues
@@ -79,6 +102,11 @@ def validate_crosscheck(cross: Dict[str, Any]) -> List[Dict[str, Any]]:
         he, ae = row.get("home_evidence"), row.get("away_evidence")
         if he is None or ae is None:
             issues.append(_issue("FAIL", "crosscheck_missing_side", "交叉验证缺双边证据", f"crosscheck.rows[{i}]"))
+            continue
+        if not isinstance(he, dict) or not he or not any(_is_number(v) or (isinstance(v, str) and v.strip()) for v in he.values()):
+            issues.append(_issue("FAIL", "crosscheck_empty_home_evidence", "主队证据为空/无效", f"crosscheck.rows[{i}]"))
+        if not isinstance(ae, dict) or not ae or not any(_is_number(v) or (isinstance(v, str) and v.strip()) for v in ae.values()):
+            issues.append(_issue("FAIL", "crosscheck_empty_away_evidence", "客队证据为空/无效", f"crosscheck.rows[{i}]"))
         # Placeholder string-only opponent evidence is not acceptable as sole away proof
         if isinstance(ae, dict) and set(ae.keys()) <= {"required"} and "required" in ae:
             issues.append(_issue("NEEDS_REVIEW", "crosscheck_placeholder_away", "客队证据仅为占位说明", f"crosscheck.rows[{i}]"))
@@ -89,7 +117,12 @@ def validate_crosscheck(cross: Dict[str, Any]) -> List[Dict[str, Any]]:
     return issues
 
 
-def validate_radar(radar: Dict[str, Any]) -> List[Dict[str, Any]]:
+def validate_radar(
+    radar: Dict[str, Any],
+    *,
+    min_numeric: int = 4,
+    null_score_level: str = "NEEDS_REVIEW",
+) -> List[Dict[str, Any]]:
     issues = []
     axes = radar.get("axes") or []
     if len(axes) < 4:
@@ -99,15 +132,17 @@ def validate_radar(radar: Dict[str, Any]) -> List[Dict[str, Any]]:
         sc = ax.get("score_0_100")
         raw = ax.get("raw")
         if sc is None:
-            if raw is not None:
+            if raw is not None and _is_number(raw):
                 issues.append(_issue("FAIL", "radar_null_score_with_raw", f"雷达轴 {ax.get('label')} 有 raw 无分数", f"axes[{i}]"))
-            else:
-                issues.append(_issue("NEEDS_REVIEW", "radar_null_score", f"雷达轴 {ax.get('label')} 无分数", f"axes[{i}]"))
-        elif not isinstance(sc, (int, float)) or sc < 0 or sc > 100:
+            elif null_score_level:
+                issues.append(_issue(null_score_level, "radar_null_score", f"雷达轴 {ax.get('label')} 无分数", f"axes[{i}]"))
+        elif not _is_number(sc):
+            issues.append(_issue("FAIL", "radar_non_finite_score", f"雷达分非有限值: {sc}", f"axes[{i}]"))
+        elif float(sc) < 0 or float(sc) > 100:
             issues.append(_issue("FAIL", "radar_score_oob", f"雷达分越界: {sc}", f"axes[{i}]"))
         else:
             numeric += 1
-    if numeric < 4:
+    if numeric < min_numeric:
         issues.append(_issue("FAIL", "radar_numeric_axes_too_few", f"可用雷达轴不足: {numeric}"))
     return issues
 
@@ -119,17 +154,29 @@ def validate_manual_veto(brief: Dict[str, Any]) -> List[Dict[str, Any]]:
     if not checklist or len(checklist) < 10:
         issues.append(_issue("FAIL", "manual_veto_incomplete", "人工否决清单不足10项"))
         return issues
-    # Structured workflow required for delivery approval
+    offline_bot = False
     for i, item in enumerate(checklist):
         if not isinstance(item, dict) or "status" not in item:
             issues.append(_issue("NEEDS_REVIEW", "manual_veto_unstructured", "否决项缺少 status 工作流字段", f"veto[{i}]"))
             break
         if item.get("status") not in ("unchecked", "cleared", "vetoed"):
             issues.append(_issue("FAIL", "manual_veto_bad_status", f"非法 status={item.get('status')}", f"veto[{i}]"))
+        if item.get("status") == "cleared":
+            if not str(item.get("reviewer") or "").strip():
+                issues.append(_issue("FAIL", "manual_veto_cleared_no_reviewer", "cleared 项缺少 reviewer", f"veto[{i}]"))
+            if item.get("notes") is None:
+                issues.append(_issue("FAIL", "manual_veto_cleared_no_notes", "cleared 项缺少 notes 字段", f"veto[{i}]"))
+            if not item.get("timestamp_utc"):
+                issues.append(_issue("NEEDS_REVIEW", "manual_veto_cleared_no_timestamp", "cleared 项缺 timestamp", f"veto[{i}]"))
+            if str(item.get("reviewer") or "") == "offline_acceptance_bot":
+                offline_bot = True
     if any(isinstance(x, dict) and x.get("status") == "unchecked" for x in checklist):
         issues.append(_issue("NEEDS_REVIEW", "manual_veto_pending", "存在未核查人工否决项，禁止 APPROVED 交付"))
     if any(isinstance(x, dict) and x.get("status") == "vetoed" for x in checklist):
         issues.append(_issue("FAIL", "manual_veto_blocked", "人工否决已触发，禁止交付"))
+    # Offline bot clearance cannot mint production APPROVED unless explicitly opted in.
+    if offline_bot and not (brief.get("appendix") or {}).get("offline_fixture_acceptance"):
+        issues.append(_issue("FAIL", "offline_bot_not_opted_in", "offline_acceptance_bot 清票但未标记 offline_fixture_acceptance"))
     return issues
 
 
@@ -182,41 +229,52 @@ def validate_brief(brief: Dict[str, Any], phase: str) -> Dict[str, Any]:
     if len(player_radars) < 8:
         issues.append(_issue("FAIL", "player_radars_missing", f"球员雷达不足: {len(player_radars)}"))
 
-    base_states = ["long", "expected"]
     actual_overlay_n = 0
     updated_overlay_n = 0
 
     for key, radar in player_radars.items():
         if "overlays" in radar:
-            for st in base_states:
-                if st not in radar["overlays"]:
+            overlays = radar["overlays"] or {}
+            for st in ("long", "expected"):
+                if st not in overlays:
                     issues.append(_issue("FAIL", "radar_overlay_missing", f"{key} 缺 overlay {st}", key))
                     continue
-                issues.extend(validate_radar(radar["overlays"][st]))
-            for st in ("actual", "updated_long"):
-                if st not in radar["overlays"]:
-                    continue
-                axes = radar["overlays"][st].get("axes") or []
-                numeric = sum(1 for a in axes if isinstance(a.get("score_0_100"), (int, float)))
-                if numeric < 3:
-                    issues.append(_issue("FAIL", "radar_state_too_empty", f"{key}.{st} 可用轴过少:{numeric}", key))
-                if st == "actual":
-                    actual_overlay_n += 1
-                if st == "updated_long":
-                    updated_overlay_n += 1
+                issues.extend(validate_radar(overlays[st]))
+            # Axis schema parity across present overlays (coach-facing overlay must align vertices)
+            base = overlays.get("long") or overlays.get("expected")
+            base_keys = [a.get("key") for a in ((base or {}).get("axes") or [])]
+            for st, ov in overlays.items():
+                keys = [a.get("key") for a in (ov.get("axes") or [])]
+                if base_keys and keys != base_keys:
+                    issues.append(
+                        _issue(
+                            "FAIL",
+                            "radar_overlay_axis_mismatch",
+                            f"{key}.{st} 轴序列与 long 不一致 ({len(keys)} vs {len(base_keys)})",
+                            key,
+                        )
+                    )
+                if st in ("actual", "updated_long"):
+                    # Same axis schema; sparse match observations allowed without NEEDS_REVIEW noise,
+                    # but NaN/OOB still FAIL and at least 3 finite scores required.
+                    issues.extend(validate_radar(ov, min_numeric=3, null_score_level=""))
+                    if st == "actual":
+                        actual_overlay_n += 1
+                    else:
+                        updated_overlay_n += 1
         else:
             issues.extend(validate_radar(radar))
     for key, radar in team_radars.items():
         issues.extend(validate_radar(radar))
 
-    # Phase-specific Actual coverage
+    # Phase-specific Actual coverage — finite numbers only
     actual_rating_n = 0
     four_state_n = 0
     for p in home_players + away_players:
         r = (p.get("metrics") or {}).get("rating_avg_15m") or {}
-        if r.get("actual") is not None:
+        if _is_number(r.get("actual")):
             actual_rating_n += 1
-            if all(r.get(k) is not None for k in ("long", "expected", "actual", "updated_long")):
+            if all(_is_number(r.get(k)) for k in ("long", "expected", "actual", "updated_long")):
                 four_state_n += 1
     if phase == "live" and actual_rating_n < 6:
         issues.append(_issue("FAIL", "live_actual_coverage", f"赛中评分 Actual 覆盖不足: {actual_rating_n}"))
@@ -245,7 +303,6 @@ def validate_brief(brief: Dict[str, Any], phase: str) -> Dict[str, Any]:
     if traced < 5:
         issues.append(_issue("FAIL", "insufficient_trace", f"可追溯 source_long 过少: {traced}"))
 
-    # Ability-first sections required
     sections = brief.get("sections") or {}
     for key in ("1_provenance", "2_ability_gap", "4_radar_wall", "5_insights", "6_crosscheck", "8_manual_veto"):
         if key not in sections:

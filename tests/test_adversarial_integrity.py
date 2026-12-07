@@ -38,7 +38,14 @@ def _overlay(*states: str) -> dict:
 def _veto_cleared() -> dict:
     return {
         "checklist": [
-            {"id": i, "item": f"x{i}", "status": "cleared", "reviewer": "t", "notes": ""}
+            {
+                "id": i,
+                "item": f"x{i}",
+                "status": "cleared",
+                "reviewer": "offline_acceptance_bot",
+                "notes": "Offline fixture replay only",
+                "timestamp_utc": "2026-01-01T00:00:00",
+            }
             for i in range(1, 11)
         ]
     }
@@ -86,6 +93,7 @@ def _minimal_passing_pre() -> dict:
             },
         },
         "manual_veto": _veto_cleared(),
+        "appendix": {"offline_fixture_acceptance": True},
         "sections": {
             "1_provenance": {},
             "2_ability_gap": {},
@@ -235,5 +243,57 @@ def test_brief_approved_false_when_review():
 def test_approved_only_when_pass():
     brief = _minimal_passing_pre()
     result = validate_brief(brief, "pre")
-    assert result["STATUS"] == "PASS"
+    assert result["STATUS"] == "PASS", result.get("issues")
     assert result["APPROVED"] is True
+
+
+def test_nan_actual_cannot_approve():
+    brief = _minimal_passing_pre()
+    brief["phase"] = "live"
+    brief["appendix"] = {"provisional": True, "offline_fixture_acceptance": True}
+    for p in brief["players"]["home"] + brief["players"]["away"]:
+        p["metrics"]["rating_avg_15m"]["actual"] = float("nan")
+        p["metrics"]["rating_avg_15m"]["source_actual"] = "t"
+    for key in list(brief["radars"]["players"]):
+        brief["radars"]["players"][key] = _overlay("long", "expected", "actual")
+        for ax in brief["radars"]["players"][key]["overlays"]["actual"]["axes"]:
+            ax["score_0_100"] = float("nan")
+    result = validate_brief(brief, "live")
+    assert result["STATUS"] == "FAIL"
+    assert result["APPROVED"] is False
+
+
+def test_updated_without_actual_unconditional_fail():
+    card = {
+        "player_name": "Ghost Update",
+        "metrics": {
+            "rating_avg_15m": {
+                "long": 7.0,
+                "expected": 7.0,
+                "actual": None,
+                "updated_long": 7.1,
+                "source_long": "x",
+                "source_updated_long": "minute_weighted_blend",
+                "quality": "ok",
+            }
+        },
+    }
+    issues = validate_metric_card_payload(card, phase="post")
+    assert any(i["code"] == "updated_without_observation" for i in issues)
+
+
+def test_rating_oob_actual_fails():
+    card = {
+        "player_name": "OOB",
+        "metrics": {
+            "rating_avg_15m": {
+                "long": 7.0,
+                "expected": 7.0,
+                "actual": 99.0,
+                "source_long": "x",
+                "source_actual": "t",
+            }
+        },
+    }
+    issues = validate_metric_card_payload(card, phase="live")
+    assert any(i["code"] == "rating_oob" for i in issues)

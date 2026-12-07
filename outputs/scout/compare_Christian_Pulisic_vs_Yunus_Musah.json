@@ -723,6 +723,13 @@
       "state": "long",
       "axes": [
         {
+          "key": "rating_avg_15m",
+          "label": "评分",
+          "raw": 7.6,
+          "score_0_100": 80.0,
+          "state": "long"
+        },
+        {
           "key": "gs_weighted_xg_p90",
           "label": "终结xG",
           "raw": 0.4,
@@ -756,13 +763,6 @@
           "raw": 1.25,
           "score_0_100": 50.0,
           "state": "long"
-        },
-        {
-          "key": "on_off_npxg_diff_p90",
-          "label": "On-Off贡献",
-          "raw": 0.94,
-          "score_0_100": 81.3,
-          "state": "long"
         }
       ]
     },
@@ -771,6 +771,13 @@
       "line": "MID",
       "state": "long",
       "axes": [
+        {
+          "key": "rating_avg_15m",
+          "label": "评分",
+          "raw": 6.56,
+          "score_0_100": 28.0,
+          "state": "long"
+        },
         {
           "key": "chances_created_p90",
           "label": "创机串联",
@@ -804,13 +811,6 @@
           "label": "稳定性",
           "raw": 51.1,
           "score_0_100": 51.1,
-          "state": "long"
-        },
-        {
-          "key": "load_health",
-          "label": "负荷健康",
-          "raw": 85.0,
-          "score_0_100": 85.0,
           "state": "long"
         }
       ]

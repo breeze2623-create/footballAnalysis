@@ -17,12 +17,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def _ok(v: Dict[str, Any]) -> bool:
-    """Hard gate: FAIL is fatal. NEEDS_REVIEW is allowed only with zero fail_count."""
+    """Hard gate: only STATUS=PASS is success. NEEDS_REVIEW is not a green light."""
     if not v:
         return False
     if v.get("fail_count", 0) > 0:
         return False
-    return v.get("STATUS") in ("PASS", "NEEDS_REVIEW")
+    return v.get("STATUS") == "PASS"
 
 
 def run_simulation(
@@ -78,7 +78,7 @@ def run_simulation(
 
     # B. Match flow
     try:
-        b1 = build_pre_brief(home_key, away_key)
+        b1 = build_pre_brief(home_key, away_key, offline_fixture_acceptance=True)
         steps.append({"id": "B1_pre_brief", "validation": b1["validation"], "path": b1.get("output_path"), "insights": len(b1.get("insights", []))})
         if not _ok(b1["validation"]):
             fails.append("B1")
@@ -103,7 +103,7 @@ def run_simulation(
         steps.append({"id": "B1_pre_brief", "error": str(e)})
 
     try:
-        b2 = build_live_brief(home_key, away_key, ht_path)
+        b2 = build_live_brief(home_key, away_key, ht_path, offline_fixture_acceptance=True)
         steps.append({"id": "B2_live_brief", "validation": b2["validation"], "path": b2.get("output_path")})
         if not _ok(b2["validation"]):
             fails.append("B2")
@@ -122,7 +122,7 @@ def run_simulation(
         steps.append({"id": "B2_live_brief", "error": str(e)})
 
     try:
-        b3 = build_post_brief(home_key, away_key, ft_path, audit_path=audit_path)
+        b3 = build_post_brief(home_key, away_key, ft_path, audit_path=audit_path, offline_fixture_acceptance=True)
         steps.append({"id": "B3_post_brief", "validation": b3["validation"], "path": b3.get("output_path")})
         if not _ok(b3["validation"]):
             fails.append("B3")
@@ -151,7 +151,7 @@ def run_simulation(
     # Consistency: scout rating long == pre brief rating long for same player
     try:
         scout_rabiot = scout_player("Adrien Rabiot", team_key=home_key)
-        pre = build_pre_brief(home_key, away_key)
+        pre = build_pre_brief(home_key, away_key, offline_fixture_acceptance=True)
         scout_long = scout_rabiot["player"]["metrics"]["rating_avg_15m"]["long"]
         pre_long = None
         for p in pre["players"]["home"]:

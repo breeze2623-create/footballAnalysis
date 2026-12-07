@@ -82,9 +82,9 @@ def main() -> int:
     if pytest_res["STATUS"] != "PASS":
         fails.append("pytest")
 
-    pre = build_pre_brief(HOME, AWAY)
-    live = build_live_brief(HOME, AWAY, HT)
-    post = build_post_brief(HOME, AWAY, FT, audit_path=AUDIT)
+    pre = build_pre_brief(HOME, AWAY, offline_fixture_acceptance=True)
+    live = build_live_brief(HOME, AWAY, HT, offline_fixture_acceptance=True)
+    post = build_post_brief(HOME, AWAY, FT, audit_path=AUDIT, offline_fixture_acceptance=True)
     report["pre"] = _phase_stats(pre)
     report["live"] = _phase_stats(live)
     report["post"] = _phase_stats(post)

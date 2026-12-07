@@ -9,7 +9,13 @@ from src.briefing.common import assemble_brief, write_brief
 from src.core.expectancy import build_expected_roster
 
 
-def build_pre_brief(home_key: str, away_key: str, include_sim_appendix: bool = True) -> Dict[str, Any]:
+def build_pre_brief(
+    home_key: str,
+    away_key: str,
+    include_sim_appendix: bool = True,
+    *,
+    offline_fixture_acceptance: bool = False,
+) -> Dict[str, Any]:
     home_players = build_expected_roster(home_key, away_key)
     away_players = build_expected_roster(away_key, home_key)
 
@@ -24,7 +30,15 @@ def build_pre_brief(home_key: str, away_key: str, include_sim_appendix: bool = T
             "disclaimer": "概率附录，不替代球员能力解读",
         }
 
-    brief = assemble_brief("pre", home_key, away_key, home_players, away_players, extras=appendix)
+    brief = assemble_brief(
+        "pre",
+        home_key,
+        away_key,
+        home_players,
+        away_players,
+        extras=appendix,
+        clear_manual_veto_for_offline=offline_fixture_acceptance,
+    )
     path = write_brief(brief, home_key, away_key, "pre")
     brief["output_path"] = str(path)
     # also write validation sidecar
