@@ -179,7 +179,7 @@ def scout_matchup_gaps(home_key: str, away_key: str) -> Dict[str, Any]:
             "gap": "away_attack_vs_home_defense",
             "home_value": h_def,
             "away_value": a_att,
-            "edge_to": away_key if a_att > h_def else home_key,
+            "edge_to": away_key if a_att > (2.64 - h_def) else home_key,
             "explanation": f"{away_key} NPxG {a_att} vs {home_key} NPxGA {h_def}",
         })
 

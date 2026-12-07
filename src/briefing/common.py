@@ -141,6 +141,20 @@ def _detailed_roster(cards, min_n: int = 11) -> List:
     return _top_players(cards, max(min_n, len(core) or min_n))
 
 
+LEAGUE_BASELINE_NPXG = 1.32
+
+
+def matchup_edge(attacker_key: str, defender_key: str, attack_long: Optional[float], concede_long: Optional[float]) -> str:
+    """Who the long-term numbers favour in one attack-versus-defence pairing.
+
+    The attacker is favoured when the mean of what it creates and what the defender concedes
+    is above the baseline. One rule for both pairings, so the table and its caption agree.
+    """
+    attack = attack_long or 0.0
+    concede = concede_long if concede_long is not None else LEAGUE_BASELINE_NPXG
+    return attacker_key if (attack + concede) / 2 > LEAGUE_BASELINE_NPXG else defender_key
+
+
 def _ability_gap(home_team, away_team) -> Dict[str, Any]:
     def _m(team, key, state="long"):
         mv = team.metrics.get(key)
@@ -174,7 +188,7 @@ def _ability_gap(home_team, away_team) -> Dict[str, Any]:
                 "opp_vulnerability_long": a_def_l,
                 "gap_long": _gap(h_att_l, a_def_l),
                 "own_strength_expected": h_att_e,
-                "edge_to": home_team.team_key if (h_att_l or 0) > (2.64 - (a_def_l or 1.32)) else away_team.team_key,
+                "edge_to": matchup_edge(home_team.team_key, away_team.team_key, h_att_l, a_def_l),
             },
             {
                 "claim": "away_attack_vs_home_defense",
@@ -182,7 +196,7 @@ def _ability_gap(home_team, away_team) -> Dict[str, Any]:
                 "opp_vulnerability_long": h_def_l,
                 "gap_long": _gap(a_att_l, h_def_l),
                 "own_strength_expected": a_att_e,
-                "edge_to": away_team.team_key if (a_att_l or 0) > (h_def_l or 0) else home_team.team_key,
+                "edge_to": matchup_edge(away_team.team_key, home_team.team_key, a_att_l, h_def_l),
             },
         ],
         "reading_order": "先 Long 能力差，再 Expected 对位修正；勿直接跳到剧本概率。",

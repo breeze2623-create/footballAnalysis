@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from src.briefing.common import assemble_brief, write_brief
 from src.core.expectancy import build_expected_roster
@@ -131,6 +131,27 @@ def _minute_weighted_blend(long_v: Optional[float], actual_v: Optional[float], w
     w = max(window_mins, 1)
     m = max(match_mins, 1.0)
     return round((long_v * w + actual_v * m) / (w + m), 4)
+
+
+CUMULATIVE_METRICS = ("finishing_xgot_minus_xg", "gk_goals_prevented")
+RATING_MIN_MINUTES = 45.0
+
+
+def _updated_long(key: str, long_v: Optional[float], actual_v: Optional[float], window_mins: int, match_mins: float) -> Tuple[Optional[float], str]:
+    """UpdatedLong and the rule that produced it.
+
+    Running totals take the match value on top; a minute-weighted mean of a multi-match total
+    and a single-match value would shrink the total and can even move it the wrong way.
+    The average rating only counts appearances of at least 45 minutes, so shorter ones leave it unchanged.
+    """
+    if long_v is None or actual_v is None:
+        value = _minute_weighted_blend(long_v, actual_v, window_mins, match_mins)
+        return value, ("minute_weighted_blend(long, actual, minutes)" if value is not None else "")
+    if key in CUMULATIVE_METRICS:
+        return round(long_v + actual_v, 4), "cumulative_add(long, actual)"
+    if key == "rating_avg_15m" and match_mins < RATING_MIN_MINUTES:
+        return long_v, "unchanged(appearance under 45 minutes is outside the average rating)"
+    return _minute_weighted_blend(long_v, actual_v, window_mins, match_mins), "minute_weighted_blend(long, actual, minutes)"
 
 
 def _minute_label(event: Dict[str, Any]) -> str:
@@ -365,10 +386,7 @@ def build_post_brief(
             mv.match_minutes = match_mins
             mv.quality = "ok"
             mv.missing_reason = ""
-            mv.updated_long = _minute_weighted_blend(mv.long, mv.actual, card.window_mins, match_mins)
-            mv.source_updated_long = (
-                "minute_weighted_blend(long, actual, minutes)" if mv.updated_long is not None else ""
-            )
+            mv.updated_long, mv.source_updated_long = _updated_long(k, mv.long, mv.actual, card.window_mins, match_mins)
             observed_keys.add(k)
         # Metrics without an observed Actual stay null UpdatedLong (not identity).
         for k, mv in card.metrics.items():
@@ -384,8 +402,10 @@ def build_post_brief(
     appendix: Dict[str, Any] = {
         "ft_snapshot_path": ft_snapshot_path,
         "updated_long_method": (
-            "minute_weighted_blend(long, actual, minutes) — offline reproducible approximation; "
-            "NOT a Bayesian posterior. Full re-sync + analyze should overwrite; never hand-edit."
+            "minute_weighted_blend(long, actual, minutes) for rates and ratings; cumulative_add(long, actual) "
+            "for running totals; the average rating is unchanged by appearances under 45 minutes. "
+            "Offline reproducible approximation, NOT a Bayesian posterior and not a re-run of the sliding window. "
+            "Full re-sync + analyze should overwrite; never hand-edit."
         ),
         "role": "赛后能力兑现与长期修正",
         "legacy_post_match_audit": "可选附录；Brier/LogLoss 等模型自检不得压过四态主叙事",

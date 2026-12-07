@@ -125,7 +125,7 @@ def player_insights(card: PlayerCard, phase: str = "pre") -> List[Dict[str, Any]
 
     # Post/live actual vs expected — ignore non-credible ratings (missing/0.0 parse traps).
     if phase in ("live", "post") and rating and rating.actual is not None and rating.expected is not None:
-        if 5.0 <= float(rating.actual) <= 10.0:
+        if 0.0 < float(rating.actual) <= 10.0:
             delta = rating.actual - rating.expected
             if abs(delta) >= 0.35:
                 direction = "positive" if delta > 0 else "negative"

@@ -95,7 +95,8 @@ def apply_expected_to_card(
         # Keep rating shrinkage milder
         if key == "rating_avg_15m":
             mult = 1.0 - (1.0 - fat_m * inj_m) * 0.5
-        mv.expected = round(base * mult, 4)
+        # Scale the magnitude so that a reduction lowers negative values too (-0.62 -> -0.66, not -0.58).
+        mv.expected = round(base + abs(base) * (mult - 1.0), 4)
         mv.source_expected = "src.core.expectancy"
     card.notes.extend(notes)
     card.confidence = max(0.1, round(card.confidence * (0.92 if inj_m < 1 else 1.0) * (0.95 if fat_m < 1 else 1.0), 3))
