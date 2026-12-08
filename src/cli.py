@@ -1,12 +1,19 @@
 import argparse
+import importlib.util
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 from src.db import get_conn, upsert_row
 from src.engine1_talent import run_engine1
 from src.engine2_fatigue import run_engine2
-from src.engine2_ml_readiness import replay_team_player_trajectories, run_engine2_ml_readiness
+from src.engine2_ml_readiness import (
+    build_causal_feature_panel,
+    build_causal_match_physical_audit,
+    replay_team_player_trajectories,
+    run_engine2_ml_readiness,
+)
 from src.fetcher_fotmob import (
     FotMobFetcher,
     _parse_utc,
@@ -19,13 +26,19 @@ from src.fetcher_fotmob import (
 )
 from src.fetcher_tm import sync_tm_injuries
 from src.match_radar import build_all_radar_outputs, build_post_match_review, build_pre_match_preview
-from src.paths import get_charts_dir, get_config_path, get_corpus_db_path, get_output_dir, get_raw_dir
+from src.paths import get_charts_dir, get_config_path, get_corpus_db_path, get_output_dir, get_project_root, get_raw_dir
 from src.report_renderer import (
     generate_all_charts,
     render_html_report,
     render_markdown_report,
+    render_match_preview_html,
+    render_match_preview_markdown,
+    render_match_review_html,
+    render_match_review_markdown,
     render_radar_svg,
+    render_readiness_quadrant_svg,
     save_radar_png,
+    save_readiness_quadrant_png,
 )
 
 
@@ -256,7 +269,22 @@ def cmd_analyze(
 
     engine1 = run_engine1(conn, cfg)
     engine2 = run_engine2(conn, cfg)
-    engine2_ml = run_engine2_ml_readiness(conn, cfg, corpus_conn=corpus_conn)
+
+    corpus_panel = None
+    if corpus_conn is not None:
+        corpus_panel, _ = build_causal_feature_panel(corpus_conn, cfg)
+
+    engine2_ml = run_engine2_ml_readiness(
+        conn, cfg, corpus_conn=None if corpus_panel is not None else corpus_conn,
+        precomputed_corpus_panel=corpus_panel,
+    )
+    physical_audit = build_causal_match_physical_audit(
+        conn,
+        cfg,
+        target_match_id=review_match_id,
+        corpus_conn=None if corpus_panel is not None else corpus_conn,
+        precomputed_corpus_panel=corpus_panel,
+    )
     radar_bundle = build_all_radar_outputs(
         conn,
         cfg,
@@ -265,6 +293,8 @@ def cmd_analyze(
         review_match_id=review_match_id,
         preview_opponent=preview_opponent,
         preview_is_home=preview_is_home,
+        engine2_ml=engine2_ml,
+        physical_audit=physical_audit,
     )
 
     # 100% V2.1 backwards-compatible JSON contract + MECE radar/match + Engine 2.5 ML readiness extensions
@@ -415,10 +445,21 @@ def cmd_match(
     opponent: Optional[str] = None,
     is_home: Optional[bool] = None,
     db_path: Optional[Path] = None,
+    corpus_db_path: Optional[Path] = None,
     out_dir: Optional[Path] = None,
+    fmt: str = "all",
+    render_charts: bool = True,
 ) -> Dict[str, Any]:
-    """Dedicated Pre-Match Preview (本场期望值) or Post-Match Review (本场实际值 + 赛后修正值) output."""
+    """Dedicated Pre-Match Preview (本场期望值 + 引擎2.5) or Post-Match Review (实际值 + 修正值 + 体能审计) output."""
     conn = get_conn(db_path)
+    corpus_conn = None
+    if corpus_db_path is not None and Path(corpus_db_path).exists():
+        corpus_conn = get_conn(Path(corpus_db_path))
+    elif db_path is None:
+        default_corpus = get_corpus_db_path()
+        if default_corpus.exists():
+            corpus_conn = get_conn(default_corpus)
+
     target_out = Path(out_dir) if out_dir is not None else get_output_dir()
     target_out.mkdir(parents=True, exist_ok=True)
     charts_dir = target_out / "charts" if out_dir is not None else get_charts_dir()
@@ -429,34 +470,70 @@ def cmd_match(
 
     if mode == "preview":
         engine2 = run_engine2(conn, cfg)
+        engine2_ml = run_engine2_ml_readiness(conn, cfg, corpus_conn=corpus_conn, include_backtest=False)
         payload = build_pre_match_preview(
-            conn, cfg, engine2, opponent_name_override=opponent, is_home_override=is_home
+            conn,
+            cfg,
+            engine2,
+            opponent_name_override=opponent,
+            is_home_override=is_home,
+            engine2_ml=engine2_ml,
         )
+        payload["engine2_ml_readiness"] = engine2_ml
         stem = f"{team_key}_match_preview"
-        if payload.get("available"):
+        svg_radar = ""
+        svg_quadrant = ""
+        chart_files: Dict[str, Optional[str]] = {}
+        if payload.get("available") and render_charts:
             fx = payload["fixture"]
             hl = payload["match_expected"]["headline"]
             title = f"{team_name} 赛前预测雷达图：本场期望值 vs 赛季基准"
             sub = f"{fx['competition']} | {fx['venue_label']} vs {fx['opponent']} | 期望NPxG {hl['expected_npxg_for']:.2f}-{hl['expected_npxg_against']:.2f}"
-            svg_str = render_radar_svg(title, sub, payload["axes"], payload["radar_series"])
+            svg_radar = render_radar_svg(title, sub, payload["axes"], payload["radar_series"])
             svg_path = charts_dir / f"{stem}_radar.svg"
             png_path = charts_dir / f"{stem}_radar.png"
-            svg_path.write_text(svg_str, encoding="utf-8")
+            svg_path.write_text(svg_radar, encoding="utf-8")
             png_ok = save_radar_png(png_path, title, sub, payload["axes"], payload["radar_series"])
-            payload["chart_files"] = {
-                "svg": f"charts/{svg_path.name}",
-                "png": f"charts/{png_path.name}" if png_ok else None,
-            }
+            chart_files["svg"] = f"charts/{svg_path.name}"
+            chart_files["png"] = f"charts/{png_path.name}" if png_ok else None
+
+            if isinstance(engine2_ml, dict) and engine2_ml.get("available") and engine2_ml.get("players"):
+                q_title = f"{team_name} 赛前引擎2.5：个体体能充沛度 vs 运动机能四象限图"
+                q_sub = f"{fx['competition']} | {fx['venue_label']} vs {fx['opponent']} | 冠军模型: {engine2_ml.get('champion_model', '—')}"
+                svg_quadrant = render_readiness_quadrant_svg(q_title, q_sub, engine2_ml["players"])
+                q_svg_p = charts_dir / f"{stem}_readiness.svg"
+                q_png_p = charts_dir / f"{stem}_readiness.png"
+                q_svg_p.write_text(svg_quadrant, encoding="utf-8")
+                q_png_ok = save_readiness_quadrant_png(q_png_p, q_title, q_sub, engine2_ml["players"])
+                chart_files["readiness_svg"] = f"charts/{q_svg_p.name}"
+                chart_files["readiness_png"] = f"charts/{q_png_p.name}" if q_png_ok else None
+
+            payload["chart_files"] = chart_files
+
         out_json = target_out / f"{stem}.json"
         out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"✅ 赛前期望分析已生成：{out_json}")
+        print(f"✅ 赛前期望分析 JSON 已生成：{out_json}")
+        if fmt in ("all", "md"):
+            out_md = target_out / f"{stem}.md"
+            out_md.write_text(render_match_preview_markdown(team_name, payload, engine2_ml, chart_files), encoding="utf-8")
+            print(f"✅ 赛前预测简报 Markdown 已生成：{out_md}")
+        if fmt in ("all", "html"):
+            out_html = target_out / f"{stem}.html"
+            out_html.write_text(
+                render_match_preview_html(team_name, payload, engine2_ml, svg_radar=svg_radar, svg_quadrant=svg_quadrant),
+                encoding="utf-8",
+            )
+            print(f"✅ 赛前预测简报 HTML 已生成：{out_html}")
         return payload
 
     # mode == "review"
-    payload = build_post_match_review(conn, cfg, match_id=match_id)
+    physical_audit = build_causal_match_physical_audit(conn, cfg, target_match_id=match_id, corpus_conn=corpus_conn)
+    payload = build_post_match_review(conn, cfg, match_id=match_id, physical_audit=physical_audit)
     mid_tag = payload.get("match_info", {}).get("match_id", match_id or "latest")
     stem = f"{team_key}_match_review_{mid_tag}"
-    if payload.get("available"):
+    svg_radar = ""
+    chart_files = {}
+    if payload.get("available") and render_charts:
         mi = payload["match_info"]
         hl = payload["headline"]
         title = f"{team_name} 赛后复盘雷达图：本场实际值 vs 赛后修正值"
@@ -464,23 +541,135 @@ def cmd_match(
             f"{mi['competition']} | {mi['venue_label']} vs {mi['opponent']} ({mi['score']}) | "
             f"实际NPxG {hl['actual_npxg_for']:.2f}-{hl['actual_npxg_against']:.2f} → 修正 {hl['adjusted_npxg_for']:.2f}-{hl['adjusted_npxg_against']:.2f}"
         )
-        svg_str = render_radar_svg(title, sub, payload["axes"], payload["radar_series"])
+        svg_radar = render_radar_svg(title, sub, payload["axes"], payload["radar_series"])
         svg_path = charts_dir / f"{stem}_radar.svg"
         png_path = charts_dir / f"{stem}_radar.png"
-        svg_path.write_text(svg_str, encoding="utf-8")
+        svg_path.write_text(svg_radar, encoding="utf-8")
         png_ok = save_radar_png(png_path, title, sub, payload["axes"], payload["radar_series"])
-        payload["chart_files"] = {
+        chart_files = {
             "svg": f"charts/{svg_path.name}",
             "png": f"charts/{png_path.name}" if png_ok else None,
         }
+        payload["chart_files"] = chart_files
+
     out_json = target_out / f"{stem}.json"
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"✅ 赛后复盘分析（实际值+修正值）已生成：{out_json}")
+    print(f"✅ 赛后复盘分析 JSON 已生成：{out_json}")
+    if fmt in ("all", "md"):
+        out_md = target_out / f"{stem}.md"
+        out_md.write_text(render_match_review_markdown(team_name, payload, chart_files), encoding="utf-8")
+        print(f"✅ 赛后复盘简报 Markdown 已生成：{out_md}")
+    if fmt in ("all", "html"):
+        out_html = target_out / f"{stem}.html"
+        out_html.write_text(render_match_review_html(team_name, payload, svg_radar=svg_radar), encoding="utf-8")
+        print(f"✅ 赛后复盘简报 HTML 已生成：{out_html}")
     return payload
 
 
+def cmd_doctor(
+    cfg: dict,
+    db_path: Optional[Path] = None,
+    corpus_db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """
+    Full-stack Engine + Application + Multi-IDE (Antigravity / Cursor / Claude / Codex) self-check command.
+    Verifies runtime deps, DuckDB databases, Engine 1/2/2.5 contracts, Application renderers, and IDE rules sync.
+    """
+    root = get_project_root()
+    issues: List[str] = []
+    warnings: List[str] = []
+
+    # 1. Runtime & Python dependencies
+    required_pkgs = ["duckdb", "pandas", "numpy", "scipy", "sklearn", "matplotlib", "playwright"]
+    pkg_status = {pkg: (importlib.util.find_spec(pkg) is not None) for pkg in required_pkgs}
+    missing_pkgs = [p for p, ok in pkg_status.items() if not ok]
+    if missing_pkgs:
+        issues.append(f"缺少依赖包: {', '.join(missing_pkgs)}")
+
+    # 2. Data Engine (Main DB + Public League Corpus DB)
+    conn = get_conn(db_path)
+    tid = cfg["fotmob_team_id"]
+    m_cnt = int(conn.execute("SELECT COUNT(*) FROM fact_matches_all_comps WHERE team_id = ?", [tid]).fetchone()[0])
+    p_cnt = int(conn.execute("SELECT COUNT(*) FROM fact_player_match WHERE team_id = ?", [tid]).fetchone()[0])
+    s_cnt = int(conn.execute("SELECT COUNT(*) FROM fact_shot_events WHERE team_id = ?", [tid]).fetchone()[0])
+    if m_cnt == 0:
+        warnings.append("主库尚未同步完赛记录，请运行 sync")
+
+    corp_path = Path(corpus_db_path) if corpus_db_path is not None else get_corpus_db_path()
+    corp_info: Dict[str, Any] = {"exists": corp_path.exists(), "path": str(corp_path)}
+    if corp_path.exists():
+        c_conn = get_conn(corp_path)
+        corp_info["matches"] = int(c_conn.execute("SELECT COUNT(DISTINCT match_id) FROM fact_team_match_context").fetchone()[0])
+        corp_info["player_rows"] = int(c_conn.execute("SELECT COUNT(*) FROM fact_player_match").fetchone()[0])
+        corp_info["injured_sub_outs"] = int(c_conn.execute("SELECT COUNT(*) FROM fact_player_match WHERE injured_sub_out = TRUE").fetchone()[0])
+    else:
+        warnings.append("尚未构建全联赛语料库 data/corpus.duckdb（可运行 sync-corpus 提升引擎 2.5 泛化力）")
+
+    # 3. Engine <-> Application Contracts
+    contracts_ok = all(
+        callable(fn)
+        for fn in (
+            run_engine1,
+            run_engine2,
+            run_engine2_ml_readiness,
+            build_causal_match_physical_audit,
+            build_all_radar_outputs,
+            render_markdown_report,
+            render_html_report,
+            render_match_preview_markdown,
+            render_match_review_markdown,
+        )
+    )
+    if not contracts_ok:
+        issues.append("引擎或应用层契约函数缺失")
+
+    # 4. Multi-IDE / Agent Instruction Sync (Antigravity / Cursor / Claude / Codex / Copilot / Windsurf / Cline)
+    ide_files = [
+        "AGENTS.md",
+        "GEMINI.md",
+        ".cursor/rules/football-analyst.mdc",
+        ".agent/skills/football-analyst/SKILL.md",
+        "CLAUDE.md",
+        ".github/copilot-instructions.md",
+        ".windsurfrules",
+        ".clinerules",
+    ]
+    ide_status: Dict[str, Dict[str, Any]] = {}
+    for rel in ide_files:
+        fp = root / rel
+        exists = fp.exists() and fp.stat().st_size > 50
+        txt = fp.read_text(encoding="utf-8") if exists else ""
+        synced_e25 = ("2.5" in txt or "engine2_ml_readiness" in txt or "backtest-fatigue" in txt)
+        ide_status[rel] = {"exists": exists, "engine25_synced": synced_e25}
+        if not exists:
+            issues.append(f"缺少 IDE 规范文件: {rel}")
+        elif not synced_e25:
+            warnings.append(f"IDE 规范文件尚未同步引擎 2.5: {rel}")
+
+    status = "READY" if (not issues and not warnings) else ("READY_WITH_WARNINGS" if not issues else "NOT_READY")
+    report = {
+        "STATUS": status,
+        "python_executable": sys.executable,
+        "project_root": str(root),
+        "team": cfg["team_name"],
+        "packages": pkg_status,
+        "engine_data": {
+            "team_matches": m_cnt,
+            "team_player_appearances": p_cnt,
+            "team_shots": s_cnt,
+            "public_corpus": corp_info,
+        },
+        "engine_app_contracts_ok": contracts_ok,
+        "ide_agent_files": ide_status,
+        "issues": issues,
+        "warnings": warnings,
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return report
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Football Quant Dual-Engine CLI (V2.2 MECE Radar + Multi-IDE)")
+    ap = argparse.ArgumentParser(description="Football Quant Dual-Engine CLI (V2.5 Engine + MECE Application + Multi-IDE)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_sync = sub.add_parser("sync", help="从 FotMob 与 Transfermarkt 增量同步赛程、对手基准、比赛与伤病数据")
@@ -497,7 +686,10 @@ def main(argv=None):
     p_ver = sub.add_parser("verify", help="确定性数据完整性与字段映射自检闸门")
     p_ver.add_argument("--team", default="ac_milan")
 
-    p_ana = sub.add_parser("analyze", help="运行双引擎并输出 JSON + MECE雷达图 + Markdown + HTML 完整报告")
+    p_doc = sub.add_parser("doctor", help="全栈引擎 + 应用层 + Antigravity/Cursor 多 IDE 环境一键自检")
+    p_doc.add_argument("--team", default="ac_milan")
+
+    p_ana = sub.add_parser("analyze", help="运行双引擎 + 引擎 2.5 并输出 JSON + MECE雷达图 + 四象限图 + Markdown + HTML 完整报告")
     p_ana.add_argument("--team", default="ac_milan")
     p_ana.add_argument("--match-id", type=int, default=None, help="指定赛后复盘场次 match_id（默认最新完赛）")
     p_ana.add_argument("--opponent", type=str, default=None, help="覆盖赛前预测对手名称")
@@ -505,12 +697,14 @@ def main(argv=None):
     p_ana.add_argument("--format", choices=["all", "json", "md", "html"], default="all")
     p_ana.add_argument("--no-charts", action="store_true", help="仅输出纯文本/JSON，跳过图表渲染")
 
-    p_match = sub.add_parser("match", help="单场专项分析：preview(本场期望值) 或 review(本场实际值+赛后修正值)")
+    p_match = sub.add_parser("match", help="单场专项分析：preview(本场期望值+引擎2.5) 或 review(本场实际值+赛后修正值+体能审计)")
     p_match.add_argument("--team", default="ac_milan")
     p_match.add_argument("--mode", choices=["preview", "review"], required=True)
     p_match.add_argument("--match-id", type=int, default=None, help="review 模式指定 match_id（默认最新完赛）")
     p_match.add_argument("--opponent", type=str, default=None, help="preview 模式手动指定对手名")
     p_match.add_argument("--away", action="store_true", help="preview 模式指定为客场")
+    p_match.add_argument("--format", choices=["all", "json", "md", "html"], default="all")
+    p_match.add_argument("--no-charts", action="store_true", help="跳过图表渲染")
 
     p_bt = sub.add_parser("backtest-fatigue", help="运行 Engine 2.5 ML 个体体能模型的严格 Walk-Forward 回测与重点球员逐轮回放")
     p_bt.add_argument("--team", default="ac_milan")
@@ -524,6 +718,8 @@ def main(argv=None):
         cmd_sync_corpus(cfg, teams_limit=args.teams, matches_per_team=args.matches_per_team, headed=args.headed)
     elif args.cmd == "verify":
         cmd_verify(cfg)
+    elif args.cmd == "doctor":
+        cmd_doctor(cfg)
     elif args.cmd == "analyze":
         cmd_analyze(
             cfg,
@@ -540,6 +736,8 @@ def main(argv=None):
             match_id=args.match_id,
             opponent=args.opponent,
             is_home=(False if args.away else None),
+            fmt=args.format,
+            render_charts=not args.no_charts,
         )
     elif args.cmd == "backtest-fatigue":
         cmd_backtest_fatigue(cfg, replay_players=args.players)

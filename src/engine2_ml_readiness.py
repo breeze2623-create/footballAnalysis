@@ -1339,12 +1339,249 @@ def run_walk_forward_backtest(
     }
 
 
+def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Standard Engine 2.5 -> Application Layer Bridge Contract.
+    Aggregates individual ML readiness into:
+      1) Line-level readiness (GK / DEF / MID / FWD) weighted by recent playing relevance.
+      2) Strictly orthogonal, bounded individual athletic readiness deltas (no double-counting V2.1 schedule rest/travel).
+      3) Strict GK exemption: goalkeeper workload NEVER penalizes outfield attack or pressing (PPDA).
+      4) Deterministic rotation & 60m protection action plan + 10th manual veto gate watchlist.
+    """
+    if not isinstance(ml_result, dict) or not ml_result.get("available") or not ml_result.get("players"):
+        return {
+            "available": False,
+            "reason": "Engine 2.5 不可用或无球员就绪度数据",
+        }
+
+    players: List[Dict[str, Any]] = list(ml_result["players"])
+
+    def _player_weight(p: Dict[str, Any]) -> float:
+        # Favor active rotation / core starters over 1m cameos while staying positive if recent 14d=0 (e.g. post-break)
+        eq28 = float(p.get("eq_mins_28d") or 0.0)
+        raw14 = float(p.get("raw_mins_14d") or 0.0)
+        n_m = float(p.get("sample_matches") or 0.0)
+        if p.get("tactical_role") == "GK":
+            w = max(raw14 * 1.2, eq28 * 2.5, n_m * 18.0)
+        else:
+            w = max(eq28, raw14 * 1.5, n_m * 16.0)
+        # De-emphasize ultra-brief single-appearance cameos (<15m recent and <=2 appearances)
+        if raw14 < 15.0 and eq28 < 45.0 and n_m <= 2.0:
+            w *= 0.25
+        return max(w, 1.0)
+
+    def _pool_stats(pool: List[Dict[str, Any]]) -> Dict[str, Any]:
+        if not pool:
+            return {
+                "count": 0,
+                "weighted_readiness": 75.0,
+                "weighted_freshness": 80.0,
+                "weighted_trend": 72.0,
+                "red_weight_share": 0.0,
+                "q4_weight_share": 0.0,
+                "overload_excess": 0.0,
+                "flagged_players": [],
+            }
+        ws = [_player_weight(p) for p in pool]
+        w_sum = max(sum(ws), 1e-6)
+        w_rd = sum(w * float(p.get("readiness_score", 75.0)) for w, p in zip(ws, pool)) / w_sum
+        w_fr = sum(w * float(p.get("physiological_freshness", 80.0)) for w, p in zip(ws, pool)) / w_sum
+        w_tr = sum(w * float(p.get("athletic_trend_score", 72.0)) for w, p in zip(ws, pool)) / w_sum
+
+        red_share = sum(
+            w for w, p in zip(ws, pool)
+            if p.get("risk_tier") == "RED_HIGH_RISK" or bool(p.get("last_match_injured_out"))
+        ) / w_sum
+        q4_share = sum(
+            w for w, p in zip(ws, pool)
+            if p.get("quadrant") == "Q4_NON_LOAD_DECLINE"
+        ) / w_sum
+
+        # Role + age-specific chronic/acute overload excess (strictly orthogonal to V2.1 team rest_hours / travel_km)
+        ov_sum = 0.0
+        for w, p in zip(ws, pool):
+            if p.get("tactical_role") == "GK":
+                continue
+            atl = float(p.get("atl_eq") or 0.0)
+            eq28 = float(p.get("eq_mins_28d") or 0.0)
+            age_ex = max(0.0, (float(p.get("age") or 26) - 26.0) / 10.0)
+            ov_p = (
+                max(0.0, (atl - 95.0) / 140.0) * (1.0 + 0.8 * age_ex)
+                + max(0.0, (eq28 - 380.0) / 500.0) * 0.40
+            )
+            ov_sum += w * ov_p
+        ov_avg = ov_sum / w_sum
+
+        flagged = [
+            f"{p['player_name']}({p['readiness_score']:.1f})"
+            for p in pool
+            if p.get("risk_tier") != "GREEN_READY" or p.get("quadrant") != "Q1_FRESH_STRONG"
+        ][:4]
+        return {
+            "count": len(pool),
+            "weighted_readiness": round(w_rd, 1),
+            "weighted_freshness": round(w_fr, 1),
+            "weighted_trend": round(w_tr, 1),
+            "red_weight_share": round(red_share, 4),
+            "q4_weight_share": round(q4_share, 4),
+            "overload_excess": round(ov_avg, 4),
+            "flagged_players": flagged,
+        }
+
+    # Partition by position line (strictly separating GK from outfield)
+    line_pools: Dict[str, List[Dict[str, Any]]] = {"GK": [], "DEF": [], "MID": [], "FWD": []}
+    for p in players:
+        if p.get("tactical_role") == "GK" or str(p.get("position_line", "")).upper() == "GK":
+            line_pools["GK"].append(p)
+        else:
+            ln = str(p.get("position_line", "MID")).upper()
+            if ln not in ("DEF", "MID", "FWD"):
+                ln = "MID"
+            line_pools[ln].append(p)
+
+    line_readiness = {ln: _pool_stats(line_pools[ln]) for ln in ("GK", "DEF", "MID", "FWD")}
+
+    outfield_all = line_pools["DEF"] + line_pools["MID"] + line_pools["FWD"]
+    outfield_stats = _pool_stats(outfield_all)
+
+    # Functional tactical pools (ALL strictly excluding GK!)
+    attack_pool = line_pools["MID"] + line_pools["FWD"]
+    defense_pool = line_pools["DEF"] + line_pools["MID"]
+    press_pool = [
+        p for p in outfield_all
+        if p.get("position_line") in ("MID", "FWD") or p.get("tactical_role") in ("WB_FB", "CM_DM", "AM_W")
+    ] or outfield_all
+
+    att_st = _pool_stats(attack_pool or outfield_all)
+    def_st = _pool_stats(defense_pool or outfield_all)
+    prs_st = _pool_stats(press_pool)
+    gk_st = line_readiness["GK"]
+
+    def _orthogonal_delta(st: Dict[str, Any], lo: float, hi: float) -> float:
+        # 1) Individual athletic fluctuation trend deviation around neutral 72.0 (Kalman + ground duels + workrate + CUSUM)
+        trend_term = _clamp((st["weighted_trend"] - 72.0) / 300.0, -0.05, 0.025)
+        # 2) Core RED / last-match injury-sub availability shock
+        red_term = _clamp(-0.18 * st["red_weight_share"], -0.06, 0.0)
+        # 3) Role- & age-adjusted outfield acute/chronic overload excess beyond normal schedule
+        overload_term = _clamp(-0.025 * st["overload_excess"], -0.03, 0.0)
+        return round(_clamp(trend_term + red_term + overload_term, lo, hi), 4)
+
+    ml_attack_delta = _orthogonal_delta(att_st, -0.08, 0.03)
+    ml_defense_delta = _orthogonal_delta(def_st, -0.08, 0.03)
+    ml_press_delta = _orthogonal_delta(prs_st, -0.10, 0.04)
+
+    # GK delta applies ONLY to GK shot-stopping axis when GK itself suffers trend collapse or injury-out
+    gk_players = line_pools["GK"]
+    gk_injured = any(bool(p.get("last_match_injured_out")) for p in gk_players)
+    if gk_injured:
+        ml_gk_delta = -0.10
+    elif gk_st["count"] > 0 and gk_st["weighted_trend"] < 65.0:
+        ml_gk_delta = round(_clamp((gk_st["weighted_trend"] - 65.0) / 250.0, -0.06, 0.0), 4)
+    else:
+        ml_gk_delta = 0.0
+
+    # Build deterministic rotation & protection plan
+    rest_red = [
+        {
+            "player_name": p["player_name"],
+            "role": p["tactical_role"],
+            "readiness": p["readiness_score"],
+            "quadrant": p["quadrant"],
+            "reason": p["top_drivers"][0] if p.get("top_drivers") else p["recommended_minutes_cap"],
+            "action": p["recommended_minutes_cap"],
+        }
+        for p in players
+        if p.get("risk_tier") == "RED_HIGH_RISK" or p.get("quadrant") == "Q3_FATIGUE_COLLAPSE"
+    ]
+    cap_60m_q2 = [
+        {
+            "player_name": p["player_name"],
+            "role": p["tactical_role"],
+            "readiness": p["readiness_score"],
+            "freshness": p["physiological_freshness"],
+            "atl_eq": p["atl_eq"],
+            "action": p["recommended_minutes_cap"],
+        }
+        for p in players
+        if p.get("quadrant") == "Q2_OVERLOAD_RISK"
+    ]
+    gate10_q4 = [
+        {
+            "player_name": p["player_name"],
+            "role": p["tactical_role"],
+            "readiness": p["readiness_score"],
+            "trend_score": p["athletic_trend_score"],
+            "reason": p["top_drivers"][0] if p.get("top_drivers") else "低负荷机能下滑",
+        }
+        for p in players
+        if p.get("quadrant") == "Q4_NON_LOAD_DECLINE"
+    ]
+    gk_exempt = [
+        {
+            "player_name": p["player_name"],
+            "raw_mins_14d": p["raw_mins_14d"],
+            "eq_mins_14d": p["eq_mins_14d"],
+            "freshness": p["physiological_freshness"],
+            "readiness": p["readiness_score"],
+        }
+        for p in gk_players
+        if p.get("risk_tier") == "GREEN_READY" and int(p.get("raw_mins_14d") or 0) >= 90
+    ]
+
+    # Transparent human-readable attribution reasons for match preview/review
+    ml_reasons: List[str] = []
+    if rest_red:
+        names = "/".join(f"{x['player_name']}({x['readiness']:.1f})" for x in rest_red[:3])
+        ml_reasons.append(f"引擎2.5红危/伤退核心({names})")
+    if cap_60m_q2:
+        names = "/".join(f"{x['player_name']}(充沛{x['freshness']:.0f})" for x in cap_60m_q2[:3])
+        ml_reasons.append(f"引擎2.5 Q2负荷过载({names})")
+    if gate10_q4:
+        names = "/".join(f"{x['player_name']}(趋势{x['trend_score']:.0f})" for x in gate10_q4[:3])
+        ml_reasons.append(f"引擎2.5 Q4非赛程滑坡({names})")
+    if not ml_reasons:
+        if outfield_stats["weighted_trend"] >= 75.0:
+            ml_reasons.append(f"引擎2.5外场核心机能充沛(趋势{outfield_stats['weighted_trend']:.1f})")
+        else:
+            ml_reasons.append(f"引擎2.5外场个体状态平稳(核心就绪{outfield_stats['weighted_readiness']:.1f})")
+    if gk_exempt:
+        g0 = gk_exempt[0]
+        ml_reasons.append(f"门将低代谢豁免({g0['player_name']} 14d={g0['raw_mins_14d']}m→等效{g0['eq_mins_14d']:.0f}m，不拖累外场)")
+
+    return {
+        "available": True,
+        "core_outfield_readiness": outfield_stats["weighted_readiness"],
+        "core_outfield_freshness": outfield_stats["weighted_freshness"],
+        "core_outfield_trend": outfield_stats["weighted_trend"],
+        "gk_readiness": gk_st["weighted_readiness"],
+        "line_readiness": line_readiness,
+        "orthogonal_deltas": {
+            "ml_attack_delta": ml_attack_delta,
+            "ml_defense_delta": ml_defense_delta,
+            "ml_press_delta": ml_press_delta,
+            "ml_gk_delta": ml_gk_delta,
+            "ml_net_delta": round(0.5 * (ml_attack_delta + ml_defense_delta), 4),
+        },
+        "ml_reasons": ml_reasons,
+        "rotation_plan": {
+            "rest_or_medical_red": rest_red,
+            "sub_cap_60m_q2": cap_60m_q2,
+            "manual_gate_10_q4": gate10_q4,
+            "gk_low_drain_exempt": gk_exempt,
+        },
+        "manual_gate_10_triggers": [p["player_name"] for p in players if p.get("triggers_manual_gate_10")],
+    }
+
+
 def run_engine2_ml_readiness(
     conn,
     cfg: Dict[str, Any],
     corpus_conn=None,
     ref_utc: Optional[datetime] = None,
     include_backtest: bool = True,
+    target_ko_override: Optional[datetime] = None,
+    champion_override: Optional[str] = None,
+    precomputed_corpus_panel: Optional[pd.DataFrame] = None,
 ) -> Dict[str, Any]:
     """
     Engine 2.5 — Public-Data Individual Fatigue & Athletic Readiness ML Engine.
@@ -1355,17 +1592,18 @@ def run_engine2_ml_readiness(
     tid = int(cfg["fotmob_team_id"])
     now_utc = (ref_utc or datetime.now(timezone.utc)).replace(tzinfo=None)
 
-    # Resolve target inference time (next upcoming fixture kickoff if available, else ref_utc)
-    df_up = conn.execute("SELECT * FROM meta_upcoming_fixture WHERE team_id = ?", [tid]).df()
-    target_ko = now_utc
+    # Resolve target inference time (explicit override > upcoming fixture > ref_utc)
+    target_ko = target_ko_override.replace(tzinfo=None) if target_ko_override is not None else now_utc
     next_opp = "Next Match"
-    if not df_up.empty:
-        raw_nko = df_up.iloc[0]["next_kickoff_utc"]
-        if pd.notna(raw_nko):
-            nko = raw_nko.to_pydatetime()
-            if nko > now_utc - timedelta(hours=12):
-                target_ko = nko
-                next_opp = str(df_up.iloc[0]["next_opponent_name"] or next_opp)
+    if target_ko_override is None:
+        df_up = conn.execute("SELECT * FROM meta_upcoming_fixture WHERE team_id = ?", [tid]).df()
+        if not df_up.empty:
+            raw_nko = df_up.iloc[0]["next_kickoff_utc"]
+            if pd.notna(raw_nko):
+                nko = raw_nko.to_pydatetime()
+                if nko > now_utc - timedelta(hours=12):
+                    target_ko = nko
+                    next_opp = str(df_up.iloc[0]["next_opponent_name"] or next_opp)
 
     # 1. Build target team's causal panel & latest state (strictly <= now_utc)
     team_panel, team_pstate = build_causal_feature_panel(conn, cfg, cutoff_utc=now_utc)
@@ -1375,7 +1613,12 @@ def run_engine2_ml_readiness(
     # 2. Choose training corpus: prefer full multi-team public corpus if populated, else team_panel
     train_source = "single_team_fallback"
     train_panel = team_panel
-    if corpus_conn is not None:
+    if precomputed_corpus_panel is not None and not precomputed_corpus_panel.empty:
+        c_panel = precomputed_corpus_panel[precomputed_corpus_panel["kickoff_utc"] <= now_utc].copy()
+        if len(c_panel) > len(team_panel):
+            train_panel = c_panel
+            train_source = f"public_league_corpus ({int(c_panel['match_id'].nunique())} matches, {int(c_panel['team_id'].nunique())} teams)"
+    elif corpus_conn is not None:
         c_panel, _ = build_causal_feature_panel(corpus_conn, cfg, cutoff_utc=now_utc)
         if len(c_panel) > len(team_panel):
             train_panel = c_panel
@@ -1383,9 +1626,11 @@ def run_engine2_ml_readiness(
 
     # 3. Walk-forward validation & conformal quantile calibration
     bt_raw = run_walk_forward_backtest(train_panel) if include_backtest else {
-        "available": False, "champion": "M1_Hierarchical_Ridge", "conformal_q80_sigma": 0.90
+        "available": False,
+        "champion": champion_override or ("M3_Ridge_HistGBM_Blend" if len(train_panel[~train_panel["is_gk"]]) >= 400 else "M1_Hierarchical_Ridge"),
+        "conformal_q80_sigma": 0.55 if len(train_panel) >= 400 else 0.90,
     }
-    champion = str(bt_raw.get("champion", "M1_Hierarchical_Ridge"))
+    champion = str(champion_override or bt_raw.get("champion", "M1_Hierarchical_Ridge"))
     q80_sigma = float(bt_raw.get("conformal_q80_sigma", 0.90))
     bt_clean = {k: v for k, v in bt_raw.items() if k != "oof_df"}
 
@@ -1516,7 +1761,7 @@ def run_engine2_ml_readiness(
         for t in ("RED_HIGH_RISK", "AMBER_WATCH", "GREEN_READY")
     }
 
-    return {
+    result: Dict[str, Any] = {
         "available": True,
         "model_version": "2.5-ml-readiness-public",
         "as_of_utc": now_utc.isoformat(),
@@ -1539,6 +1784,8 @@ def run_engine2_ml_readiness(
         "walk_forward_backtest": bt_clean,
         "players": players_out,
     }
+    result["squad_readiness_bridge"] = summarize_squad_readiness_for_match(result)
+    return result
 
 
 def replay_team_player_trajectories(
@@ -1613,3 +1860,165 @@ def replay_team_player_trajectories(
                 "injured_sub_out_in_match": bool(r["injured_sub_out"]),
             })
     return replays
+
+
+def build_causal_match_physical_audit(
+    conn,
+    cfg: Dict[str, Any],
+    target_match_id: Optional[int] = None,
+    corpus_conn=None,
+    precomputed_corpus_panel: Optional[pd.DataFrame] = None,
+) -> Dict[str, Any]:
+    """
+    Standard Engine 2.5 -> Post-Match Review Audit Contract (strictly zero future leakage).
+    For a completed match_id:
+      1) Reconstructs strictly pre-match (kickoff - 1s) Engine 2.5 squad readiness & orthogonal multipliers.
+      2) Captures in-match physical load (eq_load), observed athletic delta (y_ath), and injuredPlayerOut events.
+      3) Computes post-match updated readiness & quadrant migration for every player who appeared.
+    """
+    tid = int(cfg["fotmob_team_id"])
+    df_m = conn.execute(
+        "SELECT match_id, kickoff_utc, opponent_name, competition FROM fact_matches_all_comps "
+        "WHERE team_id = ? ORDER BY kickoff_utc ASC",
+        [tid],
+    ).df()
+    if df_m.empty:
+        return {"available": False, "reason": "暂无完赛记录，无法生成单场体能审计。"}
+
+    if target_match_id is not None:
+        sel = df_m[df_m["match_id"] == int(target_match_id)]
+        if sel.empty:
+            return {"available": False, "reason": f"未找到 match_id={target_match_id}"}
+        mrow = sel.iloc[0]
+    else:
+        mrow = df_m.iloc[-1]
+
+    mid = int(mrow["match_id"])
+    m_ko = mrow["kickoff_utc"].to_pydatetime().replace(tzinfo=None)
+    is_latest_match = (mid == int(df_m.iloc[-1]["match_id"]))
+
+    # Build/reuse causal corpus panel strictly up to m_ko + 3h (zero future leakage beyond this match)
+    corpus_slice = precomputed_corpus_panel
+    if corpus_slice is None and corpus_conn is not None:
+        corpus_slice, _ = build_causal_feature_panel(
+            corpus_conn, cfg, cutoff_utc=m_ko + timedelta(hours=3)
+        )
+
+    # 1) Strictly PRE-MATCH snapshot (cutoff = m_ko - 1 second -> zero leakage from match `mid` or after)
+    pre_ml = run_engine2_ml_readiness(
+        conn=conn,
+        cfg=cfg,
+        corpus_conn=None if corpus_slice is not None else corpus_conn,
+        ref_utc=m_ko - timedelta(seconds=1),
+        include_backtest=False,
+        target_ko_override=m_ko,
+        precomputed_corpus_panel=corpus_slice,
+    )
+    pre_bridge = pre_ml.get("squad_readiness_bridge", {"available": False}) if pre_ml.get("available") else {"available": False}
+    pre_by_pid = {int(p["player_id"]): p for p in pre_ml.get("players", [])} if pre_ml.get("available") else {}
+
+    # 2) Post-match target horizon: use next upcoming kickoff if reviewing latest match, else standard +96h turnaround
+    post_target_ko = m_ko + timedelta(days=4)
+    if is_latest_match:
+        df_up = conn.execute("SELECT next_kickoff_utc FROM meta_upcoming_fixture WHERE team_id = ?", [tid]).df()
+        if not df_up.empty and pd.notna(df_up.iloc[0]["next_kickoff_utc"]):
+            nko = df_up.iloc[0]["next_kickoff_utc"].to_pydatetime().replace(tzinfo=None)
+            if nko > m_ko:
+                post_target_ko = nko
+
+    post_ml = run_engine2_ml_readiness(
+        conn=conn,
+        cfg=cfg,
+        corpus_conn=None if corpus_slice is not None else corpus_conn,
+        ref_utc=m_ko + timedelta(hours=3),
+        include_backtest=False,
+        target_ko_override=post_target_ko,
+        precomputed_corpus_panel=corpus_slice,
+    )
+    post_bridge = post_ml.get("squad_readiness_bridge", {"available": False}) if post_ml.get("available") else {"available": False}
+    post_by_pid = {int(p["player_id"]): p for p in post_ml.get("players", [])} if post_ml.get("available") else {}
+
+    # 3) Extract exact in-match observed physical load & athletic performance strictly from panel <= m_ko + 3h
+    team_panel, _ = build_causal_feature_panel(conn, cfg, cutoff_utc=m_ko + timedelta(hours=3))
+    m_rows = team_panel[(team_panel["team_id"] == tid) & (team_panel["match_id"] == mid)].copy()
+
+    quad_rank = {
+        "Q1_FRESH_STRONG": 4,
+        "Q2_OVERLOAD_RISK": 3,
+        "Q4_NON_LOAD_DECLINE": 2,
+        "Q3_FATIGUE_COLLAPSE": 1,
+    }
+
+    audit_rows: List[Dict[str, Any]] = []
+    for _, r in m_rows.iterrows():
+        pid = int(r["player_id"])
+        pre_p = pre_by_pid.get(pid)
+        post_p = post_by_pid.get(pid)
+        pre_rd = float(pre_p["readiness_score"]) if pre_p else None
+        pre_q = str(pre_p["quadrant"]) if pre_p else "NEW_SAMPLE"
+        post_rd = float(post_p["readiness_score"]) if post_p else None
+        post_q = str(post_p["quadrant"]) if post_p else "UNKNOWN"
+        delta_rd = round(post_rd - pre_rd, 1) if (pre_rd is not None and post_rd is not None) else None
+
+        if pre_p is None:
+            shift = f"首样本 → {post_q}"
+            downgraded = False
+        elif pre_q == post_q:
+            shift = f"维持 {post_q}"
+            downgraded = False
+        else:
+            shift = f"{pre_q} → {post_q}"
+            downgraded = quad_rank.get(post_q, 2) < quad_rank.get(pre_q, 2)
+
+        audit_rows.append({
+            "player_id": pid,
+            "player_name": str(r["player_name"]),
+            "position_line": str(r["position_line"]),
+            "tactical_role": str(r["tactical_role"]),
+            "age": int(r["age"]),
+            "minutes_played": int(r["minutes_played"]),
+            "eq_load_this_match": round(float(r["eq_load_this_match"]), 1),
+            "observed_y_ath": round(float(r["y_ath"]), 2),
+            "injured_sub_out": bool(r["injured_sub_out"]),
+            "pre_readiness": pre_rd,
+            "pre_freshness": float(pre_p["physiological_freshness"]) if pre_p else None,
+            "pre_trend": float(pre_p["athletic_trend_score"]) if pre_p else None,
+            "pre_quadrant": pre_q,
+            "post_readiness": post_rd,
+            "post_freshness": float(post_p["physiological_freshness"]) if post_p else None,
+            "post_trend": float(post_p["athletic_trend_score"]) if post_p else None,
+            "post_quadrant": post_q,
+            "post_risk_tier": str(post_p["risk_tier"]) if post_p else "GREEN_READY",
+            "delta_readiness": delta_rd,
+            "quadrant_shift": shift,
+            "quadrant_downgraded": downgraded,
+            "triggers_manual_gate_10": bool(post_p["triggers_manual_gate_10"]) if post_p else bool(r["injured_sub_out"]),
+        })
+
+    # Prioritize injured_sub_out, then sharpest readiness drop, then lowest post_readiness
+    audit_rows.sort(
+        key=lambda x: (
+            0 if x["injured_sub_out"] else 1,
+            x["delta_readiness"] if x["delta_readiness"] is not None else 0.0,
+            x["post_readiness"] if x["post_readiness"] is not None else 99.0,
+        )
+    )
+
+    outfield_y = [x["observed_y_ath"] for x in audit_rows if x["tactical_role"] != "GK" and x["minutes_played"] >= 30]
+    return {
+        "available": True,
+        "match_id": mid,
+        "kickoff_utc": m_ko.isoformat(),
+        "opponent": str(mrow["opponent_name"]),
+        "pre_match_squad_bridge": pre_bridge,
+        "post_match_squad_bridge": post_bridge,
+        "summary": {
+            "players_appeared": len(audit_rows),
+            "injured_sub_outs": [x["player_name"] for x in audit_rows if x["injured_sub_out"]],
+            "quadrant_downgrades": [x["player_name"] for x in audit_rows if x["quadrant_downgraded"]],
+            "avg_outfield_y_ath_30m": round(float(np.mean(outfield_y)), 3) if outfield_y else 0.0,
+            "manual_gate_10_triggers": [x["player_name"] for x in audit_rows if x["triggers_manual_gate_10"]],
+        },
+        "player_audit_rows": audit_rows,
+    }
+

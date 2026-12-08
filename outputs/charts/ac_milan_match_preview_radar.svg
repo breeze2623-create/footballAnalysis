@@ -4,7 +4,7 @@
 </defs>
 <rect x="0" y="0" width="720" height="560" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
 <text x="360.0" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">AC Milan 赛前预测雷达图：本场期望值 vs 赛季基准</text>
-<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Europa League | 主场 vs Sunderland | 期望NPxG 1.55 - 1.24 (净值 +0.31)</text>
+<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Europa League | 主场 vs Sunderland | 期望NPxG 1.51-1.27</text>
 <polygon points="360.0,245.0 385.8,257.4 392.2,285.3 374.3,307.7 345.7,307.7 327.8,285.3 334.2,257.4" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
 <text x="364.0" y="256.0" font-size="9.5" fill="#94A3B8">20</text>
 <polygon points="360.0,212.0 411.6,236.8 424.3,292.7 388.6,337.5 331.4,337.5 295.7,292.7 308.4,236.8" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
@@ -37,13 +37,13 @@
 <text x="212.2" y="156.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">门将兜底</text>
 <text x="212.2" y="170.2" text-anchor="end" font-size="10" fill="#64748B">GK Prevented</text>
 <polygon points="360.0,186.3 424.9,226.3 443.0,296.9 400.4,361.8 292.8,417.6 284.1,295.3 296.7,227.5" fill="#64748B" fill-opacity="0.08" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="6,4"/>
-<polygon points="360.0,186.1 424.9,226.3 441.7,296.7 404.5,370.5 294.6,413.9 282.5,295.7 296.1,227.1" fill="#2563EB" fill-opacity="0.18" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round"/>
-<circle cx="360.0" cy="186.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<polygon points="360.0,188.6 424.9,226.3 441.7,296.7 404.4,370.2 295.5,411.9 284.1,295.3 296.1,227.1" fill="#2563EB" fill-opacity="0.18" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="360.0" cy="188.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="424.9" cy="226.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="441.7" cy="296.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="404.5" cy="370.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="294.6" cy="413.9" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="282.5" cy="295.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="404.4" cy="370.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="295.5" cy="411.9" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="284.1" cy="295.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="296.1" cy="227.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#64748B" stroke-width="2.0" stroke-dasharray="6,4"/>
 <text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">球队赛季基准 (Season Baseline)</text>

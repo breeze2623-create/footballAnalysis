@@ -397,3 +397,107 @@ def test_analyze_and_backtest_end_to_end_with_quadrant_charts(tmp_path, ac_milan
     assert (out_dir / "ac_milan_fatigue_backtest.json").exists()
     assert (out_dir / "ac_milan_fatigue_backtest.md").exists()
     assert len(bt["player_replays"]["Declining Rabiot"]) == 10
+
+
+def test_squad_readiness_bridge_monotonicity_and_gk_exemption():
+    """Engine 2.5 -> Application bridge must penalize core outfield injury/decline monotonically
+    and strictly exempt GK workload from outfield attack/defense/pressing multipliers."""
+    from src.engine2_ml_readiness import summarize_squad_readiness_for_match
+    from src.match_radar import _compute_fatigue_multipliers
+
+    def _mk_player(pid, name, line, role, age, raw14, eq14, eq28, atl, fresh, trend, rd, tier, quad, inj=False):
+        return {
+            "player_id": pid, "player_name": name, "position_line": line, "tactical_role": role,
+            "age": age, "sample_matches": 10, "raw_mins_14d": raw14, "eq_mins_14d": eq14,
+            "eq_mins_28d": eq28, "atl_eq": atl, "physiological_freshness": fresh,
+            "athletic_trend_score": trend, "readiness_score": rd, "risk_tier": tier,
+            "quadrant": quad, "last_match_injured_out": inj,
+            "triggers_manual_gate_10": (quad == "Q4_NON_LOAD_DECLINE" or inj),
+            "top_drivers": ["mock"], "recommended_minutes_cap": "mock",
+        }
+
+    fresh_squad = {
+        "available": True,
+        "players": [
+            _mk_player(1, "Mike Maignan", "GK", "GK", 31, 0, 0, 0, 0, 96.0, 74.0, 80.0, "GREEN_READY", "Q1_FRESH_STRONG"),
+            _mk_player(2, "CB1", "DEF", "CB", 25, 180, 155, 320, 60, 84.0, 74.0, 79.0, "GREEN_READY", "Q1_FRESH_STRONG"),
+            _mk_player(3, "MID1", "MID", "CM_DM", 26, 180, 195, 350, 70, 82.0, 75.0, 80.0, "GREEN_READY", "Q1_FRESH_STRONG"),
+            _mk_player(4, "FWD1", "FWD", "ST", 25, 180, 170, 340, 65, 83.0, 74.0, 79.0, "GREEN_READY", "Q1_FRESH_STRONG"),
+        ],
+    }
+    # Same outfielders, but GK played heavy 270m in 14d (still healthy trend) -> MUST have ZERO effect on outfield deltas!
+    gk_heavy_squad = {
+        "available": True,
+        "players": [
+            _mk_player(1, "Mike Maignan", "GK", "GK", 31, 270, 95, 220, 48, 86.0, 74.0, 78.0, "GREEN_READY", "Q1_FRESH_STRONG"),
+            *fresh_squad["players"][1:],
+        ],
+    }
+    # Degraded outfielders: MID1 injured-out RED + FWD1 in Q4 decline
+    degraded_squad = {
+        "available": True,
+        "players": [
+            fresh_squad["players"][0],
+            fresh_squad["players"][1],
+            _mk_player(3, "Rabiot", "MID", "CM_DM", 31, 180, 210, 420, 120, 50.0, 58.0, 46.0, "RED_HIGH_RISK", "Q3_FATIGUE_COLLAPSE", inj=True),
+            _mk_player(4, "Ramos", "FWD", "ST", 25, 180, 175, 350, 70, 83.0, 59.0, 69.0, "AMBER_WATCH", "Q4_NON_LOAD_DECLINE"),
+        ],
+    }
+
+    b_fresh = summarize_squad_readiness_for_match(fresh_squad)
+    b_gk = summarize_squad_readiness_for_match(gk_heavy_squad)
+    b_deg = summarize_squad_readiness_for_match(degraded_squad)
+
+    # 1. Strict GK exemption: GK minutes change produces EXACTLY 0.0 delta on outfield attack/defense/press!
+    for k in ("ml_attack_delta", "ml_defense_delta", "ml_press_delta"):
+        assert b_fresh["orthogonal_deltas"][k] == b_gk["orthogonal_deltas"][k]
+
+    # 2. Monotone degradation when core outfielders suffer injury-out & Q4 decline
+    assert b_deg["orthogonal_deltas"]["ml_attack_delta"] < b_fresh["orthogonal_deltas"]["ml_attack_delta"]
+    assert b_deg["orthogonal_deltas"]["ml_defense_delta"] < b_fresh["orthogonal_deltas"]["ml_defense_delta"]
+    assert b_deg["orthogonal_deltas"]["ml_press_delta"] < b_fresh["orthogonal_deltas"]["ml_press_delta"]
+
+    # 3. Coupled _compute_fatigue_multipliers responds directionally & preserves V2.1 baseline auditability
+    m_v21 = _compute_fatigue_multipliers(96.0, 0.0, 0.0, False, 0, False, ml_bridge=None)
+    m_deg = _compute_fatigue_multipliers(96.0, 0.0, 0.0, False, 0, False, ml_bridge=b_deg)
+    assert m_v21["ml_bridge_applied"] is False
+    assert m_deg["ml_bridge_applied"] is True
+    assert m_deg["v21_multipliers"]["attack_multiplier"] == m_v21["attack_multiplier"]
+    assert m_deg["attack_multiplier"] < m_v21["attack_multiplier"]
+    assert m_deg["defense_concede_multiplier"] > m_v21["defense_concede_multiplier"]
+    assert m_deg["ppda_multiplier"] > m_v21["ppda_multiplier"]
+
+
+def test_causal_match_physical_audit_zero_leakage_and_migration(tmp_path, ac_milan_cfg):
+    """Mutating target match t (including injuredPlayerOut) must have ZERO (<1e-9) effect on pre-match
+    squad readiness & pre_match_expected, while accurately capturing post-match injury-sub & readiness drops."""
+    from src.engine2_ml_readiness import build_causal_match_physical_audit
+    from src.match_radar import build_post_match_review
+
+    db_clean = _seed_synthetic_fatigue_db(tmp_path / "audit_clean.duckdb", n_matches=10, mutate_last_match=False)
+    db_mut = _seed_synthetic_fatigue_db(tmp_path / "audit_mut.duckdb", n_matches=10, mutate_last_match=True)
+
+    target_mid = 70010  # Match 10 (idx=9 -> 70001 + 9)
+    c_clean = get_conn(db_clean)
+    c_mut = get_conn(db_mut)
+
+    audit_clean = build_causal_match_physical_audit(c_clean, ac_milan_cfg, target_match_id=target_mid)
+    audit_mut = build_causal_match_physical_audit(c_mut, ac_milan_cfg, target_match_id=target_mid)
+    assert audit_clean["available"] is True and audit_mut["available"] is True
+
+    # 1. Strict zero-leakage on pre_match_squad_bridge orthogonal deltas & line readiness
+    for k, v in audit_clean["pre_match_squad_bridge"]["orthogonal_deltas"].items():
+        assert abs(v - audit_mut["pre_match_squad_bridge"]["orthogonal_deltas"][k]) < 1e-9
+
+    rev_clean = build_post_match_review(c_clean, ac_milan_cfg, match_id=target_mid, physical_audit=audit_clean)
+    rev_mut = build_post_match_review(c_mut, ac_milan_cfg, match_id=target_mid, physical_audit=audit_mut)
+    for k, v in rev_clean["pre_match_expected"]["raw_metrics"].items():
+        assert abs(v - rev_mut["pre_match_expected"]["raw_metrics"][k]) < 1e-9
+
+    # 2. Post-match audit catches mutated injured_sub_out players and reflects readiness collapse
+    assert "Steady CM" in audit_mut["summary"]["injured_sub_outs"]
+    assert "Declining Rabiot" in audit_mut["summary"]["injured_sub_outs"]
+    cm_mut = next(r for r in audit_mut["player_audit_rows"] if r["player_name"] == "Steady CM")
+    assert cm_mut["injured_sub_out"] is True
+    assert cm_mut["post_readiness"] < cm_mut["pre_readiness"] - 15.0
+
