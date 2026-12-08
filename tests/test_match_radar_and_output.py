@@ -109,19 +109,34 @@ def test_full_analyze_mece_output_charts_and_v21_compat(seeded_db, ac_milan_cfg,
         assert required_snippet in md_txt, f"Missing '{required_snippet}' in Markdown"
     assert "<svg" in html_txt and "本场期望值" in html_txt and "赛后修正" in html_txt
 
-    # 5. Dedicated match preview & review commands
+    # 5. Dedicated match preview & review commands (now emit full JSON + MD + HTML + charts)
     p_res = cmd_match(ac_milan_cfg, mode="preview", db_path=seeded_db, out_dir=out_dir)
     r_res = cmd_match(ac_milan_cfg, mode="review", match_id=9005, db_path=seeded_db, out_dir=out_dir)
     assert p_res["available"] is True and "chart_files" in p_res
+    assert p_res["match_expected"]["fatigue_adjustment"]["ml_bridge_applied"] is True
+    assert (out_dir / "ac_milan_match_preview.md").exists()
+    assert (out_dir / "ac_milan_match_preview.html").exists()
+    assert (charts_dir / "ac_milan_match_preview_readiness.svg").exists()
+    assert (charts_dir / "ac_milan_match_preview_readiness.png").exists()
+    prev_md = (out_dir / "ac_milan_match_preview.md").read_text(encoding="utf-8")
+    assert "引擎 2.5" in prev_md and "第 10 项人工一票否决核查清单" in prev_md
+
     assert r_res["available"] is True and "chart_files" in r_res
+    assert r_res["post_match_physical_audit"]["available"] is True
+    assert (out_dir / "ac_milan_match_review_9005.md").exists()
+    assert (out_dir / "ac_milan_match_review_9005.html").exists()
+    rev_md = (out_dir / "ac_milan_match_review_9005.md").read_text(encoding="utf-8")
+    assert "体能与运动机能迁移审计" in rev_md and "第 10 项人工一票否决核查清单" in rev_md
 
     # 6. Verify gate passes on seeded DB
     v_res = cmd_verify(ac_milan_cfg, db_path=seeded_db)
     assert v_res["STATUS"] == "PASS"
 
 
-def test_multi_ide_files_and_cwd_portability():
-    """Verify multi-IDE agent instructions exist and CLI runs cleanly from an external CWD (/tmp)."""
+def test_multi_ide_files_and_cwd_portability(seeded_db, ac_milan_cfg):
+    """Verify multi-IDE agent instructions exist, are synced to Engine 2.5, and CLI/doctor runs cleanly from /tmp."""
+    from src.cli import cmd_doctor
+
     repo_root = Path(__file__).resolve().parent.parent
     required_ide_files = [
         "AGENTS.md",
@@ -140,7 +155,15 @@ def test_multi_ide_files_and_cwd_portability():
         p = repo_root / rel
         assert p.exists() and p.stat().st_size > 50, f"Missing or empty IDE/Agent file: {rel}"
 
-    # Invoke wrapper script from /tmp (outside repo root)
+    # Verify cmd_doctor reports contracts OK and all 8 IDE files synced with Engine 2.5
+    doc = cmd_doctor(ac_milan_cfg, db_path=seeded_db, corpus_db_path=seeded_db)
+    assert doc["STATUS"] == "READY"
+    assert doc["engine_app_contracts_ok"] is True
+    for rel, info in doc["ide_agent_files"].items():
+        assert info["exists"] is True, f"Doctor missing IDE file: {rel}"
+        assert info["engine25_synced"] is True, f"IDE file not synced with Engine 2.5: {rel}"
+
+    # Invoke wrapper script (--help & doctor) from /tmp (outside repo root)
     proc = subprocess.run(
         [str(repo_root / "scripts" / "run_agent.sh"), "--help"],
         cwd="/tmp",
@@ -150,3 +173,16 @@ def test_multi_ide_files_and_cwd_portability():
     )
     assert proc.returncode == 0, f"Wrapper failed from /tmp: {proc.stderr}"
     assert "Football Quant Dual-Engine CLI" in proc.stdout
+
+    proc_doc = subprocess.run(
+        [str(repo_root / "scripts" / "run_agent.sh"), "doctor", "--team", "ac_milan"],
+        cwd="/tmp",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_doc.returncode == 0, f"Doctor failed from /tmp: {proc_doc.stderr}"
+    doc_out = json.loads(proc_doc.stdout)
+    assert doc_out["STATUS"] in ("READY", "READY_WITH_WARNINGS")
+    assert doc_out["engine_app_contracts_ok"] is True
+

@@ -120,36 +120,192 @@
       "tilt_shift": 0.03
     },
     "fatigue_adjustment": {
-      "net_delta": -0.0483,
-      "attack_multiplier": 0.952,
-      "defense_concede_multiplier": 1.048,
-      "ppda_multiplier": 1.073,
-      "reasons": [
+      "net_delta": -0.0706,
+      "v21_schedule_delta": -0.0483,
+      "v21_multipliers": {
+        "attack_multiplier": 0.952,
+        "defense_concede_multiplier": 1.048,
+        "ppda_multiplier": 1.073
+      },
+      "ml_bridge_applied": true,
+      "ml_orthogonal_deltas": {
+        "ml_attack_delta": -0.026,
+        "ml_defense_delta": -0.0185,
+        "ml_press_delta": -0.026,
+        "ml_gk_delta": 0.0
+      },
+      "attack_multiplier": 0.926,
+      "defense_concede_multiplier": 1.067,
+      "ppda_multiplier": 1.111,
+      "v21_reasons": [
         "相对休息差(-5.8h: -4.8%)"
+      ],
+      "ml_reasons": [
+        "引擎2.5红危/伤退核心(Adrien Rabiot(46.0))",
+        "引擎2.5 Q4非赛程滑坡(Omari Hutchinson(趋势57)/Gonçalo Ramos(趋势62)/Davide Bartesaghi(趋势64))",
+        "门将低代谢豁免(Mike Maignan 14d=180m→等效54m，不拖累外场)"
+      ],
+      "reasons": [
+        "相对休息差(-5.8h: -4.8%)",
+        "引擎2.5红危/伤退核心(Adrien Rabiot(46.0))",
+        "引擎2.5 Q4非赛程滑坡(Omari Hutchinson(趋势57)/Gonçalo Ramos(趋势62)/Davide Bartesaghi(趋势64))",
+        "门将低代谢豁免(Mike Maignan 14d=180m→等效54m，不拖累外场)"
       ]
     },
     "headline": {
-      "expected_npxg_for": 1.55,
-      "expected_npxg_against": 1.24,
-      "expected_net_npxg": 0.31
+      "expected_npxg_for": 1.51,
+      "expected_npxg_against": 1.27,
+      "expected_net_npxg": 0.25
     },
     "raw_metrics": {
-      "open_play_xg_for": 1.337,
+      "open_play_xg_for": 1.3,
       "set_play_xg_diff": 0.003,
       "finishing_edge": 0.013,
-      "half_pitch_tilt": 0.561,
-      "proxy_ppda": 5.2,
-      "npxg_against": 1.244,
+      "half_pitch_tilt": 0.56,
+      "proxy_ppda": 5.39,
+      "npxg_against": 1.267,
       "gk_goals_prevented": -0.009
     },
     "scores": [
-      55.7,
+      54.2,
       50.3,
       50.8,
-      62.2,
-      91.4,
-      48.2,
+      62.0,
+      90.1,
+      47.2,
       49.5
+    ]
+  },
+  "pre_match_readiness_context": {
+    "available": true,
+    "core_outfield_readiness": 73.1,
+    "core_outfield_freshness": 82.9,
+    "core_outfield_trend": 71.0,
+    "gk_readiness": 78.5,
+    "line_readiness": {
+      "GK": {
+        "count": 2,
+        "weighted_readiness": 78.5,
+        "weighted_freshness": 91.1,
+        "weighted_trend": 74.4,
+        "red_weight_share": 0.0,
+        "q4_weight_share": 0.0,
+        "overload_excess": 0.0,
+        "flagged_players": []
+      },
+      "DEF": {
+        "count": 7,
+        "weighted_readiness": 76.5,
+        "weighted_freshness": 88.3,
+        "weighted_trend": 71.9,
+        "red_weight_share": 0.0,
+        "q4_weight_share": 0.0,
+        "overload_excess": 0.0,
+        "flagged_players": [
+          "Koni De Winter(74.7)"
+        ]
+      },
+      "MID": {
+        "count": 11,
+        "weighted_readiness": 71.0,
+        "weighted_freshness": 79.6,
+        "weighted_trend": 73.8,
+        "red_weight_share": 0.2004,
+        "q4_weight_share": 0.1177,
+        "overload_excess": 0.0371,
+        "flagged_players": [
+          "Adrien Rabiot(46.0)",
+          "Luka Modrić(68.5)",
+          "Davide Bartesaghi(73.8)",
+          "Samuel Chukwueze(75.0)"
+        ]
+      },
+      "FWD": {
+        "count": 5,
+        "weighted_readiness": 72.8,
+        "weighted_freshness": 82.6,
+        "weighted_trend": 66.3,
+        "red_weight_share": 0.0,
+        "q4_weight_share": 0.3743,
+        "overload_excess": 0.0158,
+        "flagged_players": [
+          "Omari Hutchinson(70.6)",
+          "Gonçalo Ramos(70.7)",
+          "Christian Pulisic(72.7)",
+          "Diego Moreira(74.2)"
+        ]
+      }
+    },
+    "orthogonal_deltas": {
+      "ml_attack_delta": -0.026,
+      "ml_defense_delta": -0.0185,
+      "ml_press_delta": -0.026,
+      "ml_gk_delta": 0.0,
+      "ml_net_delta": -0.0222
+    },
+    "ml_reasons": [
+      "引擎2.5红危/伤退核心(Adrien Rabiot(46.0))",
+      "引擎2.5 Q4非赛程滑坡(Omari Hutchinson(趋势57)/Gonçalo Ramos(趋势62)/Davide Bartesaghi(趋势64))",
+      "门将低代谢豁免(Mike Maignan 14d=180m→等效54m，不拖累外场)"
+    ],
+    "rotation_plan": {
+      "rest_or_medical_red": [
+        {
+          "player_name": "Adrien Rabiot",
+          "role": "AM_W",
+          "readiness": 46.0,
+          "quadrant": "Q3_FATIGUE_COLLAPSE",
+          "reason": "上一场因伤被换下(injuredPlayerOut=True)",
+          "action": "上场伤退·必须先过第10项队医核查/建议轮休"
+        }
+      ],
+      "sub_cap_60m_q2": [],
+      "manual_gate_10_q4": [
+        {
+          "player_name": "Omari Hutchinson",
+          "role": "WB_FB",
+          "readiness": 70.6,
+          "trend_score": 56.9,
+          "reason": "Kalman个体运动水平低于基线(-0.28σ)"
+        },
+        {
+          "player_name": "Gonçalo Ramos",
+          "role": "ST",
+          "readiness": 70.7,
+          "trend_score": 61.7,
+          "reason": "Kalman个体运动水平低于基线(-0.19σ)"
+        },
+        {
+          "player_name": "Davide Bartesaghi",
+          "role": "WB_FB",
+          "readiness": 73.8,
+          "trend_score": 64.4,
+          "reason": "Kalman个体运动水平低于基线(-0.23σ)"
+        },
+        {
+          "player_name": "Samuel Chukwueze",
+          "role": "WB_FB",
+          "readiness": 75.0,
+          "trend_score": 63.4,
+          "reason": "近期地面对抗/过人成功率下滑(Z=-0.48)"
+        }
+      ],
+      "gk_low_drain_exempt": [
+        {
+          "player_name": "Mike Maignan",
+          "raw_mins_14d": 180,
+          "eq_mins_14d": 53.7,
+          "freshness": 91.0,
+          "readiness": 78.4
+        }
+      ]
+    },
+    "manual_gate_10_triggers": [
+      "Adrien Rabiot",
+      "Omari Hutchinson",
+      "Gonçalo Ramos",
+      "Davide Bartesaghi",
+      "Samuel Chukwueze"
     ]
   },
   "comparison_table": [
@@ -161,10 +317,10 @@
       "higher_is_better": true,
       "baseline_raw": 1.335,
       "baseline_score": 55.6,
-      "expected_raw": 1.337,
-      "expected_score": 55.7,
-      "delta_raw": 0.002,
-      "delta_score": 0.1
+      "expected_raw": 1.3,
+      "expected_score": 54.2,
+      "delta_raw": -0.035,
+      "delta_score": -1.4
     },
     {
       "axis_key": "set_play_xg_diff",
@@ -200,10 +356,10 @@
       "higher_is_better": true,
       "baseline_raw": 0.532,
       "baseline_score": 56.4,
-      "expected_raw": 0.561,
-      "expected_score": 62.2,
-      "delta_raw": 0.029,
-      "delta_score": 5.8
+      "expected_raw": 0.56,
+      "expected_score": 62.0,
+      "delta_raw": 0.028,
+      "delta_score": 5.6
     },
     {
       "axis_key": "proxy_ppda",
@@ -213,10 +369,10 @@
       "higher_is_better": false,
       "baseline_raw": 4.85,
       "baseline_score": 93.9,
-      "expected_raw": 5.2,
-      "expected_score": 91.4,
-      "delta_raw": 0.35,
-      "delta_score": -2.5
+      "expected_raw": 5.39,
+      "expected_score": 90.1,
+      "delta_raw": 0.54,
+      "delta_score": -3.8
     },
     {
       "axis_key": "npxg_against",
@@ -226,10 +382,10 @@
       "higher_is_better": false,
       "baseline_raw": 1.267,
       "baseline_score": 47.2,
-      "expected_raw": 1.244,
-      "expected_score": 48.2,
-      "delta_raw": -0.023,
-      "delta_score": 1.0
+      "expected_raw": 1.267,
+      "expected_score": 47.2,
+      "delta_raw": 0.0,
+      "delta_score": 0.0
     },
     {
       "axis_key": "gk_goals_prevented",
@@ -262,19 +418,1248 @@
     {
       "name": "本场期望值 (Match Expected)",
       "values": [
-        55.7,
+        54.2,
         50.3,
         50.8,
-        62.2,
-        91.4,
-        48.2,
+        62.0,
+        90.1,
+        47.2,
         49.5
       ],
       "style": "expected"
     }
   ],
+  "engine2_ml_readiness": {
+    "available": true,
+    "model_version": "2.5-ml-readiness-public",
+    "as_of_utc": "2026-12-08T08:58:13.498297",
+    "target_kickoff_utc": "2026-12-10T20:00:00",
+    "target_opponent": "Sunderland",
+    "train_source": "public_league_corpus (198 matches, 68 teams)",
+    "train_outfield_rows": 4472,
+    "train_gk_rows": 399,
+    "champion_model": "M3_Ridge_HistGBM_Blend",
+    "conformal_q80_sigma": 0.55,
+    "outfield_ridge_weights": {
+      "atl_eq_scaled": -0.0,
+      "acwr": -0.0,
+      "eq_mins_28d_scaled": -0.0,
+      "short_rest_penalty": -0.0067,
+      "travel_km_7d_scaled": -0.0032,
+      "age_excess": -0.0039,
+      "age_x_atl": -0.0,
+      "kalman_level": 0.029,
+      "kalman_trend": 0.0,
+      "cusum_neg": -0.0,
+      "duel_ewma_z": 0.0061,
+      "workrate_ewma_z": 0.0,
+      "motor_decay_ewma_z": -0.0,
+      "injury_return_risk": -0.0
+    },
+    "summary_counts": {
+      "total_players": 25,
+      "tiers": {
+        "RED_HIGH_RISK": 1,
+        "AMBER_WATCH": 7,
+        "GREEN_READY": 17
+      },
+      "quadrants": {
+        "Q1_FRESH_STRONG": 20,
+        "Q2_OVERLOAD_RISK": 0,
+        "Q3_FATIGUE_COLLAPSE": 1,
+        "Q4_NON_LOAD_DECLINE": 4
+      },
+      "manual_gate_10_triggers": [
+        "Adrien Rabiot",
+        "Omari Hutchinson",
+        "Gonçalo Ramos",
+        "Davide Bartesaghi",
+        "Samuel Chukwueze"
+      ]
+    },
+    "walk_forward_backtest": {
+      "available": false,
+      "champion": "M3_Ridge_HistGBM_Blend",
+      "conformal_q80_sigma": 0.55
+    },
+    "players": [
+      {
+        "player_id": 352879,
+        "player_name": "Adrien Rabiot",
+        "position_line": "MID",
+        "tactical_role": "AM_W",
+        "role_metabolic_weight": 1.05,
+        "age": 31,
+        "recovery_tau_days": 7.9,
+        "sample_matches": 13,
+        "raw_mins_14d": 158,
+        "eq_mins_14d": 179.9,
+        "eq_mins_28d": 381.4,
+        "atl_eq": 105.7,
+        "ctl_eq": 103.7,
+        "acwr": 1.019,
+        "rest_hours": 96.2,
+        "physiological_freshness": 49.3,
+        "athletic_trend_score": 69.8,
+        "predicted_athletic_delta_sigma": 0.002,
+        "readiness_score": 46.0,
+        "readiness_ci80": [
+          39.2,
+          52.8
+        ],
+        "risk_tier": "RED_HIGH_RISK",
+        "quadrant": "Q3_FATIGUE_COLLAPSE",
+        "recommended_minutes_cap": "上场伤退·必须先过第10项队医核查/建议轮休",
+        "kalman_level": -0.0273,
+        "kalman_trend": 0.0039,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": -0.271,
+        "workrate_ewma_z": 0.2078,
+        "motor_decay_ewma_z": 0.317,
+        "personal_short_rest_gap": 0.243,
+        "last_match_injured_out": true,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": true,
+        "top_drivers": [
+          "上一场因伤被换下(injuredPlayerOut=True)",
+          "近期地面对抗/过人成功率下滑(Z=-0.27)",
+          "1v1被过/被断/犯规上升(Z=+0.32)"
+        ]
+      },
+      {
+        "player_id": 31097,
+        "player_name": "Luka Modrić",
+        "position_line": "MID",
+        "tactical_role": "CM_DM",
+        "role_metabolic_weight": 1.1,
+        "age": 41,
+        "recovery_tau_days": 11.5,
+        "sample_matches": 11,
+        "raw_mins_14d": 90,
+        "eq_mins_14d": 97.8,
+        "eq_mins_28d": 198.7,
+        "atl_eq": 104.4,
+        "ctl_eq": 101.9,
+        "acwr": 1.024,
+        "rest_hours": 96.2,
+        "physiological_freshness": 70.4,
+        "athletic_trend_score": 65.3,
+        "predicted_athletic_delta_sigma": -0.105,
+        "readiness_score": 68.5,
+        "readiness_ci80": [
+          61.6,
+          75.4
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.1739,
+        "kalman_trend": -0.0041,
+        "cusum_neg": 0.1744,
+        "duel_ewma_z": -0.1845,
+        "workrate_ewma_z": -0.1468,
+        "motor_decay_ewma_z": 0.0329,
+        "personal_short_rest_gap": 0.043,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "近期地面对抗/过人成功率下滑(Z=-0.18)",
+          "41岁恢复半衰期较长(τ=11.5天)"
+        ]
+      },
+      {
+        "player_id": 1215652,
+        "player_name": "Omari Hutchinson",
+        "position_line": "FWD",
+        "tactical_role": "WB_FB",
+        "role_metabolic_weight": 1.12,
+        "age": 23,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 14,
+        "raw_mins_14d": 105,
+        "eq_mins_14d": 125.7,
+        "eq_mins_28d": 231.9,
+        "atl_eq": 42.5,
+        "ctl_eq": 50.2,
+        "acwr": 0.818,
+        "rest_hours": 96.2,
+        "physiological_freshness": 88.2,
+        "athletic_trend_score": 56.9,
+        "predicted_athletic_delta_sigma": -0.053,
+        "readiness_score": 70.6,
+        "readiness_ci80": [
+          63.8,
+          77.4
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q4_NON_LOAD_DECLINE",
+        "recommended_minutes_cap": "触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）",
+        "kalman_level": -0.2838,
+        "kalman_trend": -0.0041,
+        "cusum_neg": 0.3397,
+        "duel_ewma_z": -0.3481,
+        "workrate_ewma_z": -0.3011,
+        "motor_decay_ewma_z": 0.3598,
+        "personal_short_rest_gap": -0.1,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": true,
+        "top_drivers": [
+          "Kalman个体运动水平低于基线(-0.28σ)",
+          "近期地面对抗/过人成功率下滑(Z=-0.35)",
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.30)"
+        ]
+      },
+      {
+        "player_id": 940087,
+        "player_name": "Gonçalo Ramos",
+        "position_line": "FWD",
+        "tactical_role": "ST",
+        "role_metabolic_weight": 0.95,
+        "age": 25,
+        "recovery_tau_days": 6.1,
+        "sample_matches": 14,
+        "raw_mins_14d": 179,
+        "eq_mins_14d": 177.3,
+        "eq_mins_28d": 279.8,
+        "atl_eq": 69.7,
+        "ctl_eq": 69.9,
+        "acwr": 0.997,
+        "rest_hours": 96.2,
+        "physiological_freshness": 83.6,
+        "athletic_trend_score": 61.7,
+        "predicted_athletic_delta_sigma": -0.087,
+        "readiness_score": 70.7,
+        "readiness_ci80": [
+          63.9,
+          77.5
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q4_NON_LOAD_DECLINE",
+        "recommended_minutes_cap": "触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）",
+        "kalman_level": -0.189,
+        "kalman_trend": -0.0104,
+        "cusum_neg": 0.3451,
+        "duel_ewma_z": -0.2011,
+        "workrate_ewma_z": -0.2128,
+        "motor_decay_ewma_z": 0.1698,
+        "personal_short_rest_gap": -0.164,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": true,
+        "top_drivers": [
+          "Kalman个体运动水平低于基线(-0.19σ)",
+          "近期地面对抗/过人成功率下滑(Z=-0.20)",
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.21)"
+        ]
+      },
+      {
+        "player_id": 688295,
+        "player_name": "Christian Pulisic",
+        "position_line": "FWD",
+        "tactical_role": "AM_W",
+        "role_metabolic_weight": 1.05,
+        "age": 28,
+        "recovery_tau_days": 6.9,
+        "sample_matches": 14,
+        "raw_mins_14d": 171,
+        "eq_mins_14d": 181.8,
+        "eq_mins_28d": 318.2,
+        "atl_eq": 85.6,
+        "ctl_eq": 79.4,
+        "acwr": 1.078,
+        "rest_hours": 96.2,
+        "physiological_freshness": 79.3,
+        "athletic_trend_score": 67.4,
+        "predicted_athletic_delta_sigma": 0.01,
+        "readiness_score": 72.7,
+        "readiness_ci80": [
+          65.9,
+          79.5
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0368,
+        "kalman_trend": -0.0056,
+        "cusum_neg": 0.1075,
+        "duel_ewma_z": -0.0755,
+        "workrate_ewma_z": -0.2638,
+        "motor_decay_ewma_z": 0.1354,
+        "personal_short_rest_gap": 0.318,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.26)"
+        ]
+      },
+      {
+        "player_id": 1385856,
+        "player_name": "Davide Bartesaghi",
+        "position_line": "MID",
+        "tactical_role": "WB_FB",
+        "role_metabolic_weight": 1.12,
+        "age": 20,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 10,
+        "raw_mins_14d": 57,
+        "eq_mins_14d": 63.0,
+        "eq_mins_28d": 114.4,
+        "atl_eq": 32.5,
+        "ctl_eq": 32.8,
+        "acwr": 0.625,
+        "rest_hours": 96.2,
+        "physiological_freshness": 90.6,
+        "athletic_trend_score": 64.4,
+        "predicted_athletic_delta_sigma": -0.056,
+        "readiness_score": 73.8,
+        "readiness_ci80": [
+          66.8,
+          80.8
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q4_NON_LOAD_DECLINE",
+        "recommended_minutes_cap": "触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）",
+        "kalman_level": -0.2316,
+        "kalman_trend": -0.0022,
+        "cusum_neg": 0.1702,
+        "duel_ewma_z": -0.1993,
+        "workrate_ewma_z": -0.2794,
+        "motor_decay_ewma_z": -0.1474,
+        "personal_short_rest_gap": 0.231,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": true,
+        "top_drivers": [
+          "Kalman个体运动水平低于基线(-0.23σ)",
+          "近期地面对抗/过人成功率下滑(Z=-0.20)",
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.28)"
+        ]
+      },
+      {
+        "player_id": 1342754,
+        "player_name": "Diego Moreira",
+        "position_line": "FWD",
+        "tactical_role": "WB_FB",
+        "role_metabolic_weight": 1.12,
+        "age": 22,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 12,
+        "raw_mins_14d": 180,
+        "eq_mins_14d": 225.0,
+        "eq_mins_28d": 441.2,
+        "atl_eq": 82.4,
+        "ctl_eq": 79.3,
+        "acwr": 1.039,
+        "rest_hours": 96.2,
+        "physiological_freshness": 78.7,
+        "athletic_trend_score": 71.9,
+        "predicted_athletic_delta_sigma": 0.016,
+        "readiness_score": 74.2,
+        "readiness_ci80": [
+          67.3,
+          81.1
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.1075,
+        "kalman_trend": -0.0005,
+        "cusum_neg": 0.1736,
+        "duel_ewma_z": -0.4962,
+        "workrate_ewma_z": 0.5274,
+        "motor_decay_ewma_z": 0.2143,
+        "personal_short_rest_gap": 0.119,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "近期地面对抗/过人成功率下滑(Z=-0.50)",
+          "28天慢性等效负荷偏高(441m)",
+          "跑动覆盖活跃度充沛(Z=+0.53)"
+        ]
+      },
+      {
+        "player_id": 1200630,
+        "player_name": "Koni De Winter",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 24,
+        "recovery_tau_days": 5.8,
+        "sample_matches": 15,
+        "raw_mins_14d": 180,
+        "eq_mins_14d": 159.3,
+        "eq_mins_28d": 283.4,
+        "atl_eq": 62.7,
+        "ctl_eq": 69.5,
+        "acwr": 0.902,
+        "rest_hours": 96.2,
+        "physiological_freshness": 84.5,
+        "athletic_trend_score": 70.2,
+        "predicted_athletic_delta_sigma": -0.014,
+        "readiness_score": 74.7,
+        "readiness_ci80": [
+          68.0,
+          81.4
+        ],
+        "risk_tier": "AMBER_WATCH",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0817,
+        "kalman_trend": 0.0021,
+        "cusum_neg": 0.0498,
+        "duel_ewma_z": -0.0916,
+        "workrate_ewma_z": -0.0777,
+        "motor_decay_ewma_z": -0.0656,
+        "personal_short_rest_gap": 0.093,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度84)且运动机能接近基线(趋势70)"
+        ]
+      },
+      {
+        "player_id": 688300,
+        "player_name": "Samuel Chukwueze",
+        "position_line": "MID",
+        "tactical_role": "WB_FB",
+        "role_metabolic_weight": 1.12,
+        "age": 27,
+        "recovery_tau_days": 6.6,
+        "sample_matches": 4,
+        "raw_mins_14d": 0,
+        "eq_mins_14d": 0.0,
+        "eq_mins_28d": 0.0,
+        "atl_eq": 0.0,
+        "ctl_eq": 1.9,
+        "acwr": 0.0,
+        "rest_hours": 1276.0,
+        "physiological_freshness": 95.0,
+        "athletic_trend_score": 63.4,
+        "predicted_athletic_delta_sigma": -0.01,
+        "readiness_score": 75.0,
+        "readiness_ci80": [
+          64.5,
+          85.5
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q4_NON_LOAD_DECLINE",
+        "recommended_minutes_cap": "触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）",
+        "kalman_level": -0.1252,
+        "kalman_trend": -0.0002,
+        "cusum_neg": 0.0151,
+        "duel_ewma_z": -0.477,
+        "workrate_ewma_z": -0.154,
+        "motor_decay_ewma_z": 0.2872,
+        "personal_short_rest_gap": 0.1,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": true,
+        "top_drivers": [
+          "近期地面对抗/过人成功率下滑(Z=-0.48)",
+          "1v1被过/被断/犯规上升(Z=+0.29)"
+        ]
+      },
+      {
+        "player_id": 1106074,
+        "player_name": "Mario Gila",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 26,
+        "recovery_tau_days": 6.4,
+        "sample_matches": 10,
+        "raw_mins_14d": 89,
+        "eq_mins_14d": 79.3,
+        "eq_mins_28d": 259.7,
+        "atl_eq": 31.7,
+        "ctl_eq": 51.1,
+        "acwr": 0.621,
+        "rest_hours": 240.2,
+        "physiological_freshness": 89.1,
+        "athletic_trend_score": 68.1,
+        "predicted_athletic_delta_sigma": -0.022,
+        "readiness_score": 75.1,
+        "readiness_ci80": [
+          68.1,
+          82.1
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0935,
+        "kalman_trend": -0.001,
+        "cusum_neg": 0.1382,
+        "duel_ewma_z": -0.1194,
+        "workrate_ewma_z": -0.2016,
+        "motor_decay_ewma_z": -0.111,
+        "personal_short_rest_gap": 0.13,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.20)"
+        ]
+      },
+      {
+        "player_id": 1669433,
+        "player_name": "Sankhoun Diawara",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 20,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 11,
+        "raw_mins_14d": 149,
+        "eq_mins_14d": 132.0,
+        "eq_mins_28d": 271.4,
+        "atl_eq": 53.8,
+        "ctl_eq": 52.7,
+        "acwr": 1.021,
+        "rest_hours": 96.2,
+        "physiological_freshness": 85.9,
+        "athletic_trend_score": 71.0,
+        "predicted_athletic_delta_sigma": -0.001,
+        "readiness_score": 75.5,
+        "readiness_ci80": [
+          68.6,
+          82.4
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0228,
+        "kalman_trend": -0.0003,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": -0.2134,
+        "workrate_ewma_z": 0.2273,
+        "motor_decay_ewma_z": 0.2446,
+        "personal_short_rest_gap": -0.033,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "近期地面对抗/过人成功率下滑(Z=-0.21)"
+        ]
+      },
+      {
+        "player_id": 749662,
+        "player_name": "Fikayo Tomori",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 28,
+        "recovery_tau_days": 6.9,
+        "sample_matches": 8,
+        "raw_mins_14d": 113,
+        "eq_mins_14d": 95.6,
+        "eq_mins_28d": 127.5,
+        "atl_eq": 49.4,
+        "ctl_eq": 36.7,
+        "acwr": 1.175,
+        "rest_hours": 96.2,
+        "physiological_freshness": 86.4,
+        "athletic_trend_score": 72.7,
+        "predicted_athletic_delta_sigma": 0.054,
+        "readiness_score": 76.8,
+        "readiness_ci80": [
+          69.6,
+          84.0
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.1002,
+        "kalman_trend": -0.0039,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": -0.0171,
+        "workrate_ewma_z": -0.2361,
+        "motor_decay_ewma_z": -0.0239,
+        "personal_short_rest_gap": 0.071,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.24)"
+        ]
+      },
+      {
+        "player_id": 1445650,
+        "player_name": "Alphadjo Cissè",
+        "position_line": "MID",
+        "tactical_role": "CM_DM",
+        "role_metabolic_weight": 1.1,
+        "age": 20,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 13,
+        "raw_mins_14d": 52,
+        "eq_mins_14d": 61.6,
+        "eq_mins_28d": 200.1,
+        "atl_eq": 31.1,
+        "ctl_eq": 42.2,
+        "acwr": 0.597,
+        "rest_hours": 96.2,
+        "physiological_freshness": 90.4,
+        "athletic_trend_score": 73.5,
+        "predicted_athletic_delta_sigma": -0.044,
+        "readiness_score": 77.0,
+        "readiness_ci80": [
+          70.2,
+          83.8
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0204,
+        "kalman_trend": 0.0044,
+        "cusum_neg": 0.001,
+        "duel_ewma_z": 0.0554,
+        "workrate_ewma_z": 0.1116,
+        "motor_decay_ewma_z": 0.0845,
+        "personal_short_rest_gap": -0.235,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度90)且运动机能接近基线(趋势74)"
+        ]
+      },
+      {
+        "player_id": 1554575,
+        "player_name": "Francesco Camarda",
+        "position_line": "FWD",
+        "tactical_role": "WB_FB",
+        "role_metabolic_weight": 1.12,
+        "age": 18,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 6,
+        "raw_mins_14d": 8,
+        "eq_mins_14d": 9.2,
+        "eq_mins_28d": 9.2,
+        "atl_eq": 4.5,
+        "ctl_eq": 6.0,
+        "acwr": 0.086,
+        "rest_hours": 96.2,
+        "physiological_freshness": 94.4,
+        "athletic_trend_score": 72.5,
+        "predicted_athletic_delta_sigma": -0.015,
+        "readiness_score": 78.0,
+        "readiness_ci80": [
+          68.4,
+          87.6
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.1595,
+        "kalman_trend": 0.0002,
+        "cusum_neg": 0.0079,
+        "duel_ewma_z": 0.0606,
+        "workrate_ewma_z": -0.0728,
+        "motor_decay_ewma_z": -0.3437,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度94)且运动机能接近基线(趋势72)"
+        ]
+      },
+      {
+        "player_id": 1163219,
+        "player_name": "Ardon Jashari",
+        "position_line": "MID",
+        "tactical_role": "AM_W",
+        "role_metabolic_weight": 1.05,
+        "age": 24,
+        "recovery_tau_days": 5.8,
+        "sample_matches": 14,
+        "raw_mins_14d": 112,
+        "eq_mins_14d": 137.5,
+        "eq_mins_28d": 290.1,
+        "atl_eq": 44.6,
+        "ctl_eq": 60.6,
+        "acwr": 0.736,
+        "rest_hours": 96.2,
+        "physiological_freshness": 86.8,
+        "athletic_trend_score": 77.5,
+        "predicted_athletic_delta_sigma": 0.013,
+        "readiness_score": 78.2,
+        "readiness_ci80": [
+          71.4,
+          85.0
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.0813,
+        "kalman_trend": 0.0086,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.1602,
+        "workrate_ewma_z": 0.4074,
+        "motor_decay_ewma_z": 0.2564,
+        "personal_short_rest_gap": -0.001,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "1v1被过/被断/犯规上升(Z=+0.26)",
+          "跑动覆盖活跃度充沛(Z=+0.41)"
+        ]
+      },
+      {
+        "player_id": 466439,
+        "player_name": "Mike Maignan",
+        "position_line": "GK",
+        "tactical_role": "GK",
+        "role_metabolic_weight": 0.25,
+        "age": 31,
+        "recovery_tau_days": 7.9,
+        "sample_matches": 14,
+        "raw_mins_14d": 180,
+        "eq_mins_14d": 53.7,
+        "eq_mins_28d": 129.3,
+        "atl_eq": 35.5,
+        "ctl_eq": 38.7,
+        "acwr": 0.917,
+        "rest_hours": 96.2,
+        "physiological_freshness": 91.0,
+        "athletic_trend_score": 74.2,
+        "predicted_athletic_delta_sigma": 0.045,
+        "readiness_score": 78.4,
+        "readiness_ci80": [
+          71.6,
+          85.2
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.0044,
+        "kalman_trend": 0.0067,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.0,
+        "workrate_ewma_z": 0.0,
+        "motor_decay_ewma_z": 0.0,
+        "personal_short_rest_gap": 0.234,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "门将低代谢系数(0.25×)，14天等效负荷仅54m"
+        ]
+      },
+      {
+        "player_id": 844996,
+        "player_name": "Matteo Gabbia",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 26,
+        "recovery_tau_days": 6.4,
+        "sample_matches": 1,
+        "raw_mins_14d": 0,
+        "eq_mins_14d": 0.0,
+        "eq_mins_28d": 0.0,
+        "atl_eq": 0.0,
+        "ctl_eq": 0.0,
+        "acwr": 0.0,
+        "rest_hours": 1444.0,
+        "physiological_freshness": 95.0,
+        "athletic_trend_score": 73.0,
+        "predicted_athletic_delta_sigma": 0.01,
+        "readiness_score": 78.6,
+        "readiness_ci80": [
+          62.0,
+          95.2
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0,
+        "kalman_trend": 0.0,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.0,
+        "workrate_ewma_z": 0.0,
+        "motor_decay_ewma_z": 0.0,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度95)且运动机能接近基线(趋势73)"
+        ]
+      },
+      {
+        "player_id": 1163501,
+        "player_name": "Filippo Terracciano",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 23,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 7,
+        "raw_mins_14d": 1,
+        "eq_mins_14d": 0.9,
+        "eq_mins_28d": 20.7,
+        "atl_eq": 1.9,
+        "ctl_eq": 10.1,
+        "acwr": 0.045,
+        "rest_hours": 240.2,
+        "physiological_freshness": 94.7,
+        "athletic_trend_score": 76.0,
+        "predicted_athletic_delta_sigma": -0.009,
+        "readiness_score": 79.4,
+        "readiness_ci80": [
+          70.6,
+          88.2
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": -0.0382,
+        "kalman_trend": -0.0014,
+        "cusum_neg": 0.002,
+        "duel_ewma_z": -0.0497,
+        "workrate_ewma_z": 0.2701,
+        "motor_decay_ewma_z": -0.2611,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度95)且运动机能接近基线(趋势76)"
+        ]
+      },
+      {
+        "player_id": 1787535,
+        "player_name": "Christian Comotto",
+        "position_line": "MID",
+        "tactical_role": "AM_W",
+        "role_metabolic_weight": 1.05,
+        "age": 18,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 5,
+        "raw_mins_14d": 1,
+        "eq_mins_14d": 1.3,
+        "eq_mins_28d": 7.7,
+        "atl_eq": 0.7,
+        "ctl_eq": 1.8,
+        "acwr": 0.014,
+        "rest_hours": 240.2,
+        "physiological_freshness": 94.9,
+        "athletic_trend_score": 74.7,
+        "predicted_athletic_delta_sigma": 0.042,
+        "readiness_score": 79.5,
+        "readiness_ci80": [
+          69.2,
+          89.8
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.0985,
+        "kalman_trend": 0.0006,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.0,
+        "workrate_ewma_z": 0.0,
+        "motor_decay_ewma_z": 0.0,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度95)且运动机能接近基线(趋势75)"
+        ]
+      },
+      {
+        "player_id": 604982,
+        "player_name": "Ruben Loftus-Cheek",
+        "position_line": "MID",
+        "tactical_role": "ST",
+        "role_metabolic_weight": 0.95,
+        "age": 30,
+        "recovery_tau_days": 7.5,
+        "sample_matches": 5,
+        "raw_mins_14d": 0,
+        "eq_mins_14d": 0.0,
+        "eq_mins_28d": 0.0,
+        "atl_eq": 0.2,
+        "ctl_eq": 7.9,
+        "acwr": 0.004,
+        "rest_hours": 1104.2,
+        "physiological_freshness": 95.0,
+        "athletic_trend_score": 74.9,
+        "predicted_athletic_delta_sigma": 0.083,
+        "readiness_score": 80.1,
+        "readiness_ci80": [
+          69.8,
+          90.4
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.2199,
+        "kalman_trend": -0.0001,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.1471,
+        "workrate_ewma_z": -0.0723,
+        "motor_decay_ewma_z": 0.3557,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "1v1被过/被断/犯规上升(Z=+0.36)"
+        ]
+      },
+      {
+        "player_id": 688278,
+        "player_name": "Pervis Estupiñán",
+        "position_line": "MID",
+        "tactical_role": "WB_FB",
+        "role_metabolic_weight": 1.12,
+        "age": 28,
+        "recovery_tau_days": 6.9,
+        "sample_matches": 9,
+        "raw_mins_14d": 1,
+        "eq_mins_14d": 1.0,
+        "eq_mins_28d": 76.5,
+        "atl_eq": 8.9,
+        "ctl_eq": 18.6,
+        "acwr": 0.172,
+        "rest_hours": 240.2,
+        "physiological_freshness": 93.7,
+        "athletic_trend_score": 79.3,
+        "predicted_athletic_delta_sigma": 0.058,
+        "readiness_score": 81.0,
+        "readiness_ci80": [
+          72.9,
+          89.1
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.1885,
+        "kalman_trend": -0.0002,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.2522,
+        "workrate_ewma_z": -0.1269,
+        "motor_decay_ewma_z": -0.2856,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "生理负荷平稳(充沛度94)且运动机能接近基线(趋势79)"
+        ]
+      },
+      {
+        "player_id": 1048023,
+        "player_name": "Strahinja Pavlović",
+        "position_line": "DEF",
+        "tactical_role": "CB",
+        "role_metabolic_weight": 0.85,
+        "age": 25,
+        "recovery_tau_days": 6.1,
+        "sample_matches": 11,
+        "raw_mins_14d": 8,
+        "eq_mins_14d": 7.8,
+        "eq_mins_28d": 24.2,
+        "atl_eq": 5.1,
+        "ctl_eq": 23.2,
+        "acwr": 0.122,
+        "rest_hours": 96.2,
+        "physiological_freshness": 94.3,
+        "athletic_trend_score": 78.4,
+        "predicted_athletic_delta_sigma": 0.071,
+        "readiness_score": 81.0,
+        "readiness_ci80": [
+          73.3,
+          88.7
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.1622,
+        "kalman_trend": 0.0014,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.4607,
+        "workrate_ewma_z": -0.3336,
+        "motor_decay_ewma_z": -0.2273,
+        "personal_short_rest_gap": 0.078,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.33)",
+          "近期对抗成功率高于个人基线(Z=+0.46)"
+        ]
+      },
+      {
+        "player_id": 1137272,
+        "player_name": "Yunus Musah",
+        "position_line": "MID",
+        "tactical_role": "CM_DM",
+        "role_metabolic_weight": 1.1,
+        "age": 24,
+        "recovery_tau_days": 5.8,
+        "sample_matches": 14,
+        "raw_mins_14d": 146,
+        "eq_mins_14d": 161.3,
+        "eq_mins_28d": 288.9,
+        "atl_eq": 56.7,
+        "ctl_eq": 65.7,
+        "acwr": 0.863,
+        "rest_hours": 96.2,
+        "physiological_freshness": 85.2,
+        "athletic_trend_score": 85.5,
+        "predicted_athletic_delta_sigma": 0.104,
+        "readiness_score": 81.6,
+        "readiness_ci80": [
+          74.8,
+          88.4
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.3074,
+        "kalman_trend": 0.005,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.6595,
+        "workrate_ewma_z": -0.0152,
+        "motor_decay_ewma_z": -0.2465,
+        "personal_short_rest_gap": -0.092,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "近期对抗成功率高于个人基线(Z=+0.66)"
+        ]
+      },
+      {
+        "player_id": 1642393,
+        "player_name": "Lorenzo Torriani",
+        "position_line": "GK",
+        "tactical_role": "GK",
+        "role_metabolic_weight": 0.25,
+        "age": 21,
+        "recovery_tau_days": 5.5,
+        "sample_matches": 2,
+        "raw_mins_14d": 0,
+        "eq_mins_14d": 0.0,
+        "eq_mins_28d": 0.0,
+        "atl_eq": 0.1,
+        "ctl_eq": 3.7,
+        "acwr": 0.005,
+        "rest_hours": 842.2,
+        "physiological_freshness": 96.0,
+        "athletic_trend_score": 80.2,
+        "predicted_athletic_delta_sigma": 0.037,
+        "readiness_score": 81.7,
+        "readiness_ci80": [
+          69.9,
+          93.5
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.3883,
+        "kalman_trend": 0.0014,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.0,
+        "workrate_ewma_z": 0.0,
+        "motor_decay_ewma_z": 0.0,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "门将低代谢系数(0.25×)，14天等效负荷仅0m"
+        ]
+      },
+      {
+        "player_id": 921341,
+        "player_name": "Alexis Saelemaekers",
+        "position_line": "MID",
+        "tactical_role": "AM_W",
+        "role_metabolic_weight": 1.05,
+        "age": 27,
+        "recovery_tau_days": 6.6,
+        "sample_matches": 2,
+        "raw_mins_14d": 0,
+        "eq_mins_14d": 0.0,
+        "eq_mins_28d": 0.0,
+        "atl_eq": 0.0,
+        "ctl_eq": 0.0,
+        "acwr": 0.0,
+        "rest_hours": 1945.2,
+        "physiological_freshness": 95.0,
+        "athletic_trend_score": 81.9,
+        "predicted_athletic_delta_sigma": 0.096,
+        "readiness_score": 82.7,
+        "readiness_ci80": [
+          70.4,
+          95.0
+        ],
+        "risk_tier": "GREEN_READY",
+        "quadrant": "Q1_FRESH_STRONG",
+        "recommended_minutes_cap": "90m OK（状态充沛）",
+        "kalman_level": 0.2645,
+        "kalman_trend": 0.0005,
+        "cusum_neg": 0.0,
+        "duel_ewma_z": 0.3818,
+        "workrate_ewma_z": 0.1945,
+        "motor_decay_ewma_z": 0.0686,
+        "personal_short_rest_gap": 0.0,
+        "last_match_injured_out": false,
+        "post_injury_return_flag": false,
+        "triggers_manual_gate_10": false,
+        "top_drivers": [
+          "近期对抗成功率高于个人基线(Z=+0.38)"
+        ]
+      }
+    ],
+    "squad_readiness_bridge": {
+      "available": true,
+      "core_outfield_readiness": 73.1,
+      "core_outfield_freshness": 82.9,
+      "core_outfield_trend": 71.0,
+      "gk_readiness": 78.5,
+      "line_readiness": {
+        "GK": {
+          "count": 2,
+          "weighted_readiness": 78.5,
+          "weighted_freshness": 91.1,
+          "weighted_trend": 74.4,
+          "red_weight_share": 0.0,
+          "q4_weight_share": 0.0,
+          "overload_excess": 0.0,
+          "flagged_players": []
+        },
+        "DEF": {
+          "count": 7,
+          "weighted_readiness": 76.5,
+          "weighted_freshness": 88.3,
+          "weighted_trend": 71.9,
+          "red_weight_share": 0.0,
+          "q4_weight_share": 0.0,
+          "overload_excess": 0.0,
+          "flagged_players": [
+            "Koni De Winter(74.7)"
+          ]
+        },
+        "MID": {
+          "count": 11,
+          "weighted_readiness": 71.0,
+          "weighted_freshness": 79.6,
+          "weighted_trend": 73.8,
+          "red_weight_share": 0.2004,
+          "q4_weight_share": 0.1177,
+          "overload_excess": 0.0371,
+          "flagged_players": [
+            "Adrien Rabiot(46.0)",
+            "Luka Modrić(68.5)",
+            "Davide Bartesaghi(73.8)",
+            "Samuel Chukwueze(75.0)"
+          ]
+        },
+        "FWD": {
+          "count": 5,
+          "weighted_readiness": 72.8,
+          "weighted_freshness": 82.6,
+          "weighted_trend": 66.3,
+          "red_weight_share": 0.0,
+          "q4_weight_share": 0.3743,
+          "overload_excess": 0.0158,
+          "flagged_players": [
+            "Omari Hutchinson(70.6)",
+            "Gonçalo Ramos(70.7)",
+            "Christian Pulisic(72.7)",
+            "Diego Moreira(74.2)"
+          ]
+        }
+      },
+      "orthogonal_deltas": {
+        "ml_attack_delta": -0.026,
+        "ml_defense_delta": -0.0185,
+        "ml_press_delta": -0.026,
+        "ml_gk_delta": 0.0,
+        "ml_net_delta": -0.0222
+      },
+      "ml_reasons": [
+        "引擎2.5红危/伤退核心(Adrien Rabiot(46.0))",
+        "引擎2.5 Q4非赛程滑坡(Omari Hutchinson(趋势57)/Gonçalo Ramos(趋势62)/Davide Bartesaghi(趋势64))",
+        "门将低代谢豁免(Mike Maignan 14d=180m→等效54m，不拖累外场)"
+      ],
+      "rotation_plan": {
+        "rest_or_medical_red": [
+          {
+            "player_name": "Adrien Rabiot",
+            "role": "AM_W",
+            "readiness": 46.0,
+            "quadrant": "Q3_FATIGUE_COLLAPSE",
+            "reason": "上一场因伤被换下(injuredPlayerOut=True)",
+            "action": "上场伤退·必须先过第10项队医核查/建议轮休"
+          }
+        ],
+        "sub_cap_60m_q2": [],
+        "manual_gate_10_q4": [
+          {
+            "player_name": "Omari Hutchinson",
+            "role": "WB_FB",
+            "readiness": 70.6,
+            "trend_score": 56.9,
+            "reason": "Kalman个体运动水平低于基线(-0.28σ)"
+          },
+          {
+            "player_name": "Gonçalo Ramos",
+            "role": "ST",
+            "readiness": 70.7,
+            "trend_score": 61.7,
+            "reason": "Kalman个体运动水平低于基线(-0.19σ)"
+          },
+          {
+            "player_name": "Davide Bartesaghi",
+            "role": "WB_FB",
+            "readiness": 73.8,
+            "trend_score": 64.4,
+            "reason": "Kalman个体运动水平低于基线(-0.23σ)"
+          },
+          {
+            "player_name": "Samuel Chukwueze",
+            "role": "WB_FB",
+            "readiness": 75.0,
+            "trend_score": 63.4,
+            "reason": "近期地面对抗/过人成功率下滑(Z=-0.48)"
+          }
+        ],
+        "gk_low_drain_exempt": [
+          {
+            "player_name": "Mike Maignan",
+            "raw_mins_14d": 180,
+            "eq_mins_14d": 53.7,
+            "freshness": 91.0,
+            "readiness": 78.4
+          }
+        ]
+      },
+      "manual_gate_10_triggers": [
+        "Adrien Rabiot",
+        "Omari Hutchinson",
+        "Gonçalo Ramos",
+        "Davide Bartesaghi",
+        "Samuel Chukwueze"
+      ]
+    }
+  },
   "chart_files": {
     "svg": "charts/ac_milan_match_preview_radar.svg",
-    "png": "charts/ac_milan_match_preview_radar.png"
+    "png": "charts/ac_milan_match_preview_radar.png",
+    "readiness_svg": "charts/ac_milan_match_preview_readiness.svg",
+    "readiness_png": "charts/ac_milan_match_preview_readiness.png"
   }
 }

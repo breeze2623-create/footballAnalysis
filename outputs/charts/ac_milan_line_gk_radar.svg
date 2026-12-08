@@ -33,10 +33,10 @@
 <line x1="360.0" y1="278.0" x2="217.1" y2="195.5" stroke="#E2E8F0" stroke-width="1"/>
 <text x="196.3" y="183.5" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">发挥稳定</text>
 <text x="196.3" y="197.5" text-anchor="end" font-size="10" fill="#64748B">Consistency</text>
-<polygon points="360.0,217.6 445.7,228.5 464.9,338.6 360.0,431.9 283.8,322.0 317.3,253.3" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,217.6 445.7,228.5 502.9,360.5 360.0,431.9 283.8,322.0 317.3,253.3" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="217.6" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="445.7" cy="228.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="464.9" cy="338.6" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="502.9" cy="360.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="360.0" cy="431.9" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="283.8" cy="322.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="317.3" cy="253.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>

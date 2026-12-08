@@ -18,7 +18,7 @@
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-bottom: 24px; }
   .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
   .kpi .lbl { font-size: 12px; color: var(--muted); }
-  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .kpi .val { font-size: 21px; font-weight: 700; margin-top: 4px; }
   section { margin-bottom: 32px; }
   h2 { font-size: 19px; border-left: 4px solid var(--red); padding-left: 10px; margin: 0 0 14px; }
   h3 { font-size: 15.5px; margin: 0 0 10px; color: #1E293B; }
@@ -56,15 +56,16 @@
 <div class="container">
   <header>
     <h1>AC Milan 现代足球技战术与双引擎量化分析报告</h1>
-    <div class="sub">MECE 雷达图 + 表格明细全景版 ｜ 截至 UTC: 2026-12-07T15:36:29.620378 ｜ 完赛 15 场 (含xG 15 场 / 杯赛填补 0 场)</div>
+    <div class="sub">MECE 雷达图 + 引擎2.5 ML体能 + 明细全景版 ｜ 截至 UTC: 2026-12-08T08:57:53.032056 ｜ 完赛 15 场 (含xG 15 场 / 杯赛填补 0 场)</div>
   </header>
 
   <div class="kpi-grid">
     <div class="kpi"><div class="lbl">贝叶斯平滑 NPxG / NPxGA</div><div class="val">1.55 / 1.27</div></div>
-    <div class="kpi"><div class="lbl">对手修正超额攻 / 防</div><div class="val">+0.10 / +0.14</div></div>
+    <div class="kpi"><div class="lbl">对手修正超额攻 / 防</div><div class="val">+0.09 / +0.13</div></div>
     <div class="kpi"><div class="lbl">11v11 比分加权净 NPxG</div><div class="val">+5.89</div></div>
     <div class="kpi"><div class="lbl">纯射术 (xGOT-xG) / 门将拯救</div><div class="val">+0.37 / -0.26</div></div>
     <div class="kpi"><div class="lbl">半场倾斜 / 代理 PPDA</div><div class="val">53.2% / 4.85</div></div>
+    <div class='kpi'><div class='lbl'>引擎2.5 外场核心就绪 / 红·黄灯</div><div class='val'>73.1 <span class='muted'>(🔴1 / 🟡7 / 第10项:5)</span></div></div>
   </div>
 
   <section>
@@ -191,7 +192,7 @@
     
         <div class="match-banner blue-banner">
           <div><strong>下轮赛前预测</strong>：Europa League · AC Milan（主场）vs <strong>Sunderland</strong></div>
-          <div>期望 NPxG <strong>1.55 - 1.24</strong>（净值 +0.31）｜ 体能乘数 攻×0.95 / 防×1.05</div>
+          <div>期望 NPxG <strong>1.51 - 1.27</strong>（净值 +0.25）｜ 体能乘数 攻×0.93 / 防×1.07 / 压迫×1.11 (V2.1+引擎2.5)</div>
         </div>
         <div class="grid-2">
           <div class="chart-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="720" height="560" role="img" aria-label="AC Milan 赛前预测雷达图：本场期望值 vs 赛季基准">
@@ -200,7 +201,7 @@
 </defs>
 <rect x="0" y="0" width="720" height="560" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
 <text x="360.0" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">AC Milan 赛前预测雷达图：本场期望值 vs 赛季基准</text>
-<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Europa League | 主场 vs Sunderland | 期望NPxG 1.55 - 1.24 (净值 +0.31)</text>
+<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Europa League | 主场 vs Sunderland | 期望NPxG 1.51 - 1.27 (净值 +0.25)</text>
 <polygon points="360.0,245.0 385.8,257.4 392.2,285.3 374.3,307.7 345.7,307.7 327.8,285.3 334.2,257.4" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
 <text x="364.0" y="256.0" font-size="9.5" fill="#94A3B8">20</text>
 <polygon points="360.0,212.0 411.6,236.8 424.3,292.7 388.6,337.5 331.4,337.5 295.7,292.7 308.4,236.8" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
@@ -233,13 +234,13 @@
 <text x="212.2" y="156.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">门将兜底</text>
 <text x="212.2" y="170.2" text-anchor="end" font-size="10" fill="#64748B">GK Prevented</text>
 <polygon points="360.0,186.3 424.9,226.3 443.0,296.9 400.4,361.8 292.8,417.6 284.1,295.3 296.7,227.5" fill="#64748B" fill-opacity="0.08" stroke="#64748B" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="6,4"/>
-<polygon points="360.0,186.1 424.9,226.3 441.7,296.7 404.5,370.5 294.6,413.9 282.5,295.7 296.1,227.1" fill="#2563EB" fill-opacity="0.18" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round"/>
-<circle cx="360.0" cy="186.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<polygon points="360.0,188.6 424.9,226.3 441.7,296.7 404.4,370.2 295.5,411.9 284.1,295.3 296.1,227.1" fill="#2563EB" fill-opacity="0.18" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="360.0" cy="188.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="424.9" cy="226.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="441.7" cy="296.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="404.5" cy="370.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="294.6" cy="413.9" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="282.5" cy="295.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="404.4" cy="370.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="295.5" cy="411.9" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="284.1" cy="295.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="296.1" cy="227.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#64748B" stroke-width="2.0" stroke-dasharray="6,4"/>
 <text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">球队赛季基准 (Season Baseline)</text>
@@ -251,9 +252,10 @@
             <h3>赛前期望值 7 维拆解明细</h3>
             <table>
               <thead><tr><th>MECE 维度</th><th>赛季基准 (实值/分)</th><th>本场期望值 (实值/分)</th><th>相对变化</th></tr></thead>
-              <tbody><tr><td><strong>运动战进攻</strong><br><span class='muted'>Open-Play xG</span></td><td>1.33 <span class='score-pill'>55.6</span></td><td class='highlight-blue'><strong>1.34</strong> <span class='score-pill blue'>55.7</span></td><td>+0.00 (+0.1)</td></tr><tr><td><strong>定位球净威</strong><br><span class='muted'>Set-Play Diff</span></td><td>+0.00 <span class='score-pill'>50.3</span></td><td class='highlight-blue'><strong>+0.00</strong> <span class='score-pill blue'>50.3</span></td><td>+0.00 (+0.0)</td></tr><tr><td><strong>纯射术质量</strong><br><span class='muted'>xGOT - xG</span></td><td>+0.03 <span class='score-pill'>51.6</span></td><td class='highlight-blue'><strong>+0.01</strong> <span class='score-pill blue'>50.8</span></td><td>-0.01 (-0.8)</td></tr><tr><td><strong>阵地控制</strong><br><span class='muted'>Half-Pitch Tilt</span></td><td>53.2% <span class='score-pill'>56.4</span></td><td class='highlight-blue'><strong>56.1%</strong> <span class='score-pill blue'>62.2</span></td><td>+2.9% (+5.8)</td></tr><tr><td><strong>高位压迫</strong><br><span class='muted'>Press (inv PPDA)</span></td><td>4.85 <span class='score-pill'>93.9</span></td><td class='highlight-blue'><strong>5.20</strong> <span class='score-pill blue'>91.4</span></td><td>+0.35 (-2.5)</td></tr><tr><td><strong>防线抑制</strong><br><span class='muted'>Def (inv NPxGA)</span></td><td>1.27 <span class='score-pill'>47.2</span></td><td class='highlight-blue'><strong>1.24</strong> <span class='score-pill blue'>48.2</span></td><td>-0.02 (+1.0)</td></tr><tr><td><strong>门将兜底</strong><br><span class='muted'>GK Prevented</span></td><td>-0.02 <span class='score-pill'>49.1</span></td><td class='highlight-blue'><strong>-0.01</strong> <span class='score-pill blue'>49.5</span></td><td>+0.01 (+0.4)</td></tr></tbody>
+              <tbody><tr><td><strong>运动战进攻</strong><br><span class='muted'>Open-Play xG</span></td><td>1.33 <span class='score-pill'>55.6</span></td><td class='highlight-blue'><strong>1.30</strong> <span class='score-pill blue'>54.2</span></td><td>-0.04 (-1.4)</td></tr><tr><td><strong>定位球净威</strong><br><span class='muted'>Set-Play Diff</span></td><td>+0.00 <span class='score-pill'>50.3</span></td><td class='highlight-blue'><strong>+0.00</strong> <span class='score-pill blue'>50.3</span></td><td>+0.00 (+0.0)</td></tr><tr><td><strong>纯射术质量</strong><br><span class='muted'>xGOT - xG</span></td><td>+0.03 <span class='score-pill'>51.6</span></td><td class='highlight-blue'><strong>+0.01</strong> <span class='score-pill blue'>50.8</span></td><td>-0.01 (-0.8)</td></tr><tr><td><strong>阵地控制</strong><br><span class='muted'>Half-Pitch Tilt</span></td><td>53.2% <span class='score-pill'>56.4</span></td><td class='highlight-blue'><strong>56.0%</strong> <span class='score-pill blue'>62.0</span></td><td>+2.8% (+5.6)</td></tr><tr><td><strong>高位压迫</strong><br><span class='muted'>Press (inv PPDA)</span></td><td>4.85 <span class='score-pill'>93.9</span></td><td class='highlight-blue'><strong>5.39</strong> <span class='score-pill blue'>90.1</span></td><td>+0.54 (-3.8)</td></tr><tr><td><strong>防线抑制</strong><br><span class='muted'>Def (inv NPxGA)</span></td><td>1.27 <span class='score-pill'>47.2</span></td><td class='highlight-blue'><strong>1.27</strong> <span class='score-pill blue'>47.2</span></td><td>+0.00 (+0.0)</td></tr><tr><td><strong>门将兜底</strong><br><span class='muted'>GK Prevented</span></td><td>-0.02 <span class='score-pill'>49.1</span></td><td class='highlight-blue'><strong>-0.01</strong> <span class='score-pill blue'>49.5</span></td><td>+0.01 (+0.4)</td></tr></tbody>
             </table>
-            <p class="note">对手平滑基准：1.32 xGF / 1.32 xGA（league_prior_fallback）。体能依据：相对休息差(-5.8h: -4.8%)。</p>
+            <p class='note'><strong>赛前四线 ML 就绪度</strong>：<span class='score-pill blue'>GK: 78.5</span> <span class='score-pill blue'>DEF: 76.5</span> <span class='score-pill blue'>MID: 71.0</span> <span class='score-pill blue'>FWD: 72.8</span>（外场核心均值 <strong>73.1</strong>）</p>
+            <p class="note">对手平滑基准：1.32 xGF / 1.32 xGA（league_prior_fallback）。体能依据：相对休息差(-5.8h: -4.8%)；引擎2.5红危/伤退核心(Adrien Rabiot(46.0))；引擎2.5 Q4非赛程滑坡(Omari Hutchinson(趋势57)/Gonçalo Ramos(趋势62)/Davide Bartesaghi(趋势64))；门将低代谢豁免(Mike Maignan 14d=180m→等效54m，不拖累外场)。</p>
           </div>
         </div>
         
@@ -305,7 +307,7 @@
 <line x1="360.0" y1="278.0" x2="231.0" y2="175.1" stroke="#E2E8F0" stroke-width="1"/>
 <text x="212.2" y="156.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">门将兜底</text>
 <text x="212.2" y="170.2" text-anchor="end" font-size="10" fill="#64748B">GK Prevented</text>
-<polygon points="360.0,152.9 445.4,209.9 445.7,297.6 411.4,384.7 293.0,417.1 260.7,300.7 296.1,227.1" fill="#64748B" fill-opacity="0.06" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<polygon points="360.0,153.4 445.4,209.9 445.7,297.6 411.3,384.4 293.1,416.8 261.1,300.6 296.1,227.1" fill="#64748B" fill-opacity="0.06" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6,4"/>
 <polygon points="360.0,190.7 448.1,207.7 360.0,278.0 431.6,426.7 294.9,413.1 240.0,305.4 295.5,226.6" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.6" stroke-linejoin="round"/>
 <circle cx="360.0" cy="190.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="448.1" cy="207.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
@@ -314,12 +316,12 @@
 <circle cx="294.9" cy="413.1" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="240.0" cy="305.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="295.5" cy="226.6" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<polygon points="360.0,225.0 426.3,225.1 360.0,278.0 422.6,407.9 294.6,413.9 266.2,299.4 295.5,226.6" fill="#0D9488" fill-opacity="0.15" stroke="#0D9488" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="360.0,225.0 426.3,225.1 360.0,278.0 422.6,407.9 294.4,414.2 266.2,299.4 295.5,226.6" fill="#0D9488" fill-opacity="0.15" stroke="#0D9488" stroke-width="2.6" stroke-linejoin="round"/>
 <polygon points="360.0,220.5 364.5,225.0 360.0,229.5 355.5,225.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="426.3,220.6 430.8,225.1 426.3,229.6 421.8,225.1" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="360.0,273.5 364.5,278.0 360.0,282.5 355.5,278.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="422.6,403.4 427.1,407.9 422.6,412.4 418.1,407.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="294.6,409.4 299.1,413.9 294.6,418.4 290.1,413.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="294.4,409.7 298.9,414.2 294.4,418.7 289.9,414.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="266.2,294.9 270.7,299.4 266.2,303.9 261.7,299.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="295.5,222.1 300.0,226.6 295.5,231.1 291.0,226.6" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6,4"/>
@@ -336,12 +338,23 @@
             <div class="table-scroll">
             <table>
               <thead><tr><th>维度</th><th>赛前期望</th><th>本场实际</th><th>赛后修正</th><th>实-期</th><th>修-实</th><th>修正归因</th></tr></thead>
-              <tbody><tr><td><strong>运动战进攻</strong></td><td>1.82 <span class='score-pill'>75.8</span></td><td class='highlight-red'><strong>1.27</strong> <span class='score-pill red'>52.9</span></td><td class='highlight-teal'><strong>0.77</strong> <span class='score-pill teal'>32.1</span></td><td>-0.55</td><td>-0.50</td><td class='muted-sm'>11v11/比分缩放×1.00, 对手防线修正(-0.50), 主客场(-0.08)</td></tr><tr><td><strong>定位球净威</strong></td><td>+0.19 <span class='score-pill'>66.2</span></td><td class='highlight-red'><strong>+0.22</strong> <span class='score-pill red'>68.3</span></td><td class='highlight-teal'><strong>+0.02</strong> <span class='score-pill teal'>51.4</span></td><td>+0.03</td><td>-0.20</td><td class='muted-sm'>比分权重缩放, 对手攻防差修正(-0.20)</td></tr><tr><td><strong>纯射术质量</strong></td><td>+0.05 <span class='score-pill'>53.3</span></td><td class='highlight-red'><strong>-1.13</strong> <span class='score-pill red'>0.0</span></td><td class='highlight-teal'><strong>-0.85</strong> <span class='score-pill teal'>0.0</span></td><td>-1.18</td><td>+0.28</td><td class='muted-sm'>11v11比分加权xGOT-xG + 单场运气0.75回归平滑</td></tr><tr><td><strong>阵地控制</strong></td><td>60.9% <span class='score-pill'>71.8</span></td><td class='highlight-red'><strong>78.2%</strong> <span class='score-pill red'>100.0</span></td><td class='highlight-teal'><strong>68.7%</strong> <span class='score-pill teal'>87.4</span></td><td>+17.3%</td><td>-9.5%</td><td class='muted-sm'>对手实力(-0.065), 主客(-0.030), 红牌/控盘修正</td></tr><tr><td><strong>高位压迫</strong></td><td>4.89 <span class='score-pill'>93.6</span></td><td class='highlight-red'><strong>5.28</strong> <span class='score-pill red'>90.9</span></td><td class='highlight-teal'><strong>5.20</strong> <span class='score-pill teal'>91.4</span></td><td>+0.39</td><td>-0.08</td><td class='muted-sm'>体能折损还原(÷1.01), 红牌人数修正</td></tr><tr><td><strong>防线抑制</strong></td><td>0.92 <span class='score-pill'>61.7</span></td><td class='highlight-red'><strong>0.61</strong> <span class='score-pill red'>74.6</span></td><td class='highlight-teal'><strong>1.00</strong> <span class='score-pill teal'>58.3</span></td><td>-0.31</td><td>+0.39</td><td class='muted-sm'>11v11/比分缩放×1.00, 对手进攻修正(+0.31), 主客场(+0.08)</td></tr><tr><td><strong>门将兜底</strong></td><td>-0.01 <span class='score-pill'>49.5</span></td><td class='highlight-red'><strong>+0.00</strong> <span class='score-pill red'>50.0</span></td><td class='highlight-teal'><strong>+0.00</strong> <span class='score-pill teal'>50.0</span></td><td>+0.01</td><td>+0.00</td><td class='muted-sm'>11v11比分加权Goals Prevented + 0.85方差平滑</td></tr></tbody>
+              <tbody><tr><td><strong>运动战进攻</strong></td><td>1.81 <span class='score-pill'>75.5</span></td><td class='highlight-red'><strong>1.27</strong> <span class='score-pill red'>52.9</span></td><td class='highlight-teal'><strong>0.77</strong> <span class='score-pill teal'>32.1</span></td><td>-0.54</td><td>-0.50</td><td class='muted-sm'>11v11/比分缩放×1.00, 对手防线修正(-0.50), 主客场(-0.08)</td></tr><tr><td><strong>定位球净威</strong></td><td>+0.19 <span class='score-pill'>66.2</span></td><td class='highlight-red'><strong>+0.22</strong> <span class='score-pill red'>68.3</span></td><td class='highlight-teal'><strong>+0.02</strong> <span class='score-pill teal'>51.4</span></td><td>+0.03</td><td>-0.20</td><td class='muted-sm'>比分权重缩放, 对手攻防差修正(-0.20)</td></tr><tr><td><strong>纯射术质量</strong></td><td>+0.05 <span class='score-pill'>53.3</span></td><td class='highlight-red'><strong>-1.13</strong> <span class='score-pill red'>0.0</span></td><td class='highlight-teal'><strong>-0.85</strong> <span class='score-pill teal'>0.0</span></td><td>-1.18</td><td>+0.28</td><td class='muted-sm'>11v11比分加权xGOT-xG + 单场运气0.75回归平滑</td></tr><tr><td><strong>阵地控制</strong></td><td>60.8% <span class='score-pill'>71.6</span></td><td class='highlight-red'><strong>78.2%</strong> <span class='score-pill red'>100.0</span></td><td class='highlight-teal'><strong>68.7%</strong> <span class='score-pill teal'>87.4</span></td><td>+17.4%</td><td>-9.5%</td><td class='muted-sm'>对手实力(-0.065), 主客(-0.030), 红牌/控盘修正</td></tr><tr><td><strong>高位压迫</strong></td><td>4.92 <span class='score-pill'>93.4</span></td><td class='highlight-red'><strong>5.28</strong> <span class='score-pill red'>90.9</span></td><td class='highlight-teal'><strong>5.17</strong> <span class='score-pill teal'>91.6</span></td><td>+0.36</td><td>-0.11</td><td class='muted-sm'>V2.1+引擎2.5体能折损还原(÷1.02), 红牌人数修正</td></tr><tr><td><strong>防线抑制</strong></td><td>0.92 <span class='score-pill'>61.5</span></td><td class='highlight-red'><strong>0.61</strong> <span class='score-pill red'>74.6</span></td><td class='highlight-teal'><strong>1.00</strong> <span class='score-pill teal'>58.3</span></td><td>-0.31</td><td>+0.39</td><td class='muted-sm'>11v11/比分缩放×1.00, 对手进攻修正(+0.31), 主客场(+0.08)</td></tr><tr><td><strong>门将兜底</strong></td><td>-0.01 <span class='score-pill'>49.5</span></td><td class='highlight-red'><strong>+0.00</strong> <span class='score-pill red'>50.0</span></td><td class='highlight-teal'><strong>+0.00</strong> <span class='score-pill teal'>50.0</span></td><td>+0.01</td><td>+0.00</td><td class='muted-sm'>11v11比分加权Goals Prevented + 0.85方差平滑</td></tr></tbody>
             </table>
             </div>
             <p class="note">关键比分占比 100.0% (90/90m)｜红牌(我/敌) 0m/0m｜赛季贝叶斯后验更新：NPxG 1.555→1.553 (-0.002)，NPxGA 1.302→1.267 (-0.035)。</p>
           </div>
         </div>
+        
+            <div class="table-card" style="margin-top:16px">
+              <h3>引擎 2.5 单场球员体能与运动机能迁移审计（赛前无泄露 → 场内实测 → 赛后更新）</h3>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>球员</th><th>角色</th><th>分钟</th><th>等效负荷</th><th>实测 y_ath</th><th>伤退</th><th>赛前就绪</th><th>赛后就绪(Δ)</th><th>象限迁移</th></tr></thead>
+                  <tbody><tr><td><strong>Adrien Rabiot</strong></td><td>AM_W</td><td>68m</td><td>74.8m</td><td>+0.44</td><td>⚠️ 伤退</td><td>66.9</td><td><strong>46.0</strong><span class='muted'> (-20.9)</span></td><td><span class='badge badge-red'>Q4_NON_LOAD_DECLINE → Q3_FATIGUE_COLLAPSE</span></td></tr><tr><td><strong>Luka Modrić</strong></td><td>CM_DM</td><td>90m</td><td>97.8m</td><td>-0.36</td><td>正常</td><td>75.7</td><td><strong>68.6</strong><span class='muted'> (-7.1)</span></td><td><span class='badge badge-amber'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Diego Moreira</strong></td><td>WB_FB</td><td>90m</td><td>102.6m</td><td>-0.36</td><td>正常</td><td>80.0</td><td><strong>74.2</strong><span class='muted'> (-5.8)</span></td><td><span class='badge badge-amber'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Gonçalo Ramos</strong></td><td>ST</td><td>90m</td><td>84.4m</td><td>-0.47</td><td>正常</td><td>74.1</td><td><strong>70.7</strong><span class='muted'> (-3.4)</span></td><td><span class='badge badge-amber'>Q1_FRESH_STRONG → Q4_NON_LOAD_DECLINE</span></td></tr><tr><td><strong>Christian Pulisic</strong></td><td>AM_W</td><td>82m</td><td>87.0m</td><td>-0.17</td><td>正常</td><td>74.5</td><td><strong>72.8</strong><span class='muted'> (-1.7)</span></td><td><span class='badge badge-amber'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Fikayo Tomori</strong></td><td>CB</td><td>82m</td><td>68.8m</td><td>+0.03</td><td>正常</td><td>78.1</td><td><strong>76.8</strong><span class='muted'> (-1.3)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Davide Bartesaghi</strong></td><td>WB_FB</td><td>57m</td><td>63.0m</td><td>-0.26</td><td>正常</td><td>74.7</td><td><strong>73.8</strong><span class='muted'> (-0.9)</span></td><td><span class='badge badge-amber'>维持 Q4_NON_LOAD_DECLINE</span></td></tr><tr><td><strong>Francesco Camarda</strong></td><td>AM_W</td><td>8m</td><td>9.2m</td><td>-0.08</td><td>正常</td><td>78.0</td><td><strong>78.0</strong><span class='muted'> (+0.0)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Strahinja Pavlović</strong></td><td>CB</td><td>8m</td><td>7.8m</td><td>+0.31</td><td>正常</td><td>80.9</td><td><strong>81.0</strong><span class='muted'> (+0.1)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Alphadjo Cissè</strong></td><td>CM_DM</td><td>34m</td><td>37.1m</td><td>-0.15</td><td>正常</td><td>76.8</td><td><strong>77.0</strong><span class='muted'> (+0.2)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Mike Maignan</strong></td><td>GK</td><td>90m</td><td>27.0m</td><td>+0.15</td><td>正常</td><td>77.2</td><td><strong>78.4</strong><span class='muted'> (+1.2)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Koni De Winter</strong></td><td>CB</td><td>90m</td><td>81.7m</td><td>+0.05</td><td>正常</td><td>72.9</td><td><strong>74.7</strong><span class='muted'> (+1.8)</span></td><td><span class='badge badge-amber'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Yunus Musah</strong></td><td>CM_DM</td><td>56m</td><td>60.8m</td><td>+0.57</td><td>正常</td><td>79.6</td><td><strong>81.6</strong><span class='muted'> (+2.0)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Sankhoun Diawara</strong></td><td>CB</td><td>90m</td><td>75.5m</td><td>+0.17</td><td>正常</td><td>72.0</td><td><strong>75.5</strong><span class='muted'> (+3.5)</span></td><td><span class='badge badge-green'>Q4_NON_LOAD_DECLINE → Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Ardon Jashari</strong></td><td>AM_W</td><td>22m</td><td>27.4m</td><td>+1.04</td><td>正常</td><td>74.4</td><td><strong>78.2</strong><span class='muted'> (+3.8)</span></td><td><span class='badge badge-green'>维持 Q1_FRESH_STRONG</span></td></tr><tr><td><strong>Omari Hutchinson</strong></td><td>WB_FB</td><td>33m</td><td>43.9m</td><td>+0.53</td><td>正常</td><td>65.9</td><td><strong>70.5</strong><span class='muted'> (+4.6)</span></td><td><span class='badge badge-amber'>维持 Q4_NON_LOAD_DECLINE</span></td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            
         
   </section>
 
@@ -386,10 +399,10 @@
 <line x1="360.0" y1="278.0" x2="217.1" y2="195.5" stroke="#E2E8F0" stroke-width="1"/>
 <text x="196.3" y="183.5" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">发挥稳定</text>
 <text x="196.3" y="197.5" text-anchor="end" font-size="10" fill="#64748B">Consistency</text>
-<polygon points="360.0,217.6 445.7,228.5 464.9,338.6 360.0,431.9 283.8,322.0 317.3,253.3" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,217.6 445.7,228.5 502.9,360.5 360.0,431.9 283.8,322.0 317.3,253.3" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="217.6" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="445.7" cy="228.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="464.9" cy="338.6" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="502.9" cy="360.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="360.0" cy="431.9" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="283.8" cy="322.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="317.3" cy="253.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
@@ -397,7 +410,7 @@
 <circle cx="57.0" cy="488.0" r="3.2" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.8"/>
 <text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">Mike Maignan (927m)</text>
 </svg></div>
-            <div class="table-card"><h4>主力核心区 (≥270m) (1人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>拯救</th><th>传球%</th><th>推进</th><th>On-Off</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Mike Maignan</strong></td><td>927</td><td>93.3%</td><td>7.08</td><td>0.1181</td><td>-0.44</td><td>73.2%</td><td>3.67</td><td>—</td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (1人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>拯救</th><th>传球%</th><th>推进</th><th>On-Off</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Lorenzo Torriani</strong></td><td>148</td><td>100.0%</td><td>6.66</td><td>—</td><td>+2.25</td><td>70.4%</td><td>4.13</td><td>—</td><td>健康</td></tr></tbody></table></div></div>
+            <div class="table-card"><h4>主力核心区 (≥270m) (1人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>拯救</th><th>传球%</th><th>推进</th><th>On-Off</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Mike Maignan</strong></td><td>927</td><td>93.3%</td><td>7.08</td><td>0.1181</td><td>-0.44</td><td>73.2%</td><td>9.22</td><td>—</td><td><span class='badge badge-green'>78.4 Q1</span></td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (1人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>拯救</th><th>传球%</th><th>推进</th><th>On-Off</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Lorenzo Torriani</strong></td><td>148</td><td>100.0%</td><td>6.66</td><td>—</td><td>+2.25</td><td>70.4%</td><td>10.51</td><td>—</td><td><span class='badge badge-green'>81.7 Q1</span></td><td>健康</td></tr></tbody></table></div></div>
           </div>
         </div>
         
@@ -448,50 +461,50 @@
 <line x1="360.0" y1="278.0" x2="253.9" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
 <text x="238.5" y="129.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">稳定影响</text>
 <text x="238.5" y="143.2" text-anchor="end" font-size="10" fill="#64748B">Stability</text>
-<polygon points="360.0,254.7 366.7,270.0 467.7,259.0 426.0,316.1 390.6,362.0 342.3,326.7 283.7,322.1 230.0,255.1 291.4,196.2" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,254.7 366.7,270.0 522.5,249.3 426.0,316.1 390.6,362.0 342.3,326.7 283.7,322.1 230.0,255.1 291.4,196.2" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="254.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="366.7" cy="270.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="467.7" cy="259.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="426.0" cy="316.1" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="390.6" cy="362.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="342.3" cy="326.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="283.7" cy="322.1" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="230.0" cy="255.1" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="291.4" cy="196.2" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<polygon points="360.0,266.0 390.0,242.2 465.6,259.4 415.4,310.0 401.9,393.0 348.2,310.4 283.0,322.5 240.9,257.0 253.9,151.6" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="360.0,266.0 390.0,242.2 522.5,249.3 415.4,310.0 401.9,393.0 348.2,310.4 283.0,322.5 240.9,257.0 253.9,151.6" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
 <circle cx="360.0" cy="266.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="390.0" cy="242.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="465.6" cy="259.4" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="415.4" cy="310.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="401.9" cy="393.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="348.2" cy="310.4" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="283.0" cy="322.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="240.9" cy="257.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="253.9" cy="151.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<polygon points="360.0,263.5 373.0,262.5 483.3,256.3 418.6,311.8 393.9,371.0 309.2,417.5 296.3,314.8 240.9,257.0 288.0,192.2" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="360.0,263.5 373.0,262.5 522.5,249.3 418.6,311.8 393.9,371.0 309.2,417.5 296.3,314.8 240.9,257.0 288.0,192.2" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="360.0,259.0 364.5,263.5 360.0,268.0 355.5,263.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="373.0,258.0 377.5,262.5 373.0,267.0 368.5,262.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="483.3,251.8 487.8,256.3 483.3,260.8 478.8,256.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="522.5,244.8 527.0,249.3 522.5,253.8 518.0,249.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="418.6,307.3 423.1,311.8 418.6,316.3 414.1,311.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="393.9,366.5 398.4,371.0 393.9,375.5 389.4,371.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="309.2,413.0 313.7,417.5 309.2,422.0 304.7,417.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="296.3,310.3 300.8,314.8 296.3,319.3 291.8,314.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="240.9,252.5 245.4,257.0 240.9,261.5 236.4,257.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="288.0,187.7 292.5,192.2 288.0,196.7 283.5,192.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="360.0,277.2 363.1,274.3 449.2,262.3 405.0,304.0 395.5,375.5 331.3,356.9 301.6,311.7 208.4,251.3 280.3,183.1" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
+<polygon points="360.0,277.2 363.1,274.3 522.5,249.3 405.0,304.0 395.5,375.5 331.3,356.9 301.6,311.7 208.4,251.3 280.3,183.1" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
 <circle cx="360.0" cy="277.2" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="363.1" cy="274.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="449.2" cy="262.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="405.0" cy="304.0" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="395.5" cy="375.5" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="331.3" cy="356.9" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="301.6" cy="311.7" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="208.4" cy="251.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="280.3" cy="183.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<polygon points="360.0,278.0 373.7,261.7 458.3,260.7 405.9,304.5 389.5,358.9 330.8,358.2 302.0,311.5 197.5,249.3 304.1,211.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
+<polygon points="360.0,278.0 373.7,261.7 522.5,249.3 405.9,304.5 389.5,358.9 330.8,358.2 302.0,311.5 197.5,249.3 304.1,211.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
 <circle cx="360.0" cy="278.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="373.7" cy="261.7" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="458.3" cy="260.7" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="405.9" cy="304.5" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="389.5" cy="358.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="330.8" cy="358.2" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
@@ -514,7 +527,7 @@
 <circle cx="57.0" cy="536.0" r="3.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
 <text x="75.0" y="540.0" font-size="11.5" fill="#1E293B">Koni De Winter (953m)</text>
 </svg></div>
-            <div class="table-card"><h4>主力核心区 (≥270m) (5人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Mario Gila</strong></td><td>803</td><td>80%</td><td>7.20</td><td>0.094</td><td>-0.54</td><td>0.04</td><td>+0.59</td><td>0.02</td><td>89.1%</td><td>4.78</td><td>0.29/0.3</td><td>3.68/1.16</td><td>1.10</td><td>5.3事件</td><td>健康</td></tr><tr><td><strong>Fikayo Tomori</strong></td><td>407</td><td>73%</td><td>7.19</td><td>0.050</td><td>+1.81</td><td>0.07</td><td>-0.27</td><td>0.12</td><td>87.8%</td><td>4.86</td><td>0.40/0.3</td><td>4.26/0.44</td><td>0.73</td><td>5.3事件</td><td>健康</td></tr><tr><td><strong>Strahinja Pavlović</strong></td><td>828</td><td>73%</td><td>7.04</td><td>0.109</td><td>+0.35</td><td>0.07</td><td>-0.16</td><td>0.05</td><td>91.0%</td><td>5.82</td><td>0.23/0.5</td><td>3.29/0.39</td><td>3.15</td><td>4.6事件</td><td>健康</td></tr><tr><td><strong>Sankhoun Diawara</strong></td><td>632</td><td>93%</td><td>6.99</td><td>0.056</td><td>-0.16</td><td>0.00</td><td>+0.04</td><td>0.01</td><td>89.9%</td><td>2.90</td><td>0.34/0.7</td><td>3.73/0.64</td><td>1.78</td><td>4.3事件</td><td>健康</td></tr><tr><td><strong>Koni De Winter</strong></td><td>953</td><td>100%</td><td>6.87</td><td>0.116</td><td>—</td><td>0.00</td><td>-0.04</td><td>0.04</td><td>92.4%</td><td>3.20</td><td>0.34/0.5</td><td>3.32/0.13</td><td>1.81</td><td>4.2事件</td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (2人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Filippo Terracciano</strong></td><td>204</td><td>93%</td><td>6.44</td><td>—</td><td>-0.66</td><td>0.01</td><td>+0.19</td><td>0.07</td><td>86.8%</td><td>5.76</td><td>0.00/0.0</td><td>3.00/1.13</td><td>0.72</td><td>3.5事件</td><td>健康</td></tr><tr><td><strong>Matteo Gabbia</strong></td><td>20</td><td>20%</td><td>0.00</td><td>—</td><td>—</td><td>0.00</td><td>+0.00</td><td>0.00</td><td>85.7%</td><td>4.50</td><td>0.00/0.0</td><td>4.50/0.00</td><td>0.00</td><td>4.5事件</td><td>健康</td></tr></tbody></table></div></div>
+            <div class="table-card"><h4>主力核心区 (≥270m) (5人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Mario Gila</strong></td><td>803</td><td>80%</td><td>7.20</td><td>0.094</td><td>-0.54</td><td>0.04</td><td>+0.59</td><td>0.02</td><td>89.1%</td><td>17.89</td><td>0.29/0.3</td><td>3.68/1.16</td><td>1.10</td><td>5.3事件</td><td><span class='badge badge-green'>75.1 Q1</span></td><td>健康</td></tr><tr><td><strong>Fikayo Tomori</strong></td><td>407</td><td>73%</td><td>7.19</td><td>0.050</td><td>+1.81</td><td>0.07</td><td>-0.27</td><td>0.12</td><td>87.8%</td><td>16.44</td><td>0.40/0.3</td><td>4.26/0.44</td><td>0.73</td><td>5.3事件</td><td><span class='badge badge-green'>76.8 Q1</span></td><td>健康</td></tr><tr><td><strong>Strahinja Pavlović</strong></td><td>828</td><td>73%</td><td>7.04</td><td>0.109</td><td>+0.35</td><td>0.07</td><td>-0.16</td><td>0.05</td><td>91.0%</td><td>15.72</td><td>0.23/0.5</td><td>3.29/0.39</td><td>3.15</td><td>4.6事件</td><td><span class='badge badge-green'>81.0 Q1</span></td><td>健康</td></tr><tr><td><strong>Sankhoun Diawara</strong></td><td>632</td><td>93%</td><td>6.99</td><td>0.056</td><td>-0.16</td><td>0.00</td><td>+0.04</td><td>0.01</td><td>89.9%</td><td>9.87</td><td>0.34/0.7</td><td>3.73/0.64</td><td>1.78</td><td>4.3事件</td><td><span class='badge badge-green'>75.5 Q1</span></td><td>健康</td></tr><tr><td><strong>Koni De Winter</strong></td><td>953</td><td>100%</td><td>6.87</td><td>0.116</td><td>—</td><td>0.00</td><td>-0.04</td><td>0.04</td><td>92.4%</td><td>11.24</td><td>0.34/0.5</td><td>3.32/0.13</td><td>1.81</td><td>4.2事件</td><td><span class='badge badge-amber'>74.7 Q1</span></td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (2人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Filippo Terracciano</strong></td><td>204</td><td>93%</td><td>6.44</td><td>—</td><td>-0.66</td><td>0.01</td><td>+0.19</td><td>0.07</td><td>86.8%</td><td>14.84</td><td>0.00/0.0</td><td>3.00/1.13</td><td>0.72</td><td>3.5事件</td><td><span class='badge badge-green'>79.4 Q1</span></td><td>健康</td></tr><tr><td><strong>Matteo Gabbia</strong></td><td>20</td><td>20%</td><td>0.00</td><td>—</td><td>—</td><td>0.00</td><td>+0.00</td><td>0.00</td><td>85.7%</td><td>9.00</td><td>0.00/0.0</td><td>4.50/0.00</td><td>0.00</td><td>4.5事件</td><td><span class='badge badge-green'>78.6 Q1</span></td><td>健康</td></tr></tbody></table></div></div>
           </div>
         </div>
         
@@ -565,10 +578,10 @@
 <line x1="360.0" y1="278.0" x2="253.9" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
 <text x="238.5" y="129.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">稳定影响</text>
 <text x="238.5" y="143.2" text-anchor="end" font-size="10" fill="#64748B">Stability</text>
-<polygon points="360.0,219.4 413.7,214.0 465.5,259.4 419.4,312.3 392.4,367.0 339.1,335.5 297.8,313.9 219.1,253.2 263.1,162.5" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,219.4 413.7,214.0 522.5,249.3 419.4,312.3 392.4,367.0 339.1,335.5 297.8,313.9 219.1,253.2 263.1,162.5" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="219.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="413.7" cy="214.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="465.5" cy="259.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="419.4" cy="312.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="392.4" cy="367.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="339.1" cy="335.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
@@ -585,30 +598,30 @@
 <circle cx="304.7" cy="309.9" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="219.1" cy="253.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="256.0" cy="154.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<polygon points="360.0,113.0 389.0,243.5 433.0,265.1 488.7,352.3 368.1,300.2 332.6,353.4 298.0,313.8 197.5,249.3 312.5,221.4" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="360.0,113.0 389.0,243.5 473.6,258.0 488.7,352.3 368.1,300.2 332.6,353.4 298.0,313.8 197.5,249.3 312.5,221.4" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="360.0,108.5 364.5,113.0 360.0,117.5 355.5,113.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="389.0,239.0 393.5,243.5 389.0,248.0 384.5,243.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="433.0,260.6 437.5,265.1 433.0,269.6 428.5,265.1" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="473.6,253.5 478.1,258.0 473.6,262.5 469.1,258.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="488.7,347.8 493.2,352.3 488.7,356.8 484.2,352.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="368.1,295.7 372.6,300.2 368.1,304.7 363.6,300.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="332.6,348.9 337.1,353.4 332.6,357.9 328.1,353.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="298.0,309.3 302.5,313.8 298.0,318.3 293.5,313.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="197.5,244.8 202.0,249.3 197.5,253.8 193.0,249.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="312.5,216.9 317.0,221.4 312.5,225.9 308.0,221.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="360.0,252.8 384.9,248.3 495.7,254.1 406.2,304.6 387.9,354.6 345.2,318.8 312.7,305.3 197.5,249.3 280.0,182.7" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
+<polygon points="360.0,252.8 384.9,248.3 522.5,249.3 406.2,304.6 387.9,354.6 345.2,318.8 312.7,305.3 197.5,249.3 280.0,182.7" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
 <circle cx="360.0" cy="252.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="384.9" cy="248.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="495.7" cy="254.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="406.2" cy="304.6" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="387.9" cy="354.6" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="345.2" cy="318.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="312.7" cy="305.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="197.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="280.0" cy="182.7" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<polygon points="360.0,239.9 421.2,205.1 428.2,266.0 427.7,317.1 381.7,337.7 349.8,305.9 316.6,303.1 305.9,268.5 273.0,174.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
+<polygon points="360.0,239.9 421.2,205.1 456.7,261.0 427.7,317.1 381.7,337.7 349.8,305.9 316.6,303.1 305.9,268.5 273.0,174.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
 <circle cx="360.0" cy="239.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="421.2" cy="205.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="428.2" cy="266.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="456.7" cy="261.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="427.7" cy="317.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="381.7" cy="337.7" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="349.8" cy="305.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
@@ -631,7 +644,7 @@
 <circle cx="57.0" cy="536.0" r="3.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
 <text x="75.0" y="540.0" font-size="11.5" fill="#1E293B">Samuel Chukwueze (315m)</text>
 </svg></div>
-            <div class="table-card"><h4>主力核心区 (≥270m) (8人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Adrien Rabiot</strong></td><td>984</td><td>87%</td><td>7.83</td><td>0.092</td><td>-0.56</td><td>0.15</td><td>+0.91</td><td>0.16</td><td>85.0%</td><td>5.45</td><td>0.38/1.1</td><td>3.10/0.37</td><td>1.30</td><td>4.5事件</td><td>健康</td></tr><tr><td><strong>Luka Modrić</strong></td><td>747</td><td>87%</td><td>7.39</td><td>0.054</td><td>+0.19</td><td>0.03</td><td>-0.15</td><td>0.09</td><td>92.9%</td><td>11.02</td><td>0.45/0.8</td><td>3.14/2.10</td><td>0.33</td><td>4.1事件</td><td>健康</td></tr><tr><td><strong>Alphadjo Cissè</strong></td><td>604</td><td>100%</td><td>7.36</td><td>0.188</td><td>-0.26</td><td>0.73</td><td>+1.60</td><td>0.10</td><td>87.4%</td><td>1.93</td><td>2.05/2.8</td><td>0.61/0.68</td><td>1.70</td><td>4.5事件</td><td>健康</td></tr><tr><td><strong>Ardon Jashari</strong></td><td>789</td><td>100%</td><td>7.11</td><td>0.103</td><td>+0.51</td><td>0.07</td><td>+0.33</td><td>0.06</td><td>91.2%</td><td>6.91</td><td>0.34/0.6</td><td>2.77/0.56</td><td>0.92</td><td>3.6事件</td><td>健康</td></tr><tr><td><strong>Samuel Chukwueze</strong></td><td>315</td><td>33%</td><td>7.00</td><td>0.060</td><td>+0.32</td><td>0.15</td><td>-0.02</td><td>0.18</td><td>80.6%</td><td>2.95</td><td>1.23/1.3</td><td>1.50/0.00</td><td>0.63</td><td>3.4事件</td><td>健康</td></tr><tr><td><strong>Pervis Estupiñán</strong></td><td>307</td><td>100%</td><td>6.72</td><td>0.066</td><td>-0.03</td><td>0.07</td><td>-0.24</td><td>0.02</td><td>85.8%</td><td>2.98</td><td>0.55/0.8</td><td>5.29/0.28</td><td>0.48</td><td>6.2事件</td><td>健康</td></tr><tr><td><strong>Davide Bartesaghi</strong></td><td>530</td><td>87%</td><td>6.72</td><td>0.144</td><td>+0.29</td><td>0.24</td><td>-1.12</td><td>0.16</td><td>78.7%</td><td>5.93</td><td>0.97/1.1</td><td>3.43/1.21</td><td>1.15</td><td>5.1事件</td><td>健康</td></tr><tr><td><strong>Yunus Musah</strong></td><td>930</td><td>100%</td><td>6.59</td><td>0.092</td><td>-1.29</td><td>0.09</td><td>-0.68</td><td>0.03</td><td>94.2%</td><td>4.51</td><td>0.22/0.6</td><td>2.15/0.19</td><td>0.63</td><td>4.0事件</td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (3人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Ruben Loftus-Cheek</strong></td><td>187</td><td>47%</td><td>6.59</td><td>—</td><td>+0.71</td><td>0.24</td><td>+0.04</td><td>0.05</td><td>82.3%</td><td>1.95</td><td>0.00/0.4</td><td>3.46/0.39</td><td>1.16</td><td>4.3事件</td><td>健康</td></tr><tr><td><strong>Alexis Saelemaekers</strong></td><td>102</td><td>13%</td><td>7.59</td><td>—</td><td>—</td><td>0.05</td><td>-0.05</td><td>0.37</td><td>86.1%</td><td>7.93</td><td>1.72/1.7</td><td>4.61/1.84</td><td>0.00</td><td>11.5事件</td><td>健康</td></tr><tr><td><strong>Christian Comotto</strong></td><td>24</td><td>93%</td><td>0.00</td><td>—</td><td>—</td><td>0.00</td><td>+0.00</td><td>0.00</td><td>88.9%</td><td>0.00</td><td>0.00/8.6</td><td>5.85/2.26</td><td>0.00</td><td>7.5事件</td><td>健康</td></tr></tbody></table></div></div>
+            <div class="table-card"><h4>主力核心区 (≥270m) (8人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Adrien Rabiot</strong></td><td>984</td><td>87%</td><td>7.83</td><td>0.092</td><td>-0.56</td><td>0.15</td><td>+0.91</td><td>0.16</td><td>85.0%</td><td>13.06</td><td>0.38/1.1</td><td>3.10/0.37</td><td>1.30</td><td>4.5事件</td><td><span class='badge badge-red'>46.0 Q3</span></td><td>健康</td></tr><tr><td><strong>Luka Modrić</strong></td><td>747</td><td>87%</td><td>7.39</td><td>0.054</td><td>+0.19</td><td>0.03</td><td>-0.15</td><td>0.09</td><td>92.9%</td><td>31.20</td><td>0.45/0.8</td><td>3.14/2.10</td><td>0.33</td><td>4.1事件</td><td><span class='badge badge-amber'>68.5 Q1</span></td><td>健康</td></tr><tr><td><strong>Alphadjo Cissè</strong></td><td>604</td><td>100%</td><td>7.36</td><td>0.188</td><td>-0.26</td><td>0.73</td><td>+1.60</td><td>0.10</td><td>87.4%</td><td>5.69</td><td>2.05/2.8</td><td>0.61/0.68</td><td>1.70</td><td>4.5事件</td><td><span class='badge badge-green'>77.0 Q1</span></td><td>健康</td></tr><tr><td><strong>Ardon Jashari</strong></td><td>789</td><td>100%</td><td>7.11</td><td>0.103</td><td>+0.51</td><td>0.07</td><td>+0.33</td><td>0.06</td><td>91.2%</td><td>17.43</td><td>0.34/0.6</td><td>2.77/0.56</td><td>0.92</td><td>3.6事件</td><td><span class='badge badge-green'>78.2 Q1</span></td><td>健康</td></tr><tr><td><strong>Samuel Chukwueze</strong></td><td>315</td><td>33%</td><td>7.00</td><td>0.060</td><td>+0.32</td><td>0.15</td><td>-0.02</td><td>0.18</td><td>80.6%</td><td>5.58</td><td>1.23/1.3</td><td>1.50/0.00</td><td>0.63</td><td>3.4事件</td><td><span class='badge badge-green'>75.0 Q4</span></td><td>健康</td></tr><tr><td><strong>Pervis Estupiñán</strong></td><td>307</td><td>100%</td><td>6.72</td><td>0.066</td><td>-0.03</td><td>0.07</td><td>-0.24</td><td>0.02</td><td>85.8%</td><td>11.37</td><td>0.55/0.8</td><td>5.29/0.28</td><td>0.48</td><td>6.2事件</td><td><span class='badge badge-green'>81.0 Q1</span></td><td>健康</td></tr><tr><td><strong>Davide Bartesaghi</strong></td><td>530</td><td>87%</td><td>6.72</td><td>0.144</td><td>+0.29</td><td>0.24</td><td>-1.12</td><td>0.16</td><td>78.7%</td><td>12.75</td><td>0.97/1.1</td><td>3.43/1.21</td><td>1.15</td><td>5.1事件</td><td><span class='badge badge-amber'>73.8 Q4</span></td><td>健康</td></tr><tr><td><strong>Yunus Musah</strong></td><td>930</td><td>100%</td><td>6.59</td><td>0.092</td><td>-1.29</td><td>0.09</td><td>-0.68</td><td>0.03</td><td>94.2%</td><td>11.51</td><td>0.22/0.6</td><td>2.15/0.19</td><td>0.63</td><td>4.0事件</td><td><span class='badge badge-green'>81.6 Q1</span></td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (3人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Ruben Loftus-Cheek</strong></td><td>187</td><td>47%</td><td>6.59</td><td>—</td><td>+0.71</td><td>0.24</td><td>+0.04</td><td>0.05</td><td>82.3%</td><td>4.38</td><td>0.00/0.4</td><td>3.46/0.39</td><td>1.16</td><td>4.3事件</td><td><span class='badge badge-green'>80.1 Q1</span></td><td>健康</td></tr><tr><td><strong>Alexis Saelemaekers</strong></td><td>102</td><td>13%</td><td>7.59</td><td>—</td><td>—</td><td>0.05</td><td>-0.05</td><td>0.37</td><td>86.1%</td><td>20.79</td><td>1.72/1.7</td><td>4.61/1.84</td><td>0.00</td><td>11.5事件</td><td><span class='badge badge-green'>82.7 Q1</span></td><td>健康</td></tr><tr><td><strong>Christian Comotto</strong></td><td>24</td><td>93%</td><td>0.00</td><td>—</td><td>—</td><td>0.00</td><td>+0.00</td><td>0.00</td><td>88.9%</td><td>0.00</td><td>0.00/8.6</td><td>5.85/2.26</td><td>0.00</td><td>7.5事件</td><td><span class='badge badge-green'>79.5 Q1</span></td><td>健康</td></tr></tbody></table></div></div>
           </div>
         </div>
         
@@ -682,40 +695,40 @@
 <line x1="360.0" y1="278.0" x2="253.9" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
 <text x="238.5" y="129.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">稳定影响</text>
 <text x="238.5" y="143.2" text-anchor="end" font-size="10" fill="#64748B">Stability</text>
-<polygon points="360.0,212.8 441.1,181.3 448.4,262.4 502.9,360.5 387.5,353.7 351.3,301.9 255.5,338.3 219.1,253.2 274.7,176.4" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,212.8 441.1,181.3 522.5,249.3 502.9,360.5 387.5,353.7 351.3,301.9 255.5,338.3 219.1,253.2 274.7,176.4" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="212.8" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="441.1" cy="181.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="448.4" cy="262.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="502.9" cy="360.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="387.5" cy="353.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="351.3" cy="301.9" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="255.5" cy="338.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="219.1" cy="253.2" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="274.7" cy="176.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<polygon points="360.0,163.8 438.5,184.5 455.1,261.2 459.6,335.5 372.2,311.6 348.5,309.5 299.4,313.0 197.5,249.3 258.1,156.5" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="360.0,163.8 438.5,184.5 517.6,250.2 459.6,335.5 372.2,311.6 348.5,309.5 299.4,313.0 197.5,249.3 258.1,156.5" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
 <circle cx="360.0" cy="163.8" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="438.5" cy="184.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="455.1" cy="261.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="517.6" cy="250.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="459.6" cy="335.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="372.2" cy="311.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="348.5" cy="309.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="299.4" cy="313.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="197.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="258.1" cy="156.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<polygon points="360.0,211.8 430.5,193.9 440.1,263.9 455.6,333.2 378.6,329.0 357.7,284.2 285.8,320.8 197.5,249.3 304.6,212.0" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="360.0,211.8 430.5,193.9 480.4,256.8 455.6,333.2 378.6,329.0 357.7,284.2 285.8,320.8 197.5,249.3 304.6,212.0" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="360.0,207.3 364.5,211.8 360.0,216.3 355.5,211.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="430.5,189.4 435.0,193.9 430.5,198.4 426.0,193.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="440.1,259.4 444.6,263.9 440.1,268.4 435.6,263.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="480.4,252.3 484.9,256.8 480.4,261.3 475.9,256.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="455.6,328.7 460.1,333.2 455.6,337.7 451.1,333.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="378.6,324.5 383.1,329.0 378.6,333.5 374.1,329.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="357.7,279.7 362.2,284.2 357.7,288.7 353.2,284.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="285.8,316.3 290.3,320.8 285.8,325.3 281.3,320.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="197.5,244.8 202.0,249.3 197.5,253.8 193.0,249.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="304.6,207.5 309.1,212.0 304.6,216.5 300.1,212.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="360.0,181.8 383.4,250.1 404.7,270.1 433.3,320.3 369.1,303.1 312.6,408.2 322.6,299.6 208.4,251.3 310.5,219.0" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
+<polygon points="360.0,181.8 383.4,250.1 429.5,265.7 433.3,320.3 369.1,303.1 312.6,408.2 322.6,299.6 208.4,251.3 310.5,219.0" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
 <circle cx="360.0" cy="181.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="383.4" cy="250.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="404.7" cy="270.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="429.5" cy="265.7" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="433.3" cy="320.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="369.1" cy="303.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="312.6" cy="408.2" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
@@ -735,14 +748,14 @@
 <circle cx="377.0" cy="512.0" r="3.2" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
 <text x="395.0" y="516.0" font-size="11.5" fill="#1E293B">Gonçalo Ramos (930m)</text>
 </svg></div>
-            <div class="table-card"><h4>主力核心区 (≥270m) (4人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Diego Moreira</strong></td><td>894</td><td>87%</td><td>7.80</td><td>0.099</td><td>-1.06</td><td>0.26</td><td>-0.07</td><td>0.23</td><td>84.4%</td><td>4.00</td><td>3.11/1.6</td><td>3.05/0.88</td><td>0.54</td><td>6.8事件</td><td>健康</td></tr><tr><td><strong>Christian Pulisic</strong></td><td>922</td><td>100%</td><td>7.52</td><td>0.098</td><td>+0.62</td><td>0.38</td><td>+0.76</td><td>0.26</td><td>88.6%</td><td>3.72</td><td>1.76/2.2</td><td>1.10/0.69</td><td>0.71</td><td>4.4事件</td><td>健康</td></tr><tr><td><strong>Omari Hutchinson</strong></td><td>664</td><td>100%</td><td>7.22</td><td>0.169</td><td>+0.16</td><td>0.22</td><td>+0.44</td><td>0.22</td><td>86.7%</td><td>2.75</td><td>1.67/1.7</td><td>2.31/1.17</td><td>0.14</td><td>5.2事件</td><td>健康</td></tr><tr><td><strong>Gonçalo Ramos</strong></td><td>930</td><td>93%</td><td>6.86</td><td>0.082</td><td>-1.27</td><td>0.41</td><td>-0.41</td><td>0.06</td><td>76.8%</td><td>1.60</td><td>0.61/1.0</td><td>0.62/0.57</td><td>2.94</td><td>3.1事件</td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (1人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Francesco Camarda</strong></td><td>122</td><td>93%</td><td>6.35</td><td>—</td><td>—</td><td>0.76</td><td>-0.76</td><td>0.00</td><td>68.2%</td><td>2.02</td><td>1.58/3.4</td><td>0.00/1.63</td><td>1.28</td><td>3.7事件</td><td>健康</td></tr></tbody></table></div></div>
+            <div class="table-card"><h4>主力核心区 (≥270m) (4人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Diego Moreira</strong></td><td>894</td><td>87%</td><td>7.80</td><td>0.099</td><td>-1.06</td><td>0.26</td><td>-0.07</td><td>0.23</td><td>84.4%</td><td>11.19</td><td>3.11/1.6</td><td>3.05/0.88</td><td>0.54</td><td>6.8事件</td><td><span class='badge badge-amber'>74.2 Q1</span></td><td>健康</td></tr><tr><td><strong>Christian Pulisic</strong></td><td>922</td><td>100%</td><td>7.52</td><td>0.098</td><td>+0.62</td><td>0.38</td><td>+0.76</td><td>0.26</td><td>88.6%</td><td>9.49</td><td>1.76/2.2</td><td>1.10/0.69</td><td>0.71</td><td>4.4事件</td><td><span class='badge badge-amber'>72.7 Q1</span></td><td>健康</td></tr><tr><td><strong>Omari Hutchinson</strong></td><td>664</td><td>100%</td><td>7.22</td><td>0.169</td><td>+0.16</td><td>0.22</td><td>+0.44</td><td>0.22</td><td>86.7%</td><td>6.46</td><td>1.67/1.7</td><td>2.31/1.17</td><td>0.14</td><td>5.2事件</td><td><span class='badge badge-amber'>70.6 Q4</span></td><td>健康</td></tr><tr><td><strong>Gonçalo Ramos</strong></td><td>930</td><td>93%</td><td>6.86</td><td>0.082</td><td>-1.27</td><td>0.41</td><td>-0.41</td><td>0.06</td><td>76.8%</td><td>3.89</td><td>0.61/1.0</td><td>0.62/0.57</td><td>2.94</td><td>3.1事件</td><td><span class='badge badge-amber'>70.7 Q4</span></td><td>健康</td></tr></tbody></table></div><h4>小样本观察区 (<270m) (1人)</h4><div class='table-scroll'><table><thead><tr><th>球员</th><th>分钟</th><th>出勤%</th><th>评分</th><th>CV</th><th>On-Off</th><th>xG/90</th><th>射术</th><th>xA/90</th><th>传球%</th><th>推进</th><th>过人/丢球</th><th>防守/被过</th><th>争顶</th><th>体能</th><th>ML就绪</th><th>伤病</th></tr></thead><tbody><tr><td><strong>Francesco Camarda</strong></td><td>122</td><td>93%</td><td>6.35</td><td>—</td><td>—</td><td>0.76</td><td>-0.76</td><td>0.00</td><td>68.2%</td><td>2.89</td><td>1.58/3.4</td><td>0.00/1.63</td><td>1.28</td><td>3.7事件</td><td><span class='badge badge-green'>78.0 Q1</span></td><td>健康</td></tr></tbody></table></div></div>
           </div>
         </div>
         
   </section>
 
   <section>
-    <h2>5. 引擎二：体能疲劳红黄灯与 14 天负荷明细</h2>
+    <h2>5. 引擎二 &amp; 引擎 2.5：体能疲劳红黄灯与个体 ML 就绪度</h2>
     <div class="grid-2">
       <div class="chart-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 538" width="760" height="538" role="img" aria-label="AC Milan 引擎二：过去14天全赛事负荷红黄绿灯">
 <defs><style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; }</style></defs>
@@ -819,7 +832,7 @@
 <text x="192.4" y="483" font-size="11" font-weight="600" fill="#16A34A">8m (1场)</text>
 </svg></div>
       <div class="table-card">
-        <h3>过去 14 天全赛事个人分钟榜</h3>
+        <h3>过去 14 天全赛事个人分钟榜（V2.1 基准）</h3>
         <div class="table-scroll">
           <table>
             <thead><tr><th>球员</th><th>位置线</th><th>14天分钟</th><th>场次</th><th>状态灯</th></tr></thead>
@@ -828,17 +841,121 @@
         </div>
       </div>
     </div>
+    
+        <div class="grid-2-wide" style="margin-top:18px">
+          <div class="chart-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-label="AC Milan 引擎2.5：生理负荷充沛度 vs 个体运动机能四象限图">
+<rect width="100%" height="100%" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="380.0" y="27" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="15.5" font-weight="700" fill="#0F172A">AC Milan 引擎2.5：生理负荷充沛度 vs 个体运动机能四象限图</text>
+<text x="380.0" y="47" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="11.5" fill="#64748B">冠军模型: M3_Ridge_HistGBM_Blend | 训练样本: 外场 4472 / 门将 399 | 红灯 1 / 黄灯 7</text>
+<rect x="374.8" y="68" width="355.2" height="207.6" fill="#F0FDF4"/>
+<rect x="64" y="68" width="310.8" height="207.6" fill="#FFFBEB"/>
+<rect x="64" y="275.6" width="310.8" height="138.4" fill="#FEF2F2"/>
+<rect x="374.8" y="275.6" width="355.2" height="138.4" fill="#FFF7ED"/>
+<rect x="64" y="68" width="666" height="346" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<line x1="374.8" y1="68" x2="374.8" y2="414" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>
+<line x1="64" y1="275.6" x2="730" y2="275.6" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="722" y="84" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10.5" font-weight="600" fill="#15803D">Q1 充沛稳健 (正常首发)</text>
+<text x="72" y="84" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10.5" font-weight="600" fill="#B45309">Q2 负荷过载 (60m保护换人)</text>
+<text x="72" y="406" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10.5" font-weight="600" fill="#B91C1C">Q3 疲劳崩盘 (高危/轮休)</text>
+<text x="722" y="406" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10.5" font-weight="600" fill="#C2410C">Q4 非赛程滑坡 (触发第10项核查)</text>
+<text x="64.0" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">40</text>
+<text x="175.0" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">50</text>
+<text x="286.0" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">60</text>
+<text x="374.8" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">68</text>
+<text x="508.0" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">80</text>
+<text x="619.0" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">90</text>
+<text x="730.0" y="430" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">100</text>
+<text x="56" y="417.5" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">45</text>
+<text x="56" y="382.9" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">50</text>
+<text x="56" y="313.7" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">60</text>
+<text x="56" y="279.1" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">65</text>
+<text x="56" y="244.5" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">70</text>
+<text x="56" y="175.3" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">80</text>
+<text x="56" y="106.1" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">90</text>
+<text x="56" y="71.5" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="10" fill="#64748B">95</text>
+<text x="397.0" y="456" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="11.5" font-weight="600" fill="#334155">生理负荷充沛度 (Banister 分位置/年龄/强度, 0-100 →)</text>
+<text x="18" y="241.0" text-anchor="middle" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 18 241.0)">个体运动机能趋势 (Kalman/对抗/跑动, 0-100 →)</text>
+<line x1="500.2" y1="259.0" x2="480.6" y2="231.6" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="625.7" y1="279.8" x2="586.5" y2="333.0" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="558.0" y1="239.6" x2="593.0" y2="236.6" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="674.5" y1="286.7" x2="654.9" y2="259.3" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="609.0" y1="254.1" x2="648.2" y2="197.4" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="573.5" y1="234.1" x2="553.9" y2="206.7" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="579.0" y1="222.3" x2="607.0" y2="180.6" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="623.4" y1="216.8" x2="584.2" y2="160.0" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="583.5" y1="189.1" x2="603.1" y2="161.7" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<line x1="630.1" y1="211.9" x2="658.1" y2="250.8" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>
+<circle cx="167.2" cy="242.4" r="6.5" fill="#DC2626" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="175.2" y="232.4" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Rabiot(AM_W)</text>
+<circle cx="401.4" cy="273.5" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="409.4" y="263.5" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Modrić(CM_DM)</text>
+<circle cx="599.0" cy="331.7" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="607.0" y="321.7" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Hutchinson(WB_FB)</text>
+<circle cx="548.0" cy="298.4" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="556.0" y="288.4" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Ramos(ST)</text>
+<circle cx="500.2" cy="259.0" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="480.6" y="234.6" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Pulisic(AM_W)</text>
+<circle cx="625.7" cy="279.8" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="586.5" y="336.0" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Bartesaghi(WB_FB)</text>
+<circle cx="493.6" cy="227.9" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="485.6" y="217.9" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Moreira(WB_FB)</text>
+<circle cx="558.0" cy="239.6" r="6.5" fill="#D97706" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="593.0" y="239.6" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Winter(CB)</text>
+<circle cx="674.5" cy="286.7" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="654.9" y="262.3" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Chukwueze(WB_FB)</text>
+<circle cx="609.0" cy="254.1" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="648.2" y="200.4" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Gila(CB)</text>
+<circle cx="573.5" cy="234.1" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="553.9" y="209.7" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Diawara(CB)</text>
+<circle cx="579.0" cy="222.3" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="607.0" y="183.6" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Tomori(CB)</text>
+<circle cx="623.4" cy="216.8" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="584.2" y="163.0" text-anchor="end" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Cissè(CM_DM)</text>
+<circle cx="583.5" cy="189.1" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="603.1" y="164.7" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Jashari(AM_W)</text>
+<circle cx="630.1" cy="211.9" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="658.1" y="253.8" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Maignan(GK)</text>
+<circle cx="565.7" cy="133.7" r="5.0" fill="#16A34A" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>
+<text x="573.7" y="123.7" text-anchor="start" font-family='Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif font-size="9.5" font-weight="600" fill="#1E293B">Musah(CM_DM)</text>
+</svg></div>
+          <div class="table-card">
+            <h3>引擎 2.5：个体体能就绪度与运动机能衰减 ML 体检表（M3_Ridge_HistGBM_Blend）</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>球员</th><th>角色</th><th>龄</th><th>原/等效14d</th><th>ATL/ACWR</th><th>充沛度</th><th>机能趋势</th><th>ML就绪(80%CI)</th><th>象限</th><th>核心归因</th><th>建议</th></tr></thead>
+                <tbody><tr><td><strong>Adrien Rabiot</strong></td><td>AM_W (1.05×)</td><td>31</td><td>158m / 180m</td><td>106 / 1.02</td><td>49.3</td><td>69.8</td><td><strong>46.0</strong> <span class='muted'>[40,52]</span></td><td><span class='badge badge-red'>Q3_FATIGUE_COLLAPSE</span></td><td class='muted-sm'>上一场因伤被换下(injuredPlayerOut=True)；近期地面对抗/过人成功率下滑(Z=-0.27)</td><td class='muted-sm'>上场伤退·必须先过第10项队医核查/建议轮休</td></tr><tr><td><strong>Luka Modrić</strong></td><td>CM_DM (1.10×)</td><td>41</td><td>90m / 98m</td><td>104 / 1.02</td><td>70.4</td><td>65.3</td><td><strong>68.5</strong> <span class='muted'>[62,75]</span></td><td><span class='badge badge-amber'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>近期地面对抗/过人成功率下滑(Z=-0.18)；41岁恢复半衰期较长(τ=11.5天)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Omari Hutchinson</strong></td><td>WB_FB (1.12×)</td><td>23</td><td>105m / 126m</td><td>42 / 0.82</td><td>88.2</td><td>56.9</td><td><strong>70.6</strong> <span class='muted'>[64,77]</span></td><td><span class='badge badge-amber'>Q4_NON_LOAD_DECLINE</span></td><td class='muted-sm'>Kalman个体运动水平低于基线(-0.28σ)；近期地面对抗/过人成功率下滑(Z=-0.35)</td><td class='muted-sm'>触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）</td></tr><tr><td><strong>Gonçalo Ramos</strong></td><td>ST (0.95×)</td><td>25</td><td>179m / 177m</td><td>70 / 1.00</td><td>83.6</td><td>61.7</td><td><strong>70.7</strong> <span class='muted'>[64,77]</span></td><td><span class='badge badge-amber'>Q4_NON_LOAD_DECLINE</span></td><td class='muted-sm'>Kalman个体运动水平低于基线(-0.19σ)；近期地面对抗/过人成功率下滑(Z=-0.20)</td><td class='muted-sm'>触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）</td></tr><tr><td><strong>Christian Pulisic</strong></td><td>AM_W (1.05×)</td><td>28</td><td>171m / 182m</td><td>86 / 1.08</td><td>79.3</td><td>67.4</td><td><strong>72.7</strong> <span class='muted'>[66,79]</span></td><td><span class='badge badge-amber'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.26)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Davide Bartesaghi</strong></td><td>WB_FB (1.12×)</td><td>20</td><td>57m / 63m</td><td>32 / 0.62</td><td>90.6</td><td>64.4</td><td><strong>73.8</strong> <span class='muted'>[67,80]</span></td><td><span class='badge badge-amber'>Q4_NON_LOAD_DECLINE</span></td><td class='muted-sm'>Kalman个体运动水平低于基线(-0.23σ)；近期地面对抗/过人成功率下滑(Z=-0.20)</td><td class='muted-sm'>触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）</td></tr><tr><td><strong>Diego Moreira</strong></td><td>WB_FB (1.12×)</td><td>22</td><td>180m / 225m</td><td>82 / 1.04</td><td>78.7</td><td>71.9</td><td><strong>74.2</strong> <span class='muted'>[68,81]</span></td><td><span class='badge badge-amber'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>近期地面对抗/过人成功率下滑(Z=-0.50)；28天慢性等效负荷偏高(441m)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Koni De Winter</strong></td><td>CB (0.85×)</td><td>24</td><td>180m / 159m</td><td>63 / 0.90</td><td>84.5</td><td>70.2</td><td><strong>74.7</strong> <span class='muted'>[68,81]</span></td><td><span class='badge badge-amber'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度84)且运动机能接近基线(趋势70)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Samuel Chukwueze</strong></td><td>WB_FB (1.12×)</td><td>27</td><td>0m / 0m</td><td>0 / 0.00</td><td>95.0</td><td>63.4</td><td><strong>75.0</strong> <span class='muted'>[65,85]</span></td><td><span class='badge badge-green'>Q4_NON_LOAD_DECLINE</span></td><td class='muted-sm'>近期地面对抗/过人成功率下滑(Z=-0.48)；1v1被过/被断/犯规上升(Z=+0.29)</td><td class='muted-sm'>触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）</td></tr><tr><td><strong>Mario Gila</strong></td><td>CB (0.85×)</td><td>26</td><td>89m / 79m</td><td>32 / 0.62</td><td>89.1</td><td>68.1</td><td><strong>75.1</strong> <span class='muted'>[68,82]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.20)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Sankhoun Diawara</strong></td><td>CB (0.85×)</td><td>20</td><td>149m / 132m</td><td>54 / 1.02</td><td>85.9</td><td>71.0</td><td><strong>75.5</strong> <span class='muted'>[69,82]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>近期地面对抗/过人成功率下滑(Z=-0.21)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Fikayo Tomori</strong></td><td>CB (0.85×)</td><td>28</td><td>113m / 96m</td><td>49 / 1.18</td><td>86.4</td><td>72.7</td><td><strong>76.8</strong> <span class='muted'>[70,84]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.24)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Alphadjo Cissè</strong></td><td>CM_DM (1.10×)</td><td>20</td><td>52m / 62m</td><td>31 / 0.60</td><td>90.4</td><td>73.5</td><td><strong>77.0</strong> <span class='muted'>[70,84]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度90)且运动机能接近基线(趋势74)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Francesco Camarda</strong></td><td>WB_FB (1.12×)</td><td>18</td><td>8m / 9m</td><td>4 / 0.09</td><td>94.4</td><td>72.5</td><td><strong>78.0</strong> <span class='muted'>[69,87]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度94)且运动机能接近基线(趋势72)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Ardon Jashari</strong></td><td>AM_W (1.05×)</td><td>24</td><td>112m / 138m</td><td>45 / 0.74</td><td>86.8</td><td>77.5</td><td><strong>78.2</strong> <span class='muted'>[72,85]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>1v1被过/被断/犯规上升(Z=+0.26)；跑动覆盖活跃度充沛(Z=+0.41)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Mike Maignan</strong></td><td>GK (0.25×)</td><td>31</td><td>180m / 54m</td><td>36 / 0.92</td><td>91.0</td><td>74.2</td><td><strong>78.4</strong> <span class='muted'>[72,85]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>门将低代谢系数(0.25×)，14天等效负荷仅54m</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Matteo Gabbia</strong></td><td>CB (0.85×)</td><td>26</td><td>0m / 0m</td><td>0 / 0.00</td><td>95.0</td><td>73.0</td><td><strong>78.6</strong> <span class='muted'>[63,94]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度95)且运动机能接近基线(趋势73)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Filippo Terracciano</strong></td><td>CB (0.85×)</td><td>23</td><td>1m / 1m</td><td>2 / 0.04</td><td>94.7</td><td>76.0</td><td><strong>79.4</strong> <span class='muted'>[71,88]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度95)且运动机能接近基线(趋势76)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Christian Comotto</strong></td><td>AM_W (1.05×)</td><td>18</td><td>1m / 1m</td><td>1 / 0.01</td><td>94.9</td><td>74.7</td><td><strong>79.5</strong> <span class='muted'>[70,89]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度95)且运动机能接近基线(趋势75)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Ruben Loftus-Cheek</strong></td><td>ST (0.95×)</td><td>30</td><td>0m / 0m</td><td>0 / 0.00</td><td>95.0</td><td>74.9</td><td><strong>80.1</strong> <span class='muted'>[70,90]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>1v1被过/被断/犯规上升(Z=+0.36)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Pervis Estupiñán</strong></td><td>WB_FB (1.12×)</td><td>28</td><td>1m / 1m</td><td>9 / 0.17</td><td>93.7</td><td>79.3</td><td><strong>81.0</strong> <span class='muted'>[73,89]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>生理负荷平稳(充沛度94)且运动机能接近基线(趋势79)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Strahinja Pavlović</strong></td><td>CB (0.85×)</td><td>25</td><td>8m / 8m</td><td>5 / 0.12</td><td>94.3</td><td>78.4</td><td><strong>81.0</strong> <span class='muted'>[74,88]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>跑动覆盖代理(回收/触球/反抢)下滑(Z=-0.33)；近期对抗成功率高于个人基线(Z=+0.46)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Yunus Musah</strong></td><td>CM_DM (1.10×)</td><td>24</td><td>146m / 161m</td><td>57 / 0.86</td><td>85.2</td><td>85.5</td><td><strong>81.6</strong> <span class='muted'>[75,88]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>近期对抗成功率高于个人基线(Z=+0.66)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Lorenzo Torriani</strong></td><td>GK (0.25×)</td><td>21</td><td>0m / 0m</td><td>0 / 0.01</td><td>96.0</td><td>80.2</td><td><strong>81.7</strong> <span class='muted'>[70,93]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>门将低代谢系数(0.25×)，14天等效负荷仅0m</td><td class='muted-sm'>90m OK（状态充沛）</td></tr><tr><td><strong>Alexis Saelemaekers</strong></td><td>AM_W (1.05×)</td><td>27</td><td>0m / 0m</td><td>0 / 0.00</td><td>95.0</td><td>81.9</td><td><strong>82.7</strong> <span class='muted'>[71,94]</span></td><td><span class='badge badge-green'>Q1_FRESH_STRONG</span></td><td class='muted-sm'>近期对抗成功率高于个人基线(Z=+0.38)</td><td class='muted-sm'>90m OK（状态充沛）</td></tr></tbody>
+              </table>
+            </div>
+            <p class="note">训练语料：public_league_corpus (198 matches, 68 teams)（外场 4472 / 门将 399 条）。</p>
+          </div>
+        </div>
+        
+            <div class="table-card" style="margin-top:16px">
+              <h3>5.4 引擎 2.5 确定性轮换与 60 分钟保护预案</h3>
+              <table>
+                <thead><tr><th>决策层级</th><th>触发名单</th><th>建议动作</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge badge-red">🔴 优先轮休 / 队医红线</span></td><td>Adrien Rabiot(46.0)</td><td class="muted-sm">先过第 10 项队医核查，优先轮休或替补 20–30m</td></tr>
+                  <tr><td><span class="badge badge-amber">🟠 60–65m 保护性换人 (Q2)</span></td><td>无</td><td class="muted-sm">锁定 60–65 分钟保护性换下，预防肌纤维过载</td></tr>
+                  <tr><td><span class="badge badge-amber">🟡 第 10 项线下核查 (Q4)</span></td><td>Omari Hutchinson(趋势57)、Gonçalo Ramos(趋势62)、Davide Bartesaghi(趋势64)、Samuel Chukwueze(趋势63)</td><td class="muted-sm">低负荷却机能下滑，核查隐性轻伤 / 心态 / 角色</td></tr>
+                  <tr><td><span class="badge badge-green">🟢 门将低代谢豁免 (0.25×)</span></td><td>Mike Maignan(14d 180m→等效54m)</td><td class="muted-sm">门将生理消耗低，无需按外场分钟门槛轮休</td></tr>
+                </tbody>
+              </table>
+            </div>
+            
+        
   </section>
 
   <section>
     <div class="gate-card">
       <h2>6. 【必附】第 10 项人工一票否决核查清单（严禁入模）</h2>
       <p>第10项人工一票否决闸门（更衣室关系/续约心态/主帅信任度）严禁入模，须结合线下信息人工核验。</p>
+      <p><strong>⚠️ 引擎 2.5 自动触发线下重点复核名单</strong>：Adrien Rabiot, Omari Hutchinson, Gonçalo Ramos, Davide Bartesaghi, Samuel Chukwueze</p>
       <ul>
         <li><strong>更衣室化学反应与逆境情绪</strong>：核查训练分组投入度、队长/核心球员反馈与场上肢体语言。</li>
-        <li><strong>合同年 / 转会心态波动</strong>：排查续约博弈期球员回避身体对抗或决策情绪化风险。</li>
+        <li><strong>合同年 / 转会心态波动</strong>：排查续约博弈期及 Q4 滑坡球员回避身体对抗或决策情绪化风险。</li>
         <li><strong>主帅战术信任度与角色契合</strong>：核对阵型微调后的战术执行意愿。</li>
-        <li><strong>隐性伤病与国家队舟车劳顿</strong>：赛前 48 小时核验队医肌肉微伤预警与洲际时差恢复。</li>
+        <li><strong>隐性伤病与国家队舟车劳顿</strong>：赛前 48 小时核验队医肌肉微伤预警、上场伤退评估与洲际时差恢复。</li>
       </ul>
     </div>
   </section>

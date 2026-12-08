@@ -233,51 +233,107 @@ def _compute_fatigue_multipliers(
     prev_et: bool,
     prev_red_mins: int,
     prev_low_poss: bool,
+    ml_bridge: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Deterministic Engine-2 fatigue adjustment factors for pre-match expectation & post-match attribution."""
+    """
+    Deterministic Engine-2 macro schedule fatigue factors + optional Engine-2.5 orthogonal individual
+    athletic readiness bridge (zero double-counting with V2.1 schedule; GK exempted from outfield drag).
+    When ml_bridge is None/unavailable, outputs match V2.2 bit-for-bit.
+    """
     delta = 0.0
-    reasons: List[str] = []
+    v21_reasons: List[str] = []
 
     if rest_hours is not None and rest_hours < 72.0:
         delta -= 0.06
-        reasons.append(f"休整<72h红区({rest_hours:.1f}h: -6%)")
+        v21_reasons.append(f"休整<72h红区({rest_hours:.1f}h: -6%)")
     elif rest_hours is not None and rest_hours >= 144.0:
         delta += 0.02
-        reasons.append(f"充沛休整({rest_hours:.1f}h: +2%)")
+        v21_reasons.append(f"充沛休整({rest_hours:.1f}h: +2%)")
 
     if rest_diff_hours is not None:
         rd_adj = _clamp(rest_diff_hours / 120.0, -0.05, 0.05)
         if abs(rd_adj) >= 0.005:
             delta += rd_adj
-            reasons.append(f"相对休息差({rest_diff_hours:+.1f}h: {rd_adj:+.1%})")
+            v21_reasons.append(f"相对休息差({rest_diff_hours:+.1f}h: {rd_adj:+.1%})")
 
     if travel_km_7d >= 1000.0:
         delta -= 0.03
-        reasons.append(f"7日远征({travel_km_7d:.0f}km: -3%)")
+        v21_reasons.append(f"7日远征({travel_km_7d:.0f}km: -3%)")
     elif travel_km_7d >= 500.0:
         delta -= 0.015
-        reasons.append(f"7日客场航程({travel_km_7d:.0f}km: -1.5%)")
+        v21_reasons.append(f"7日客场航程({travel_km_7d:.0f}km: -1.5%)")
 
     if prev_et:
         delta -= 0.06
-        reasons.append("上场120分钟加时(-6%)")
+        v21_reasons.append("上场120分钟加时(-6%)")
     if prev_red_mins >= 20:
         delta -= 0.04
-        reasons.append(f"上场少打一人{prev_red_mins}分钟(-4%)")
+        v21_reasons.append(f"上场少打一人{prev_red_mins}分钟(-4%)")
     if prev_low_poss:
         delta -= 0.04
-        reasons.append("上场低控球(<38%)折返消耗(-4%)")
+        v21_reasons.append("上场低控球(<38%)折返消耗(-4%)")
 
-    att_mult = round(_clamp(1.0 + delta, 0.80, 1.08), 3)
-    def_concede_mult = round(_clamp(1.0 - delta, 0.92, 1.20), 3)
-    ppda_mult = round(_clamp(1.0 - delta * 1.5, 0.88, 1.25), 3)
+    v21_att = round(_clamp(1.0 + delta, 0.80, 1.08), 3)
+    v21_def = round(_clamp(1.0 - delta, 0.92, 1.20), 3)
+    v21_ppda = round(_clamp(1.0 - delta * 1.5, 0.88, 1.25), 3)
+
+    if isinstance(ml_bridge, dict) and ml_bridge.get("available"):
+        od = ml_bridge.get("orthogonal_deltas", {})
+        ml_att = float(od.get("ml_attack_delta", 0.0))
+        ml_def = float(od.get("ml_defense_delta", 0.0))
+        ml_prs = float(od.get("ml_press_delta", 0.0))
+        ml_gk = float(od.get("ml_gk_delta", 0.0))
+        ml_reasons = list(ml_bridge.get("ml_reasons", []))
+
+        att_mult = round(_clamp(1.0 + delta + ml_att, 0.78, 1.08), 3)
+        def_concede_mult = round(_clamp(1.0 - delta - ml_def, 0.92, 1.24), 3)
+        ppda_mult = round(_clamp(1.0 - delta * 1.5 - ml_prs * 1.5, 0.86, 1.28), 3)
+        combined_delta = round(delta + 0.5 * (ml_att + ml_def), 4)
+        all_reasons = (v21_reasons if v21_reasons else ["V2.1赛程负荷平稳"]) + ml_reasons
+        return {
+            "net_delta": combined_delta,
+            "v21_schedule_delta": round(delta, 4),
+            "v21_multipliers": {
+                "attack_multiplier": v21_att,
+                "defense_concede_multiplier": v21_def,
+                "ppda_multiplier": v21_ppda,
+            },
+            "ml_bridge_applied": True,
+            "ml_orthogonal_deltas": {
+                "ml_attack_delta": round(ml_att, 4),
+                "ml_defense_delta": round(ml_def, 4),
+                "ml_press_delta": round(ml_prs, 4),
+                "ml_gk_delta": round(ml_gk, 4),
+            },
+            "attack_multiplier": att_mult,
+            "defense_concede_multiplier": def_concede_mult,
+            "ppda_multiplier": ppda_mult,
+            "v21_reasons": v21_reasons if v21_reasons else ["V2.1赛程负荷平稳"],
+            "ml_reasons": ml_reasons,
+            "reasons": all_reasons,
+        }
 
     return {
         "net_delta": round(delta, 4),
-        "attack_multiplier": att_mult,
-        "defense_concede_multiplier": def_concede_mult,
-        "ppda_multiplier": ppda_mult,
-        "reasons": reasons if reasons else ["体能状态平稳(无额外折损)"],
+        "v21_schedule_delta": round(delta, 4),
+        "v21_multipliers": {
+            "attack_multiplier": v21_att,
+            "defense_concede_multiplier": v21_def,
+            "ppda_multiplier": v21_ppda,
+        },
+        "ml_bridge_applied": False,
+        "ml_orthogonal_deltas": {
+            "ml_attack_delta": 0.0,
+            "ml_defense_delta": 0.0,
+            "ml_press_delta": 0.0,
+            "ml_gk_delta": 0.0,
+        },
+        "attack_multiplier": v21_att,
+        "defense_concede_multiplier": v21_def,
+        "ppda_multiplier": v21_ppda,
+        "v21_reasons": v21_reasons if v21_reasons else ["体能状态平稳(无额外折损)"],
+        "ml_reasons": [],
+        "reasons": v21_reasons if v21_reasons else ["体能状态平稳(无额外折损)"],
     }
 
 
@@ -308,6 +364,7 @@ def _compute_match_expectation(
     f_def = fatigue["defense_concede_multiplier"]
     f_ppda = fatigue["ppda_multiplier"]
     net_delta = fatigue["net_delta"]
+    ml_gk_delta = float(fatigue.get("ml_orthogonal_deltas", {}).get("ml_gk_delta", 0.0))
 
     b_raw = baseline["raw_metrics"]
     op_share = float(baseline["open_play_share"])
@@ -320,7 +377,7 @@ def _compute_match_expectation(
     exp_set_play_diff = _clamp(b_raw["set_play_xg_diff"] + 0.25 * (opp_xg_a - opp_xg_f), -0.6, 0.6)
     # Single-match finishing & GK skill regressed 50% toward 0 for realistic expectation
     exp_finishing = round(0.5 * b_raw["finishing_edge"], 3)
-    exp_gk_prev = round(0.5 * b_raw["gk_goals_prevented"], 3)
+    exp_gk_prev = round(_clamp(0.5 * b_raw["gk_goals_prevented"] + ml_gk_delta, -1.0, 1.0), 3)
     exp_tilt = _clamp(b_raw["half_pitch_tilt"] + 0.08 * (opp_xg_a - opp_xg_f) + venue_tilt + 0.03 * net_delta, 0.25, 0.78)
     exp_ppda = _clamp(b_raw["proxy_ppda"] * f_ppda, 4.0, 20.0)
 
@@ -358,6 +415,7 @@ def build_pre_match_preview(
     engine2: Dict[str, Any],
     opponent_name_override: Optional[str] = None,
     is_home_override: Optional[bool] = None,
+    engine2_ml: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build Pre-Match Preview radar & MECE detail table showing Season Baseline vs Match Expected Value."""
     tid = cfg["fotmob_team_id"]
@@ -405,6 +463,13 @@ def build_pre_match_preview(
     rest_diff = up_sched.get("rest_diff_vs_opponent_hours")
     travel_km = float(engine2.get("travel_km_last_7d", 0.0)) if isinstance(engine2, dict) else 0.0
 
+    ml_bridge: Optional[Dict[str, Any]] = None
+    if isinstance(engine2_ml, dict) and engine2_ml.get("available"):
+        ml_bridge = engine2_ml.get("squad_readiness_bridge")
+        if not isinstance(ml_bridge, dict) or not ml_bridge.get("available"):
+            from src.engine2_ml_readiness import summarize_squad_readiness_for_match
+            ml_bridge = summarize_squad_readiness_for_match(engine2_ml)
+
     fatigue = _compute_fatigue_multipliers(
         rest_hours=rest_hours,
         rest_diff_hours=rest_diff,
@@ -412,6 +477,7 @@ def build_pre_match_preview(
         prev_et=bool(drain.get("extra_time_120m", False)),
         prev_red_mins=int(drain.get("played_down_a_man_mins", 0)),
         prev_low_poss=bool(drain.get("low_possession_exhaustion", False)),
+        ml_bridge=ml_bridge,
     )
     expected = _compute_match_expectation(baseline, opp_info, is_home, fatigue, cfg)
 
@@ -449,6 +515,7 @@ def build_pre_match_preview(
         "axes": MATCH_RADAR_AXES,
         "season_baseline": baseline,
         "match_expected": expected,
+        "pre_match_readiness_context": ml_bridge if (isinstance(ml_bridge, dict) and ml_bridge.get("available")) else None,
         "comparison_table": table_rows,
         "radar_series": [
             {"name": "球队赛季基准 (Season Baseline)", "values": baseline["scores"], "style": "baseline"},
@@ -461,14 +528,15 @@ def build_post_match_review(
     conn,
     cfg: Dict[str, Any],
     match_id: Optional[int] = None,
+    physical_audit: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Build Post-Match Review radar & MECE detail table displaying:
       1) Pre-Match Expected (reconstructed strictly from prior matches, zero leakage)
       2) Match Actual (Raw observed performance of this match)
       3) Post-Match Adjusted (Denoised true performance after Opponent Strength, 11v11/Red Card,
-         Game-State weighting, Engine-2 Fatigue context, and single-game variance filtering)
-      + Post-Match Updated Season Bayesian Baseline delta.
+         Game-State weighting, Engine-2 + Engine-2.5 Fatigue context, and single-game variance filtering)
+      + Post-Match Updated Season Bayesian Baseline delta & optional Player Physical Audit.
     """
     tid = cfg["fotmob_team_id"]
     p_for = float(cfg["league_prior_npxg"])
@@ -533,6 +601,12 @@ def build_post_match_review(
                 olat, olon = coords.get(r7["opponent_name"], [home_lat, home_lon])
                 travel_km_7d += 2.0 * _haversine_km(home_lat, home_lon, olat, olon)
 
+    pre_ml_bridge = None
+    if isinstance(physical_audit, dict) and physical_audit.get("available"):
+        pb = physical_audit.get("pre_match_squad_bridge")
+        if isinstance(pb, dict) and pb.get("available"):
+            pre_ml_bridge = pb
+
     pre_fatigue = _compute_fatigue_multipliers(
         rest_hours=rest_hours,
         rest_diff_hours=None,
@@ -540,6 +614,7 @@ def build_post_match_review(
         prev_et=prev_et,
         prev_red_mins=prev_red,
         prev_low_poss=prev_low_poss,
+        ml_bridge=pre_ml_bridge,
     )
     pre_expected = _compute_match_expectation(prior_baseline, opp_info, is_home, pre_fatigue, cfg)
 
@@ -655,12 +730,13 @@ def build_post_match_review(
     actual_scores = normalize_match_vector(actual_raw)
     adjusted_scores = normalize_match_vector(adjusted_raw)
 
+    ppda_tag = "V2.1+引擎2.5" if pre_fatigue.get("ml_bridge_applied") else "V2.1"
     attributions = {
         "open_play_xg_for": f"11v11/比分缩放×{gs_scale_for:.2f}, 对手防线修正({-opp_def_diff:+.2f}), 主客场({-venue_att:+.2f})",
         "set_play_xg_diff": f"比分权重缩放, 对手攻防差修正({-0.25*opp_net_diff:+.2f})",
         "finishing_edge": "11v11比分加权xGOT-xG + 单场运气0.75回归平滑",
         "half_pitch_tilt": f"对手实力({-0.08*opp_net_diff:+.3f}), 主客({-venue_tilt:+.3f}), 红牌/控盘修正",
-        "proxy_ppda": f"体能折损还原(÷{pre_fatigue['ppda_multiplier']:.2f}), 红牌人数修正",
+        "proxy_ppda": f"{ppda_tag}体能折损还原(÷{pre_fatigue['ppda_multiplier']:.2f}), 红牌人数修正",
         "npxg_against": f"11v11/比分缩放×{gs_scale_ag:.2f}, 对手进攻修正({-opp_att_diff:+.2f}), 主客场({+venue_def:+.2f})",
         "gk_goals_prevented": "11v11比分加权Goals Prevented + 0.85方差平滑",
     }
@@ -734,6 +810,7 @@ def build_post_match_review(
         "pre_match_expected": pre_expected,
         "match_actual": {"raw_metrics": actual_raw, "scores": actual_scores},
         "post_match_adjusted": {"raw_metrics": adjusted_raw, "scores": adjusted_scores},
+        "post_match_physical_audit": physical_audit if (isinstance(physical_audit, dict) and physical_audit.get("available")) else None,
         "comparison_table": table_rows,
         "radar_series": [
             {"name": "赛前期望值 (Pre-Match Expected)", "values": pre_expected["scores"], "style": "expected_ref"},
@@ -864,10 +941,40 @@ def _score_gk_player(p: Dict[str, Any]) -> List[float]:
     return [shot_stop, pass_acc, prog, health, rating, stab]
 
 
-def build_player_line_radars(engine1: Dict[str, Any], top_n_per_line: int = 5) -> Dict[str, Any]:
-    """Build MECE Four-Line (GK / DEF / MID / FWD) Player 9-Dim Radar profiles."""
+def build_player_line_radars(
+    engine1: Dict[str, Any],
+    top_n_per_line: int = 5,
+    engine2_ml: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Build MECE Four-Line (GK / DEF / MID / FWD) Player 9-Dim Radar profiles (Engine 1 scores untouched; optional read-only Engine 2.5 badge attached)."""
     core = engine1.get("core_players_by_9dims", []) if isinstance(engine1, dict) else []
     small = engine1.get("small_sample_watch", []) if isinstance(engine1, dict) else []
+
+    ml_by_pid: Dict[int, Dict[str, Any]] = {}
+    ml_by_name: Dict[str, Dict[str, Any]] = {}
+    if isinstance(engine2_ml, dict) and engine2_ml.get("available"):
+        for mp in engine2_ml.get("players", []):
+            if mp.get("player_id") is not None:
+                ml_by_pid[int(mp["player_id"])] = mp
+            if mp.get("player_name"):
+                ml_by_name[str(mp["player_name"]).strip().lower()] = mp
+
+    def _annotate_ml(plist: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        if not ml_by_pid and not ml_by_name:
+            return plist
+        annotated = []
+        for p in plist:
+            row = dict(p)
+            mp = ml_by_pid.get(int(p["player_id"])) if p.get("player_id") is not None else None
+            if mp is None and p.get("player_name"):
+                mp = ml_by_name.get(str(p["player_name"]).strip().lower())
+            if mp is not None:
+                row["ml_readiness_score"] = mp["readiness_score"]
+                row["ml_risk_tier"] = mp["risk_tier"]
+                row["ml_quadrant"] = mp["quadrant"]
+                row["ml_tactical_role"] = mp["tactical_role"]
+            annotated.append(row)
+        return annotated
 
     line_names = {
         "GK": "门将线 (GK)",
@@ -879,8 +986,8 @@ def build_player_line_radars(engine1: Dict[str, Any], top_n_per_line: int = 5) -
     for line in ("GK", "DEF", "MID", "FWD"):
         axes = GK_PLAYER_AXES if line == "GK" else OUTFIELD_PLAYER_AXES
         score_fn = _score_gk_player if line == "GK" else _score_outfield_player
-        core_line = [p for p in core if p.get("line") == line]
-        small_line = sorted([p for p in small if p.get("line") == line], key=lambda x: -int(x.get("window_mins", 0)))
+        core_line = _annotate_ml([p for p in core if p.get("line") == line])
+        small_line = _annotate_ml(sorted([p for p in small if p.get("line") == line], key=lambda x: -int(x.get("window_mins", 0))))
 
         # Plot top core players on the shared line radar; if none meet >=270m yet, fallback cleanly with clear tag
         using_small_fallback = False
@@ -921,18 +1028,26 @@ def build_all_radar_outputs(
     review_match_id: Optional[int] = None,
     preview_opponent: Optional[str] = None,
     preview_is_home: Optional[bool] = None,
+    engine2_ml: Optional[Dict[str, Any]] = None,
+    physical_audit: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Assemble complete MECE radar profiles + pre-match preview + post-match review."""
     tc = build_team_and_channel_radars(conn, cfg, engine1)
-    player_lines = build_player_line_radars(engine1)
+    player_lines = build_player_line_radars(engine1, engine2_ml=engine2_ml)
     preview = build_pre_match_preview(
         conn,
         cfg,
         engine2,
         opponent_name_override=preview_opponent,
         is_home_override=preview_is_home,
+        engine2_ml=engine2_ml,
     )
-    review = build_post_match_review(conn, cfg, match_id=review_match_id)
+    review = build_post_match_review(
+        conn,
+        cfg,
+        match_id=review_match_id,
+        physical_audit=physical_audit,
+    )
 
     return {
         "radar_profiles": {

@@ -12,6 +12,8 @@ __pycache__/
 # Runtime database & raw scrape cache (re-generated via sync)
 data/quant.duckdb
 data/quant.duckdb.wal
+data/corpus.duckdb
+data/corpus.duckdb.wal
 data/raw/*.json
 
 # OS & IDE transient files
