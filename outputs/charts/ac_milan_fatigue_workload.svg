@@ -7,15 +7,15 @@
 <text x="440.2" y="62" text-anchor="middle" font-size="10" font-weight="600" fill="#D97706">225m 黄灯警戒</text>
 <line x1="546.2" y1="66" x2="546.2" y2="498" stroke="#DC2626" stroke-width="1.3" stroke-dasharray="5,4"/>
 <text x="546.2" y="62" text-anchor="middle" font-size="10" font-weight="600" fill="#DC2626">315m 红灯高危</text>
-<text x="165" y="93" text-anchor="end" font-size="11.5" fill="#1E293B">[GK] Mike Maignan</text>
+<text x="165" y="93" text-anchor="end" font-size="11.5" fill="#1E293B">[FWD] Diego Moreira</text>
 <rect x="175" y="82" width="495" height="16" rx="4" fill="#F1F5F9"/>
 <rect x="175" y="82" width="212.1" height="16" rx="4" fill="#16A34A" fill-opacity="0.88"/>
 <text x="395.1" y="93" font-size="11" font-weight="600" fill="#16A34A">180m (2场)</text>
-<text x="165" y="119" text-anchor="end" font-size="11.5" fill="#1E293B">[DEF] Koni De Winter</text>
+<text x="165" y="119" text-anchor="end" font-size="11.5" fill="#1E293B">[GK] Mike Maignan</text>
 <rect x="175" y="108" width="495" height="16" rx="4" fill="#F1F5F9"/>
 <rect x="175" y="108" width="212.1" height="16" rx="4" fill="#16A34A" fill-opacity="0.88"/>
 <text x="395.1" y="119" font-size="11" font-weight="600" fill="#16A34A">180m (2场)</text>
-<text x="165" y="145" text-anchor="end" font-size="11.5" fill="#1E293B">[FWD] Diego Moreira</text>
+<text x="165" y="145" text-anchor="end" font-size="11.5" fill="#1E293B">[DEF] Koni De Winter</text>
 <rect x="175" y="134" width="495" height="16" rx="4" fill="#F1F5F9"/>
 <rect x="175" y="134" width="212.1" height="16" rx="4" fill="#16A34A" fill-opacity="0.88"/>
 <text x="395.1" y="145" font-size="11" font-weight="600" fill="#16A34A">180m (2场)</text>

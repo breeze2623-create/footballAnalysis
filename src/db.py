@@ -156,6 +156,22 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         sweeper_actions INT,
         distance_km DOUBLE,
         sprints INT,
+        age INT DEFAULT 0,
+        tactical_role VARCHAR DEFAULT '',
+        formation VARCHAR DEFAULT '',
+        pos_x DOUBLE DEFAULT 0.0,
+        pos_y DOUBLE DEFAULT 0.0,
+        recoveries INT DEFAULT 0,
+        touches INT DEFAULT 0,
+        touches_opp_box INT DEFAULT 0,
+        clearances INT DEFAULT 0,
+        headed_clearances INT DEFAULT 0,
+        defensive_actions_total INT DEFAULT 0,
+        duels_lost INT DEFAULT 0,
+        diving_saves INT DEFAULT 0,
+        xgot_faced DOUBLE DEFAULT 0.0,
+        punches INT DEFAULT 0,
+        injured_sub_out BOOLEAN DEFAULT FALSE,
         PRIMARY KEY (match_id, player_id)
     );
 
@@ -167,4 +183,79 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         current_injury VARCHAR,
         updated_utc TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS fact_team_match_context (
+        match_id BIGINT,
+        team_id BIGINT,
+        opponent_id BIGINT,
+        opponent_name VARCHAR,
+        competition VARCHAR,
+        kickoff_utc TIMESTAMP,
+        is_home BOOLEAN,
+        goals_for INT,
+        goals_against INT,
+        xg_for DOUBLE,
+        xg_against DOUBLE,
+        npxg_for DOUBLE,
+        npxg_against DOUBLE,
+        possession_pct DOUBLE,
+        own_half_passes_for INT,
+        opp_half_passes_for INT,
+        own_half_passes_against INT,
+        opp_half_passes_against INT,
+        def_actions_for INT,
+        def_actions_against INT,
+        total_duels_density INT,
+        is_extra_time BOOLEAN,
+        red_card_mins_for INT,
+        red_card_mins_against INT,
+        close_game_mins INT,
+        total_mins INT,
+        imputed_flag INT DEFAULT 0,
+        PRIMARY KEY (match_id, team_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_match_weather (
+        match_id BIGINT PRIMARY KEY,
+        temperature DOUBLE,
+        relative_humidity DOUBLE,
+        precipitation DOUBLE,
+        wind_speed DOUBLE,
+        description VARCHAR
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_player_unavailable (
+        match_id BIGINT,
+        team_id BIGINT,
+        player_id BIGINT,
+        player_name VARCHAR,
+        age INT,
+        unavail_type VARCHAR,
+        injury_id INT,
+        expected_return VARCHAR,
+        PRIMARY KEY (match_id, team_id, player_id)
+    );
     """)
+
+    # Idempotent column migration for existing pre-V2.5 DuckDB files
+    migrations = [
+        ("age", "INT DEFAULT 0"),
+        ("tactical_role", "VARCHAR DEFAULT ''"),
+        ("formation", "VARCHAR DEFAULT ''"),
+        ("pos_x", "DOUBLE DEFAULT 0.0"),
+        ("pos_y", "DOUBLE DEFAULT 0.0"),
+        ("recoveries", "INT DEFAULT 0"),
+        ("touches", "INT DEFAULT 0"),
+        ("touches_opp_box", "INT DEFAULT 0"),
+        ("clearances", "INT DEFAULT 0"),
+        ("headed_clearances", "INT DEFAULT 0"),
+        ("defensive_actions_total", "INT DEFAULT 0"),
+        ("duels_lost", "INT DEFAULT 0"),
+        ("diving_saves", "INT DEFAULT 0"),
+        ("xgot_faced", "DOUBLE DEFAULT 0.0"),
+        ("punches", "INT DEFAULT 0"),
+        ("injured_sub_out", "BOOLEAN DEFAULT FALSE"),
+    ]
+    for col, col_def in migrations:
+        conn.execute(f"ALTER TABLE fact_player_match ADD COLUMN IF NOT EXISTS {col} {col_def}")
+

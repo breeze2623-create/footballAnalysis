@@ -28,6 +28,10 @@ def get_db_path() -> Path:
     return get_data_dir() / "quant.duckdb"
 
 
+def get_corpus_db_path() -> Path:
+    return get_data_dir() / "corpus.duckdb"
+
+
 def get_output_dir() -> Path:
     out = get_project_root() / "outputs"
     out.mkdir(parents=True, exist_ok=True)

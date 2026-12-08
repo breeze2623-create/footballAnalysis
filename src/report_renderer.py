@@ -353,6 +353,314 @@ def save_workload_png(out_path: Path, title: str, subtitle: str, workload: List[
     return True
 
 
+def _select_quadrant_players(players: List[Dict[str, Any]], max_n: int = 16) -> List[Dict[str, Any]]:
+    """Select active rotation players & all flagged risk/Q4 players so 1m cameos do not clutter Q1."""
+    shown = [
+        p for p in players
+        if p.get("risk_tier") != "GREEN_READY"
+        or p.get("quadrant") != "Q1_FRESH_STRONG"
+        or int(p.get("raw_mins_14d") or 0) >= 30
+    ]
+    if not shown:
+        shown = list(players)
+    # Keep highest-risk / flagged players first, then highest 14d load, capped cleanly at max_n
+    shown.sort(key=lambda p: (
+        0 if p.get("risk_tier") == "RED_HIGH_RISK" else (1 if p.get("risk_tier") == "AMBER_WATCH" else (2 if p.get("quadrant") != "Q1_FRESH_STRONG" else 3)),
+        p.get("readiness_score", 100.0),
+    ))
+    return shown[:max_n]
+
+
+def _short_quadrant_label(p: Dict[str, Any]) -> str:
+    parts = str(p["player_name"]).split()
+    short_name = parts[-1] if parts else str(p["player_name"])
+    if len(short_name) <= 3 and len(parts) >= 2:
+        short_name = f"{parts[0][0]}.{short_name}"
+    return f"{short_name}({p['tactical_role']})"
+
+
+def _compute_quadrant_bounds(shown: List[Dict[str, Any]]) -> Tuple[float, float, float, float]:
+    xs = [float(p["physiological_freshness"]) for p in shown] if shown else [68.0]
+    ys = [float(p["athletic_trend_score"]) for p in shown] if shown else [65.0]
+    x_min = max(15.0, min(40.0, math.floor((min(xs) - 7.0) / 5.0) * 5.0))
+    x_max = 100.0
+    y_min = max(20.0, min(45.0, math.floor((min(ys) - 7.0) / 5.0) * 5.0))
+    y_max = min(100.0, max(92.0, math.ceil((max(ys) + 6.0) / 5.0) * 5.0))
+    return x_min, x_max, y_min, y_max
+
+
+def _place_non_overlapping_labels(
+    points: List[Tuple[float, float, str]],
+    box_x0: float,
+    box_y0: float,
+    box_x1: float,
+    box_y1: float,
+    char_w: float,
+    lbl_h: float,
+) -> List[Tuple[float, float, str, bool]]:
+    """
+    Deterministic greedy 2D label placement in pixel/data coordinates (y increases downward for SVG or upward if inverted).
+    Returns list of (lx, ly, anchor['start'|'end'], needs_leader).
+    """
+    placed_boxes: List[Tuple[float, float, float, float]] = []
+    # Reserve the 4 corner quadrant titles so player labels never collide with them
+    corner_h = lbl_h * 1.9
+    corner_w = char_w * 20.0
+    placed_boxes.extend([
+        (box_x0, box_y0, box_x0 + corner_w, box_y0 + corner_h),
+        (box_x1 - corner_w, box_y0, box_x1, box_y0 + corner_h),
+        (box_x0, box_y1 - corner_h, box_x0 + corner_w, box_y1),
+        (box_x1 - corner_w, box_y1 - corner_h, box_x1, box_y1),
+    ])
+
+    def _overlap_area(a: Tuple[float, float, float, float], b: Tuple[float, float, float, float]) -> float:
+        ox = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+        oy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+        return ox * oy
+
+    # Candidate offsets (dx_sign, dy_px, radius_mult) around each dot
+    offsets = [
+        (1, -lbl_h * 0.8, 1.0),
+        (-1, -lbl_h * 0.8, 1.0),
+        (1, lbl_h * 1.15, 1.0),
+        (-1, lbl_h * 1.15, 1.0),
+        (1, -lbl_h * 1.95, 1.4),
+        (-1, -lbl_h * 1.95, 1.4),
+        (1, lbl_h * 2.25, 1.4),
+        (-1, lbl_h * 2.25, 1.4),
+        (1, -lbl_h * 3.1, 2.0),
+        (-1, -lbl_h * 3.1, 2.0),
+        (1, lbl_h * 3.35, 2.0),
+        (-1, lbl_h * 3.35, 2.0),
+        (1, 0.0, 2.5),
+        (-1, 0.0, 2.5),
+        (1, -lbl_h * 4.3, 2.8),
+        (-1, -lbl_h * 4.3, 2.8),
+        (1, lbl_h * 4.5, 2.8),
+        (-1, lbl_h * 4.5, 2.8),
+    ]
+
+    results: List[Tuple[float, float, str, bool]] = []
+    # Also avoid placing labels directly over other dots
+    dot_pad = lbl_h * 0.55
+    for px, py, lbl in points:
+        w = max(len(lbl) * char_w, char_w * 5.0)
+        best_cost = float("inf")
+        best_choice = (px + 8.0, py - lbl_h * 0.6, "start", False, (px + 8.0, py - lbl_h, px + 8.0 + w, py))
+
+        for sgn, dy, rmult in offsets:
+            dx_base = (8.0 if rmult <= 1.2 else 14.0 * rmult) * sgn
+            lx = px + dx_base
+            ly = py + dy
+            anchor = "start" if sgn > 0 else "end"
+            bx0 = lx if anchor == "start" else lx - w
+            bx1 = lx + w if anchor == "start" else lx
+            by0 = ly - lbl_h * 0.85
+            by1 = ly + lbl_h * 0.25
+
+            # Clamp softly within plot bounds
+            out_pen = 0.0
+            if bx0 < box_x0 + 3.0:
+                out_pen += (box_x0 + 3.0 - bx0) * 80.0
+            if bx1 > box_x1 - 3.0:
+                out_pen += (bx1 - (box_x1 - 3.0)) * 80.0
+            if by0 < box_y0 + 3.0:
+                out_pen += (box_y0 + 3.0 - by0) * 80.0
+            if by1 > box_y1 - 3.0:
+                out_pen += (by1 - (box_y1 - 3.0)) * 80.0
+
+            cand_box = (bx0 - 2.0, by0 - 1.5, bx1 + 2.0, by1 + 1.5)
+            ov = sum(_overlap_area(cand_box, pb) for pb in placed_boxes)
+            dot_ov = sum(
+                _overlap_area(cand_box, (ox - dot_pad, oy - dot_pad, ox + dot_pad, oy + dot_pad))
+                for ox, oy, _ in points
+                if (ox != px or oy != py)
+            )
+            dist_cost = math.hypot(lx - px, ly - py) * 0.45
+            cost = ov * 12.0 + dot_ov * 6.0 + out_pen + dist_cost
+            if cost < best_cost:
+                best_cost = cost
+                needs_leader = math.hypot(lx - px, ly - py) > lbl_h * 1.45
+                best_choice = (lx, ly, anchor, needs_leader, cand_box)
+
+        lx, ly, anchor, needs_leader, chosen_box = best_choice
+        placed_boxes.append(chosen_box)
+        results.append((lx, ly, anchor, needs_leader))
+    return results
+
+
+def render_readiness_quadrant_svg(
+    title: str,
+    subtitle: str,
+    players: List[Dict[str, Any]],
+    width: int = 760,
+    height: int = 470,
+) -> str:
+    """Pure SVG 4-quadrant scatter plot: X=Physiological Freshness vs Y=Individual Athletic Trend."""
+    pad_l, pad_r, pad_t, pad_b = 64, 30, 68, 56
+    plot_w = width - pad_l - pad_r
+    plot_h = height - pad_t - pad_b
+    shown = _select_quadrant_players(players, max_n=16)
+    x_min, x_max, y_min, y_max = _compute_quadrant_bounds(shown)
+
+    def sx(v: float) -> float:
+        r = max(0.0, min(1.0, (float(v) - x_min) / max(x_max - x_min, 1.0)))
+        return pad_l + r * plot_w
+
+    def sy(v: float) -> float:
+        r = max(0.0, min(1.0, (float(v) - y_min) / max(y_max - y_min, 1.0)))
+        return pad_t + (1.0 - r) * plot_h
+
+    x_cut = sx(68.0)
+    y_cut = sy(65.0)
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(title)}">',
+        f'<rect width="100%" height="100%" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>',
+        f'<text x="{width/2:.1f}" y="27" text-anchor="middle" font-family={FONT_STACK} font-size="15.5" font-weight="700" fill="#0F172A">{escape(title)}</text>',
+        f'<text x="{width/2:.1f}" y="47" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" fill="#64748B">{escape(subtitle)}</text>',
+        # 4 Quadrant subtle backgrounds
+        f'<rect x="{x_cut:.1f}" y="{pad_t}" width="{pad_l + plot_w - x_cut:.1f}" height="{y_cut - pad_t:.1f}" fill="#F0FDF4"/>',
+        f'<rect x="{pad_l}" y="{pad_t}" width="{x_cut - pad_l:.1f}" height="{y_cut - pad_t:.1f}" fill="#FFFBEB"/>',
+        f'<rect x="{pad_l}" y="{y_cut:.1f}" width="{x_cut - pad_l:.1f}" height="{pad_t + plot_h - y_cut:.1f}" fill="#FEF2F2"/>',
+        f'<rect x="{x_cut:.1f}" y="{y_cut:.1f}" width="{pad_l + plot_w - x_cut:.1f}" height="{pad_t + plot_h - y_cut:.1f}" fill="#FFF7ED"/>',
+        f'<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="none" stroke="#CBD5E1" stroke-width="1"/>',
+        f'<line x1="{x_cut:.1f}" y1="{pad_t}" x2="{x_cut:.1f}" y2="{pad_t + plot_h}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
+        f'<line x1="{pad_l}" y1="{y_cut:.1f}" x2="{pad_l + plot_w}" y2="{y_cut:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
+        # Quadrant corner labels
+        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + 16}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#15803D">Q1 充沛稳健 (正常首发)</text>',
+        f'<text x="{pad_l + 8}" y="{pad_t + 16}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B45309">Q2 负荷过载 (60m保护换人)</text>',
+        f'<text x="{pad_l + 8}" y="{pad_t + plot_h - 8}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B91C1C">Q3 疲劳崩盘 (高危/轮休)</text>',
+        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + plot_h - 8}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#C2410C">Q4 非赛程滑坡 (触发第10项核查)</text>',
+    ]
+
+    # Adaptive axis ticks
+    x_ticks = sorted({int(x_min), 68, 100} | {v for v in range(20, 101, 10) if x_min <= v <= x_max and abs(v - 68) >= 5})
+    for xv in x_ticks:
+        px = sx(xv)
+        parts.append(f'<text x="{px:.1f}" y="{pad_t + plot_h + 16}" text-anchor="middle" font-family={FONT_STACK} font-size="10" fill="#64748B">{xv}</text>')
+    y_ticks = sorted({int(y_min), 65, int(y_max)} | {v for v in range(20, 101, 10) if y_min <= v <= y_max and abs(v - 65) >= 4})
+    for yv in y_ticks:
+        py = sy(yv)
+        parts.append(f'<text x="{pad_l - 8}" y="{py + 3.5:.1f}" text-anchor="end" font-family={FONT_STACK} font-size="10" fill="#64748B">{yv}</text>')
+
+    parts.append(f'<text x="{pad_l + plot_w / 2:.1f}" y="{height - 14}" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" font-weight="600" fill="#334155">生理负荷充沛度 (Banister 分位置/年龄/强度, 0-100 →)</text>')
+    parts.append(f'<text x="18" y="{pad_t + plot_h / 2:.1f}" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 18 {pad_t + plot_h / 2:.1f})">个体运动机能趋势 (Kalman/对抗/跑动, 0-100 →)</text>')
+
+    tier_colors = {"RED_HIGH_RISK": "#DC2626", "AMBER_WATCH": "#D97706", "GREEN_READY": "#16A34A"}
+    pts = [(sx(p["physiological_freshness"]), sy(p["athletic_trend_score"]), _short_quadrant_label(p)) for p in shown]
+    placements = _place_non_overlapping_labels(pts, pad_l, pad_t, pad_l + plot_w, pad_t + plot_h, char_w=5.8, lbl_h=12.5)
+
+    for p, (px, py, lbl), (lx, ly, anchor, needs_leader) in zip(shown, pts, placements):
+        if needs_leader:
+            parts.append(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{lx:.1f}" y2="{ly - 3.0:.1f}" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.75"/>')
+    for p, (px, py, lbl), (lx, ly, anchor, _) in zip(shown, pts, placements):
+        col = tier_colors.get(p.get("risk_tier", "GREEN_READY"), "#2563EB")
+        rad = 6.5 if p.get("risk_tier") != "GREEN_READY" else 5.0
+        parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rad}" fill="{col}" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.3"/>')
+        parts.append(
+            f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" font-family={FONT_STACK} font-size="9.5" font-weight="600" fill="#1E293B">{escape(lbl)}</text>'
+        )
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def save_readiness_quadrant_png(
+    out_path: Path,
+    title: str,
+    subtitle: str,
+    players: List[Dict[str, Any]],
+) -> bool:
+    """Render 160-DPI PNG twin of the Engine 2.5 4-quadrant ML readiness scatter chart with collision-free labels."""
+    try:
+        plt = _configure_matplotlib_cjk()
+    except Exception:
+        return False
+
+    shown = _select_quadrant_players(players, max_n=16)
+    x_min, x_max, y_min, y_max = _compute_quadrant_bounds(shown)
+    y_span = max(y_max - y_min, 1.0)
+    y_cut_frac = max(0.0, min(1.0, (65.0 - y_min) / y_span))
+
+    fig, ax = plt.subplots(figsize=(8.6, 5.5), dpi=160)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_xlim(x_min, x_max)
+    ax.set_ylim(y_min, y_max)
+
+    # Quadrant backgrounds
+    ax.axvspan(68, x_max, ymin=y_cut_frac, ymax=1.0, color="#F0FDF4", alpha=0.85, zorder=0)
+    ax.axvspan(x_min, 68, ymin=y_cut_frac, ymax=1.0, color="#FFFBEB", alpha=0.85, zorder=0)
+    ax.axvspan(x_min, 68, ymin=0.0, ymax=y_cut_frac, color="#FEF2F2", alpha=0.85, zorder=0)
+    ax.axvspan(68, x_max, ymin=0.0, ymax=y_cut_frac, color="#FFF7ED", alpha=0.85, zorder=0)
+    ax.axvline(68, color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
+    ax.axhline(65, color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
+
+    ax.text(x_max - 0.8, y_max - 1.0, "Q1 充沛稳健", ha="right", va="top", fontsize=9, fontweight="bold", color="#15803D")
+    ax.text(x_min + 0.8, y_max - 1.0, "Q2 负荷过载 (60m保护)", ha="left", va="top", fontsize=9, fontweight="bold", color="#B45309")
+    ax.text(x_min + 0.8, y_min + 1.0, "Q3 疲劳崩盘 (高危/轮休)", ha="left", va="bottom", fontsize=9, fontweight="bold", color="#B91C1C")
+    ax.text(x_max - 0.8, y_min + 1.0, "Q4 非赛程滑坡 (第10项核查)", ha="right", va="bottom", fontsize=9, fontweight="bold", color="#C2410C")
+
+    # Project to virtual pixel canvas (700x400) for collision-free label placement, then invert back to data coords
+    vw, vh = 700.0, 400.0
+    def _to_px(x_val: float, y_val: float) -> Tuple[float, float]:
+        px = (x_val - x_min) / max(x_max - x_min, 1.0) * vw
+        py = (1.0 - (y_val - y_min) / y_span) * vh
+        return px, py
+
+    def _to_data(px: float, py: float) -> Tuple[float, float]:
+        x_val = x_min + (px / vw) * (x_max - x_min)
+        y_val = y_min + (1.0 - py / vh) * y_span
+        return x_val, y_val
+
+    tier_colors = {"RED_HIGH_RISK": "#DC2626", "AMBER_WATCH": "#D97706", "GREEN_READY": "#16A34A"}
+    pts_px = []
+    coords_data = []
+    for p in shown:
+        x = max(x_min + 0.5, min(x_max - 0.5, float(p["physiological_freshness"])))
+        y = max(y_min + 0.5, min(y_max - 0.5, float(p["athletic_trend_score"])))
+        lbl = _short_quadrant_label(p)
+        px, py = _to_px(x, y)
+        pts_px.append((px, py, lbl))
+        coords_data.append((x, y, lbl))
+
+    placements = _place_non_overlapping_labels(pts_px, 0.0, 0.0, vw, vh, char_w=5.9, lbl_h=13.5)
+
+    for p, (x, y, lbl), (lx_px, ly_px, anchor, needs_leader) in zip(shown, coords_data, placements):
+        col = tier_colors.get(p.get("risk_tier", "GREEN_READY"), "#2563EB")
+        sz = 88 if p.get("risk_tier") != "GREEN_READY" else 56
+        ax.scatter([x], [y], s=sz, color=col, edgecolors="#FFFFFF", linewidths=1.2, zorder=3)
+        lx, ly = _to_data(lx_px, ly_px - 3.0)
+        ha = "left" if anchor == "start" else "right"
+        if needs_leader:
+            ax.plot([x, lx], [y, ly], color="#94A3B8", linewidth=0.85, alpha=0.75, zorder=2)
+        ax.text(
+            lx, ly, lbl,
+            fontsize=8.2,
+            fontweight="bold" if p.get("risk_tier") != "GREEN_READY" else "normal",
+            color="#1E293B",
+            ha=ha,
+            va="center",
+            zorder=4,
+            bbox={"boxstyle": "round,pad=0.12", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.65},
+        )
+
+    ax.set_xlabel("生理负荷充沛度 (Banister 分位置/年龄/强度, 0-100)", fontsize=9.5, color="#334155")
+    ax.set_ylabel("个体运动机能趋势 (Kalman/对抗/跑动代理, 0-100)", fontsize=9.5, color="#334155")
+    ax.spines["top"].set_color("#CBD5E1")
+    ax.spines["right"].set_color("#CBD5E1")
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.tick_params(labelsize=8.5, colors="#475569")
+    fig.suptitle(title, fontsize=12, fontweight="bold", color="#0F172A", y=0.98)
+    ax.set_title(subtitle, fontsize=9, color="#64748B", pad=8)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return True
+
+
 def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str) -> Dict[str, Dict[str, Any]]:
     """Generate SVG + PNG charts for Team, Five Channels, Pre-Match Preview, Post-Match Review, 4 Lines, and Engine 2 Fatigue."""
     charts_dir.mkdir(parents=True, exist_ok=True)
@@ -442,6 +750,26 @@ def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str)
         "png_rel": f"charts/{wl_png_path.name}" if wl_png_ok else None,
         "svg_inline": wl_svg,
     }
+
+    # 7. Engine 2.5 ML Athletic Readiness Quadrant Chart
+    ml2 = report.get("engine2_ml_readiness", {})
+    if isinstance(ml2, dict) and ml2.get("available") and ml2.get("players"):
+        ml_title = f"{team_name} 引擎2.5：生理负荷充沛度 vs 个体运动机能四象限图"
+        ml_sub = (
+            f"冠军模型: {ml2.get('champion_model', '—')} | 训练样本: 外场 {ml2.get('train_outfield_rows', 0)} / 门将 {ml2.get('train_gk_rows', 0)} | "
+            f"红灯 {ml2.get('summary_counts', {}).get('tiers', {}).get('RED_HIGH_RISK', 0)} / 黄灯 {ml2.get('summary_counts', {}).get('tiers', {}).get('AMBER_WATCH', 0)}"
+        )
+        q_svg = render_readiness_quadrant_svg(ml_title, ml_sub, ml2["players"])
+        q_svg_path = charts_dir / f"{team_key}_ml_readiness_quadrant.svg"
+        q_png_path = charts_dir / f"{team_key}_ml_readiness_quadrant.png"
+        q_svg_path.write_text(q_svg, encoding="utf-8")
+        q_png_ok = save_readiness_quadrant_png(q_png_path, ml_title, ml_sub, ml2["players"])
+        artifacts["ml_readiness_quadrant"] = {
+            "title": ml_title,
+            "svg_rel": f"charts/{q_svg_path.name}",
+            "png_rel": f"charts/{q_png_path.name}" if q_png_ok else None,
+            "svg_inline": q_svg,
+        }
 
     return artifacts
 
@@ -672,6 +1000,57 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
         badge, advice = light_cn.get(w["load_light"], ("🟢 绿灯", "正常使用"))
         lines.append(f"| **{w['player_name']}** | {w['line']} | {w['mins_14d']} | {w['games_14d']} | {badge} | {advice} |")
 
+    # Section 5.3: Engine 2.5 ML Individual Athletic Readiness (Public-Data Driven)
+    ml2 = report.get("engine2_ml_readiness", {})
+    if isinstance(ml2, dict) and ml2.get("available") and ml2.get("players"):
+        lines.extend([
+            "",
+            "### 5.3 引擎 2.5：个体体能就绪度与运动机能衰减 ML 评估（100% 公开连贯数据）",
+            "",
+        ])
+        lines.append(_chart_md_block(artifacts.get("ml_readiness_quadrant")))
+        bt = ml2.get("walk_forward_backtest", {})
+        bt_line = ""
+        if bt.get("available") and bt.get("models"):
+            cm = bt["models"].get(ml2.get("champion_model", ""), {})
+            bt_line = (
+                f" ｜ Walk-Forward OOF（`n={bt.get('oof_samples', 0)}`）：`MAE={cm.get('mae', '—')}`、"
+                f"`Spearman IC={cm.get('spearman_ic', '—')}`、`机能下滑AUROC={cm.get('drop_auroc', '—')}`"
+            )
+            if cm.get("top20_injury_lift") is not None:
+                bt_line += f"、`公开伤退Top20%风险Lift={cm.get('top20_injury_lift')}×`"
+        lines.extend([
+            f"> **模型摘要**：训练语料 `{ml2.get('train_source', '—')}` ｜ 冠军模型 `{ml2.get('champion_model', '—')}` ｜ "
+            f"80% 保形区间半宽 `{ml2.get('conformal_q80_sigma', 0):.2f}σ`{bt_line}",
+            "",
+            "| 球员 | 战术角色(系数) | 年龄(τ) | 原始/等效14d | ATL / ACWR | 生理充沛 | 机能趋势 | ML就绪分 (80% CI) | 状态 / 象限 | 核心量化归因 | 出场建议 |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---|---|---|",
+        ])
+        tier_zh = {"RED_HIGH_RISK": "🔴 红危", "AMBER_WATCH": "🟡 预警", "GREEN_READY": "🟢 充沛"}
+        quad_zh = {
+            "Q1_FRESH_STRONG": "Q1充沛稳健",
+            "Q2_OVERLOAD_RISK": "Q2负荷过载",
+            "Q3_FATIGUE_COLLAPSE": "Q3疲劳崩盘",
+            "Q4_NON_LOAD_DECLINE": "Q4非赛程滑坡",
+        }
+        for p in ml2["players"]:
+            ci = p.get("readiness_ci80", [0, 100])
+            drv = "；".join(p.get("top_drivers", [])[:2])
+            lines.append(
+                f"| **{p['player_name']}** | {p['tactical_role']} (`{p['role_metabolic_weight']:.2f}×`) | "
+                f"{p['age']} (`{p['recovery_tau_days']:.1f}d`) | {p['raw_mins_14d']}m / {p['eq_mins_14d']:.0f}m | "
+                f"{p['atl_eq']:.0f} / {p['acwr']:.2f} | {p['physiological_freshness']:.1f} | {p['athletic_trend_score']:.1f} | "
+                f"**{p['readiness_score']:.1f}** (`[{ci[0]:.0f},{ci[1]:.0f}]`) | "
+                f"{tier_zh.get(p['risk_tier'], p['risk_tier'])} · {quad_zh.get(p['quadrant'], p['quadrant'])} | "
+                f"{drv} | {p['recommended_minutes_cap']} |"
+            )
+        triggers = ml2.get("summary_counts", {}).get("manual_gate_10_triggers", [])
+        if triggers:
+            lines.extend([
+                "",
+                f"> ⚠️ **自动触发第 10 项人工核查名单（低负荷机能滑坡或上场伤退）**：`{', '.join(triggers)}`——请务必在赛前结合队医与更衣室渠道复核，严禁将主观猜测写入算法。",
+            ])
+
     # Section 6: Mandatory 10th Manual Veto Gate
     lines.extend([
         "",
@@ -846,6 +1225,45 @@ def render_html_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str, An
             f"<td>{w['mins_14d']}</td><td>{w['games_14d']}</td><td><span class='badge {cls}'>{escape(w['load_light'])}</span></td></tr>"
         )
 
+    # Engine 2.5 ML Athletic Readiness HTML
+    ml2 = report.get("engine2_ml_readiness", {})
+    if isinstance(ml2, dict) and ml2.get("available") and ml2.get("players"):
+        ml_rows = []
+        for p in ml2["players"]:
+            cls = "badge-red" if p["risk_tier"] == "RED_HIGH_RISK" else ("badge-amber" if p["risk_tier"] == "AMBER_WATCH" else "badge-green")
+            ci = p.get("readiness_ci80", [0, 100])
+            drv = escape("；".join(p.get("top_drivers", [])[:2]))
+            ml_rows.append(
+                f"<tr><td><strong>{escape(p['player_name'])}</strong></td>"
+                f"<td>{escape(p['tactical_role'])} ({p['role_metabolic_weight']:.2f}×)</td>"
+                f"<td>{p['age']}</td>"
+                f"<td>{p['raw_mins_14d']}m / {p['eq_mins_14d']:.0f}m</td>"
+                f"<td>{p['atl_eq']:.0f} / {p['acwr']:.2f}</td>"
+                f"<td>{p['physiological_freshness']:.1f}</td>"
+                f"<td>{p['athletic_trend_score']:.1f}</td>"
+                f"<td><strong>{p['readiness_score']:.1f}</strong> <span class='muted'>[{ci[0]:.0f},{ci[1]:.0f}]</span></td>"
+                f"<td><span class='badge {cls}'>{escape(p['quadrant'])}</span></td>"
+                f"<td class='muted-sm'>{drv}</td>"
+                f"<td class='muted-sm'>{escape(p['recommended_minutes_cap'])}</td></tr>"
+            )
+        ml_readiness_html = f"""
+        <div class="grid-2-wide" style="margin-top:18px">
+          <div class="chart-card">{_svg('ml_readiness_quadrant')}</div>
+          <div class="table-card">
+            <h3>引擎 2.5：个体体能就绪度与运动机能衰减 ML 体检表（{escape(str(ml2.get('champion_model', '')))}）</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>球员</th><th>角色</th><th>龄</th><th>原/等效14d</th><th>ATL/ACWR</th><th>充沛度</th><th>机能趋势</th><th>ML就绪(80%CI)</th><th>象限</th><th>核心归因</th><th>建议</th></tr></thead>
+                <tbody>{''.join(ml_rows)}</tbody>
+              </table>
+            </div>
+            <p class="note">训练语料：{escape(str(ml2.get('train_source', '—')))}（外场 {ml2.get('train_outfield_rows', 0)} / 门将 {ml2.get('train_gk_rows', 0)} 条）。</p>
+          </div>
+        </div>
+        """
+    else:
+        ml_readiness_html = ""
+
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -961,6 +1379,7 @@ def render_html_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str, An
         </div>
       </div>
     </div>
+    {ml_readiness_html}
   </section>
 
   <section>

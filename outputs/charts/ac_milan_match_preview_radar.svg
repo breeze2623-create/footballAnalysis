@@ -4,7 +4,7 @@
 </defs>
 <rect x="0" y="0" width="720" height="560" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
 <text x="360.0" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">AC Milan 赛前预测雷达图：本场期望值 vs 赛季基准</text>
-<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Europa League | 主场 vs Sunderland | 期望NPxG 1.55-1.24</text>
+<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Europa League | 主场 vs Sunderland | 期望NPxG 1.55 - 1.24 (净值 +0.31)</text>
 <polygon points="360.0,245.0 385.8,257.4 392.2,285.3 374.3,307.7 345.7,307.7 327.8,285.3 334.2,257.4" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
 <text x="364.0" y="256.0" font-size="9.5" fill="#94A3B8">20</text>
 <polygon points="360.0,212.0 411.6,236.8 424.3,292.7 388.6,337.5 331.4,337.5 295.7,292.7 308.4,236.8" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>

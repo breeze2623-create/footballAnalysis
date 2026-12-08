@@ -6,17 +6,20 @@ from typing import Any, Dict, Optional
 from src.db import get_conn, upsert_row
 from src.engine1_talent import run_engine1
 from src.engine2_fatigue import run_engine2
+from src.engine2_ml_readiness import replay_team_player_trajectories, run_engine2_ml_readiness
 from src.fetcher_fotmob import (
     FotMobFetcher,
     _parse_utc,
     _to_int,
     extract_fixtures,
+    extract_league_teams,
     parse_and_store_league_baselines,
     parse_and_store_match,
+    parse_and_store_match_both_teams,
 )
 from src.fetcher_tm import sync_tm_injuries
 from src.match_radar import build_all_radar_outputs, build_post_match_review, build_pre_match_preview
-from src.paths import get_charts_dir, get_config_path, get_output_dir
+from src.paths import get_charts_dir, get_config_path, get_corpus_db_path, get_output_dir, get_raw_dir
 from src.report_renderer import (
     generate_all_charts,
     render_html_report,
@@ -87,12 +90,104 @@ def cmd_sync(cfg: dict, limit: int, headed: bool, db_path: Optional[Path] = None
     print(f"  ✓ TM 伤病更新：{tm_n} 条")
 
 
+def cmd_sync_corpus(
+    cfg: dict,
+    teams_limit: int = 20,
+    matches_per_team: int = 30,
+    headed: bool = False,
+    corpus_db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """同步全联赛多队全赛事去重连贯语料至独立 data/corpus.duckdb（不污染单队 quant.duckdb）。"""
+    import time as _time
+
+    target_db = Path(corpus_db_path) if corpus_db_path is not None else get_corpus_db_path()
+    conn = get_conn(target_db)
+    raw_dir = get_raw_dir()
+    tid_primary = int(cfg["fotmob_team_id"])
+
+    with FotMobFetcher(headless=not headed, raw_dir=raw_dir) as fetcher:
+        lg_cache = raw_dir / f"league_{cfg['fotmob_league_id']}.json"
+        if lg_cache.exists() and (_time.time() - lg_cache.stat().st_mtime) < 21600:
+            lg_raw = json.loads(lg_cache.read_text(encoding="utf-8"))
+        else:
+            lg_raw = fetcher.fetch_league_table(cfg["fotmob_league_id"], cfg["fotmob_league_slug"])
+
+        b_cnt = parse_and_store_league_baselines(conn, lg_raw, cfg)
+        league_teams = extract_league_teams(lg_raw)
+        # 确保主球队始终排在首位
+        league_teams.sort(key=lambda t: (0 if t["team_id"] == tid_primary else 1, t["team_id"]))
+        selected_teams = league_teams[:max(int(teams_limit), 1)]
+        print(f"[1/3] 语料目标：{len(selected_teams)} 支球队（基准表 {b_cnt} 队）...")
+
+        unique_fixtures: Dict[int, Dict[str, Any]] = {}
+        for idx, tinfo in enumerate(selected_teams, 1):
+            t_id = int(tinfo["team_id"])
+            t_cache = raw_dir / f"team_{t_id}.json"
+            try:
+                if t_cache.exists() and (_time.time() - t_cache.stat().st_mtime) < 21600:
+                    t_raw = json.loads(t_cache.read_text(encoding="utf-8"))
+                else:
+                    t_raw = fetcher.fetch_team_overview(t_id, tinfo["slug"])
+                fin, _ = extract_fixtures(t_raw)
+                comp_fin = [
+                    fx for fx in fin
+                    if "friendl" not in str((fx.get("tournament") or {}).get("name") or "").lower()
+                ]
+                for fx in comp_fin[-matches_per_team:]:
+                    mid = _to_int(fx.get("id"), 0)
+                    if mid > 0 and mid not in unique_fixtures:
+                        unique_fixtures[mid] = fx
+                print(f"  [{idx}/{len(selected_teams)}] {tinfo['name']} ({t_id}): {len(comp_fin)} 场正式完赛 -> 累计唯一比赛 {len(unique_fixtures)}")
+            except Exception as e:
+                print(f"  [跳过球队] {tinfo['name']} ({t_id}): {e}")
+
+        # 按开球时间正序拉取去重后的全赛事比赛详情
+        ordered_fx = sorted(
+            unique_fixtures.values(),
+            key=lambda x: str((x.get("status") or {}).get("utcTime") or ""),
+        )
+        print(f"[2/3] 增量拉取并解析 {len(ordered_fx)} 场唯一正式全赛事比赛（已缓存秒过）...")
+        ok_matches, ok_team_rows = 0, 0
+        for idx, fx in enumerate(ordered_fx, 1):
+            mid = _to_int(fx.get("id"), 0)
+            try:
+                raw = fetcher.fetch_match_details(mid, page_url=fx.get("pageUrl"))
+                if raw:
+                    n_sides = parse_and_store_match_both_teams(conn, raw)
+                    if n_sides > 0:
+                        ok_matches += 1
+                        ok_team_rows += n_sides
+            except Exception as e:
+                print(f"  [跳过异常比赛] match_id={mid}: {e}")
+            if idx % 20 == 0 or idx == len(ordered_fx):
+                print(f"  进度 {idx}/{len(ordered_fx)} | 成功入库比赛={ok_matches}, 队场记录={ok_team_rows}")
+
+    p_cnt = conn.execute("SELECT COUNT(*) FROM fact_player_match WHERE minutes_played > 0").fetchone()[0]
+    inj_cnt = conn.execute("SELECT COUNT(*) FROM fact_player_match WHERE injured_sub_out = TRUE").fetchone()[0]
+    unavail_cnt = conn.execute("SELECT COUNT(*) FROM fact_player_unavailable WHERE unavail_type = 'injury'").fetchone()[0]
+    summary = {
+        "corpus_db": str(target_db),
+        "teams_selected": len(selected_teams),
+        "unique_matches_stored": ok_matches,
+        "team_match_contexts": ok_team_rows,
+        "player_appearances": int(p_cnt),
+        "injured_sub_outs": int(inj_cnt),
+        "injury_unavail_records": int(unavail_cnt),
+    }
+    print("[3/3] ✅ 全赛事连贯训练语料同步完成：")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return summary
+
+
 def cmd_verify(cfg: dict, db_path: Optional[Path] = None) -> Dict[str, Any]:
     """确定性数据完整性自检，供任意 IDE/Agent 判断是否需要修补字段映射。"""
     conn = get_conn(db_path)
     tid = cfg["fotmob_team_id"]
     m_df = conn.execute("SELECT * FROM fact_matches_all_comps WHERE team_id = ?", [tid]).df()
-    s_df = conn.execute("SELECT * FROM fact_shot_events").df()
+    s_df = conn.execute(
+        "SELECT * FROM fact_shot_events WHERE match_id IN (SELECT match_id FROM fact_matches_all_comps WHERE team_id = ?)",
+        [tid],
+    ).df()
     p_df = conn.execute("SELECT * FROM fact_player_match WHERE team_id = ? AND minutes_played > 0", [tid]).df()
     opp_n = conn.execute("SELECT COUNT(*) FROM dim_opponent_baselines").fetchone()[0]
 
@@ -138,6 +233,7 @@ def cmd_verify(cfg: dict, db_path: Optional[Path] = None) -> Dict[str, Any]:
 def cmd_analyze(
     cfg: dict,
     db_path: Optional[Path] = None,
+    corpus_db_path: Optional[Path] = None,
     out_dir: Optional[Path] = None,
     review_match_id: Optional[int] = None,
     preview_opponent: Optional[str] = None,
@@ -146,12 +242,21 @@ def cmd_analyze(
     render_charts: bool = True,
 ) -> Dict[str, Any]:
     conn = get_conn(db_path)
+    corpus_conn = None
+    if corpus_db_path is not None and Path(corpus_db_path).exists():
+        corpus_conn = get_conn(Path(corpus_db_path))
+    elif db_path is None:
+        default_corpus = get_corpus_db_path()
+        if default_corpus.exists():
+            corpus_conn = get_conn(default_corpus)
+
     target_out = Path(out_dir) if out_dir is not None else get_output_dir()
     target_out.mkdir(parents=True, exist_ok=True)
     charts_dir = target_out / "charts" if out_dir is not None else get_charts_dir()
 
     engine1 = run_engine1(conn, cfg)
     engine2 = run_engine2(conn, cfg)
+    engine2_ml = run_engine2_ml_readiness(conn, cfg, corpus_conn=corpus_conn)
     radar_bundle = build_all_radar_outputs(
         conn,
         cfg,
@@ -162,11 +267,11 @@ def cmd_analyze(
         preview_is_home=preview_is_home,
     )
 
-    # 100% V2.1 backwards-compatible JSON contract + MECE radar/match extensions
+    # 100% V2.1 backwards-compatible JSON contract + MECE radar/match + Engine 2.5 ML readiness extensions
     report: Dict[str, Any] = {
         "team": cfg["team_name"],
         "meta": {
-            "schema_version": "2.2-mece-radar",
+            "schema_version": "2.5-mece-radar-ml-readiness",
             "team_key": cfg["team_key"],
             "generated_utc": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
             "bayesian_k": cfg["bayesian_k"],
@@ -177,6 +282,7 @@ def cmd_analyze(
         },
         "engine1": engine1,
         "engine2": engine2,
+        "engine2_ml_readiness": engine2_ml,
         "radar_profiles": radar_bundle["radar_profiles"],
         "match_preview": radar_bundle["match_preview"],
         "match_review": radar_bundle["match_review"],
@@ -208,6 +314,98 @@ def cmd_analyze(
         print(f"✅ 单文件交互式 HTML 仪表盘已生成：{out_html}")
 
     return report
+
+
+def cmd_backtest_fatigue(
+    cfg: dict,
+    db_path: Optional[Path] = None,
+    corpus_db_path: Optional[Path] = None,
+    out_dir: Optional[Path] = None,
+    replay_players: Optional[list] = None,
+) -> Dict[str, Any]:
+    """运行 Engine 2.5 严格时间前向滚动回测（Walk-Forward）与重点球员逐轮回放验证。"""
+    conn = get_conn(db_path)
+    target_corpus = Path(corpus_db_path) if corpus_db_path is not None else get_corpus_db_path()
+    corpus_conn = get_conn(target_corpus) if target_corpus.exists() else None
+    target_out = Path(out_dir) if out_dir is not None else get_output_dir()
+    target_out.mkdir(parents=True, exist_ok=True)
+
+    ml_res = run_engine2_ml_readiness(conn, cfg, corpus_conn=corpus_conn, include_backtest=True)
+    default_players = replay_players or ["Adrien Rabiot", "Gonçalo Ramos", "Mike Maignan", "Luka Modrić", "Diego Moreira"]
+    replays = replay_team_player_trajectories(conn, cfg, default_players, corpus_conn=corpus_conn)
+
+    payload = {
+        "team": cfg["team_name"],
+        "generated_utc": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
+        "train_source": ml_res.get("train_source"),
+        "train_outfield_rows": ml_res.get("train_outfield_rows"),
+        "train_gk_rows": ml_res.get("train_gk_rows"),
+        "champion_model": ml_res.get("champion_model"),
+        "conformal_q80_sigma": ml_res.get("conformal_q80_sigma"),
+        "outfield_ridge_weights": ml_res.get("outfield_ridge_weights"),
+        "walk_forward_backtest": ml_res.get("walk_forward_backtest"),
+        "latest_readiness_board": ml_res.get("players", []),
+        "player_replays": replays,
+    }
+
+    out_json = target_out / f"{cfg['team_key']}_fatigue_backtest.json"
+    out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Render concise Markdown summary
+    bt = payload.get("walk_forward_backtest") or {}
+    md_lines = [
+        f"# {cfg['team_name']} 引擎 2.5 ML 个体体能模型 Walk-Forward 回测报告",
+        "",
+        f"- **训练语料**：`{payload['train_source']}`（外场 `{payload['train_outfield_rows']}` / 门将 `{payload['train_gk_rows']}` 条有效出场）",
+        f"- **自动胜出冠军模型**：`{payload['champion_model']}` ｜ 80% 保形区间半宽 `{payload['conformal_q80_sigma']}σ`",
+        "",
+    ]
+    if bt.get("available") and bt.get("models"):
+        md_lines.extend([
+            f"## 1. 严格时间前向滚动基准对比（OOF `n={bt['oof_samples']}`，`{bt['oof_folds']}` 折，机能下滑事件 `{bt['drop_events_count']}` 次，公开伤退/伤缺事件 `{bt['public_injury_events_count']}` 次）",
+            "",
+            "| 模型 | MAE (↓优) | RMSE (↓优) | Spearman IC (↑优) | 机能下滑 AUROC (↑优) | Top-20% 机能下滑 Lift | 公开伤退 AUROC | Top-20% 伤退 Lift |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
+        ])
+        for mname, m in bt["models"].items():
+            inj_lift_s = f"{m['top20_injury_lift']:.2f}×" if m["top20_injury_lift"] is not None else "—"
+            md_lines.append(
+                f"| **{mname}** | {m['mae']:.4f} | {m['rmse']:.4f} | {m['spearman_ic']:+.4f} | "
+                f"{m['drop_auroc'] if m['drop_auroc'] is not None else '—'} | {m['top20_drop_lift']:.2f}× | "
+                f"{m['injury_onset_auroc'] if m['injury_onset_auroc'] is not None else '—'} | "
+                f"{inj_lift_s} |"
+            )
+        comp = bt.get("composite_readiness_oof")
+        if comp:
+            comp_inj_lift_s = f"{comp['top20_injury_lift']:.2f}×" if comp.get("top20_injury_lift") is not None else "—"
+            md_lines.append(
+                f"| **E25_Composite_Readiness (0-100)** | — | — | {comp['spearman_ic']:+.4f} | "
+                f"{comp['drop_auroc'] if comp['drop_auroc'] is not None else '—'} | {comp['top20_drop_lift']:.2f}× | "
+                f"{comp['injury_onset_auroc'] if comp['injury_onset_auroc'] is not None else '—'} | "
+                f"{comp_inj_lift_s} |"
+            )
+    md_lines.extend(["", "## 2. 重点球员赛前逐轮盲测回放（严格仅用开球前数据）", ""])
+    for pname, rows in replays.items():
+        if not rows:
+            continue
+        md_lines.extend([
+            f"### {pname}",
+            "| 日期 | 对手 | 角色 | 分钟 | 原始/等效14d | ATL / ACWR | 充沛度 | 机能趋势 | 赛前就绪分 | 象限 | 当场实测 y_ath | 伤退 |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---|",
+        ])
+        for x in rows:
+            md_lines.append(
+                f"| {x['date']} | {x['opponent']} | {x['role']} | {x['mins']}m | "
+                f"{x['raw_mins_14d']}m / {x['eq_mins_14d']:.0f}m | {x['atl_eq']:.0f} / {x['acwr']:.2f} | "
+                f"{x['freshness']:.1f} | {x['trend_score']:.1f} | **{x['pre_match_readiness']:.1f}** | "
+                f"{x['quadrant']} | {x['observed_y_ath']:+.2f} | {'⚠️ 是' if x['injured_sub_out_in_match'] else '否'} |"
+            )
+        md_lines.append("")
+
+    out_md = target_out / f"{cfg['team_key']}_fatigue_backtest.md"
+    out_md.write_text("\n".join(md_lines), encoding="utf-8")
+    print(f"✅ ML 体能 Walk-Forward 回测报告已生成：{out_json} & {out_md}")
+    return payload
 
 
 def cmd_match(
@@ -290,6 +488,12 @@ def main(argv=None):
     p_sync.add_argument("--limit", type=int, default=15)
     p_sync.add_argument("--headed", action="store_true")
 
+    p_corp = sub.add_parser("sync-corpus", help="同步全联赛多队全赛事公开去重连贯语料至 data/corpus.duckdb（供 ML 体能模型训练与回测）")
+    p_corp.add_argument("--team", default="ac_milan", help="主参考球队配置（用于确定联赛 league_id）")
+    p_corp.add_argument("--teams", type=int, default=20, help="同步联赛内球队数量（默认 20 队全量）")
+    p_corp.add_argument("--matches-per-team", type=int, default=30, help="每队拉取最近完赛场数上限")
+    p_corp.add_argument("--headed", action="store_true")
+
     p_ver = sub.add_parser("verify", help="确定性数据完整性与字段映射自检闸门")
     p_ver.add_argument("--team", default="ac_milan")
 
@@ -308,10 +512,16 @@ def main(argv=None):
     p_match.add_argument("--opponent", type=str, default=None, help="preview 模式手动指定对手名")
     p_match.add_argument("--away", action="store_true", help="preview 模式指定为客场")
 
+    p_bt = sub.add_parser("backtest-fatigue", help="运行 Engine 2.5 ML 个体体能模型的严格 Walk-Forward 回测与重点球员逐轮回放")
+    p_bt.add_argument("--team", default="ac_milan")
+    p_bt.add_argument("--players", nargs="*", default=None, help="指定逐轮回放的球员姓名列表")
+
     args = ap.parse_args(argv)
     cfg = load_cfg(args.team)
     if args.cmd == "sync":
         cmd_sync(cfg, args.limit, args.headed)
+    elif args.cmd == "sync-corpus":
+        cmd_sync_corpus(cfg, teams_limit=args.teams, matches_per_team=args.matches_per_team, headed=args.headed)
     elif args.cmd == "verify":
         cmd_verify(cfg)
     elif args.cmd == "analyze":
@@ -331,6 +541,8 @@ def main(argv=None):
             opponent=args.opponent,
             is_home=(False if args.away else None),
         )
+    elif args.cmd == "backtest-fatigue":
+        cmd_backtest_fatigue(cfg, replay_players=args.players)
 
 
 if __name__ == "__main__":
