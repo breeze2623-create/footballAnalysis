@@ -9,7 +9,18 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 
-# Runtime database & raw scrape cache (re-generated via sync)
+# Independent log storage (physically decoupled from code & database)
+logs/
+
+# Reusable categorized runtime database layers (L1 Raw / L2 DuckDB / L3 Features / L4 Models)
+# Note: database/reference/*.json (L0 static reference master data) IS tracked in Git.
+database/raw/
+database/duckdb/
+database/features/
+database/models/
+database/snapshots/
+
+# Legacy runtime database & raw scrape cache (kept ignored for backward compatibility)
 data/quant.duckdb
 data/quant.duckdb.wal
 data/corpus.duckdb
