@@ -1,8 +1,8 @@
-# Cline / Roo Code Rules — Football Quant Dual-Engine & Engine 2.5 Agent
-Follow `AGENTS.md` in the repository root strictly (Engine Layer vs Application Layer).
-1. Never fabricate stats; run `./scripts/run_agent.sh doctor --team ac_milan` for self-check and `./scripts/run_agent.sh analyze|match|backtest-fatigue --team ac_milan` to cite only deterministic `outputs/` files.
-2. If `verify` outputs `NEEDS_FIELD_PATCH`, patch only field key mappings in `src/fetcher_fotmob.py`; never alter math formulas in `src/engine1_talent.py` or `src/engine2_fatigue.py`.
-3. Output must follow MECE with **radar/Engine 2.5 quadrant charts + detailed tables**:
-   - Pre-match briefing (`match --mode preview`): Season Baseline vs Match Expected (`本场期望值`) with V2.1 + Engine 2.5 orthogonal multipliers and rotation plan.
-   - Post-match review (`match --mode review`): Pre-Match Expected vs Match Actual (`本场实际值`) vs Post-Match Denoised Adjusted (`赛后修正值`) + causal player physical audit.
+# Cline / Roo Code Rules — Football Quant Dual-Engine & Engine 2.5 Agent (V3.1)
+Follow `AGENTS.md` in the repository root strictly (decoupled `logs/`, categorized `database/`, strict `src/storage/`, `src/ingestion/`, `src/engine/`, and broadcaster-grade `src/app/` separation).
+1. Never fabricate stats; run `./scripts/run_agent.sh doctor --team ac_milan` for five-dimensional self-check and `./scripts/run_agent.sh analyze|match|backtest-fatigue --team ac_milan` to cite only deterministic `outputs/` files.
+2. If `verify` outputs `NEEDS_FIELD_PATCH`, patch only field key mappings in `src/ingestion/fotmob_parser.py` and run `rebuild-db`; never alter math formulas in `src/engine/v21/engine1_talent.py` or `src/engine/v21/engine2_fatigue.py`.
+3. Output must follow MECE with **radar/Engine 2.5 quadrant/scoreline/player-delta charts + detailed tables**:
+   - Pre-match briefing (`match --mode preview`): 60s Broadcaster Cue Sheet + detailed player expectations + bidirectional tactics (auto-hydrating `opponents/opp_<id>.duckdb`) + Poisson scoreline matrix & 3 scenarios + Season Baseline vs Match Expected (`本场期望值`) + frozen snapshot.
+   - Post-match review (`match --mode review`): Verdict + Insights + tactical/player highlights & flaws + Pre-vs-Post diff (reconciling saved snapshot) + zero-leakage Over/Underperformer diverging bar chart + Actual (`本场实际值`) vs Adjusted (`赛后修正值`) + causal physical audit + Key Data Updates ledger.
 4. Always append the 10th manual veto gate checklist (excluded from algorithms, highlighting Q4/injured-out triggers) and run `pytest -v` after any code change.

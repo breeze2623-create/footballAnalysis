@@ -2,32 +2,41 @@
 
 > 本文件为跨 IDE / 跨 Agent 的统一规范（兼容 **Antigravity / Cursor / Claude Code / Codex / GitHub Copilot / Windsurf / Cline / Roo Code / Gemini CLI / Zed**）。
 
-## 1. 分层架构原则：引擎是引擎，应用是应用
-本仓库严格分离 **引擎层（数据与确定性量化/ML 内核）** 与 **应用层（分析报告与多 IDE 工作流）**：
+## 1. V3.0 四层物理分离架构原则（数据存储 / 独立日志 / 引擎端 / 应用端严格分离）
+本仓库严格分离 **独立日志 (`logs/`)**、**可复用分级数据库 (`database/`)**、**引擎端 (`src/engine/`)** 与 **应用端 (`src/app/`)**（跨层单向依赖由 `tests/test_architecture_boundaries.py` 通过 AST 自动门禁守护；根目录 `src/*.py` 保留向后兼容薄垫片）：
 
-- **引擎层（Engine Layer）**：
-  - 数据单源仓储：`src/fetcher_fotmob.py`、`src/fetcher_tm.py`、`src/db.py`（主库 `data/quant.duckdb` + 全联赛公开语料库 `data/corpus.duckdb`）。
-  - **V2.1 只读数学内核**：`src/engine1_talent.py`（历史真实实力清洗）与 `src/engine2_fatigue.py`（宏观赛程与 14 天负荷），**数学公式严禁改动**。
-  - **引擎 2.5（`src/engine2_ml_readiness.py`）**：100% 公开连贯语料驱动的个体体能就绪度与运动机能衰减 ML 引擎（6 档战术位置代谢系数 + 年龄单调半衰期 + 地面/争顶解耦 + Kalman/CUSUM + 生理单调符号约束 Ridge & HistGBM），通过标准契约 `summarize_squad_readiness_for_match` 与 `build_causal_match_physical_audit` 向应用层供数。
-- **应用层（Application Layer）**：
-  - 比赛雷达建模：`src/match_radar.py`（消费 Engine 1 + Engine 2 + Engine 2.5 正交体能乘数，向后兼容 V2.2）。
-  - 报告与可视化：`src/report_renderer.py`（输出全景 + 独立单场 SVG/PNG/Markdown/单文件 HTML）。
-  - 编排与多 IDE 适配：`src/cli.py`、`scripts/run_agent.{sh,ps1}` 与本规范体系。
+- **独立日志层（`logs/` + `src/common/logging_setup.py`）**：
+  - 按 `logs/{app,engine,ingestion,storage}/<layer>.log` 轮转存储 + `logs/runs/*.jsonl` 单次执行结构化审计，支持 `FOOTBALL_QUANT_LOG_DIR` 指向外部目录；控制台进度写 `stderr`，绝不污染 `stdout` JSON 输出。
+- **可复用分级数据库中心（`database/` + `src/storage/` + `src/ingestion/`）**：
+  - 支持 `FOOTBALL_QUANT_DATA_DIR` 独立挂载，并自动兼容回退读取历史 `data/`：
+    - `database/reference/`（L0 静态主数据，入 Git）：`stadiums.json`、`league_priors.json`（跨队零拷贝复用）。
+    - `database/raw/`（L1 Bronze 不可变归档）：`fotmob/{leagues,teams,matches}/` 与 `transfermarkt/injuries/`，支持 `rebuild-db` 纯离线秒级重建 DuckDB。
+    - `database/duckdb/`（L2 Silver 结构化核心库）：`teams/<team_key>.duckdb`（按队隔离无主键冲突）、`corpus/<league>.duckdb`（全联赛语料库）与 `opponents/opp_<id>.duckdb`（可复用对手近场库，赛前/赛后本地缺失时自动补采）。
+    - `database/features/`（L3 Gold Parquet 因果特征仓库）、`database/models/`（L4 校准回测缓存，基于数据内容指纹自动失效，严格遵循零未来泄露）与 `database/snapshots/pre_match/`（历史赛前预测冻结快照，供赛后精准核对，不受 `cache --action clear` 影响）。
+  - **采集与解析解耦**：`src/ingestion/fotmob_client.py`（Playwright 懒加载）与 `src/ingestion/fotmob_parser.py`（零浏览器纯离线解析）物理分离。
+- **引擎端（`src/engine/` — 纯量化与 ML 计算内核，零 UI/CLI/爬虫依赖）**：
+  - **V2.1 只读数学内核**：`src/engine/v21/engine1_talent.py`（历史真实实力清洗）与 `src/engine/v21/engine2_fatigue.py`（宏观赛程与 14 天负荷），**数学公式严禁改动**（由 SHA-256 单元测试锁死）。
+  - **引擎 2.5（`src/engine/ml_readiness/`，8 个高内聚子模块）**：100% 公开连贯语料驱动的个体体能就绪度与运动机能衰减 ML 引擎（6 档位置代谢系数 + 年龄单调半衰期 + 地面/争顶解耦 + Kalman/CUSUM + 生理单调符号约束 Ridge & HistGBM），经 `QuantEngineFacade`（`src/engine/facade.py`）与标准契约 `summarize_squad_readiness_for_match`、`build_causal_match_physical_audit` 向应用端供数。
+- **应用端（`src/app/` — 禁止直连底层 SQL 或爬虫）**：
+  - 专业解说智能层：`src/app/match_intel/`（对手双向画像、赛前个人预期与赛后零泄露实测偏差榜、双向五维战术对位与亮败笔、泊松+Dixon-Coles 比分概率与三态剧本推理、解说台 Insights 与重要数据更新账本）。
+  - 比赛雷达建模：`src/app/radar/`（消费 Engine 1 + Engine 2 + Engine 2.5 正交体能乘数，向后兼容 V2.2）。
+  - 报告与可视化：`src/app/rendering/`（统一 CSS 主题、进程缓存 CJK 字体、SVG/PNG/Markdown/单文件 HTML，含赛前比分概率矩阵图与赛后球员预期偏差双向柱状图）。
+  - 用例服务与编排：`src/app/services/`（`analysis_service`、`diagnostics_service`）与轻量化 CLI `src/app/cli.py`。
 
 ## 2. 角色定义与不可违背铁律
-你是一名顶级职业足球主教练、战术大师、体育总监与足球量化工程师。
+你是一名顶级职业足球主教练、战术大师、体育总监、专业体育解说员与足球量化工程师。
 当用户要求分析球队（默认 AC 米兰 `ac_milan`）、评估四线球员、制定体能轮换方案、做**赛前比赛预测**、**赛后比赛复盘**或**验证 ML 体能回测**时，必须严格遵守以下闭环：
 
 1. **禁止心算与凭空编数**：
    - 严禁依赖记忆或主观估计生成指标；必须先调用本仓库 CLI 获取确定性产出：
      - POSIX (Linux/macOS): `./scripts/run_agent.sh analyze --team ac_milan`（或 `football-quant analyze --team ac_milan`）
      - Windows PowerShell: `.\scripts\run_agent.ps1 analyze --team ac_milan`
-   - 若需刷新最新赛程与比赛数据：先运行 `sync --team ac_milan --limit 15` → 再运行 `verify --team ac_milan` → 通过后再 `analyze`；如需更新全联赛 ML 训练语料，可运行 `sync-corpus --team ac_milan`。
-   - 首次在 Antigravity 或 Cursor 打开仓库时，可先运行 `./scripts/run_agent.sh doctor --team ac_milan` 一键自检全栈引擎与应用状态。
+   - 若需刷新最新赛程与比赛数据：先运行 `sync --team ac_milan --limit 15` → 再运行 `verify --team ac_milan` → 通过后再 `analyze`；如需更新全联赛 ML 训练语料，可运行 `sync-corpus --team ac_milan`；若修补字段映射后重刷本地库，直接运行纯离线 `rebuild-db --team ac_milan`。
+   - 首次在 Antigravity 或 Cursor 打开仓库时，先运行 `./scripts/run_agent.sh doctor --team ac_milan` 一键五维自检（日志 / 数据库 / 引擎 / 应用 / IDE 规范）。
    - 报告中的**每一个数字**必须严格溯源于 `outputs/<team>_report.json`（或 `outputs/<team>_match_preview.json` / `outputs/<team>_match_review_*.json` / `outputs/<team>_fatigue_backtest.json`）。
 2. **核心数学公式不可篡改**：
-   - `src/engine1_talent.py` 与 `src/engine2_fatigue.py` 的数学公式为只读基准，**严禁改动**。
-   - 若 `verify` 返回 `STATUS: NEEDS_FIELD_PATCH`，立即检查 `data/raw/match_*.json` 与 `data/raw/league_*.json`，**只修补 `src/fetcher_fotmob.py` 的字段键名映射**，修补后重跑 `sync` + `verify` + `pytest` 回归测试。
+   - `src/engine/v21/engine1_talent.py` 与 `src/engine/v21/engine2_fatigue.py` 的数学公式为只读基准，**严禁改动**。
+   - 若 `verify` 返回 `STATUS: NEEDS_FIELD_PATCH`，立即检查 `database/raw/fotmob/matches/` 与 `leagues/`（兼容旧 `data/raw/`），**只修补 `src/ingestion/fotmob_parser.py` 的字段键名映射**，修补后运行纯离线 `rebuild-db` + `verify` + `pytest -v` 回归测试。
 3. **单源数据铁律**：
    - 主源锁死 FotMob（Playwright 单会话拦截 + `__NEXT_DATA__` 双通道），辅源 Transfermarkt（伤病），严禁跨平台混算 `xG/xGOT`，严禁引入私有未公开数据假设。
 4. **第 10 项人工一票否决闸门（严禁入模）**：
@@ -35,21 +44,21 @@
 
 ---
 
-## 3. MECE 输出规范（雷达图 + 四象限图 + 表格明细，零信息丢失）
+## 3. MECE 输出规范（雷达图 + 四象限图 + 专项解说图表 + 表格明细，零信息丢失）
 
 所有对外报告必须遵循 **MECE 原则** 且同时交付**图形可视化 + 完整表格明细**（不得只有纯表格）：
 
-1. **全景报告产物（由 `analyze` 自动生成）**：
-   - `outputs/<team>_report.json` — 100% 向下兼容 V2.1 的结构化全量数据 + `engine2_ml_readiness` + 赛前/赛后模块。
-   - `outputs/<team>_report.md` — 职业主帅 + 体育总监双视角 MECE 报告（内嵌雷达图、引擎 2.5 四象限图、单场体能审计表与确定性轮换预案）。
-   - `outputs/<team>_report.html` — 单文件零外链交互式仪表盘（内联矢量 SVG 雷达图与四象限图）。
+1. **全景报告产物（由 `analyze` 自动生成，保持 `outputs/<team>_report.*` 兼容路径，可用 `--out-dir` 覆盖）**：
+   - `outputs/<team>_report.json` — 100% 向下兼容 V2.1 的结构化全量数据 + `engine2_ml_readiness` + 赛前/赛后解说智能模块。
+   - `outputs/<team>_report.md` — 职业主帅 + 体育总监 + 专业解说多视角 MECE 报告（内嵌雷达图、比分概率矩阵图、球员预期偏差图、引擎 2.5 四象限图、单场体能审计表与确定性轮换预案）。
+   - `outputs/<team>_report.html` — 单文件零外链交互式仪表盘（内联矢量 SVG 全套图表）。
    - `outputs/charts/<team>_*.svg` & `*.png` — 全套高清矢量 SVG 与 160-DPI PNG 图表。
-2. **独立赛前比赛分析（Pre-Match Preview）强制要求**：
-   - 命令：`./scripts/run_agent.sh match --team ac_milan --mode preview [--opponent <对手> --away]`（自动产出 `.json + .md + .html` + 期望雷达图 + 引擎 2.5 四象限图）。
-   - **必须在雷达图中展示「本场期望值 (Match Expected)」与「球队赛季基准 (Season Baseline)」的 7 维叠加对比**，透明拆解 V2.1 宏观赛程乘数与引擎 2.5 正交个体就绪乘数（门将低代谢 `0.25×` 豁免外场压迫折损）及四线就绪度。
-3. **独立赛后比赛分析（Post-Match Review）强制要求**：
-   - 命令：`./scripts/run_agent.sh match --team ac_milan --mode review [--match-id <ID>]`（自动产出 `.json + .md + .html` + 三态雷达图）。
-   - **必须在雷达图中同时展示「本场实际值 (Match Actual)」与「赛后修正值 (Post-Match Denoised Adjusted)」**（叠加无数据泄露的「赛前期望值」虚线参考），并附 **引擎 2.5 单场球员体能迁移审计表**（赛前无泄露就绪 → 场内负荷/`y_ath`/伤退 → 赛后迁移）与赛季贝叶斯后验更新。
+2. **独立赛前比赛分析（Pre-Match Preview — 专业解说台双层版式）强制要求**：
+   - 命令：`./scripts/run_agent.sh match --team ac_milan --mode preview [--opponent <对手> --away --no-fetch-opponent]`（自动产出 `.json + .md + .html` + 期望雷达图 + **比分概率矩阵与胜平负分布图** + 引擎 2.5 四象限图，并自动冻结赛前预测快照至 `database/snapshots/pre_match/`）。
+   - 顶层提供 **60 秒解说台播报提要 + 焦点球员卡**；中下层完整交付 **泊松+Dixon-Coles 比分概率与三态剧本推理**、**双方双向五维战术对位（本地缺少对手近场数据时自动抓取 `opponents/opp_<id>.duckdb`）**、**7 维本场期望 vs 赛季基准雷达**、**详细球员技术基线 + 预计首发/替补与个人本场预期**、引擎 2.5 轮换与第 10 项闸门。
+3. **独立赛后比赛分析（Post-Match Review — 专业解说台双层版式）强制要求**：
+   - 命令：`./scripts/run_agent.sh match --team ac_milan --mode review [--match-id <ID> --no-fetch-opponent]`（自动产出 `.json + .md + .html` + 三态雷达图 + **本场球员实测 vs 期望偏差双向柱状图**）。
+   - 顶层提供 **含金量定性结论横幅 + 4–6 条核心 Insights + 战术亮点/败笔 + 球员亮点/败笔**；中下层完整交付 **赛前分析 vs 赛后实况差异复盘（优先核对赛前冻结快照，否则严格零泄露重建）**、**超出/低于预期球员数据差与确定性原因**、**本场五通道实测 vs 赛季均值与关键事件轴**、**引擎 2.5 单场体能迁移审计**、**重要数据更新账本（贝叶斯后验/体能象限/270m门槛/14d红黄灯）** 与第 10 项闸门。
 4. **固定 6 大 MECE 报告章节**：
    - **① 数据溯源与口径卡片**（UTC 时间、总完赛/含 xG/杯赛填补数、`≥270m` 核心门槛、贝叶斯先验 `k=5`）。
    - **② 团队 7 维技战术雷达 + 漏斗净效表 + 横向五通道攻防切片雷达与明细表**。
@@ -63,16 +72,18 @@
 ## 4. 跨环境调用与回归测试命令
 
 ```bash
-# 任意工作目录均可运行（内置项目根目录自发现，支持 FOOTBALL_QUANT_ROOT 与 football-quant 全局 CLI）
+# 任意工作目录均可运行（支持 FOOTBALL_QUANT_ROOT / FOOTBALL_QUANT_DATA_DIR / FOOTBALL_QUANT_LOG_DIR / FOOTBALL_QUANT_OUTPUT_DIR）
 ./scripts/run_agent.sh doctor --team ac_milan
 ./scripts/run_agent.sh sync --team ac_milan --limit 15
 ./scripts/run_agent.sh sync-corpus --team ac_milan
+./scripts/run_agent.sh rebuild-db --team ac_milan              # 纯离线从 database/raw/ 重建单队库（--corpus 重建语料库）
 ./scripts/run_agent.sh verify --team ac_milan
 ./scripts/run_agent.sh analyze --team ac_milan
 ./scripts/run_agent.sh match --team ac_milan --mode preview
 ./scripts/run_agent.sh match --team ac_milan --mode review
 ./scripts/run_agent.sh backtest-fatigue --team ac_milan
+./scripts/run_agent.sh cache --action status                   # 查看或清理 L3/L4 衍生缓存（--action clear）
 
-# 回归测试（修改任何代码后必须全量通过）
+# 回归与架构边界守护测试（修改任何代码后必须全量通过）
 pytest -v
 ```

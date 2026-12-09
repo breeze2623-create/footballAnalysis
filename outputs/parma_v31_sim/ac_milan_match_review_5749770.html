@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AC Milan 1-0 Parma 赛后深度复盘</title>
+<style>
+  :root {
+    --bg: #F8FAFC; --card: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+    --accent: #C8102E; --red: #C8102E; --blue: #2563EB; --teal: #0D9488; --amber: #D97706; --green: #16A34A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .container { max-width: 1440px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { background: linear-gradient(135deg,#0F172A,#7F1D1D); color: #FFF; padding: 26px 30px; border-radius: 16px; margin-bottom: 22px; }
+  header h1 { margin: 0 0 8px; font-size: 23px; }
+  header .sub { color: #CBD5E1; font-size: 13px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 12px; color: var(--muted); }
+  .kpi .val { font-size: 21px; font-weight: 700; margin-top: 4px; }
+  section { margin-bottom: 30px; }
+  h2 { font-size: 19px; border-left: 4px solid var(--accent); padding-left: 10px; margin: 0 0 14px; }
+  h3 { font-size: 15.5px; margin: 0 0 10px; color: #1E293B; }
+  h4 { font-size: 13.5px; margin: 12px 0 6px; color: #334155; }
+  .grid-2 { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.15fr); gap: 18px; align-items: start; }
+  .grid-2-wide { display: grid; grid-template-columns: minmax(340px, 0.95fr) minmax(420px, 1.35fr); gap: 18px; align-items: start; }
+  @media (max-width: 1020px) { .grid-2, .grid-2-wide { grid-template-columns: 1fr; } }
+  .chart-card, .table-card, .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .chart-card svg, .card svg { width: 100%; height: auto; display: block; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #F1F5F9; text-align: left; white-space: nowrap; }
+  th { background: #F8FAFC; color: #475569; font-weight: 600; position: sticky; top: 0; }
+  .muted { color: var(--muted); font-size: 11px; }
+  .muted-sm { color: var(--muted); font-size: 11px; white-space: normal; min-width: 170px; }
+  .note { font-size: 12px; color: #475569; margin: 10px 0 0; }
+  .match-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 13.5px; }
+  .blue-banner { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; }
+  .red-banner { background: #FEF2F2; border: 1px solid #FECACA; color: #7F1D1D; }
+  .score-pill { display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 11px; background: #F1F5F9; color: #475569; }
+  .score-pill.blue { background: #DBEAFE; color: #1D4ED8; }
+  .score-pill.red { background: #FEE2E2; color: #B91C1C; }
+  .score-pill.teal { background: #CCFBF1; color: #0F766E; }
+  .pos { color: var(--green); } .neg { color: var(--red); }
+  .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .badge-red { background: #FEE2E2; color: #B91C1C; }
+  .badge-amber { background: #FEF3C7; color: #B45309; }
+  .badge-green { background: #DCFCE7; color: #15803D; }
+  .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+  .line-section { margin-bottom: 20px; }
+  .gate-card { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 16px 20px; margin-top: 20px; }
+  .empty { padding: 20px; text-align: center; color: var(--muted); background: #F8FAFC; border-radius: 10px; }
+  .cue-desk { background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%); border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 18px 22px; margin-bottom: 22px; }
+  .cue-desk .pitch { font-size: 14.5px; font-weight: 600; color: #0F172A; margin: 0 0 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .spot-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+  .spot-card .tag { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.3px; }
+  .spot-card .name { font-size: 15px; font-weight: 700; margin: 3px 0; }
+  .spot-card .hl { font-size: 12.5px; color: #1E293B; font-weight: 600; }
+  .spot-card .dt { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .panel-pos { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 14px 16px; }
+  .panel-neg { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 14px 16px; }
+  .panel-info { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 14px 16px; }
+  .insight-card { background: #FFFFFF; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+  .insight-card .cat { font-size: 11px; font-weight: 700; color: var(--accent); }
+  .insight-card .ttl { font-size: 13.5px; font-weight: 700; margin: 3px 0 4px; color: #0F172A; }
+  .insight-card p { margin: 0; font-size: 12.2px; color: #334155; }
+  .scenario-card { background: #FFFFFF; border: 1px solid var(--border); border-top: 3px solid var(--blue); border-radius: 11px; padding: 14px 16px; }
+  .scenario-card.risk { border-top-color: var(--red); }
+  .scenario-card.fast { border-top-color: var(--green); }
+  .scenario-card ul { margin: 8px 0; padding-left: 18px; font-size: 12.3px; color: #334155; }
+  .timeline-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .timeline-list li { font-size: 12.5px; padding: 6px 10px; background: #F8FAFC; border-left: 3px solid #94A3B8; border-radius: 6px; }
+  .timeline-list li.ev-goal { border-left-color: #16A34A; background: #F0FDF4; }
+  .timeline-list li.ev-warn { border-left-color: #DC2626; background: #FEF2F2; }
+  .wrap-cell { white-space: normal; min-width: 180px; }
+</style></head><body><div class="container">
+<header>
+  <h1>AC Milan（主场）1-0 Parma — 赛后深度复盘</h1>
+  <div class="sub">Serie A ｜ 2026-12-06 19:45 UTC ｜ 实测机会 1.50-0.61 → 含金量修正 <strong>0.92-1.00</strong></div>
+</header>
+
+        <div class="cue-desk">
+          <h2>🎙️ 解说台赛后复盘总览 <span class="badge badge-amber" style="margin-left:8px">场面占优但含金量偏低·围攻低效险胜</span></h2>
+          <p class="pitch">AC Milan（主场）1-0 战胜 Parma，本场定性为「场面占优但含金量偏低·围攻低效险胜」：全场非点球机会 1.50 比 0.61，扣除对手强弱与主客场红利后的含金量表现为 0.92 比 1.00（净值 -0.08）。</p>
+          <div class="kpi-grid" style="margin-bottom:14px">
+            <div class="kpi"><div class="lbl">🌟 全场最佳</div><div class="val" style="font-size:13.5px">Ardon Jashari（评分 7.8，超出预期 +1.34，门前终结能力远超预期（仅凭0.09预期进球便斩获1球））</div></div>
+            <div class="kpi"><div class="lbl">📈 最大惊喜</div><div class="val" style="font-size:13.5px;color:var(--green)">Ardon Jashari（偏差 +1.34，门前终结能力远超预期（仅凭0.09预期进球便斩获1球））</div></div>
+            <div class="kpi"><div class="lbl">📉 最大落差</div><div class="val" style="font-size:13.5px;color:var(--red)">Gonçalo Ramos（偏差 -1.82，锋线存在感与终结威胁远低于预期（预期进球仅0.17，大幅低于常态0.59），且场上跑动与对抗明显掉速，大概率受到体能疲劳或状态下滑拖累）</div></div>
+            <div class="kpi"><div class="lbl">🚑 伤退动态</div><div class="val" style="font-size:13.5px">Adrien Rabiot 比赛中伤退离场</div></div>
+          </div>
+          <h3>💡 核心 Insights</h3>
+          <div class="grid-3" style="margin-bottom:14px"><div class='insight-card'><div class='cat'>含金量与过程透视</div><div class='ttl'>「场面占优但含金量偏低·围攻低效险胜」—— 含金量净值 -0.08 vs 净胜球 +1</div><p>本场门前射术转化 -1.13、门将超额扑救 +0.00，临门一脚与门线合计贡献 -1.13 球；在结合对手实力与主客场折算后，真实过程净值为 -0.08（整体过程偏紧，若终结效率不回暖后续仍有失分风险）。</p></div><div class='insight-card'><div class='cat'>进攻落点与防线承压</div><div class='ttl'>火力集中在「中路」，防线主要考验在「中路」</div><p>「中路」打出 0.87 预期进球（低于赛季场均 0.44）；防守端「中路」被对手拿到 0.60 预期进球（少于赛季场均 0.24）。下一场针对对手特点，可重点优化肋部渗透与对应防区的协防保护。</p></div><div class='insight-card'><div class='cat'>球员表现分化与归因</div><div class='ttl'>奇兵挺身而出（Ardon Jashari、Sankhoun Diawara）vs 锋线核心失准（Gonçalo Ramos、Christian Pulisic）</div><p>亮点方面，Ardon Jashari门前终结能力远超预期（仅凭0.09预期进球便斩获1球）。低迷方面，Gonçalo Ramos锋线存在感与终结威胁远低于预期（预期进球仅0.17，大幅低于常态0.59），且场上跑动与对抗明显掉速，大概率受到体能疲劳或状态下滑拖累。</p></div><div class='insight-card'><div class='cat'>体能损耗与下轮轮换预警</div><div class='ttl'>本场折损 1 名伤退球员，2 人体能状态明显下滑</div><p>Adrien Rabiot 比赛中伤退，下轮出战存疑；Adrien Rabiot、Gonçalo Ramos 赛后体能与状态出现明显降档；赛后建议队医与教练组重点跟进 Adrien Rabiot、Gonçalo Ramos、Davide Bartesaghi、Omari Hutchinson 的恢复情况。下轮排兵布阵需提前准备对位轮换，避免连续征战诱发二次伤病。</p></div><div class='insight-card'><div class='cat'>赛季走势更新</div><div class='ttl'>对阵 Parma 后，防守底盘继续稳固</div><p>本场全程11打11、僵持时段占比 100%；结合 Parma 本赛季攻防基线（场均进攻 1.01 / 失防 1.82），球队赛季场均进攻基准微调至 1.55（-0.002），场均防守失位进一步压低至 1.27（-0.035）。</p></div></div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="panel-pos"><h3>✅ 战术亮点</h3><ul><li><strong>阵地压制</strong>：半场压制力强于赛前预期，牢牢掌控进攻三区 <span class='muted'>（实际半场倾斜 78.2% vs 期望 60.8% (+17.4%)，控球率 65.0%。）</span></li><li><strong>防线铁壁</strong>：防守结构极其严密，成功锁死对手高质量机会 <span class='muted'>（仅让对手打出 0.61 NPxGA（赛前预期 0.92，少丢 0.31 xG 威胁）。）</span></li><li><strong>主攻通道·中路</strong>：「中路」成为本场最主要进攻火力来源 <span class='muted'>（该通道创造 0.87 NPxG（7射，低于赛季场均 1.31，差值 -0.44）。）</span></li></ul></div>
+            <div class="panel-neg"><h3>❌ 战术败笔与短板</h3><ul><li><strong>运动战滞涩</strong>：阵地战渗透乏力，运动战创造大幅低于预期 <span class='muted'>（本场运动战 xG 仅 1.27 vs 赛前期望 1.81 (-0.54)，去噪修正 0.77。）</span></li><li><strong>终结浪射</strong>：门前把握能力严重拉胯，浪费大量创造出的机会 <span class='muted'>（纯射术 (xGOT - xG) 低至 -1.13（全场进 1 球 vs NPxG 1.50）。）</span></li><li><strong>防守通道承压·中路</strong>：「中路」是本场承受对手威胁最大的防区 <span class='muted'>（该通道被对手打出 0.60 NPxG（2射，低于赛季场均失 0.84，差值 -0.24）。）</span></li></ul></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel-pos"><h3>🌟 球员亮点</h3><ul><li>🌟 全场 MVP <strong>Ardon Jashari</strong>（中场）：出场22分钟，评分 7.8（赛前预期 7.2），1球0助，预期进球 0.09 / 预期助攻 0.11，3次防守<br><span class='muted'>归因：门前终结能力远超预期（仅凭0.09预期进球便斩获1球）；第68分钟替补奇兵登场，充沛体能与高强度冲击直接改写战局</span></li><li>📈 显著超预期 <strong>Sankhoun Diawara</strong>（后卫）：出场90分钟，评分 7.7（预期 6.9），0球0助，预期进球 0.00 / 预期助攻 0.02<br><span class='muted'>归因：身体对抗占据压倒性上风（对抗胜率80%，远高于常态55%）；防守端稳如磐石、零致命失误，且后场出球极其稳健（传球成功率89%）</span></li><li>📈 显著超预期 <strong>Koni De Winter</strong>（后卫）：出场90分钟，评分 7.7（预期 7.0），0球0助，预期进球 0.00 / 预期助攻 0.18<br><span class='muted'>归因：后场出球与前插助攻超出预期（贡献0.18预期助攻）；防线拦截与覆盖强悍（完成4次有效防守、3次夺回球权）</span></li><li>📈 显著超预期 <strong>Fikayo Tomori</strong>（后卫）：出场82分钟，评分 7.5（预期 7.0），0球0助，预期进球 0.06 / 预期助攻 0.02<br><span class='muted'>归因：防守端稳如磐石、零致命失误，且后场出球极其稳健（传球成功率88%）</span></li></ul></div>
+            <div class="panel-neg"><h3>⚠️ 球员败笔与低迷警示</h3><ul><li>📉 低于预期 <strong>Gonçalo Ramos</strong>（前锋）：出场90分钟，评分 6.3（预期 7.1），预期进球 0.17（常态 0.59），预期助攻 0.01（常态 0.13）<br><span class='muted'>归因：锋线存在感与终结威胁远低于预期（预期进球仅0.17，大幅低于常态0.59），且场上跑动与对抗明显掉速，大概率受到体能疲劳或状态下滑拖累</span></li><li>📉 低于预期 <strong>Christian Pulisic</strong>（前锋）：出场82分钟，评分 7.0（预期 7.5），预期进球 0.18（常态 0.51），预期助攻 0.08（常态 0.29）<br><span class='muted'>归因：进攻端跑位与门前威胁明显低于常态（预期进球仅0.18 vs 预期0.51），在密集防守中缺乏有效破局手段；身体对抗明显吃亏（胜率仅25%，远低于常态43%），难以在贴身逼抢下拿稳球权</span></li><li>📉 低于预期 <strong>Davide Bartesaghi</strong>（中场）：出场57分钟，评分 6.5（预期 6.9），预期进球 0.00（常态 0.18），预期助攻 0.01（常态 0.18）<br><span class='muted'>归因：攻防两端的推进与前插贡献明显不足（全场仅制造0.01预期进球+助攻，且赛前即存在体能/状态低谷）</span></li><li>📉 低于预期 <strong>Alphadjo Cissè</strong>（中场）：出场34分钟，评分 6.7（预期 7.3），预期进球 0.03（常态 0.33），预期助攻 0.23（常态 0.04）<br><span class='muted'>归因：进攻端跑位与门前威胁明显低于常态（预期进球仅0.03 vs 预期0.33），在密集防守中缺乏有效破局手段</span></li><li>🚑 伤退警报 <strong>Adrien Rabiot</strong>（中场）：出场68分钟，评分 7.5，比赛中途伤退<br><span class='muted'>归因：防线拦截与覆盖强悍（完成4次有效防守、2次夺回球权）；第68分钟伤退离场中断场上节奏</span></li></ul><p class='note'><strong>🔎 对手最活跃球员（3-5-2）：</strong>Emanuele Valeri（中场，评分7.9）；Mandela Keita（中场，评分7.6）；Abdoulaye Ndiaye（后卫，评分7.3）</p></div>
+          </div>
+        </div>
+        
+<section>
+  <h2>1. 赛前预测 vs 赛后实况对比（七维技战术雷达）</h2>
+  <div class='panel-info' style='margin-bottom:14px'><strong>已对照本场开球前归档的赛前预测</strong><ul style='margin:6px 0 0'><li>比分印证：1-0 在赛前预测中排在第 4 位（赛前概率 7.8%），对照赛前 60.4% / 21.4% / 18.2% 的胜平负判断，属于「落入赛前 Top-6 常规预期比分带」。</li><li>场面含金量对比：赛前预期净机会 +1.19，实际踢出 +0.89（差值 -0.30）；按对手强弱与主客场折算后的真实含金量净值为 -0.08。</li><li>最大亮点环节在「阵地控制」（雷达评分由预期 71.6 升至 100.0）；最大落差环节在「纯射术质量」（由预期 51.8 跌至 12.3）。</li></ul></div>
+  <div class="grid-2">
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="720" height="560" role="img" aria-label="AC Milan 赛后技战术雷达：本场实况 vs 含金量修正">
+<defs>
+<style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; }</style>
+</defs>
+<rect x="0" y="0" width="720" height="560" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="360.0" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">AC Milan 赛后技战术雷达：本场实况 vs 含金量修正</text>
+<text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">Serie A ｜ 主场 vs Parma (1-0) ｜ 实测机会 1.50-0.61 → 含金量修正 0.92-1.00</text>
+<polygon points="360.0,258.0 375.6,265.5 379.5,282.5 368.7,296.0 351.3,296.0 340.5,282.5 344.4,265.5" fill="none" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="2,2"/>
+<polygon points="360.0,229.0 398.3,247.4 407.8,288.9 381.3,322.1 338.7,322.1 312.2,288.9 321.7,247.4" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="240.0" font-size="9.5" fill="#94A3B8">20</text>
+<polygon points="360.0,200.0 421.0,229.4 436.0,295.4 393.8,348.3 326.2,348.3 284.0,295.4 299.0,229.4" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="211.0" font-size="9.5" fill="#94A3B8">40</text>
+<polygon points="360.0,171.0 443.7,211.3 464.3,301.8 406.4,374.4 313.6,374.4 255.7,301.8 276.3,211.3" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="182.0" font-size="9.5" fill="#94A3B8">60</text>
+<polygon points="360.0,142.0 466.3,193.2 492.6,308.3 419.0,400.5 301.0,400.5 227.4,308.3 253.7,193.2" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="153.0" font-size="9.5" fill="#94A3B8">80</text>
+<polygon points="360.0,113.0 489.0,175.1 520.9,314.7 431.6,426.7 288.4,426.7 199.1,314.7 231.0,175.1" fill="none" stroke="#CBD5E1" stroke-width="1.3"/>
+<text x="364.0" y="124.0" font-size="9.5" fill="#94A3B8">100</text>
+<line x1="360.0" y1="258.0" x2="360.0" y2="113.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="360.0" y="85.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">运动战进攻</text>
+<text x="360.0" y="99.0" text-anchor="middle" font-size="10" fill="#64748B">Open-Play xG</text>
+<line x1="375.6" y1="265.5" x2="489.0" y2="175.1" stroke="#E2E8F0" stroke-width="1"/>
+<text x="507.8" y="156.2" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">定位球净威</text>
+<text x="507.8" y="170.2" text-anchor="start" font-size="10" fill="#64748B">Set-Play Diff</text>
+<line x1="379.5" y1="282.5" x2="520.9" y2="314.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="544.3" y="320.1" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">纯射术质量</text>
+<text x="544.3" y="334.1" text-anchor="start" font-size="10" fill="#64748B">xGOT - xG</text>
+<line x1="368.7" y1="296.0" x2="431.6" y2="426.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="442.0" y="456.3" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">阵地控制</text>
+<text x="442.0" y="470.3" text-anchor="start" font-size="10" fill="#64748B">Half-Pitch Tilt</text>
+<line x1="351.3" y1="296.0" x2="288.4" y2="426.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="278.0" y="456.3" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">高位压迫</text>
+<text x="278.0" y="470.3" text-anchor="end" font-size="10" fill="#64748B">Press (inv PPDA)</text>
+<line x1="340.5" y1="282.5" x2="199.1" y2="314.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="175.7" y="320.1" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">防线抑制</text>
+<text x="175.7" y="334.1" text-anchor="end" font-size="10" fill="#64748B">Def (inv NPxGA)</text>
+<line x1="344.4" y1="265.5" x2="231.0" y2="175.1" stroke="#E2E8F0" stroke-width="1"/>
+<text x="212.2" y="156.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">门将兜底</text>
+<text x="212.2" y="170.2" text-anchor="end" font-size="10" fill="#64748B">GK Prevented</text>
+<polygon points="360.0,148.5 450.7,205.7 452.7,299.2 413.7,389.6 292.6,418.0 253.6,302.3 288.2,220.8" fill="#64748B" fill-opacity="0.06" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<polygon points="360.0,181.3 453.1,203.8 396.9,286.4 431.6,426.7 294.1,414.8 235.0,306.5 287.7,220.3" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="360.0" cy="181.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="453.1" cy="203.8" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="396.9" cy="286.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="431.6" cy="426.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="294.1" cy="414.8" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="235.0" cy="306.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="287.7" cy="220.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<polygon points="360.0,211.5 433.9,219.1 410.3,289.5 423.7,410.2 293.7,415.7 258.1,301.3 287.7,220.3" fill="#0D9488" fill-opacity="0.15" stroke="#0D9488" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="360.0,207.0 364.5,211.5 360.0,216.0 355.5,211.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="433.9,214.6 438.4,219.1 433.9,223.6 429.4,219.1" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="410.3,285.0 414.8,289.5 410.3,294.0 405.8,289.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="423.7,405.7 428.2,410.2 423.7,414.7 419.2,410.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="293.7,411.2 298.2,415.7 293.7,420.2 289.2,415.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="258.1,296.8 262.6,301.3 258.1,305.8 253.6,301.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="287.7,215.8 292.2,220.3 287.7,224.8 283.2,220.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">赛前期望值 (Pre-Match Expected)</text>
+<line x1="259.3" y1="488.0" x2="281.3" y2="488.0" stroke="#C8102E" stroke-width="2.6"/>
+<circle cx="270.3" cy="488.0" r="3.2" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.8"/>
+<text x="288.3" y="492.0" font-size="11.5" fill="#1E293B">本场实际值 (Match Actual)</text>
+<line x1="472.7" y1="488.0" x2="494.7" y2="488.0" stroke="#0D9488" stroke-width="2.6"/>
+<polygon points="483.7,484.2 487.5,488.0 483.7,491.8 479.9,488.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8"/>
+<text x="501.7" y="492.0" font-size="11.5" fill="#1E293B">赛后修正值 (Post-Match Adjusted)</text>
+</svg></div>
+    <div class="card table-scroll">
+      <table><thead><tr><th>维度</th><th>赛前预期</th><th>本场实测</th><th>含金量修正</th><th>实测-预期</th><th>修正幅度</th></tr></thead><tbody><tr><td><strong>运动战进攻</strong></td><td>1.81（76分）</td><td><strong>1.27</strong>（53分）</td><td><strong>0.77</strong>（32分）</td><td>-0.54</td><td>-0.50</td></tr><tr><td><strong>定位球净威</strong></td><td>+0.19（66分）</td><td><strong>+0.22</strong>（68分）</td><td><strong>+0.02</strong>（51分）</td><td>+0.03</td><td>-0.20</td></tr><tr><td><strong>纯射术质量</strong></td><td>+0.05（52分）</td><td><strong>-1.13</strong>（12分）</td><td><strong>-0.85</strong>（22分）</td><td>-1.18</td><td>+0.28</td></tr><tr><td><strong>阵地控制</strong></td><td>60.8%（72分）</td><td><strong>78.2%</strong>（100分）</td><td><strong>68.7%</strong>（87分）</td><td>+17.4%</td><td>-9.5%</td></tr><tr><td><strong>高位压迫</strong></td><td>4.92（93分）</td><td><strong>5.28</strong>（91分）</td><td><strong>5.17</strong>（92分）</td><td>+0.36</td><td>-0.11</td></tr><tr><td><strong>防线抑制</strong></td><td>0.92（62分）</td><td><strong>0.61</strong>（75分）</td><td><strong>1.00</strong>（58分）</td><td>-0.31</td><td>+0.39</td></tr><tr><td><strong>门将兜底</strong></td><td>-0.01（50分）</td><td><strong>+0.00</strong>（50分）</td><td><strong>+0.00</strong>（50分）</td><td>+0.01</td><td>+0.00</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class='card' style='margin-top:14px'><h3>比赛关键节点回放</h3><ul class='timeline-list'><li class=''><strong>57'</strong> 🔄 替补登场：Alphadjo Cissè（踢 34m，评分 6.7）</li><li class=''><strong>57'</strong> 🔄 替补登场：Omari Hutchinson（踢 33m，评分 7.1）</li><li class='ev-warn'><strong>68'</strong> 🚑 伤退换下：Adrien Rabiot 第 68 分钟因伤离场</li><li class=''><strong>68'</strong> 🔄 替补登场：Ardon Jashari（踢 22m，评分 7.8）</li><li class=''><strong>82'</strong> 🔄 替补登场：Francesco Camarda（踢 8m，评分 0.0）</li><li class='ev-goal'><strong>83'</strong> ⚽ 进球：Ardon Jashari (AC Milan)，单射 xG 0.09 / xGOT 0.12</li><li class=''><strong>83'</strong> 🔄 替补登场：Strahinja Pavlović（踢 8m，评分 0.0）</li></ul></div>
+</section>
+
+        <section>
+          <h2>2. 球员实测表现 vs 预期偏差与归因</h2>
+          <div class="card" style="margin-bottom:14px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 512" width="780" height="512" role="img" aria-label="AC Milan（主场）1-0 Parma — 球员实测 vs 预期表现">
+<defs><style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; }</style></defs>
+<rect x="0" y="0" width="780" height="512" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="390.0" y="28" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0F172A">AC Milan（主场）1-0 Parma — 球员实测 vs 预期表现</text>
+<text x="390.0" y="48" text-anchor="middle" font-size="11.5" fill="#475569">对照赛前个人常态按出场时间折算 ｜ 绿柱向右 = 超出预期 · 红柱向左 = 低于预期</text>
+<line x1="467.0" y1="66" x2="467.0" y2="474" stroke="#334155" stroke-width="1.3"/>
+<line x1="524.2" y1="70" x2="524.2" y2="474" stroke="#16A34A" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.65"/>
+<line x1="409.8" y1="70" x2="409.8" y2="474" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.65"/>
+<text x="606.9" y="64" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803D">▲ 超出赛前预期</text>
+<text x="327.1" y="64" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B91C1C">▼ 低于赛前预期</text>
+<text x="168.0" y="94.0" text-anchor="end" font-size="11" fill="#1E293B">[MID] Ardon Jashari (22m)</text>
+<line x1="178.0" y1="102.0" x2="756.0" y2="102.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="83.0" width="170.4" height="15" rx="3.5" fill="#16A34A" fill-opacity="0.88"/>
+<text x="461.0" y="94.0" text-anchor="end" font-size="10" font-weight="600" fill="#16A34A">+1.34 | 评7.8(期7.2), 1G0A</text>
+<text x="168.0" y="122.0" text-anchor="end" font-size="11" fill="#1E293B">[DEF] Sankhoun Diawara (90m)</text>
+<line x1="178.0" y1="130.0" x2="756.0" y2="130.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="111.0" width="169.1" height="15" rx="3.5" fill="#16A34A" fill-opacity="0.88"/>
+<text x="461.0" y="122.0" text-anchor="end" font-size="10" font-weight="600" fill="#16A34A">+1.33 | 评7.7 vs 期6.9</text>
+<text x="168.0" y="150.0" text-anchor="end" font-size="11" fill="#1E293B">[DEF] Koni De Winter (90m)</text>
+<line x1="178.0" y1="158.0" x2="756.0" y2="158.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="139.0" width="133.5" height="15" rx="3.5" fill="#16A34A" fill-opacity="0.88"/>
+<text x="606.5" y="150.0" text-anchor="start" font-size="10" font-weight="600" fill="#16A34A">+1.05 | 评7.7 vs 期7.0</text>
+<text x="168.0" y="178.0" text-anchor="end" font-size="11" fill="#1E293B">[MID] Yunus Musah (56m)</text>
+<line x1="178.0" y1="186.0" x2="756.0" y2="186.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="167.0" width="94.1" height="15" rx="3.5" fill="#64748B" fill-opacity="0.88"/>
+<text x="567.1" y="178.0" text-anchor="start" font-size="10" font-weight="600" fill="#64748B">+0.74 | 评7.2, 错失1大机会</text>
+<text x="168.0" y="206.0" text-anchor="end" font-size="11" fill="#1E293B">[DEF] Fikayo Tomori (82m)</text>
+<line x1="178.0" y1="214.0" x2="756.0" y2="214.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="195.0" width="58.5" height="15" rx="3.5" fill="#16A34A" fill-opacity="0.88"/>
+<text x="531.5" y="206.0" text-anchor="start" font-size="10" font-weight="600" fill="#16A34A">+0.46 | 评7.5 vs 期7.0</text>
+<text x="168.0" y="234.0" text-anchor="end" font-size="11" fill="#1E293B">[GK] Mike Maignan (90m)</text>
+<line x1="178.0" y1="242.0" x2="756.0" y2="242.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="223.0" width="57.2" height="15" rx="3.5" fill="#16A34A" fill-opacity="0.88"/>
+<text x="530.2" y="234.0" text-anchor="start" font-size="10" font-weight="600" fill="#16A34A">+0.45 | 评7.3(期7.0), 救+0.00</text>
+<text x="168.0" y="262.0" text-anchor="end" font-size="11" fill="#1E293B">[FWD] Omari Hutchinson (33m)</text>
+<line x1="178.0" y1="270.0" x2="756.0" y2="270.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="251.0" width="56.0" height="15" rx="3.5" fill="#64748B" fill-opacity="0.88"/>
+<text x="529.0" y="262.0" text-anchor="start" font-size="10" font-weight="600" fill="#64748B">+0.44 | 评7.1 vs 期7.1</text>
+<text x="168.0" y="290.0" text-anchor="end" font-size="11" fill="#1E293B">[MID] Luka Modrić (90m)</text>
+<line x1="178.0" y1="298.0" x2="756.0" y2="298.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="467.0" y="279.0" width="31.8" height="15" rx="3.5" fill="#64748B" fill-opacity="0.88"/>
+<text x="504.8" y="290.0" text-anchor="start" font-size="10" font-weight="600" fill="#64748B">+0.25 | 评7.7 vs 期7.3</text>
+<text x="168.0" y="318.0" text-anchor="end" font-size="11" fill="#1E293B">[MID] Adrien Rabiot (68m)</text>
+<line x1="178.0" y1="326.0" x2="756.0" y2="326.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="435.2" y="307.0" width="31.8" height="15" rx="3.5" fill="#64748B" fill-opacity="0.88"/>
+<text x="429.2" y="318.0" text-anchor="end" font-size="10" font-weight="600" fill="#64748B">-0.25 | 评7.5, 68m伤退</text>
+<text x="168.0" y="346.0" text-anchor="end" font-size="11" fill="#1E293B">[FWD] Diego Moreira (90m)</text>
+<line x1="178.0" y1="354.0" x2="756.0" y2="354.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="425.0" y="335.0" width="42.0" height="15" rx="3.5" fill="#64748B" fill-opacity="0.88"/>
+<text x="419.0" y="346.0" text-anchor="end" font-size="10" font-weight="600" fill="#64748B">-0.33 | 评7.7 vs 期7.7</text>
+<text x="168.0" y="374.0" text-anchor="end" font-size="11" fill="#1E293B">[MID] Alphadjo Cissè (34m)</text>
+<line x1="178.0" y1="382.0" x2="756.0" y2="382.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="362.7" y="363.0" width="104.3" height="15" rx="3.5" fill="#DC2626" fill-opacity="0.88"/>
+<text x="356.7" y="374.0" text-anchor="end" font-size="10" font-weight="600" fill="#DC2626">-0.82 | 评6.7 vs 期7.3</text>
+<text x="168.0" y="402.0" text-anchor="end" font-size="11" fill="#1E293B">[MID] Davide Bartesaghi (57m)</text>
+<line x1="178.0" y1="410.0" x2="756.0" y2="410.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="348.7" y="391.0" width="118.3" height="15" rx="3.5" fill="#DC2626" fill-opacity="0.88"/>
+<text x="342.7" y="402.0" text-anchor="end" font-size="10" font-weight="600" fill="#DC2626">-0.93 | 评6.5 vs 期6.9</text>
+<text x="168.0" y="430.0" text-anchor="end" font-size="11" fill="#1E293B">[FWD] Christian Pulisic (82m)</text>
+<line x1="178.0" y1="438.0" x2="756.0" y2="438.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="262.3" y="419.0" width="204.7" height="15" rx="3.5" fill="#DC2626" fill-opacity="0.88"/>
+<text x="473.0" y="430.0" text-anchor="start" font-size="10" font-weight="600" fill="#DC2626">-1.61 | 评7.0 vs 期7.5</text>
+<text x="168.0" y="458.0" text-anchor="end" font-size="11" fill="#1E293B">[FWD] Gonçalo Ramos (90m)</text>
+<line x1="178.0" y1="466.0" x2="756.0" y2="466.0" stroke="#F1F5F9" stroke-width="0.8"/>
+<rect x="235.6" y="447.0" width="231.4" height="15" rx="3.5" fill="#DC2626" fill-opacity="0.88"/>
+<text x="473.0" y="458.0" text-anchor="start" font-size="10" font-weight="600" fill="#DC2626">-1.82 | 评6.3 vs 期7.1</text>
+<text x="467.0" y="498.0" text-anchor="middle" font-size="10" fill="#64748B">0.0 为赛前常态预期线（综合场上评分、攻防产出、对抗表现与失误核算）</text>
+</svg></div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card table-scroll">
+              <h3>📈 超出预期球员与归因</h3>
+              <table><thead><tr><th>球员</th><th>评分（期→实）</th><th>xG/xA（期→实）</th><th>偏差分</th><th>表现归因</th></tr></thead><tbody><tr><td><strong>Ardon Jashari</strong> <span class='muted'>（中场，22m）</span></td><td>7.2 → <strong>7.8</strong>（+0.6）</td><td>0.02/0.02 → <strong>0.09/0.11</strong></td><td><span class='badge badge-green'>+1.34</span></td><td class='wrap-cell'>门前终结能力远超预期（仅凭0.09预期进球便斩获1球）；第68分钟替补奇兵登场，充沛体能与高强度冲击直接改写战局</td></tr><tr><td><strong>Sankhoun Diawara</strong> <span class='muted'>（后卫，90m）</span></td><td>6.9 → <strong>7.7</strong>（+0.7）</td><td>0.02/0.04 → <strong>0.00/0.02</strong></td><td><span class='badge badge-green'>+1.33</span></td><td class='wrap-cell'>身体对抗占据压倒性上风（对抗胜率80%，远高于常态55%）；防守端稳如磐石、零致命失误，且后场出球极其稳健（传球成功率89%）</td></tr><tr><td><strong>Koni De Winter</strong> <span class='muted'>（后卫，90m）</span></td><td>7.0 → <strong>7.7</strong>（+0.7）</td><td>0.04/0.02 → <strong>0.00/0.18</strong></td><td><span class='badge badge-green'>+1.05</span></td><td class='wrap-cell'>后场出球与前插助攻超出预期（贡献0.18预期助攻）；防线拦截与覆盖强悍（完成4次有效防守、3次夺回球权）</td></tr><tr><td><strong>Fikayo Tomori</strong> <span class='muted'>（后卫，82m）</span></td><td>7.0 → <strong>7.5</strong>（+0.5）</td><td>0.07/0.15 → <strong>0.06/0.02</strong></td><td><span class='badge badge-green'>+0.46</span></td><td class='wrap-cell'>防守端稳如磐石、零致命失误，且后场出球极其稳健（传球成功率88%）</td></tr><tr><td><strong>Mike Maignan</strong> <span class='muted'>（门将，90m）</span></td><td>7.0 → <strong>7.3</strong>（+0.3）</td><td>超额扑救 +0.00球</td><td><span class='badge badge-green'>+0.45</span></td><td class='wrap-cell'>全场门线处理沉稳、防守指挥到位，力保防线稳固</td></tr></tbody></table>
+            </div>
+            <div class="card table-scroll">
+              <h3>📉 低于预期球员与归因</h3>
+              <table><thead><tr><th>球员</th><th>评分（期→实）</th><th>xG/xA（期→实）</th><th>偏差分</th><th>表现归因</th></tr></thead><tbody><tr><td><strong>Gonçalo Ramos</strong> <span class='muted'>（前锋，90m）</span></td><td>7.1 → <strong>6.3</strong>（-0.8）</td><td>0.59/0.13 → <strong>0.17/0.01</strong></td><td><span class='badge badge-red'>-1.82</span></td><td class='wrap-cell'>锋线存在感与终结威胁远低于预期（预期进球仅0.17，大幅低于常态0.59），且场上跑动与对抗明显掉速，大概率受到体能疲劳或状态下滑拖累</td></tr><tr><td><strong>Christian Pulisic</strong> <span class='muted'>（前锋，82m）</span></td><td>7.5 → <strong>7.0</strong>（-0.5）</td><td>0.51/0.29 → <strong>0.18/0.08</strong></td><td><span class='badge badge-red'>-1.61</span></td><td class='wrap-cell'>进攻端跑位与门前威胁明显低于常态（预期进球仅0.18 vs 预期0.51），在密集防守中缺乏有效破局手段；身体对抗明显吃亏（胜率仅25%，远低于常态43%），难以在贴身逼抢下拿稳球权</td></tr><tr><td><strong>Davide Bartesaghi</strong> <span class='muted'>（中场，57m）</span></td><td>6.9 → <strong>6.5</strong>（-0.4）</td><td>0.18/0.18 → <strong>0.00/0.01</strong></td><td><span class='badge badge-red'>-0.93</span></td><td class='wrap-cell'>攻防两端的推进与前插贡献明显不足（全场仅制造0.01预期进球+助攻，且赛前即存在体能/状态低谷）</td></tr><tr><td><strong>Alphadjo Cissè</strong> <span class='muted'>（中场，34m）</span></td><td>7.3 → <strong>6.7</strong>（-0.7）</td><td>0.33/0.04 → <strong>0.03/0.23</strong></td><td><span class='badge badge-red'>-0.82</span></td><td class='wrap-cell'>进攻端跑位与门前威胁明显低于常态（预期进球仅0.03 vs 预期0.33），在密集防守中缺乏有效破局手段</td></tr></tbody></table>
+            </div>
+          </div>
+          <div class="card table-scroll">
+            <h3>全员出场数据对照</h3>
+            <table>
+              <thead><tr><th>球员</th><th>身份</th><th>出场</th><th>评分（实/期）</th><th>进/助</th><th>xG（实/期）</th><th>xA（实/期）</th><th>防守（实/期）</th><th>对抗（实/常）</th><th>评价</th><th>参考样本</th></tr></thead>
+              <tbody><tr><td><strong>Luka Modrić</strong></td><td>首发</td><td>90m</td><td><strong>7.7</strong> / 7.3</td><td>0球0助</td><td>0.15 / 0.05</td><td>0.11 / 0.13</td><td>3 / 2.4</td><td>33% / 44%</td><td><span class='badge badge-blue'>+0.25 符合预期</span></td><td class='muted-sm'>近10场(657分钟)</td></tr><tr><td><strong>Diego Moreira</strong></td><td>首发</td><td>90m</td><td><strong>7.7</strong> / 7.7</td><td>0球0助</td><td>0.03 / 0.39</td><td>0.25 / 0.28</td><td>1 / 2.0</td><td>30% / 50%</td><td><span class='badge badge-blue'>-0.33 符合预期</span></td><td class='muted-sm'>近11场(804分钟)</td></tr><tr><td><strong>Sankhoun Diawara</strong></td><td>首发</td><td>90m</td><td><strong>7.7</strong> / 6.9</td><td>0球0助</td><td>0.00 / 0.02</td><td>0.02 / 0.04</td><td>3 / 2.7</td><td>80% / 55%</td><td><span class='badge badge-green'>+1.33 超出预期</span></td><td class='muted-sm'>近10场(542分钟)</td></tr><tr><td><strong>Koni De Winter</strong></td><td>首发</td><td>90m</td><td><strong>7.7</strong> / 7.0</td><td>0球0助</td><td>0.00 / 0.04</td><td>0.18 / 0.02</td><td>4 / 2.6</td><td>54% / 51%</td><td><span class='badge badge-green'>+1.05 超出预期</span></td><td class='muted-sm'>近14场(1203分钟)</td></tr><tr><td><strong>Mike Maignan</strong></td><td>首发</td><td>90m</td><td><strong>7.3</strong> / 7.0</td><td>0球0助</td><td>0.00 / 0.00</td><td>0.00 / 0.00</td><td>0 / 0.0</td><td>100% / 70%</td><td><span class='badge badge-green'>+0.45 超出预期</span></td><td class='muted-sm'>近13场(1107分钟)</td></tr><tr><td><strong>Gonçalo Ramos</strong></td><td>首发</td><td>90m</td><td><strong>6.3</strong> / 7.1</td><td>0球0助</td><td>0.17 / 0.59</td><td>0.01 / 0.13</td><td>0 / 0.8</td><td>40% / 41%</td><td><span class='badge badge-red'>-1.82 低于预期</span></td><td class='muted-sm'>近13场(1020分钟)</td></tr><tr><td><strong>Fikayo Tomori</strong></td><td>首发</td><td>82m</td><td><strong>7.5</strong> / 7.0</td><td>0球0助</td><td>0.06 / 0.07</td><td>0.02 / 0.15</td><td>3 / 2.9</td><td>67% / 63%</td><td><span class='badge badge-green'>+0.46 超出预期</span></td><td class='muted-sm'>近7场(325分钟)</td></tr><tr><td><strong>Christian Pulisic</strong></td><td>首发</td><td>82m</td><td><strong>7.0</strong> / 7.5</td><td>0球0助</td><td>0.18 / 0.51</td><td>0.08 / 0.29</td><td>1 / 0.9</td><td>25% / 43%</td><td><span class='badge badge-red'>-1.61 低于预期</span></td><td class='muted-sm'>近13场(840分钟)</td></tr><tr><td><strong>Adrien Rabiot</strong></td><td>首发</td><td>68m</td><td><strong>7.5</strong> / 7.7</td><td>0球0助</td><td>0.24 / 0.13</td><td>0.09 / 0.19</td><td>4 / 1.5</td><td>67% / 55%</td><td><span class='badge badge-blue'>-0.25 符合预期</span></td><td class='muted-sm'>近12场(933分钟)</td></tr><tr><td><strong>Davide Bartesaghi</strong></td><td>首发</td><td>57m</td><td><strong>6.5</strong> / 6.9</td><td>0球0助</td><td>0.00 / 0.18</td><td>0.01 / 0.18</td><td>1 / 1.7</td><td>50% / 46%</td><td><span class='badge badge-red'>-0.93 低于预期</span></td><td class='muted-sm'>近9场(473分钟)</td></tr><tr><td><strong>Yunus Musah</strong></td><td>首发</td><td>56m</td><td><strong>7.2</strong> / 6.8</td><td>0球0助</td><td>0.46 / 0.04</td><td>0.02 / 0.04</td><td>3 / 1.1</td><td>100% / 60%</td><td><span class='badge badge-blue'>+0.74 符合预期</span></td><td class='muted-sm'>近13场(874分钟)</td></tr><tr><td><strong>Alphadjo Cissè</strong></td><td>替补</td><td>34m</td><td><strong>6.7</strong> / 7.3</td><td>0球0助</td><td>0.03 / 0.33</td><td>0.23 / 0.04</td><td>0 / 0.3</td><td>50% / 43%</td><td><span class='badge badge-red'>-0.82 低于预期</span></td><td class='muted-sm'>近12场(570分钟)</td></tr><tr><td><strong>Omari Hutchinson</strong></td><td>替补</td><td>33m</td><td><strong>7.1</strong> / 7.1</td><td>0球0助</td><td>0.09 / 0.13</td><td>0.11 / 0.10</td><td>2 / 0.5</td><td>60% / 41%</td><td><span class='badge badge-blue'>+0.44 符合预期</span></td><td class='muted-sm'>近13场(631分钟)</td></tr><tr><td><strong>Ardon Jashari</strong></td><td>替补</td><td>22m</td><td><strong>7.8</strong> / 7.2</td><td>1球0助</td><td>0.09 / 0.02</td><td>0.11 / 0.02</td><td>3 / 0.5</td><td>75% / 49%</td><td><span class='badge badge-green'>+1.34 超出预期</span></td><td class='muted-sm'>近13场(767分钟)</td></tr><tr><td><strong>Strahinja Pavlović</strong></td><td>替补</td><td>8m</td><td><strong>0.0</strong> / 7.1</td><td>0球0助</td><td>0.00 / 0.01</td><td>0.00 / 0.01</td><td>0 / 0.2</td><td>100% / 60%</td><td><span class='badge badge-blue'>+0.03 符合预期</span></td><td class='muted-sm'>近10场(820分钟)</td></tr><tr><td><strong>Francesco Camarda</strong></td><td>替补</td><td>8m</td><td><strong>0.0</strong> / 6.7</td><td>0球0助</td><td>0.00 / 0.06</td><td>0.00 / 0.01</td><td>0 / 0.1</td><td>0% / 41%</td><td><span class='badge badge-blue'>-0.03 符合预期</span></td><td class='muted-sm'>近5场(114分钟)</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        
+
+        <section>
+          <h2>3. 双向战术复盘与进攻通道拆解</h2>
+          <p class="note" style="margin-bottom:10px"><strong>全场场面镜像：</strong>AC Milan（3-4-2-1，控球 65.0%，非点球机会 1.5） vs Parma（3-5-2，控球 35.0%，非点球机会 0.61）</p>
+          <div class="grid-2">
+            <div class="card table-scroll">
+              <h3>战术执行与赛前预期的核心偏离</h3>
+              <table><thead><tr><th>战术环节</th><th>赛前预期</th><th>本场实况</th><th>原因归因</th></tr></thead><tbody><tr><td><strong>运动战创造</strong></td><td>1.81 xG</td><td>1.27 xG (修正 0.77)</td><td class='wrap-cell'>破对手中低位组织缺少有效肋部撞墙与纵深冲击。</td></tr></tbody></table>
+            </div>
+            <div class="card table-scroll">
+              <h3>五条进攻通道实测 vs 赛季场均</h3>
+              <table><thead><tr><th>通道</th><th>本场攻</th><th>场均</th><th>攻差</th><th>本场被攻</th><th>场均失</th><th>防差</th><th>净值</th></tr></thead><tbody><tr><td><strong>左边路</strong></td><td>0.00（0射）</td><td>0.00</td><td>+0.00</td><td>0.00（0射）</td><td>0.00</td><td>-0.00</td><td class='pos'><strong>+0.00</strong></td></tr><tr><td><strong>左肋部</strong></td><td>0.36（7射）</td><td>0.12</td><td>+0.24</td><td>0.03（1射）</td><td>0.15</td><td>-0.12</td><td class='pos'><strong>+0.33</strong></td></tr><tr><td><strong>中路</strong></td><td>0.87（7射）</td><td>1.31</td><td>-0.44</td><td>0.60（2射）</td><td>0.84</td><td>-0.24</td><td class='pos'><strong>+0.27</strong></td></tr><tr><td><strong>右肋部</strong></td><td>0.27（5射）</td><td>0.18</td><td>+0.08</td><td>0.01（1射）</td><td>0.21</td><td>-0.20</td><td class='pos'><strong>+0.25</strong></td></tr><tr><td><strong>右边路</strong></td><td>0.00（0射）</td><td>0.00</td><td>+0.00</td><td>0.00（0射）</td><td>0.00</td><td>-0.00</td><td class='pos'><strong>+0.00</strong></td></tr></tbody></table>
+            </div>
+          </div>
+        </section>
+        
+
+        <section>
+          <h2>4. 赛后体能状态与本场消耗变化</h2>
+          <div class='card' style='margin-bottom:14px'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 576" width="780" height="576" role="img" aria-label="AC Milan（主场）1-0 Parma — 赛后球员体能状态与消耗变化">
+<defs><style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; }</style></defs>
+<rect x="0" y="0" width="780" height="576" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="390.0" y="28" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0F172A">AC Milan（主场）1-0 Parma — 赛后球员体能状态与消耗变化</text>
+<text x="390.0" y="48" text-anchor="middle" font-size="11.5" fill="#475569">空心点 = 赛前体能 ｜ 实心点 = 赛后体能（按本场消耗跌幅与伤退风险由高到低排序）</text>
+<rect x="184.0" y="74.0" width="121.1" height="454.0" fill="#FEF2F2" fill-opacity="0.72"/>
+<text x="244.5" y="70.0" text-anchor="middle" font-size="10" font-weight="600" fill="#B91C1C">疲劳高危</text>
+<rect x="305.1" y="74.0" width="104.9" height="454.0" fill="#FFFBEB" fill-opacity="0.72"/>
+<text x="357.6" y="70.0" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">负荷警戒</text>
+<rect x="410.0" y="74.0" width="218.0" height="454.0" fill="#F0FDF4" fill-opacity="0.72"/>
+<text x="519.0" y="70.0" text-anchor="middle" font-size="10" font-weight="600" fill="#15803D">充沛健康</text>
+<line x1="305.1" y1="74.0" x2="305.1" y2="528.0" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.55"/>
+<line x1="410.0" y1="74.0" x2="410.0" y2="528.0" stroke="#D97706" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.55"/>
+<circle cx="638.0" cy="64" r="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+<text x="646.0" y="68" font-size="10" fill="#475569">赛前</text>
+<circle cx="686.0" cy="64" r="4.5" fill="#2563EB"/>
+<text x="694.0" y="68" font-size="10" fill="#475569">赛后</text>
+<text x="174.0" y="100.0" text-anchor="end" font-size="11" font-weight="700" fill="#B91C1C">Adrien Rabiot (68m)</text>
+<line x1="184.0" y1="108.0" x2="628.0" y2="108.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="406.8" y1="96.0" x2="232.4" y2="96.0" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="406.8" cy="96.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="232.4" cy="96.0" r="5.0" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="100.0" font-size="10.2" font-weight="600" fill="#DC2626">67.6 → 46.0 (-21.6) 伤退</text>
+<text x="174.0" y="128.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Luka Modrić (90m)</text>
+<line x1="184.0" y1="136.0" x2="628.0" y2="136.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="472.2" y1="124.0" x2="416.5" y2="124.0" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="472.2" cy="124.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="416.5" cy="124.0" r="5.0" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="128.0" font-size="10.2" font-weight="600" fill="#D97706">75.7 → 68.8 (-6.9)</text>
+<text x="174.0" y="156.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Diego Moreira (90m)</text>
+<line x1="184.0" y1="164.0" x2="628.0" y2="164.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="503.7" y1="152.0" x2="460.9" y2="152.0" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="503.7" cy="152.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="460.9" cy="152.0" r="5.0" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="156.0" font-size="10.2" font-weight="600" fill="#D97706">79.6 → 74.3 (-5.3)</text>
+<text x="174.0" y="184.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Gonçalo Ramos (90m)</text>
+<line x1="184.0" y1="192.0" x2="628.0" y2="192.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="462.5" y1="180.0" x2="433.4" y2="180.0" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="462.5" cy="180.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="433.4" cy="180.0" r="5.0" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="184.0" font-size="10.2" font-weight="600" fill="#D97706">74.5 → 70.9 (-3.6) 降级</text>
+<text x="174.0" y="212.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Christian Pulisic (82m)</text>
+<line x1="184.0" y1="220.0" x2="628.0" y2="220.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="464.9" y1="208.0" x2="450.4" y2="208.0" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="464.9" cy="208.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="450.4" cy="208.0" r="5.0" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="212.0" font-size="10.2" font-weight="600" fill="#2563EB">74.8 → 73.0 (-1.8)</text>
+<text x="174.0" y="240.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Fikayo Tomori (82m)</text>
+<line x1="184.0" y1="248.0" x2="628.0" y2="248.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="491.6" y1="236.0" x2="481.1" y2="236.0" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="491.6" cy="236.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="481.1" cy="236.0" r="5.0" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="240.0" font-size="10.2" font-weight="600" fill="#2563EB">78.1 → 76.8 (-1.3)</text>
+<text x="174.0" y="268.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Davide Bartesaghi (57m)</text>
+<line x1="184.0" y1="276.0" x2="628.0" y2="276.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="464.1" y1="264.0" x2="456.9" y2="264.0" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="464.1" cy="264.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="456.9" cy="264.0" r="5.0" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="268.0" font-size="10.2" font-weight="600" fill="#D97706">74.7 → 73.8 (-0.9)</text>
+<text x="174.0" y="296.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Francesco Camarda (8m)</text>
+<line x1="184.0" y1="304.0" x2="628.0" y2="304.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="493.2" y1="292.0" x2="492.4" y2="292.0" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="493.2" cy="292.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="492.4" cy="292.0" r="5.0" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="296.0" font-size="10.2" font-weight="600" fill="#2563EB">78.3 → 78.2 (-0.1)</text>
+<text x="174.0" y="324.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Strahinja Pavlović (8m)</text>
+<line x1="184.0" y1="332.0" x2="628.0" y2="332.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="510.9" y1="320.0" x2="510.9" y2="320.0" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="510.9" cy="320.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="510.9" cy="320.0" r="5.0" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="324.0" font-size="10.2" font-weight="600" fill="#2563EB">80.5 → 80.5 (+0.0)</text>
+<text x="174.0" y="352.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Alphadjo Cissè (34m)</text>
+<line x1="184.0" y1="360.0" x2="628.0" y2="360.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="478.7" y1="348.0" x2="481.1" y2="348.0" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="478.7" cy="348.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="481.1" cy="348.0" r="5.0" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="352.0" font-size="10.2" font-weight="600" fill="#2563EB">76.5 → 76.8 (+0.3)</text>
+<text x="174.0" y="380.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Koni De Winter (90m)</text>
+<line x1="184.0" y1="388.0" x2="628.0" y2="388.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="452.0" y1="376.0" x2="464.9" y2="376.0" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="452.0" cy="376.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="464.9" cy="376.0" r="5.0" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="380.0" font-size="10.2" font-weight="600" fill="#16A34A">73.2 → 74.8 (+1.6)</text>
+<text x="174.0" y="408.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Yunus Musah (56m)</text>
+<line x1="184.0" y1="416.0" x2="628.0" y2="416.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="502.1" y1="404.0" x2="515.8" y2="404.0" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="502.1" cy="404.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="515.8" cy="404.0" r="5.0" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="408.0" font-size="10.2" font-weight="600" fill="#16A34A">79.4 → 81.1 (+1.7)</text>
+<text x="174.0" y="436.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Ardon Jashari (22m)</text>
+<line x1="184.0" y1="444.0" x2="628.0" y2="444.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="463.3" y1="432.0" x2="489.1" y2="432.0" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="463.3" cy="432.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="489.1" cy="432.0" r="5.0" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="436.0" font-size="10.2" font-weight="600" fill="#16A34A">74.6 → 77.8 (+3.2)</text>
+<text x="174.0" y="464.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Sankhoun Diawara (90m)</text>
+<line x1="184.0" y1="472.0" x2="628.0" y2="472.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="445.6" y1="460.0" x2="473.0" y2="460.0" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="445.6" cy="460.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="473.0" cy="460.0" r="5.0" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="464.0" font-size="10.2" font-weight="600" fill="#16A34A">72.4 → 75.8 (+3.4) 回升</text>
+<text x="174.0" y="492.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Mike Maignan (90m)</text>
+<line x1="184.0" y1="500.0" x2="628.0" y2="500.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="475.4" y1="488.0" x2="503.7" y2="488.0" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="475.4" cy="488.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="503.7" cy="488.0" r="5.0" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="492.0" font-size="10.2" font-weight="600" fill="#16A34A">76.1 → 79.6 (+3.5)</text>
+<text x="174.0" y="520.0" text-anchor="end" font-size="11" font-weight="500" fill="#1E293B">Omari Hutchinson (33m)</text>
+<line x1="184.0" y1="528.0" x2="628.0" y2="528.0" stroke="#E2E8F0" stroke-width="0.6" stroke-opacity="0.6"/>
+<line x1="398.7" y1="516.0" x2="433.4" y2="516.0" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="398.7" cy="516.0" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+<circle cx="433.4" cy="516.0" r="5.0" fill="#D97706" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="638.0" y="520.0" font-size="10.2" font-weight="600" fill="#D97706">66.6 → 70.9 (+4.3)</text>
+<text x="184.0" y="544.0" text-anchor="middle" font-size="9.5" fill="#64748B">40</text>
+<text x="264.7" y="544.0" text-anchor="middle" font-size="9.5" fill="#64748B">50</text>
+<text x="345.5" y="544.0" text-anchor="middle" font-size="9.5" fill="#64748B">60</text>
+<text x="426.2" y="544.0" text-anchor="middle" font-size="9.5" fill="#64748B">70</text>
+<text x="506.9" y="544.0" text-anchor="middle" font-size="9.5" fill="#64748B">80</text>
+<text x="587.6" y="544.0" text-anchor="middle" font-size="9.5" fill="#64748B">90</text>
+<text x="406.0" y="566.0" text-anchor="middle" font-size="10" fill="#64748B">个体体能状态分（空心点 = 赛前，实心点 = 赛后；向左移动代表本场消耗下滑）</text>
+</svg></div>
+          <div class="card table-scroll">
+            <table>
+              <thead><tr><th>球员</th><th>位置</th><th>出场</th><th>赛前体能</th><th>赛后体能（变化）</th><th>状态变化</th><th>场内体能表现</th><th>伤退</th></tr></thead>
+              <tbody><tr><td><strong>Adrien Rabiot</strong></td><td>边锋/前腰</td><td>68m</td><td>67.6</td><td><strong>46.0</strong><span class='muted'> (-21.6)</span></td><td><span class='badge badge-red'>状态异常下滑 → 疲劳高危</span></td><td>充沛 (+0.44)</td><td>⚠️ 伤退</td></tr><tr><td><strong>Luka Modrić</strong></td><td>中前卫/后腰</td><td>90m</td><td>75.7</td><td><strong>68.8</strong><span class='muted'> (-6.9)</span></td><td><span class='badge badge-amber'>保持充沛稳健</span></td><td>明显下滑 (-0.36)</td><td>正常</td></tr><tr><td><strong>Diego Moreira</strong></td><td>边卫/翼卫</td><td>90m</td><td>79.6</td><td><strong>74.3</strong><span class='muted'> (-5.3)</span></td><td><span class='badge badge-amber'>保持充沛稳健</span></td><td>明显下滑 (-0.36)</td><td>正常</td></tr><tr><td><strong>Gonçalo Ramos</strong></td><td>中锋</td><td>90m</td><td>74.5</td><td><strong>70.9</strong><span class='muted'> (-3.6)</span></td><td><span class='badge badge-amber'>充沛稳健 → 状态异常下滑</span></td><td>明显下滑 (-0.47)</td><td>正常</td></tr><tr><td><strong>Christian Pulisic</strong></td><td>边锋/前腰</td><td>82m</td><td>74.8</td><td><strong>73.0</strong><span class='muted'> (-1.8)</span></td><td><span class='badge badge-amber'>保持充沛稳健</span></td><td>平稳 (-0.17)</td><td>正常</td></tr><tr><td><strong>Fikayo Tomori</strong></td><td>中卫</td><td>82m</td><td>78.1</td><td><strong>76.8</strong><span class='muted'> (-1.3)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>平稳 (+0.03)</td><td>正常</td></tr><tr><td><strong>Davide Bartesaghi</strong></td><td>边卫/翼卫</td><td>57m</td><td>74.7</td><td><strong>73.8</strong><span class='muted'> (-0.9)</span></td><td><span class='badge badge-amber'>保持状态异常下滑</span></td><td>平稳 (-0.26)</td><td>正常</td></tr><tr><td><strong>Francesco Camarda</strong></td><td>边锋/前腰</td><td>8m</td><td>78.3</td><td><strong>78.2</strong><span class='muted'> (-0.1)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>平稳 (-0.08)</td><td>正常</td></tr><tr><td><strong>Strahinja Pavlović</strong></td><td>中卫</td><td>8m</td><td>80.5</td><td><strong>80.5</strong><span class='muted'> (+0.0)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>充沛 (+0.31)</td><td>正常</td></tr><tr><td><strong>Alphadjo Cissè</strong></td><td>中前卫/后腰</td><td>34m</td><td>76.5</td><td><strong>76.8</strong><span class='muted'> (+0.3)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>平稳 (-0.15)</td><td>正常</td></tr><tr><td><strong>Koni De Winter</strong></td><td>中卫</td><td>90m</td><td>73.2</td><td><strong>74.8</strong><span class='muted'> (+1.6)</span></td><td><span class='badge badge-amber'>保持充沛稳健</span></td><td>平稳 (+0.05)</td><td>正常</td></tr><tr><td><strong>Yunus Musah</strong></td><td>中前卫/后腰</td><td>56m</td><td>79.4</td><td><strong>81.1</strong><span class='muted'> (+1.7)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>活力极佳 (+0.57)</td><td>正常</td></tr><tr><td><strong>Ardon Jashari</strong></td><td>边锋/前腰</td><td>22m</td><td>74.6</td><td><strong>77.8</strong><span class='muted'> (+3.2)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>活力极佳 (+1.04)</td><td>正常</td></tr><tr><td><strong>Sankhoun Diawara</strong></td><td>中卫</td><td>90m</td><td>72.4</td><td><strong>75.8</strong><span class='muted'> (+3.4)</span></td><td><span class='badge badge-green'>状态异常下滑 → 充沛稳健</span></td><td>充沛 (+0.17)</td><td>正常</td></tr><tr><td><strong>Mike Maignan</strong></td><td>门将</td><td>90m</td><td>76.1</td><td><strong>79.6</strong><span class='muted'> (+3.5)</span></td><td><span class='badge badge-green'>保持充沛稳健</span></td><td>充沛 (+0.15)</td><td>正常</td></tr><tr><td><strong>Omari Hutchinson</strong></td><td>边卫/翼卫</td><td>33m</td><td>66.6</td><td><strong>70.9</strong><span class='muted'> (+4.3)</span></td><td><span class='badge badge-amber'>保持状态异常下滑</span></td><td>充沛 (+0.53)</td><td>正常</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        
+
+        <section>
+          <h2>5. 重要数据更新账本</h2>
+          <div class="grid-2">
+            <div class="card table-scroll">
+              <h3>球队赛季攻防底盘更新</h3>
+              <table><thead><tr><th>核心基准</th><th>赛前</th><th>赛后更新</th><th>变动</th><th>解读</th></tr></thead><tbody><tr><td><strong>赛季场均进攻基准（非点球预期进球）</strong></td><td>1.555</td><td><strong>1.553</strong></td><td>-0.002</td><td class='wrap-cell'>进攻输出底盘小幅回调</td></tr><tr><td><strong>赛季场均防守基准（非点球预期失球，越低越好）</strong></td><td>1.302</td><td><strong>1.267</strong></td><td>-0.035</td><td class='wrap-cell'>防线稳健度进一步加固</td></tr><tr><td><strong>赛季净胜实力基准（攻防净差）</strong></td><td>+0.253</td><td><strong>+0.286</strong></td><td>+0.033</td><td class='wrap-cell'>球队整体竞争力持续抬升</td></tr></tbody></table>
+            </div>
+            <div class="card">
+              <h3>球员体能波动与出场门槛更新</h3>
+              <h4>体能状态变化与伤退</h4><ul><li><strong>Adrien Rabiot</strong>（边锋/前腰）：状态异常下滑 → 疲劳高危（体能 67.6 → 46.0） ⚠️伤退</li><li><strong>Luka Modrić</strong>（中前卫/后腰）：保持充沛稳健（体能 75.7 → 68.8）</li><li><strong>Diego Moreira</strong>（边卫/翼卫）：保持充沛稳健（体能 79.6 → 74.3）</li><li><strong>Gonçalo Ramos</strong>（中锋）：充沛稳健 → 状态异常下滑（体能 74.5 → 70.9）</li><li><strong>Sankhoun Diawara</strong>（中卫）：状态异常下滑 → 充沛稳健（体能 72.4 → 75.8）</li><li><strong>Omari Hutchinson</strong>（边卫/翼卫）：保持状态异常下滑（体能 66.6 → 70.9）</li></ul>
+              
+              
+            </div>
+          </div>
+        </section>
+        
+<div class="gate-card">
+  <h2>6. 赛后人工核查备忘（第 10 项人工一票否决核查清单）</h2>
+  <p><strong>⚠️ 赛后重点跟进名单</strong>：Adrien Rabiot、Gonçalo Ramos、Davide Bartesaghi、Omari Hutchinson</p>
+  <p class="note">请结合队医伤情复诊、训练恢复监测与更衣室沟通，最终敲定下一轮首发与轮换安排。</p>
+</div>
+</div></body></html>

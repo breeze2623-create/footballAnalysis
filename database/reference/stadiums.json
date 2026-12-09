@@ -1,0 +1,45 @@
+{
+  "_meta": {
+    "description": "Reusable stadium coordinates (lat, lon) grouped by league and team name for travel distance calculations.",
+    "version": "3.0"
+  },
+  "leagues": {
+    "serie-a": {
+      "AC Milan": [45.4781, 9.1240],
+      "Milan": [45.4781, 9.1240],
+      "Inter": [45.4781, 9.1240],
+      "Juventus": [45.1096, 7.6413],
+      "Torino": [45.0418, 7.6500],
+      "Napoli": [40.8279, 14.1931],
+      "Roma": [41.9341, 12.4547],
+      "Lazio": [41.9341, 12.4547],
+      "Atalanta": [45.7091, 9.6808],
+      "Fiorentina": [43.7808, 11.2824],
+      "Bologna": [44.4922, 11.3098],
+      "Udinese": [46.0815, 13.2001],
+      "Genoa": [44.4165, 8.9525],
+      "Hellas Verona": [45.4354, 10.9686],
+      "Verona": [45.4354, 10.9686],
+      "Cagliari": [39.2000, 9.1375],
+      "Lecce": [40.3653, 18.2089],
+      "Parma": [44.7950, 10.3383],
+      "Como": [45.8141, 9.0725],
+      "Empoli": [43.7264, 10.9550],
+      "Monza": [45.5828, 9.3081],
+      "Venezia": [45.4278, 12.3636],
+      "Sassuolo": [44.7147, 10.6497],
+      "Pisa": [43.7253, 10.3999],
+      "Cremonese": [45.1403, 10.0347]
+    },
+    "european-clubs": {
+      "Real Madrid": [40.4530, -3.6883],
+      "Barcelona": [41.3809, 2.1228],
+      "Liverpool": [53.4308, -2.9608],
+      "Arsenal": [51.5549, -0.1084],
+      "Manchester City": [53.4831, -2.2004],
+      "Bayern Munich": [48.2188, 11.6247],
+      "Paris Saint-Germain": [48.8414, 2.2530],
+      "Club Brugge": [51.1933, 3.1806]
+    }
+  }
+}

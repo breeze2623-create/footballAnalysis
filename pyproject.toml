@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "football-quant-agent"
-version = "2.5.0"
-description = "Modern Football Tactical & Dual-Engine + Engine 2.5 ML Readiness Analysis Agent (V2.1 Core + Public-Data ML + MECE Radar/Quadrant Application + Multi-IDE)"
+version = "3.1.0"
+description = "Modern Football Tactical & Dual-Engine + Engine 2.5 ML Readiness + Broadcaster-Grade Match Intelligence Agent (V3.1 Layered Architecture)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -25,7 +25,7 @@ dev = [
 ]
 
 [project.scripts]
-football-quant = "src.cli:main"
+football-quant = "src.app.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["src*"]

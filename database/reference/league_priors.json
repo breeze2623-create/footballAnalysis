@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "description": "Reusable L0 league Bayesian priors and default player analysis thresholds.",
+    "version": "3.0"
+  },
+  "default": {
+    "bayesian_k": 5,
+    "league_prior_npxg": 1.32,
+    "league_prior_npxga": 1.32,
+    "min_player_minutes": 270,
+    "sliding_window_minutes": 900
+  },
+  "leagues": {
+    "serie-a": {
+      "bayesian_k": 5,
+      "league_prior_npxg": 1.32,
+      "league_prior_npxga": 1.32,
+      "min_player_minutes": 270,
+      "sliding_window_minutes": 900
+    },
+    "premier-league": {
+      "bayesian_k": 5,
+      "league_prior_npxg": 1.42,
+      "league_prior_npxga": 1.42,
+      "min_player_minutes": 270,
+      "sliding_window_minutes": 900
+    },
+    "la-liga": {
+      "bayesian_k": 5,
+      "league_prior_npxg": 1.28,
+      "league_prior_npxga": 1.28,
+      "min_player_minutes": 270,
+      "sliding_window_minutes": 900
+    },
+    "bundesliga": {
+      "bayesian_k": 5,
+      "league_prior_npxg": 1.48,
+      "league_prior_npxga": 1.48,
+      "min_player_minutes": 270,
+      "sliding_window_minutes": 900
+    },
+    "ligue-1": {
+      "bayesian_k": 5,
+      "league_prior_npxg": 1.35,
+      "league_prior_npxga": 1.35,
+      "min_player_minutes": 270,
+      "sliding_window_minutes": 900
+    }
+  }
+}

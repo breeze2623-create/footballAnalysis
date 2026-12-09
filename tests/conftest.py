@@ -2,13 +2,13 @@ from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import pytest
+from src.common.config import load_team_config
 from src.db import get_conn, upsert_row
 
 
 @pytest.fixture()
 def ac_milan_cfg() -> dict:
-    cfg_path = Path(__file__).resolve().parent.parent / "config" / "ac_milan.json"
-    return json.loads(cfg_path.read_text(encoding="utf-8"))
+    return load_team_config("ac_milan")
 
 
 @pytest.fixture()

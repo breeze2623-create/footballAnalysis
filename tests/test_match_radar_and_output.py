@@ -119,14 +119,16 @@ def test_full_analyze_mece_output_charts_and_v21_compat(seeded_db, ac_milan_cfg,
     assert (charts_dir / "ac_milan_match_preview_readiness.svg").exists()
     assert (charts_dir / "ac_milan_match_preview_readiness.png").exists()
     prev_md = (out_dir / "ac_milan_match_preview.md").read_text(encoding="utf-8")
-    assert "引擎 2.5" in prev_md and "第 10 项人工一票否决核查清单" in prev_md
+    assert "赛前球员体能状态与轮换预案" in prev_md and "第 10 项人工一票否决核查清单" in prev_md
 
     assert r_res["available"] is True and "chart_files" in r_res
     assert r_res["post_match_physical_audit"]["available"] is True
     assert (out_dir / "ac_milan_match_review_9005.md").exists()
     assert (out_dir / "ac_milan_match_review_9005.html").exists()
+    assert (charts_dir / "ac_milan_match_review_9005_physical_shift.svg").exists()
+    assert (charts_dir / "ac_milan_match_review_9005_physical_shift.png").exists()
     rev_md = (out_dir / "ac_milan_match_review_9005.md").read_text(encoding="utf-8")
-    assert "体能与运动机能迁移审计" in rev_md and "第 10 项人工一票否决核查清单" in rev_md
+    assert "赛后体能状态与本场消耗变化" in rev_md and "第 10 项人工一票否决核查清单" in rev_md
 
     # 6. Verify gate passes on seeded DB
     v_res = cmd_verify(ac_milan_cfg, db_path=seeded_db)
