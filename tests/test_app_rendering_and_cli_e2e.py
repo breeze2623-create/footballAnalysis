@@ -113,7 +113,7 @@ def test_full_cli_e2e_from_tmp_with_isolated_database_logs_and_outputs(tmp_path)
                         "home": {"id": 8564, "name": "AC Milan"},
                         "away": {"id": 101, "name": "Inter"},
                         "tournament": {"name": "Serie A"},
-                        "status": {"finished": False, "cancelled": False, "utcTime": "2026-11-22T19:45:00Z"},
+                        "status": {"finished": False, "cancelled": False, "utcTime": "2027-05-22T19:45:00Z"},
                     },
                 ]
             }

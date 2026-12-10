@@ -1,0 +1,27 @@
+{
+  "team": "AC Milan",
+  "generated_utc": "2026-12-10T04:16:23.542933",
+  "available": true,
+  "source_mode": "online_league_corpus",
+  "statistical_power_tier": "CORPUS_POWERED",
+  "n_eval_matches": 102,
+  "base_metrics": {
+    "npxg_mae": 0.6103,
+    "rps": 0.2024,
+    "logloss": 0.9467,
+    "outcome_accuracy_pct": 62.7
+  },
+  "full_engine3_metrics": {
+    "npxg_mae": 0.6151,
+    "rps": 0.2028,
+    "logloss": 0.9461,
+    "outcome_accuracy_pct": 61.8
+  },
+  "lift_vs_base": {
+    "npxg_mae_delta": 0.0048,
+    "rps_delta": 0.0004,
+    "logloss_delta": -0.0006,
+    "non_degrading_mae": true,
+    "non_degrading_rps": true
+  }
+}

@@ -162,6 +162,18 @@ class MatchRepository:
     def upsert_upcoming_fixture(self, row: Dict[str, Any]) -> None:
         upsert_row(self.conn, "meta_upcoming_fixture", row)
 
+    def get_all_valid_contexts(self, fallback_team_id: Optional[int] = None) -> pd.DataFrame:
+        """Return all valid (imputed_flag=0) team-match contexts ordered chronologically (for corpus backtest)."""
+        has_ctx = self.conn.execute("SELECT COUNT(*) FROM fact_team_match_context").fetchone()[0] > 0
+        if has_ctx:
+            return self.conn.execute(
+                "SELECT * FROM fact_team_match_context WHERE imputed_flag = 0 ORDER BY kickoff_utc ASC"
+            ).df()
+        if fallback_team_id is not None:
+            df = self.get_team_matches(int(fallback_team_id), ascending=True)
+            return df[df["imputed_flag"] == 0].copy() if not df.empty else df
+        return pd.DataFrame()
+
 
 class PlayerRepository:
     def __init__(self, conn: duckdb.DuckDBPyConnection):
@@ -332,14 +344,14 @@ class PlayerRepository:
         if has_ctx:
             ctx_sql = """
                 SELECT match_id, team_id, opponent_id, opponent_name, competition, kickoff_utc,
-                       is_home, possession_pct, total_duels_density, is_extra_time,
+                       is_home, npxg_for, npxg_against, possession_pct, total_duels_density, is_extra_time,
                        red_card_mins_for, red_card_mins_against, total_mins, imputed_flag
                 FROM fact_team_match_context
             """
         else:
             ctx_sql = """
                 SELECT match_id, team_id, opponent_id, opponent_name, competition, kickoff_utc,
-                       is_home, possession_pct, total_duels_density, is_extra_time,
+                       is_home, npxg_for, npxg_against, possession_pct, total_duels_density, is_extra_time,
                        red_card_mins_for, red_card_mins_against, total_mins, imputed_flag
                 FROM fact_matches_all_comps
             """
@@ -348,6 +360,7 @@ class PlayerRepository:
             WITH mctx AS ({ctx_sql})
             SELECT p.*,
                    m.opponent_id, m.opponent_name, m.competition, m.kickoff_utc, m.is_home,
+                   m.npxg_for AS team_match_npxg_for, m.npxg_against AS team_match_npxg_against,
                    m.possession_pct, m.total_duels_density, m.is_extra_time,
                    m.red_card_mins_for, m.red_card_mins_against, m.total_mins, m.imputed_flag,
                    w.temperature, w.relative_humidity, w.precipitation
@@ -417,6 +430,183 @@ class InjuryRepository:
         return upsert_many(self.conn, "fact_injuries_meta", rows)
 
 
+class TacticalMetaRepository:
+    """Causal repository for coach, formation, attacking zones (H1/H2), and substitution logs."""
+
+    def __init__(self, conn: duckdb.DuckDBPyConnection):
+        self.conn = conn
+
+    def upsert_tactical_meta(self, rows: Sequence[Dict[str, Any]]) -> int:
+        return upsert_many(self.conn, "fact_match_tactical_meta", rows)
+
+    def upsert_substitutions(self, rows: Sequence[Dict[str, Any]]) -> int:
+        return upsert_many(self.conn, "fact_match_substitutions", rows)
+
+    def count_team_tactical_meta(self, team_id: int) -> int:
+        return int(
+            self.conn.execute(
+                "SELECT COUNT(*) FROM fact_match_tactical_meta WHERE team_id = ?",
+                [int(team_id)],
+            ).fetchone()[0]
+        )
+
+    def get_team_tactical_meta(
+        self,
+        team_id: int,
+        before_utc: Optional[datetime] = None,
+        limit: Optional[int] = None,
+    ) -> pd.DataFrame:
+        where = "WHERE team_id = ?"
+        params: List[Any] = [int(team_id)]
+        if before_utc is not None:
+            where += " AND kickoff_utc < ?"
+            params.append(before_utc.replace(tzinfo=None))
+        lim_sql = f" LIMIT {int(limit)}" if limit is not None else ""
+        return self.conn.execute(
+            f"""
+            SELECT * FROM fact_match_tactical_meta
+            {where}
+            ORDER BY kickoff_utc DESC
+            {lim_sql}
+            """,
+            params,
+        ).df()
+
+    def get_match_tactical_meta(self, match_id: int, team_id: Optional[int] = None) -> pd.DataFrame:
+        if team_id is not None:
+            return self.conn.execute(
+                "SELECT * FROM fact_match_tactical_meta WHERE match_id = ? AND team_id = ?",
+                [int(match_id), int(team_id)],
+            ).df()
+        return self.conn.execute(
+            "SELECT * FROM fact_match_tactical_meta WHERE match_id = ?",
+            [int(match_id)],
+        ).df()
+
+    def get_team_substitutions(
+        self,
+        team_id: int,
+        before_utc: Optional[datetime] = None,
+    ) -> pd.DataFrame:
+        where = "WHERE team_id = ?"
+        params: List[Any] = [int(team_id)]
+        if before_utc is not None:
+            where += " AND kickoff_utc < ?"
+            params.append(before_utc.replace(tzinfo=None))
+        return self.conn.execute(
+            f"""
+            SELECT * FROM fact_match_substitutions
+            {where}
+            ORDER BY kickoff_utc ASC, sub_seq ASC
+            """,
+            params,
+        ).df()
+
+    def get_match_substitutions(self, match_id: int, team_id: Optional[int] = None) -> pd.DataFrame:
+        if team_id is not None:
+            return self.conn.execute(
+                "SELECT * FROM fact_match_substitutions WHERE match_id = ? AND team_id = ? ORDER BY sub_seq ASC",
+                [int(match_id), int(team_id)],
+            ).df()
+        return self.conn.execute(
+            "SELECT * FROM fact_match_substitutions WHERE match_id = ? ORDER BY team_id ASC, sub_seq ASC",
+            [int(match_id)],
+        ).df()
+
+
+class EnvironmentRepository:
+    """Causal repository for multi-competition standings snapshots and 7-day look-ahead schedules."""
+
+    def __init__(self, conn: duckdb.DuckDBPyConnection):
+        self.conn = conn
+
+    def upsert_standings(self, rows: Sequence[Dict[str, Any]]) -> int:
+        return upsert_many(self.conn, "fact_standings_snapshot", rows)
+
+    def upsert_schedule_horizon(self, rows: Sequence[Dict[str, Any]]) -> int:
+        return upsert_many(self.conn, "fact_schedule_horizon", rows)
+
+    def count_team_standings(self, team_id: int) -> int:
+        return int(
+            self.conn.execute(
+                "SELECT COUNT(*) FROM fact_standings_snapshot WHERE team_id = ?",
+                [int(team_id)],
+            ).fetchone()[0]
+        )
+
+    def get_team_standings(
+        self,
+        team_id: int,
+        cutoff_utc: Optional[datetime] = None,
+    ) -> pd.DataFrame:
+        """
+        Return standings rows for `team_id` strictly honoring causal cutoff:
+        if `cutoff_utc` is given, ONLY rows with `snapshot_as_of_utc <= cutoff_utc` are returned.
+        """
+        where = "WHERE team_id = ?"
+        params: List[Any] = [int(team_id)]
+        if cutoff_utc is not None:
+            where += " AND snapshot_as_of_utc IS NOT NULL AND snapshot_as_of_utc <= ?"
+            params.append(cutoff_utc.replace(tzinfo=None))
+        return self.conn.execute(
+            f"SELECT * FROM fact_standings_snapshot {where} ORDER BY competition_id ASC",
+            params,
+        ).df()
+
+    def get_competition_standings(
+        self,
+        competition_id: int,
+        cutoff_utc: Optional[datetime] = None,
+    ) -> pd.DataFrame:
+        where = "WHERE competition_id = ?"
+        params: List[Any] = [int(competition_id)]
+        if cutoff_utc is not None:
+            where += " AND snapshot_as_of_utc IS NOT NULL AND snapshot_as_of_utc <= ?"
+            params.append(cutoff_utc.replace(tzinfo=None))
+        return self.conn.execute(
+            f"SELECT * FROM fact_standings_snapshot {where} ORDER BY rank_idx ASC",
+            params,
+        ).df()
+
+    def get_lookahead_fixtures(
+        self,
+        team_id: int,
+        target_kickoff_utc: datetime,
+        target_match_id: Optional[int] = None,
+        horizon_days: int = 7,
+    ) -> pd.DataFrame:
+        """
+        Strictly fetch scheduled competitive fixtures AFTER `target_kickoff_utc` within `horizon_days`:
+          kickoff_utc > target_kickoff_utc AND match_id != target_match_id AND competition_id != 489 (Friendlies).
+        Does NOT filter on `finished` so historical pre-match reviews see the true known schedule ahead.
+        """
+        from datetime import timedelta
+
+        t_ko = target_kickoff_utc.replace(tzinfo=None)
+        t_end = t_ko + timedelta(days=int(horizon_days))
+        excl_mid = int(target_match_id) if target_match_id is not None else -1
+        return self.conn.execute(
+            """
+            SELECT * FROM fact_schedule_horizon
+            WHERE team_id = ?
+              AND kickoff_utc > ?
+              AND kickoff_utc <= ?
+              AND match_id != ?
+              AND competition_id != 489
+              AND LOWER(COALESCE(competition_name, '')) NOT LIKE '%friendl%'
+            ORDER BY kickoff_utc ASC
+            """,
+            [int(team_id), t_ko, t_end, excl_mid],
+        ).df()
+
+    def get_match_competition_id(self, team_id: int, match_id: int) -> int:
+        row = self.conn.execute(
+            "SELECT competition_id FROM fact_schedule_horizon WHERE team_id = ? AND match_id = ? LIMIT 1",
+            [int(team_id), int(match_id)],
+        ).fetchone()
+        return int(row[0]) if row and row[0] is not None else 0
+
+
 class StorageFacade:
     """Unified repository access point around a DuckDB connection (zero raw SQL leakage into Engine/App)."""
 
@@ -426,6 +616,8 @@ class StorageFacade:
         self.players = PlayerRepository(conn)
         self.baselines = BaselineRepository(conn)
         self.injuries = InjuryRepository(conn)
+        self.tactical = TacticalMetaRepository(conn)
+        self.environment = EnvironmentRepository(conn)
 
     def fingerprint(self, cutoff_utc: Optional[datetime] = None) -> str:
         return compute_db_fingerprint(self.conn, cutoff_utc=cutoff_utc)

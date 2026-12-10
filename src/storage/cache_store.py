@@ -15,8 +15,8 @@ from src.common.paths import get_features_dir, get_models_dir
 
 logger = get_logger("storage.cache_store")
 
-FEATURE_PANEL_VERSION = "2.5.1"
-MODEL_CACHE_VERSION = "2.5.1"
+FEATURE_PANEL_VERSION = "2.5.2"
+MODEL_CACHE_VERSION = "2.5.2"
 
 
 def _safe_key(text: str) -> str:

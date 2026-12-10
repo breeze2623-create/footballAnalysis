@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 
 from src.common.math_utils import clamp
+from src.engine.facade import decompose_player_two_stage_delta
 from src.storage.repositories import StorageFacade
 
 POSITION_PRIORS: Dict[str, Dict[str, float]] = {
@@ -96,16 +97,49 @@ def build_pre_match_player_dossier(
     engine2: Dict[str, Any],
     preview_core: Dict[str, Any],
     engine2_ml: Optional[Dict[str, Any]] = None,
+    tactical_field: Optional[Dict[str, Any]] = None,
+    formation_override: Optional[str] = None,
+    rest_players_override: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
     Build detailed Pre-Match Player Technical Dossier & Per-Player Match Expectations.
     Combines Engine 1 (9-dim talent), Engine 2 (14d load), Engine 2.5 (individual ML readiness/role/quadrant),
+    Engine 3 Pass 1 tactical field (projected formation, zero-centered 5-channel leverage, PPDA pressure),
     latest unavailable list, and match-specific attack/defense expectation scaling.
     """
     tid = int(cfg["fotmob_team_id"])
     store = StorageFacade(conn)
-    primary_formation = _infer_team_primary_formation(conn, tid) or "4-3-3"
+    tf = tactical_field if isinstance(tactical_field, dict) else {}
+    tf_form = str(tf.get("projected_our_formation") or "").strip()
+    primary_formation = (
+        str(formation_override).strip()
+        if formation_override and str(formation_override).strip()
+        else (tf_form or _infer_team_primary_formation(conn, tid) or "4-3-3")
+    )
     slots = _parse_formation_slots(primary_formation)
+
+    rest_tokens = [str(x).strip().lower() for x in (rest_players_override or []) if str(x).strip()]
+
+    def _is_custom_rested(pname: str) -> bool:
+        if not rest_tokens:
+            return False
+        low = pname.strip().lower()
+        return any((tok == low or tok in low) for tok in rest_tokens)
+
+    # Zero-centered 5-channel leverage & PPDA pressure transmission from Engine 3 (Anti-Double-Counting Invariant #3)
+    ch_lev = ((tf.get("channel_coupling") or {}).get("channel_leverage") or {}) if tf.get("available") else {}
+
+    def _ch_val(canonical: str, legacy: str) -> float:
+        if canonical in ch_lev:
+            return float(ch_lev[canonical])
+        return float(ch_lev.get(legacy, 1.0))
+
+    wide_lev = (
+        0.5 * (_ch_val("Left_Wing", "left_wing") + _ch_val("Right_Wing", "right_wing"))
+        + 0.5 * (_ch_val("Left_HalfSpace", "left_half_space") + _ch_val("Right_HalfSpace", "right_half_space"))
+    ) * 0.5 if ch_lev else 1.0
+    center_lev = _ch_val("Center", "center") if ch_lev else 1.0
+    opp_ppda_pressure_scale = float(tf.get("opp_ppda_pressure_scale", 1.0)) if tf.get("available") else 1.0
 
     # Latest FotMob unavailable players & player_name -> player_id lookup
     unavail_ids: Dict[int, Dict[str, Any]] = {}
@@ -183,6 +217,7 @@ def build_pre_match_player_dossier(
             tm_inj = str(p.get("current_tm_injury", "None"))
             fm_unavail = unavail_ids.get(pid) or unavail_names.get(key_n)
             is_injured = (tm_inj != "None") or (fm_unavail is not None)
+            is_rested = _is_custom_rested(pname)
             inj_reason = tm_inj if tm_inj != "None" else (f"FotMob:{fm_unavail['type']}" if fm_unavail else "健康")
 
             ml_score = float(mp["readiness_score"]) if mp else None
@@ -207,6 +242,8 @@ def build_pre_match_player_dossier(
             )
             if is_injured:
                 sel_score -= 100.0
+            elif is_rested:
+                sel_score -= 80.0
             elif ml_tier == "RED_HIGH_RISK" and line != "GK":
                 sel_score -= 6.5  # strong rotation preference unless squad depth forces selection
 
@@ -214,6 +251,7 @@ def build_pre_match_player_dossier(
             rec.update({
                 "player_id": pid,
                 "_p_key": p_key,
+                "_is_custom_rested": is_rested,
                 "sample_tier": tier_tag,
                 "is_injured_or_unavail": is_injured,
                 "injury_status_label": inj_reason,
@@ -242,7 +280,7 @@ def build_pre_match_player_dossier(
     for ln in ("GK", "DEF", "MID", "FWD"):
         pool = sorted(by_line_pool[ln], key=lambda x: (-x["_sel_score"], -int(x.get("window_mins", 0))))
         quota = slots.get(ln, 1)
-        picked = [x for x in pool if not x["is_injured_or_unavail"]][:quota]
+        picked = [x for x in pool if (not x["is_injured_or_unavail"]) and (not x["_is_custom_rested"])][:quota]
         for x in picked:
             projected_xi_keys.add(x["_p_key"])
 
@@ -250,10 +288,27 @@ def build_pre_match_player_dossier(
     if len(projected_xi_keys) < 11:
         rem = [
             x for x in sorted(enriched, key=lambda r: -r["_sel_score"])
-            if not x["is_injured_or_unavail"] and x["line"] != "GK" and x["_p_key"] not in projected_xi_keys
+            if (not x["is_injured_or_unavail"]) and (not x["_is_custom_rested"]) and x["line"] != "GK" and x["_p_key"] not in projected_xi_keys
         ]
         for x in rem[: 11 - len(projected_xi_keys)]:
             projected_xi_keys.add(x["_p_key"])
+
+    # Compute zero-centered tactical channel leverage multiplier per role (preserving team XI xG budget!)
+    def _raw_role_channel_factor(ml_role: str, line: str) -> float:
+        if line == "GK" or not ch_lev:
+            return 1.0
+        if ml_role in ("WB_FB", "AM_W"):
+            return clamp(wide_lev, 0.90, 1.12)
+        return clamp(center_lev, 0.90, 1.12)
+
+    xi_outfield_raw_factors = [
+        _raw_role_channel_factor(r["ml_tactical_role"], r["line"])
+        for r in enriched
+        if r["_p_key"] in projected_xi_keys and r["line"] != "GK"
+    ]
+    xi_factor_mean = (sum(xi_outfield_raw_factors) / len(xi_outfield_raw_factors)) if xi_outfield_raw_factors else 1.0
+    if xi_factor_mean <= 0.1:
+        xi_factor_mean = 1.0
 
     # Compute individual match expectations for every player
     all_projected: List[Dict[str, Any]] = []
@@ -263,9 +318,13 @@ def build_pre_match_player_dossier(
         ml_score = rec["ml_readiness_score"]
         ml_quad = rec["ml_quadrant"]
         ml_tier = rec["ml_risk_tier"]
+        is_rested = bool(rec.get("_is_custom_rested"))
 
         if rec["is_injured_or_unavail"]:
             role_status = "伤停/缺阵"
+            exp_mins = 0
+        elif is_rested:
+            role_status = "指定轮休（推演）"
             exp_mins = 0
         elif is_xi:
             if line != "GK" and (ml_quad == "Q2_OVERLOAD_RISK" or ml_tier == "RED_HIGH_RISK"):
@@ -285,6 +344,11 @@ def build_pre_match_player_dossier(
         min_factor = exp_mins / 90.0
         rd_val = ml_score if ml_score is not None else 72.0
         rd_mod = 1.0 if line == "GK" else clamp(1.0 + (rd_val - 72.0) / 300.0, 0.88, 1.06)
+        ch_share_mult = (
+            clamp(_raw_role_channel_factor(rec["ml_tactical_role"], line) / xi_factor_mean, 0.90, 1.12)
+            if line != "GK"
+            else 1.0
+        )
 
         base_r = float(rec.get("rating_avg_15m", 6.8))
         if line == "GK":
@@ -298,9 +362,9 @@ def build_pre_match_player_dossier(
             exp_gp = round((0.5 * gp_p90 + ml_gk_delta) * min_factor, 2) if exp_mins > 0 else 0.0
             exp_rating = round(clamp(base_r + 0.08 * (def_pressure_scale - 1.0), 6.0, 8.2), 2) if exp_mins > 0 else None
         else:
-            exp_xg = round(float(rec.get("gs_weighted_xg_p90", 0.0)) * att_scale * rd_mod * min_factor, 2)
-            exp_xa = round(float(rec.get("gs_weighted_xa_p90", 0.0)) * att_scale * rd_mod * min_factor, 2)
-            exp_chances = round(float(rec.get("chances_created_p90", 0.0)) * att_scale * rd_mod * min_factor, 1)
+            exp_xg = round(float(rec.get("gs_weighted_xg_p90", 0.0)) * att_scale * ch_share_mult * rd_mod * min_factor, 2)
+            exp_xa = round(float(rec.get("gs_weighted_xa_p90", 0.0)) * att_scale * ch_share_mult * rd_mod * min_factor, 2)
+            exp_chances = round(float(rec.get("chances_created_p90", 0.0)) * att_scale * ch_share_mult * rd_mod * min_factor, 1)
             exp_def = round(float(rec.get("def_actions_p90", 0.0)) * def_pressure_scale * rd_mod * min_factor, 1)
             exp_xgot_faced = None
             exp_gp = None
@@ -313,6 +377,8 @@ def build_pre_match_player_dossier(
         notes: List[str] = []
         if rec["is_injured_or_unavail"]:
             notes.append(f"伤停缺阵（{rec['injury_status_label']}）")
+        elif is_rested:
+            notes.append("按指定推演情景轮休，重点保留主力体能")
         elif ml_quad == "Q2_OVERLOAD_RISK":
             notes.append("近期负荷偏高，建议60分钟左右保护换下")
         elif ml_quad == "Q3_FATIGUE_COLLAPSE":
@@ -330,6 +396,12 @@ def build_pre_match_player_dossier(
                 notes.append("后场推进与发牌节拍器")
             elif float(rec.get("def_actions_p90", 0.0)) >= 4.0:
                 notes.append("中后场高强度防守闸门")
+            if ch_share_mult >= 1.04:
+                notes.append("本场战术对位通道利好，前插与接应权重上调")
+            elif ch_share_mult <= 0.96:
+                notes.append("对手该区域布防偏紧，需更多无球拉扯创造空间")
+            if opp_ppda_pressure_scale >= 1.03 and line in ("DEF", "MID") and float(rec.get("progression_passes_p90", 0.0)) >= 12.0:
+                notes.append("对手前场逼抢强度高，出球端承压与失误风险上升")
 
         out_row = {k: v for k, v in rec.items() if not k.startswith("_")}
         out_row.update({
@@ -344,6 +416,8 @@ def build_pre_match_player_dossier(
             "exp_def_actions": exp_def,
             "exp_xgot_faced": exp_xgot_faced,
             "exp_goals_prevented": exp_gp,
+            "tactical_channel_leverage": round(ch_share_mult, 3),
+            "exp_turnover_risk_scale": round(opp_ppda_pressure_scale, 3) if line != "GK" else 1.0,
             "projection_note": "；".join(notes) if notes else "状态平稳，按常规战术角色发挥",
         })
         all_projected.append(out_row)
@@ -609,6 +683,16 @@ def build_post_match_player_evaluation(
 
         delta_rating = round(act_rating - exp_rating, 2) if act_rating > 0 else 0.0
         delta_xg = round(act_xg - exp_xg, 2)
+        season_base_xg = round(base["xg_p90"] * min_factor, 3) if line != "GK" else 0.0
+        two_stage_xg = (
+            decompose_player_two_stage_delta(
+                season_baseline_metric=season_base_xg,
+                tactical_env_conditional_expected=exp_xg,
+                actual_metric=act_xg,
+            )
+            if line != "GK"
+            else None
+        )
         delta_xa = round(act_xa - exp_xa, 2)
         act_gi = goals + assists
         exp_gi = round(exp_xg + exp_xa, 2)
@@ -649,6 +733,11 @@ def build_post_match_player_evaluation(
             or (delta_rd is not None and delta_rd <= -3.5)
         )
         fresh_burst = obs_y_ath >= 0.60
+        tact_suppressed = bool(
+            two_stage_xg is not None
+            and two_stage_xg["environment_tactical_delta"] <= -0.06
+            and two_stage_xg["individual_execution_delta"] >= -0.10
+        )
 
         if line == "GK":
             if act_gp >= 0.45:
@@ -673,7 +762,7 @@ def build_post_match_player_evaluation(
                 else:
                     pos_reasons.append(f"前场创造力活跃（送出{act_chances}次关键传球，预期助攻{act_xa:.2f}）")
 
-            # 3) Cold finishing / starved attack (explicitly linking fatigue when evidenced!)
+            # 3) Cold finishing / starved attack (explicitly separating tactical compression vs fatigue/personal dip)
             if bcm >= 1:
                 fat_tail = "，且场上跑动掉速显示体能消耗影响了临门一脚稳定性" if fatigue_signal else ""
                 neg_reasons.append(f"门前终结效率远低于预期（错失{bcm}次绝佳机会，{act_xg:.2f}预期进球颗粒无收{fat_tail}）")
@@ -683,8 +772,12 @@ def build_post_match_player_evaluation(
             elif delta_xg <= -0.25 and exp_xg >= 0.30:
                 if fatigue_signal:
                     neg_reasons.append(
-                        f"锋线存在感与终结威胁远低于预期（预期进球仅{act_xg:.2f}，大幅低于常态{exp_xg:.2f}），"
+                        f"锋线存在感与终结威胁远低于预期（预期进球仅{act_xg:.2f}，大幅低于本场预期{exp_xg:.2f}），"
                         f"且场上跑动与对抗明显掉速，大概率受到体能疲劳或状态下滑拖累"
+                    )
+                elif tact_suppressed:
+                    neg_reasons.append(
+                        f"进攻端拿球空间受整体战术对位压缩明显（预期进球仅{act_xg:.2f} vs 预期{exp_xg:.2f}），并非单纯个人状态失常"
                     )
                 else:
                     neg_reasons.append(
@@ -782,6 +875,7 @@ def build_post_match_player_evaluation(
             "exp_xg": exp_xg,
             "actual_xg": act_xg,
             "delta_xg": delta_xg,
+            "two_stage_xg_delta": two_stage_xg,
             "actual_xgot": act_xgot,
             "finishing_delta": fin_delta,
             "exp_xa": exp_xa,

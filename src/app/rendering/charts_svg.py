@@ -568,3 +568,90 @@ def render_post_match_physical_svg(
     parts.append("</svg>")
     return "\n".join(parts)
 
+
+def render_tempo_15m_svg(
+    title: str,
+    subtitle: str,
+    our_name: str,
+    opp_name: str,
+    mc_timeline: Dict[str, Any],
+    our_first_sub_min: Optional[float] = None,
+    opp_first_sub_min: Optional[float] = None,
+    width: int = 780,
+    height: int = 330,
+) -> str:
+    """Render 6-segment 15-minute attacking tempo paired bar chart with coach substitution window markers."""
+    segs = list((mc_timeline or {}).get("segments_15m") or [])
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        f'style="font-family:{FONT_STACK};background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;">'
+    ]
+    parts.append(f'<text x="{width/2:.1f}" y="28" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">{escape(title)}</text>')
+    parts.append(f'<text x="{width/2:.1f}" y="47" text-anchor="middle" font-size="11.2" fill="#475569">{escape(subtitle)}</text>')
+
+    if not segs:
+        parts.append(f'<text x="{width/2:.1f}" y="{height/2:.1f}" text-anchor="middle" font-size="13" fill="#94A3B8">暂无15分钟分段节奏数据</text></svg>')
+        return "\n".join(parts)
+
+    x0, y0 = 64.0, 82.0
+    pw, ph = width - 96.0, height - 134.0
+    max_v = max(max(float(s.get("expected_goals_for", 0.0)), float(s.get("expected_goals_against", 0.0))) for s in segs)
+    y_max = max(0.35, round(max_v * 1.25, 2))
+
+    # Legend
+    parts.append(f'<rect x="{x0:.1f}" y="60" width="12" height="10" rx="2" fill="#C8102E"/>')
+    parts.append(f'<text x="{x0 + 16:.1f}" y="69" font-size="10.5" fill="#1E293B">{escape(our_name)} 预期火力</text>')
+    parts.append(f'<rect x="{x0 + 165:.1f}" y="60" width="12" height="10" rx="2" fill="#2563EB"/>')
+    parts.append(f'<text x="{x0 + 181:.1f}" y="69" font-size="10.5" fill="#1E293B">{escape(opp_name)} 预期火力</text>')
+    if our_first_sub_min:
+        parts.append(f'<line x1="{x0 + 340:.1f}" y1="65" x2="{x0 + 360:.1f}" y2="65" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="4,3"/>')
+        parts.append(f'<text x="{x0 + 365:.1f}" y="69" font-size="10" fill="#B91C1C">我方习惯首换 ~{our_first_sub_min:.0f}\'</text>')
+    if opp_first_sub_min:
+        parts.append(f'<line x1="{x0 + 505:.1f}" y1="65" x2="{x0 + 525:.1f}" y2="65" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="4,3"/>')
+        parts.append(f'<text x="{x0 + 530:.1f}" y="69" font-size="10" fill="#1D4ED8">对手习惯首换 ~{opp_first_sub_min:.0f}\'</text>')
+
+    # Horizontal gridlines
+    for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
+        gy = y0 + ph * (1.0 - frac)
+        val = y_max * frac
+        parts.append(f'<line x1="{x0:.1f}" y1="{gy:.1f}" x2="{x0 + pw:.1f}" y2="{gy:.1f}" stroke="#E2E8F0" stroke-width="0.9"/>')
+        parts.append(f'<text x="{x0 - 8:.1f}" y="{gy + 3.5:.1f}" text-anchor="end" font-size="9.8" fill="#64748B">{val:.2f}</text>')
+
+    # Halftime divider between bucket 2 (31-45+) and 3 (46-60)
+    ht_x = x0 + pw * 0.5
+    parts.append(f'<line x1="{ht_x:.1f}" y1="{y0:.1f}" x2="{ht_x:.1f}" y2="{y0 + ph:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,4"/>')
+    parts.append(f'<text x="{ht_x:.1f}" y="{y0 - 4:.1f}" text-anchor="middle" font-size="9.5" fill="#64748B">中场休息</text>')
+
+    slot_w = pw / 6.0
+    bar_w = slot_w * 0.30
+    for idx, seg in enumerate(segs):
+        cx = x0 + (idx + 0.5) * slot_w
+        vf = float(seg.get("expected_goals_for", 0.0))
+        va = float(seg.get("expected_goals_against", 0.0))
+        hf = (vf / y_max) * ph
+        ha = (va / y_max) * ph
+        # Our bar
+        parts.append(f'<rect x="{cx - bar_w - 2:.1f}" y="{y0 + ph - hf:.1f}" width="{bar_w:.1f}" height="{max(hf, 1.5):.1f}" rx="3" fill="#C8102E" fill-opacity="0.88"/>')
+        parts.append(f'<text x="{cx - bar_w / 2 - 2:.1f}" y="{y0 + ph - hf - 4:.1f}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#991B1B">{vf:.2f}</text>')
+        # Opp bar
+        parts.append(f'<rect x="{cx + 2:.1f}" y="{y0 + ph - ha:.1f}" width="{bar_w:.1f}" height="{max(ha, 1.5):.1f}" rx="3" fill="#2563EB" fill-opacity="0.82"/>')
+        parts.append(f'<text x="{cx + bar_w / 2 + 2:.1f}" y="{y0 + ph - ha - 4:.1f}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E40AF">{va:.2f}</text>')
+        # X label
+        parts.append(f'<text x="{cx:.1f}" y="{y0 + ph + 18:.1f}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">{escape(str(seg.get("bucket", "")))}\'</text>')
+        parts.append(f'<text x="{cx:.1f}" y="{y0 + ph + 32:.1f}" text-anchor="middle" font-size="9.2" fill="#64748B">进球率 {float(seg.get("goal_prob_pct", 0)):.0f}%</text>')
+
+    # Coach substitution vertical markers mapped linearly across 0..90m
+    def _min_x(m: float) -> float:
+        return x0 + min(max(m, 0.0), 90.0) / 90.0 * pw
+
+    if our_first_sub_min:
+        sx_o = _min_x(float(our_first_sub_min))
+        parts.append(f'<line x1="{sx_o:.1f}" y1="{y0:.1f}" x2="{sx_o:.1f}" y2="{y0 + ph:.1f}" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="4,3"/>')
+    if opp_first_sub_min:
+        sx_a = _min_x(float(opp_first_sub_min))
+        parts.append(f'<line x1="{sx_a:.1f}" y1="{y0:.1f}" x2="{sx_a:.1f}" y2="{y0 + ph:.1f}" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="4,3"/>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+

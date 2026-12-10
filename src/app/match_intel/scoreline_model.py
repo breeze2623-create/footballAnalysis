@@ -1,26 +1,14 @@
 from __future__ import annotations
 
-import math
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 from src.common.math_utils import clamp
-
-
-def _poisson_pmf(k: int, lam: float) -> float:
-    return math.exp(-lam) * (lam ** k) / math.factorial(k)
-
-
-def _dixon_coles_tau(x: int, y: int, lam_x: float, lam_y: float, rho: float = -0.06) -> float:
-    """Mild Dixon-Coles low-score dependence correction for 0-0, 1-0, 0-1, 1-1."""
-    if x == 0 and y == 0:
-        return max(0.05, 1.0 - lam_x * lam_y * rho)
-    if x == 0 and y == 1:
-        return max(0.05, 1.0 + lam_x * rho)
-    if x == 1 and y == 0:
-        return max(0.05, 1.0 + lam_y * rho)
-    if x == 1 and y == 1:
-        return max(0.05, 1.0 - rho)
-    return 1.0
+from src.engine.facade import (
+    compute_mc_timeline_15m,
+    compute_poisson_scoreline_matrix,
+    dixon_coles_tau as _dixon_coles_tau,
+    poisson_pmf as _poisson_pmf,
+)
 
 
 def compute_scoreline_forecast(
@@ -42,95 +30,33 @@ def compute_scoreline_forecast(
     strongest_channel_zh: Optional[str] = None,
     weakest_channel_zh: Optional[str] = None,
     max_goals: int = 7,
+    our_gk_goals_prevented_p90: Optional[float] = None,
+    our_gk_ml_delta: float = 0.0,
+    opp_gk_goals_prevented_p90: Optional[float] = None,
+    our_tempo_weights_15m: Optional[Sequence[float]] = None,
+    opp_tempo_weights_15m: Optional[Sequence[float]] = None,
 ) -> Dict[str, Any]:
     """
-    Deterministic bivariate Poisson (+ mild Dixon-Coles low-score correction) scoreline &
-    match-script forecasting engine derived strictly from deterministic Engine 1/2/2.5 expectations.
+    Broadcaster scoreline & match-script wrapper.
+    Delegates pure numeric bivariate Poisson + Dixon-Coles + 15m MC timeline to `src.engine.facade`,
+    and attaches Chinese broadcaster scenario playbooks strictly within `src/app/`.
     """
-    lam_for = clamp(
-        float(expected_npxg_for) + float(penalty_rate_for) + 0.35 * float(expected_finishing_edge),
-        0.20,
-        4.50,
+    core = compute_poisson_scoreline_matrix(
+        expected_npxg_for=expected_npxg_for,
+        expected_npxg_against=expected_npxg_against,
+        expected_finishing_edge=expected_finishing_edge,
+        expected_gk_prevented=None if our_gk_goals_prevented_p90 is not None else expected_gk_prevented,
+        our_gk_goals_prevented_p90=our_gk_goals_prevented_p90,
+        our_gk_ml_delta=our_gk_ml_delta,
+        opp_gk_goals_prevented_p90=opp_gk_goals_prevented_p90,
+        penalty_rate_for=penalty_rate_for,
+        penalty_rate_against=penalty_rate_against,
+        max_goals=max_goals,
     )
-    lam_ag = clamp(
-        float(expected_npxg_against) + float(penalty_rate_against) - 0.35 * float(expected_gk_prevented),
-        0.20,
-        4.50,
-    )
-
-    grid: List[List[float]] = []
-    total_p = 0.0
-    for i in range(max_goals + 1):
-        row_p: List[float] = []
-        pi = _poisson_pmf(i, lam_for)
-        for j in range(max_goals + 1):
-            p = pi * _poisson_pmf(j, lam_ag) * _dixon_coles_tau(i, j, lam_for, lam_ag)
-            row_p.append(p)
-            total_p += p
-        grid.append(row_p)
-
-    # Normalize so total probability strictly equals 1.0
-    norm = max(total_p, 1e-12)
-    for i in range(max_goals + 1):
-        for j in range(max_goals + 1):
-            grid[i][j] /= norm
-
-    win_p = 0.0
-    draw_p = 0.0
-    loss_p = 0.0
-    over25_p = 0.0
-    btts_p = 0.0
-    cs_for_p = 0.0
-    cs_ag_p = 0.0
-    all_scores: List[Dict[str, Any]] = []
-
-    for i in range(max_goals + 1):
-        for j in range(max_goals + 1):
-            p = grid[i][j]
-            if i > j:
-                win_p += p
-                out = "W"
-            elif i == j:
-                draw_p += p
-                out = "D"
-            else:
-                loss_p += p
-                out = "L"
-            if (i + j) >= 3:
-                over25_p += p
-            if i >= 1 and j >= 1:
-                btts_p += p
-            if j == 0:
-                cs_for_p += p
-            if i == 0:
-                cs_ag_p += p
-            all_scores.append({
-                "score": f"{i}-{j}",
-                "goals_for": i,
-                "goals_against": j,
-                "prob": round(p, 4),
-                "prob_pct": round(p * 100.0, 1),
-                "outcome": out,
-            })
-
-    all_scores.sort(key=lambda x: (-x["prob"], abs(x["goals_for"] - x["goals_against"]), x["goals_for"] + x["goals_against"]))
-    for rank_idx, sc in enumerate(all_scores, 1):
-        sc["rank"] = rank_idx
-    top_scorelines = all_scores[:6]
-
-    # 5x5 matrix (0..4+, aggregating >=4 into bucket 4) for heatmap chart
-    matrix_5x5: List[List[float]] = [[0.0 for _ in range(5)] for _ in range(5)]
-    for i in range(max_goals + 1):
-        bi = min(i, 4)
-        for j in range(max_goals + 1):
-            bj = min(j, 4)
-            matrix_5x5[bi][bj] += grid[i][j]
-    matrix_5x5 = [[round(v, 4) for v in row] for row in matrix_5x5]
-
-    # Ensure rounded W/D/L display percentages sum cleanly to 100.0
-    w_pct = round(win_p * 100.0, 1)
-    d_pct = round(draw_p * 100.0, 1)
-    l_pct = round(100.0 - w_pct - d_pct, 1)
+    lam_for = float(core["lambda_goals_for"])
+    lam_ag = float(core["lambda_goals_against"])
+    op = core["outcome_probs"]
+    mk = core["markets"]
 
     scenarios = _build_scenario_playbooks(
         our_team_name=our_team_name,
@@ -138,47 +64,29 @@ def compute_scoreline_forecast(
         is_home=is_home,
         lam_for=lam_for,
         lam_ag=lam_ag,
-        win_p=win_p,
-        draw_p=draw_p,
-        loss_p=loss_p,
-        over25_p=over25_p,
+        win_p=float(op["win"]),
+        draw_p=float(op["draw"]),
+        loss_p=float(op["loss"]),
+        over25_p=float(mk["over_2_5_pct"]) / 100.0,
         expected_tilt=expected_tilt,
         expected_ppda=expected_ppda,
         expected_set_play_diff=expected_set_play_diff,
-        top_scorelines=top_scorelines,
+        top_scorelines=core["top_scorelines"],
         fatigue=fatigue,
         pre_readiness_ctx=pre_readiness_ctx,
         opp_profile=opp_profile,
         strongest_channel_zh=strongest_channel_zh,
         weakest_channel_zh=weakest_channel_zh,
     )
-
-    return {
-        "model": "Deterministic Bivariate Poisson + Dixon-Coles (rho=-0.06)",
-        "lambda_goals_for": round(lam_for, 3),
-        "lambda_goals_against": round(lam_ag, 3),
-        "expected_total_goals": round(lam_for + lam_ag, 2),
-        "outcome_probs": {
-            "win": round(win_p, 4),
-            "draw": round(draw_p, 4),
-            "loss": round(loss_p, 4),
-            "win_pct": w_pct,
-            "draw_pct": d_pct,
-            "loss_pct": l_pct,
-        },
-        "markets": {
-            "over_2_5_pct": round(over25_p * 100.0, 1),
-            "under_2_5_pct": round((1.0 - over25_p) * 100.0, 1),
-            "btts_pct": round(btts_p * 100.0, 1),
-            "clean_sheet_for_pct": round(cs_for_p * 100.0, 1),
-            "clean_sheet_against_pct": round(cs_ag_p * 100.0, 1),
-        },
-        "top_scorelines": top_scorelines,
-        "matrix_5x5": matrix_5x5,
-        "matrix_labels": ["0", "1", "2", "3", "4+"],
-        "scenarios": scenarios,
-        "_all_scorelines_lookup": {s["score"]: {"rank": s["rank"], "prob_pct": s["prob_pct"], "outcome": s["outcome"]} for s in all_scores},
-    }
+    mc_15m = compute_mc_timeline_15m(
+        lam_for=lam_for,
+        lam_ag=lam_ag,
+        our_tempo_weights=our_tempo_weights_15m,
+        opp_tempo_weights=opp_tempo_weights_15m,
+    )
+    core["scenarios"] = scenarios
+    core["mc_timeline_15m"] = mc_15m
+    return core
 
 
 def _build_scenario_playbooks(

@@ -512,3 +512,78 @@ def save_post_match_physical_png(
     plt.close(fig)
     return True
 
+
+def save_tempo_15m_png(
+    out_path: Path,
+    title: str,
+    subtitle: str,
+    our_name: str,
+    opp_name: str,
+    mc_timeline: Dict[str, Any],
+    our_first_sub_min: Optional[float] = None,
+    opp_first_sub_min: Optional[float] = None,
+) -> bool:
+    """Save 160-DPI PNG paired bar chart of 15-minute tempo windows + coach substitution timing markers."""
+    segs = list((mc_timeline or {}).get("segments_15m") or [])
+    if not segs:
+        return False
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import numpy as np
+    except Exception:
+        return False
+
+    _configure_matplotlib_cjk()
+    fig, ax = plt.subplots(figsize=(9.2, 4.3), dpi=160)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
+
+    idx = np.arange(len(segs))
+    w = 0.34
+    vf = [float(s.get("expected_goals_for", 0.0)) for s in segs]
+    va = [float(s.get("expected_goals_against", 0.0)) for s in segs]
+    labels = [f"{s.get('bucket', '')}'\n(进球率{float(s.get('goal_prob_pct', 0)):.0f}%)" for s in segs]
+
+    b1 = ax.bar(idx - w / 2 - 0.02, vf, width=w, color="#C8102E", alpha=0.88, label=f"{our_name} 预期火力")
+    b2 = ax.bar(idx + w / 2 + 0.02, va, width=w, color="#2563EB", alpha=0.82, label=f"{opp_name} 预期火力")
+
+    y_max = max(0.35, max(max(vf), max(va)) * 1.28)
+    for bar in b1:
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, h + y_max * 0.02, f"{h:.2f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#991B1B")
+    for bar in b2:
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, h + y_max * 0.02, f"{h:.2f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#1E40AF")
+
+    ax.axvline(2.5, color="#94A3B8", linestyle="--", linewidth=1.1)
+    ax.text(2.5, y_max * 0.96, "中场休息", ha="center", va="top", fontsize=8.0, color="#64748B", bbox=dict(boxstyle="round,pad=0.2", fc="#F8FAFC", ec="none"))
+
+    if our_first_sub_min:
+        x_o = (min(max(float(our_first_sub_min), 0.0), 90.0) / 15.0) - 0.5
+        ax.axvline(x_o, color="#B91C1C", linestyle=":", linewidth=1.7, label=f"我方习惯首换 ~{our_first_sub_min:.0f}'")
+    if opp_first_sub_min:
+        x_a = (min(max(float(opp_first_sub_min), 0.0), 90.0) / 15.0) - 0.5
+        ax.axvline(x_a, color="#1D4ED8", linestyle=":", linewidth=1.7, label=f"对手习惯首换 ~{opp_first_sub_min:.0f}'")
+
+    ax.set_xticks(idx)
+    ax.set_xticklabels(labels, fontsize=8.4, color="#1E293B")
+    ax.set_ylabel("单15分钟分段预期进球", fontsize=8.8, color="#334155")
+    ax.set_ylim(0, y_max)
+    ax.grid(axis="y", color="#E2E8F0", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper left", frameon=False, ncol=2, fontsize=8.2)
+
+    fig.suptitle(title, fontsize=12.5, fontweight="bold", color="#0F172A", y=0.98)
+    ax.set_title(subtitle, fontsize=8.8, color="#475569", pad=10)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return True
+
+

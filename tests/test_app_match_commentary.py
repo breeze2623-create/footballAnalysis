@@ -491,8 +491,8 @@ def test_pre_match_broadcaster_preview_and_post_match_snapshot_reconciliation(tm
     assert "详细球员技术数据与本场个人预期" in prev_md
     assert "第 10 项人工一票否决核查清单" in prev_md
 
-    # 2) Freeze a pre-match snapshot explicitly for match_id=8805, then run Post-Match Review on 8805
-    snap_store.save_snapshot(cfg["team_key"], prev, match_id=8805)
+    # 2) Freeze a pre-match snapshot explicitly BEFORE kickoff for match_id=8805, then run Post-Match Review on 8805
+    snap_store.save_snapshot(cfg["team_key"], prev, match_id=8805, as_of_utc=datetime(2026, 10, 15, 12, 0, 0))
     rev = run_match_briefing(
         cfg,
         mode="review",

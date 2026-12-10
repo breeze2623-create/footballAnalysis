@@ -5,18 +5,29 @@ from typing import Any, Dict, List, Optional
 
 from src.app.rendering.theme import (
     build_base_html_css,
+    fmt_adaptation_role_zh,
+    fmt_adherence_zh,
     fmt_axis_delta,
     fmt_axis_raw,
     fmt_baseline_source_zh,
     fmt_cap_zh,
+    fmt_clash_code_zh,
+    fmt_corridor_zh,
     fmt_driver_zh,
+    fmt_environment_posture_zh,
+    fmt_factor_contribution_zh,
+    fmt_gate10_prompt_zh,
     fmt_kickoff_zh,
     fmt_load_light_zh,
     fmt_quadrant_shift_zh,
     fmt_quadrant_zh,
     fmt_role_zh,
+    fmt_sandwich_zh,
+    fmt_stakes_zh,
     fmt_status_zh,
+    fmt_style_code_zh,
     fmt_val,
+    fmt_what_if_title_zh,
 )
 
 
@@ -439,8 +450,9 @@ def render_match_preview_html(
     svg_radar: str = "",
     svg_quadrant: str = "",
     svg_scoreline: str = "",
+    svg_tempo: str = "",
 ) -> str:
-    """Render finished, human-readable Zero-CDN HTML Pre-Match Dashboard."""
+    """Render finished, human-readable Zero-CDN HTML Pre-Match Dashboard (V3.2 capability-driven)."""
     team = escape(team_name)
     if not preview.get("available"):
         return f"<!DOCTYPE html><html lang='zh-CN'><meta charset='utf-8'><body><p>{escape(str(preview.get('reason', '暂无赛程')))}</p></body></html>"
@@ -455,15 +467,38 @@ def render_match_preview_html(
     tact = preview.get("tactical_matchup") or {}
     sc = preview.get("scoreline_forecast") or {}
     pdos = preview.get("player_dossier") or {}
+    e3 = preview.get("engine3_tactical") or {}
+    what_ifs = preview.get("what_if_scenarios") or []
+    factor_ledger = preview.get("factor_ledger") or []
+    pm_ctx = preview.get("pre_match_readiness_context") or {}
 
     cue_html = ""
     if cue:
         story_lis = "".join(f"<li>{escape(str(s))}</li>" for s in cue.get("three_storylines", []))
         win_lis = "".join(f"<li>{escape(str(w))}</li>" for w in cue.get("watch_windows", []))
+        env_banner_html = ""
+        if e3.get("available"):
+            oc = e3.get("our_coach_profile") or {}
+            ac = e3.get("opp_coach_profile") or {}
+            tf = e3.get("tactical_field") or {}
+            o_env = (e3.get("environment") or {}).get("our_environment") or {}
+            a_env = (e3.get("environment") or {}).get("opponent_environment") or {}
+            o_form = tf.get("projected_our_formation") or oc.get("primary_formation") or "—"
+            a_form = tf.get("projected_opp_formation") or ac.get("primary_formation") or "—"
+            if a_form == "unknown":
+                a_form = opp_prof.get("primary_formation") or "常规阵型"
+            env_banner_html = (
+                f"<div class='match-banner blue-banner'>"
+                f"<span><strong>主帅博弈：</strong>{escape(str(oc.get('coach_name') or '我方主帅'))}（{escape(str(o_form))}） vs "
+                f"{escape(str(ac.get('coach_name') or '对手主帅'))}（{escape(str(a_form))}）· {escape(fmt_clash_code_zh(tf.get('clash_code')))}</span>"
+                f"<span><strong>战意态势：</strong>{escape(fmt_environment_posture_zh(o_env.get('strategic_posture')))} vs "
+                f"{escape(fmt_environment_posture_zh(a_env.get('strategic_posture')))}</span></div>"
+            )
         cue_html = f"""
         <div class="cue-desk">
           <h2>🎙️ 解说台 60 秒播报提要</h2>
           <p class="pitch">{escape(str(cue.get('headline_pitch', '')))}</p>
+          {env_banner_html}
           <div class="kpi-grid" style="margin-bottom:14px">
             <div class="kpi"><div class="lbl">比赛基调</div><div class="val" style="font-size:16px">{escape(str(cue.get('match_tone_label', '—')))}</div></div>
             <div class="kpi"><div class="lbl">胜平负概率</div><div class="val" style="font-size:16px">{escape(str(cue.get('win_draw_loss_str', '—')))}</div></div>
@@ -492,6 +527,7 @@ def render_match_preview_html(
 
     scoreline_html = ""
     if sc.get("outcome_probs"):
+        op = sc["outcome_probs"]
         sc_cards = []
         for idx, scp in enumerate(sc.get("scenarios", [])):
             cls = "fast" if idx == 1 else ("risk" if idx == 2 else "")
@@ -504,11 +540,80 @@ def render_match_preview_html(
                 f"<ul>{ph_lis}</ul>"
                 f"<p class='note'><em>{escape(str(scp.get('broadcast_cue', '')))}</em></p></div>"
             )
+
+        # 1.3 15m Tempo SVG + 46'/60'/75' Node Branches
+        tempo_block = ""
+        mc15 = sc.get("mc_timeline_15m") or ((preview.get("match_simulation") or {}).get("mc_timeline_15m")) or {}
+        segs15 = mc15.get("segments_15m") or []
+        if segs15:
+            ht_p = mc15.get("halftime_state_pct") or {}
+            m60_p = mc15.get("minute_60_state_pct") or {}
+            oc = (e3.get("our_coach_profile") or {}) if e3.get("available") else {}
+            ac = (e3.get("opp_coach_profile") or {}) if e3.get("available") else {}
+            o_subs = oc.get("substitution_habits") or {}
+            a_subs = ac.get("substitution_habits") or {}
+            o_trust = "、".join(x["player_name"] for x in (o_subs.get("trusted_impact_subs") or [])[:3]) or "替补席生力军"
+            a_trust = "、".join(x["player_name"] for x in (a_subs.get("trusted_impact_subs") or [])[:3]) or "对手常规替补"
+            rplan = (pm_ctx.get("rotation_plan") or {}) if isinstance(pm_ctx, dict) else {}
+            rot_q2 = list(rplan.get("rest_or_medical_red", [])) + list(rplan.get("sub_cap_60m_q2", []))
+            q2_str = "、".join(x["player_name"] for x in rot_q2[:3]) or "高负荷核心主力"
+            o_first = o_subs.get("avg_first_tactical_sub_min")
+            a_first = a_subs.get("avg_first_tactical_sub_min")
+            o_first_txt = f"常态首换均在第 {o_first:.0f} 分钟" if o_first is not None else "视场面在60分钟前后启动首换"
+            a_first_txt = f"对手主帅常态首换均在第 {a_first:.0f} 分钟" if a_first is not None else "对手通常在60至70分钟集中调整"
+            tempo_chart_card = f"<div class='card'>{svg_tempo}</div>" if svg_tempo else ""
+            node_card = f"""
+            <div class="card">
+              <h3>临场换人与节奏决策节点（46' / 60' / 75'）</h3>
+              <ul class="timeline-list">
+                <li><strong>46' 半场休整</strong>（领先 {ht_p.get('lead', 0):.0f}% / 平局 {ht_p.get('draw', 0):.0f}% / 落后 {ht_p.get('trail', 0):.0f}%）：若陷入僵局，重点观察双方是否主动切换主攻走廊（{escape(str(oc.get('coach_name') or '我方主帅'))}历史中场走廊调整均幅 {(oc.get('style_vector') or {}).get('mean_h1_to_h2_zone_shift', 0):.1f}%）。</li>
+                <li class="ev-goal"><strong>60' 首换拐点</strong>（领先 {m60_p.get('lead', 0):.0f}% / 平局 {m60_p.get('draw', 0):.0f}% / 落后 {m60_p.get('trail', 0):.0f}%）：我方{escape(o_first_txt)}，优先保护换下 {escape(q2_str)}，头号后手 <strong>{escape(o_trust)}</strong>；{escape(a_first_txt)}（重点盯防 {escape(a_trust)}）。</li>
+                <li class="ev-warn"><strong>75' 决胜窗口</strong>（末段15分钟预期进球 {segs15[-1]['expected_goals_for']:.2f} vs {segs15[-1]['expected_goals_against']:.2f}）：边翼卫体能下降将显著放大定位球与反击绝杀空间。</li>
+              </ul>
+            </div>
+            """
+            tempo_block = (
+                f"<div class='grid-2' style='margin-top:14px'>{tempo_chart_card}{node_card}</div>"
+                if tempo_chart_card
+                else f"<div style='margin-top:14px'>{node_card}</div>"
+            )
+
+        # 1.4 What-If Table
+        what_if_block = ""
+        if what_ifs:
+            top0 = sc["top_scorelines"][0]["score"] if sc.get("top_scorelines") else "—"
+            wi_rows = [
+                f"<tr><td><strong>当前基准预期</strong></td><td>{hl['expected_npxg_for']:.2f}</td><td>{hl['expected_npxg_against']:.2f}</td>"
+                f"<td><strong>{op['win_pct']:.1f}%</strong> <span class='muted'>(基准)</span></td><td>{op['draw_pct']:.1f}%</td><td>{op['loss_pct']:.1f}%</td><td><strong>{escape(str(top0))}</strong></td></tr>"
+            ]
+            for wi in what_ifs:
+                tzh = fmt_what_if_title_zh(wi.get("scenario_code"), wi.get("meta"))
+                dw = float(wi.get("delta_win_pct", 0.0))
+                dcls = "pos" if dw > 0 else ("neg" if dw < 0 else "")
+                wi_rows.append(
+                    f"<tr><td>{escape(tzh)}</td>"
+                    f"<td>{wi['expected_npxg_for']:.2f} <span class='muted'>({wi['delta_npxg_for']:+.2f})</span></td>"
+                    f"<td>{wi['expected_npxg_against']:.2f} <span class='muted'>({wi['delta_npxg_against']:+.2f})</span></td>"
+                    f"<td><strong>{wi['win_pct']:.1f}%</strong> <span class='{dcls}'>({dw:+.1f}%)</span></td>"
+                    f"<td>{wi['draw_pct']:.1f}%</td><td>{wi['loss_pct']:.1f}%</td><td><strong>{escape(str(wi['top_scoreline']))}</strong></td></tr>"
+                )
+            what_if_block = f"""
+            <div class="card table-scroll" style="margin-top:14px">
+              <h3>赛前战术与轮换情景推演（What-If 对比）</h3>
+              <table>
+                <thead><tr><th>推演情景</th><th>预期进攻</th><th>预期失球</th><th>胜率（较基准）</th><th>平局</th><th>负率</th><th>头号比分</th></tr></thead>
+                <tbody>{''.join(wi_rows)}</tbody>
+              </table>
+            </div>
+            """
+
         scoreline_html = f"""
         <section>
           <h2>1. 赛况推理、比分概率分布与比赛剧本</h2>
           <div class="card" style="margin-bottom:14px">{svg_scoreline or '<div class="empty">暂无比分概率图</div>'}</div>
           <div class="grid-3">{''.join(sc_cards)}</div>
+          {tempo_block}
+          {what_if_block}
         </section>
         """
 
@@ -563,6 +668,109 @@ def render_match_preview_html(
             </div>
             """
 
+        # 2.6 + 2.7 Coach Analytics, Role Deployments, Cross-Matchup & Environment Cards
+        coach_env_html = ""
+        if e3.get("available"):
+            oc = e3.get("our_coach_profile") or {}
+            ac = e3.get("opp_coach_profile") or {}
+            tf = e3.get("tactical_field") or {}
+            env = e3.get("environment") or {}
+
+            def _fmt_coach_cells_html(cp: Dict[str, Any]) -> Dict[str, str]:
+                if not cp.get("available"):
+                    return {k: "<span class='muted'>样本暂缺</span>" for k in ("name", "form", "style", "zones", "subs", "trusted")}
+                cname = str(cp.get("coach_name") or "—")
+                sn = int(cp.get("sample_matches", 0))
+                pf = str(cp.get("primary_formation") or "—")
+                sf = cp.get("secondary_formation")
+                form_s = f"{pf} / 备选 {sf}" if sf else f"{pf}（高度固定）"
+                style_s = " · ".join(fmt_style_code_zh(s) for s in cp.get("style_codes", [])[:3]) or "攻守均衡"
+                az = (cp.get("style_vector") or {}).get("attacking_zones_pct") or {}
+                zones_s = f"{az.get('left', 33):.0f}% / {az.get('center', 34):.0f}% / {az.get('right', 33):.0f}%"
+                sh = cp.get("substitution_habits") or {}
+                fmin = sh.get("avg_first_tactical_sub_min")
+                subs_s = f"第 {fmin:.0f} 分钟" if fmin is not None else "样本不足"
+                trust_s = "、".join(
+                    f"{x['player_name']}({x['sub_appearances']}次)"
+                    for x in (sh.get("trusted_impact_subs") or [])[:3]
+                ) or "—"
+                return {
+                    "name": escape(f"{cname}（近 {sn} 场）"),
+                    "form": escape(form_s),
+                    "style": escape(style_s),
+                    "zones": escape(zones_s),
+                    "subs": escape(subs_s),
+                    "trusted": escape(trust_s),
+                }
+
+            oc_h = _fmt_coach_cells_html(oc)
+            ac_h = _fmt_coach_cells_html(ac)
+            coach_rows_h = [
+                f"<tr><td><strong>主帅与执教样本</strong></td><td>{oc_h['name']}</td><td>{ac_h['name']}</td></tr>",
+                f"<tr><td><strong>主打阵型 / 备选</strong></td><td>{oc_h['form']}</td><td>{ac_h['form']}</td></tr>",
+                f"<tr><td><strong>球风特征</strong></td><td>{oc_h['style']}</td><td>{ac_h['style']}</td></tr>",
+                f"<tr><td><strong>进攻走廊（左/中/右）</strong></td><td>{oc_h['zones']}</td><td>{ac_h['zones']}</td></tr>",
+                f"<tr><td><strong>换人习惯（首换均分）</strong></td><td>{oc_h['subs']}</td><td>{ac_h['subs']}</td></tr>",
+                f"<tr><td><strong>头号信任替补</strong></td><td>{oc_h['trusted']}</td><td>{ac_h['trusted']}</td></tr>",
+            ]
+            our_roles_lis = "".join(
+                f"<li><strong>{escape(str(rd['player_name']))}</strong>：{escape(fmt_adaptation_role_zh(rd['adaptation_code']))}（近 {rd['starts_in_role']}/{rd['total_starts']} 场首发）</li>"
+                for rd in (oc.get("role_deployments") or [])[:4]
+            )
+            opp_roles_lis = "".join(
+                f"<li><strong>{escape(str(rd['player_name']))}</strong>：{escape(fmt_adaptation_role_zh(rd['adaptation_code']))}（近 {rd['starts_in_role']}/{rd['total_starts']} 场首发）</li>"
+                for rd in (ac.get("role_deployments") or [])[:3]
+            )
+
+            def _env_li_html(label: str, se: Dict[str, Any]) -> str:
+                if not se or not se.get("available"):
+                    return f"<li><strong>{escape(label)}</strong>：暂缺积分榜与赛程前瞻记录。</li>"
+                parts = [f"态势判断「<strong>{escape(fmt_environment_posture_zh(se.get('strategic_posture')))}</strong>」（轮换倾向 {float(se.get('rotation_propensity', 0))*100:.0f}%）"]
+                cs = se.get("current_stakes_detail") or {}
+                ds = se.get("domestic_stakes_detail") or {}
+                c_rank = cs.get("rank_idx") or cs.get("rank")
+                c_pts = cs.get("pts") if cs.get("pts") is not None else cs.get("points", 0)
+                d_rank = ds.get("rank_idx") or ds.get("rank")
+                d_pts = ds.get("pts") if ds.get("pts") is not None else ds.get("points", 0)
+                if c_rank:
+                    c_name = cs.get("competition_name") or "本赛事"
+                    parts.append(f"{escape(str(c_name))}第 <strong>{c_rank}</strong>（{c_pts}分，{escape(fmt_stakes_zh(se.get('current_stakes_code')))}）")
+                if d_rank and ds.get("competition_id") != cs.get("competition_id"):
+                    d_name = ds.get("competition_name") or "国内联赛"
+                    parts.append(f"{escape(str(d_name))}第 <strong>{d_rank}</strong>（{d_pts}分，{escape(fmt_stakes_zh(se.get('domestic_stakes_code')))}）")
+                nf = se.get("next_fixture_7d")
+                if nf:
+                    vn = "主场" if nf.get("is_home") else "客场"
+                    parts.append(f"赛后 {nf['hours_after_target']:.0f}h {vn}战 <strong>{escape(str(nf['opponent_name']))}</strong>（{escape(fmt_sandwich_zh(se.get('sandwich_code')))}）")
+                return f"<li><strong>{escape(label)}</strong>：{'；'.join(parts)}。</li>"
+
+            env_card_html = ""
+            if env.get("available"):
+                env_card_html = f"""
+                <div class="panel-info">
+                  <h3>赛事环境、积分形势与多线赛程研判</h3>
+                  <ul>
+                    {_env_li_html(team_name, env.get('our_environment') or {})}
+                    {_env_li_html(str(fx['opponent']), env.get('opponent_environment') or {})}
+                  </ul>
+                  {f"<h4>我方主帅专项角色部署（让谁干什么）</h4><ul>{our_roles_lis}</ul>" if our_roles_lis else ""}
+                  {f"<h4>对手主帅专项角色部署</h4><ul>{opp_roles_lis}</ul>" if opp_roles_lis else ""}
+                </div>
+                """
+
+            coach_env_html = f"""
+            <div class="grid-2" style="margin-top:14px">
+              <div class="card table-scroll">
+                <h3>双方主帅画像与换人习惯对照（{escape(fmt_clash_code_zh(tf.get('clash_code')))}）</h3>
+                <table>
+                  <thead><tr><th>维度</th><th>我方主帅</th><th>对手主帅</th></tr></thead>
+                  <tbody>{''.join(coach_rows_h)}</tbody>
+                </table>
+              </div>
+              {env_card_html}
+            </div>
+            """
+
         tactical_html = f"""
         <section>
           <h2>2. 双方双向战术分析（{escape(str(tact.get('our_formation', '—')))} vs {escape(str(tact.get('opp_formation', '—')))}）</h2>
@@ -577,6 +785,7 @@ def render_match_preview_html(
             <div class="panel-pos"><h3>✅ 我方破局钥匙</h3><ul>{our_k_lis}</ul><h4>🔑 关键 1v1 对位</h4><ul>{battle_lis}</ul></div>
             <div class="panel-neg"><h3>⚠️ 必须盯防的对手威胁</h3><ul>{opp_k_lis}</ul></div>
           </div>
+          {coach_env_html}
           {opp_kp_html}
         </section>
         """
@@ -590,6 +799,26 @@ def render_match_preview_html(
             f"<td><strong>{fmt_axis_raw(ak, r['expected_raw'])}</strong>（{r['expected_score']:.0f}分）</td>"
             f"<td>{fmt_axis_delta(ak, r['delta_raw'])}（{r['delta_score']:+.1f}分）</td></tr>"
         )
+
+    factor_ledger_html = ""
+    if factor_ledger:
+        fl_rows = []
+        for fc in factor_ledger:
+            fzh = fmt_factor_contribution_zh(fc)
+            fl_rows.append(
+                f"<tr><td><span class='badge badge-blue'>{escape(fzh['domain_zh'])}</span></td>"
+                f"<td>{escape(fzh['label_zh'])}</td><td>{escape(fzh['target_zh'])}</td>"
+                f"<td><strong>{escape(fzh['impact_zh'])}</strong></td></tr>"
+            )
+        factor_ledger_html = f"""
+        <div class="card table-scroll" style="margin-top:14px">
+          <h3>本场预期核心修正因素拆解</h3>
+          <table>
+            <thead><tr><th>影响维度</th><th>具体因素</th><th>作用方向</th><th>修正幅度</th></tr></thead>
+            <tbody>{''.join(fl_rows)}</tbody>
+          </table>
+        </div>
+        """
 
     dossier_html = ""
     if pdos.get("available"):
@@ -674,16 +903,27 @@ def render_match_preview_html(
         </section>
         """
 
+    env_gate10_lis = "".join(
+        f"<li><strong>赛程战略核实</strong>：{escape(fmt_gate10_prompt_zh(code))}</li>"
+        for code in ((e3.get("environment") or {}).get("gate10_prompts") or [])
+    )
+    env_gate10_ul = f"<ul>{env_gate10_lis}</ul>" if env_gate10_lis else ""
     trig_p = f"<p><strong>⚠️ 重点核实名单</strong>：{escape('、'.join(triggers))}</p>" if triggers else ""
     clean_fat_reasons = [r for r in fat.get("reasons", []) if "门将低代谢" not in r and "引擎2.5" not in r]
     fat_note = f"赛程体能影响：{escape('；'.join(clean_fat_reasons))}。" if clean_fat_reasons else ""
     css = build_base_html_css(accent_hex="#2563EB", header_gradient="linear-gradient(135deg,#0F172A,#1E3A8A)")
+    replay_info = preview.get("causal_replay") or {}
+    replay_html_tag = (
+        f" ｜ 🕰️ 历史赛前严格还原（截断于 {escape(fmt_kickoff_zh(replay_info.get('cutoff_utc')))} 前）"
+        if replay_info.get("enabled")
+        else ""
+    )
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{team} vs {escape(fx['opponent'])} 赛前深度前瞻</title>
 <style>{css}</style></head><body><div class="container">
 <header>
   <h1>{team}（{escape(fx['venue_label'])}）vs {escape(fx['opponent'])} — 赛前深度前瞻</h1>
-  <div class="sub">{escape(fx['competition'])} ｜ 开球时间：{escape(fmt_kickoff_zh(fx.get('kickoff_utc')))} ｜ 预期非点球机会 <strong>{hl['expected_npxg_for']:.2f} - {hl['expected_npxg_against']:.2f}</strong>（净值 {hl['expected_net_npxg']:+.2f}）</div>
+  <div class="sub">{escape(fx['competition'])} ｜ 开球时间：{escape(fmt_kickoff_zh(fx.get('kickoff_utc')))} ｜ 预期非点球机会 <strong>{hl['expected_npxg_for']:.2f} - {hl['expected_npxg_against']:.2f}</strong>（净值 {hl['expected_net_npxg']:+.2f}）{replay_html_tag}</div>
 </header>
 {cue_html}
 {spot_html}
@@ -698,12 +938,14 @@ def render_match_preview_html(
       <p class="note">对手联赛攻防基准：场均进攻 {opp_b.get('opp_smoothed_xg_for', 0):.2f} / 失防 {opp_b.get('opp_smoothed_xg_against', 0):.2f}。{fat_note}</p>
     </div>
   </div>
+  {factor_ledger_html}
 </section>
 {dossier_html}
 {ml_section}
 <div class="gate-card">
   <h2>6. 赛前人工核查备忘（第 10 项人工一票否决核查清单）</h2>
   {trig_p}
+  {env_gate10_ul}
   <p class="note">赛前 48 小时请结合队医报告与更衣室动态，复核隐性轻伤、心态波动及训练投入度。</p>
 </div>
 </div></body></html>"""
@@ -716,7 +958,7 @@ def render_match_review_html(
     svg_player_delta: str = "",
     svg_physical_shift: str = "",
 ) -> str:
-    """Render finished, human-readable Zero-CDN HTML Post-Match Review Dashboard (with physical shift chart)."""
+    """Render finished, human-readable Zero-CDN HTML Post-Match Review Dashboard (with physical shift & coach drift)."""
     team = escape(team_name)
     if not review.get("available"):
         return f"<!DOCTYPE html><html lang='zh-CN'><meta charset='utf-8'><body><p>{escape(str(review.get('reason', '暂无复盘数据')))}</p></body></html>"
@@ -731,6 +973,7 @@ def render_match_review_html(
     phf = review.get("player_highlights_and_flaws") or {}
     insights = review.get("key_insights") or []
     updates = review.get("key_data_updates") or {}
+    drift = review.get("tactical_drift") or {}
 
     desk_html = ""
     if vb or insights:
@@ -866,6 +1109,49 @@ def render_match_review_html(
                 f"<td class='{nc}'><strong>{ch['match_net_npxg']:+.2f}</strong></td></tr>"
             )
         bm = tr.get("both_teams_mirror") or {}
+
+        drift_html = ""
+        if drift.get("available"):
+            def _exec_li(side: str, ex: Dict[str, Any]) -> str:
+                if not ex.get("available"):
+                    return f"<li><strong>{escape(side)}</strong>：本场暂缺主帅换人与半场通道细粒度记录。</li>"
+                cname = escape(str(ex.get("coach_name") or side))
+                f_str = (
+                    f"主动变阵（常态 {escape(str(ex['expected_formation']))} → 本场 <strong>{escape(str(ex['actual_formation']))}</strong>）"
+                    if ex.get("formation_changed")
+                    else f"沿用 <strong>{escape(str(ex.get('actual_formation') or '既定阵型'))}</strong>"
+                )
+                z_str = ""
+                if ex.get("has_halftime_zone_data"):
+                    h1, h2 = ex["attacking_zones_h1"], ex["attacking_zones_h2"]
+                    dom_key = ex.get("dominant_h2_shift_corridor")
+                    sh_dir = escape(fmt_corridor_zh(dom_key))
+                    dom_delta = float((ex.get("h1_to_h2_shift_pct") or {}).get(dom_key, ex.get("max_abs_h2_shift_pct", 0.0)))
+                    z_str = f"；半场走廊转移（左/中/右 {h1['left']:.0f}/{h1['center']:.0f}/{h1['right']:.0f}% → {h2['left']:.0f}/{h2['center']:.0f}/{h2['right']:.0f}%，下半场向{sh_dir}倾斜 {dom_delta:+.1f}%）"
+                s_str = ""
+                if ex.get("first_tactical_sub_min") is not None:
+                    h_min = ex.get("coach_hist_first_sub_min")
+                    delta_txt = f"（较常态 {h_min:.0f}' {'提前' if ex['first_sub_vs_habit_delta'] < 0 else '延后'} {abs(ex['first_sub_vs_habit_delta']):.0f} 分钟）" if (h_min is not None and ex.get("first_sub_vs_habit_delta") is not None) else ""
+                    s_str = f"；第 <strong>{ex['first_tactical_sub_min']}'</strong> 启动首次战术换人{delta_txt}，共 {ex['tactical_subs_count']} 次战术调整"
+                return f"<li><strong>{escape(side)}（{cname}）</strong>：{f_str}{z_str}{s_str}。</li>"
+
+            ch_dr = drift.get("channel_drift") or {}
+            ch_dr_p = (
+                f"<p class='note'>通道落点与赛季常态相似度 <strong>{ch_dr['cosine_similarity']*100:.0f}%</strong>（整体偏移度 {ch_dr['l1_share_drift']*100:.0f}%）。</p>"
+                if ch_dr.get("available")
+                else ""
+            )
+            drift_html = f"""
+            <div class="panel-info" style="margin-top:14px">
+              <h3>双方主帅临场指挥与战术偏离复盘（{escape(fmt_adherence_zh(drift.get('adherence_code')))}）</h3>
+              <ul>
+                {_exec_li(team_name, drift.get('our_coach_execution') or {})}
+                {_exec_li(str(mi['opponent']), drift.get('opp_coach_execution') or {})}
+              </ul>
+              {ch_dr_p}
+            </div>
+            """
+
         tact_rev_html = f"""
         <section>
           <h2>3. 双向战术复盘与进攻通道拆解</h2>
@@ -880,6 +1166,7 @@ def render_match_review_html(
               <table><thead><tr><th>通道</th><th>本场攻</th><th>场均</th><th>攻差</th><th>本场被攻</th><th>场均失</th><th>防差</th><th>净值</th></tr></thead><tbody>{''.join(ch_rows)}</tbody></table>
             </div>
           </div>
+          {drift_html}
         </section>
         """
 

@@ -126,3 +126,130 @@ def test_root_compatibility_shims_export_all_legacy_entrypoints():
         mod = importlib.import_module(mod_name)
         for sym in symbols:
             assert hasattr(mod, sym), f"Compatibility shim {mod_name} missing symbol {sym}"
+
+
+def test_app_layer_imports_engine_exclusively_via_facade():
+    """
+    V3.2 Single-Entrypoint Firewall:
+    Any import under `src.engine.*` inside `src/app/` MUST target `src.engine.facade` only.
+    Direct imports of internal engine packages (`v21`, `ml_readiness`, `tactical`, `simulation`,
+    `registry`, `coordinator`) from `src/app/` are strictly prohibited.
+    """
+    for py_file in _iter_py(SRC_ROOT / "app"):
+        imps = _collect_imports(py_file)
+        bad = [
+            imp
+            for imp in imps
+            if (imp == "src.engine" or imp.startswith("src.engine.")) and imp != "src.engine.facade"
+        ]
+        assert not bad, (
+            f"Single-entrypoint firewall violation in {py_file.relative_to(REPO_ROOT)}: "
+            f"app imported internal engine module(s) {bad}; route exclusively via src.engine.facade"
+        )
+
+
+def test_contracts_layer_is_strictly_neutral_with_zero_upward_deps():
+    """`src/contracts/` must stay pure domain schema with zero upward dependencies or UI/HTML leakage."""
+    forbidden_prefixes = ("src.engine", "src.app", "src.storage", "src.ingestion", "matplotlib", "playwright", "httpx")
+    ui_leak_re = re.compile(r"(<div|<span|#[0-9A-Fa-f]{6}\b)")
+    for py_file in _iter_py(SRC_ROOT / "contracts"):
+        imps = _collect_imports(py_file)
+        bad = [imp for imp in imps if any(imp == p or imp.startswith(p + ".") for p in forbidden_prefixes)]
+        assert not bad, f"Upward dependency in {py_file.relative_to(REPO_ROOT)}: {bad}"
+        text = py_file.read_text(encoding="utf-8")
+        assert not ui_leak_re.search(text), f"UI/HTML leakage inside contracts module {py_file.relative_to(REPO_ROOT)}"
+
+
+def test_engine_registry_topological_order_cycle_rejection_and_version_fingerprint():
+    """EngineRegistry enforces Pass 0 -> 1 -> 2 DAG order, rejects cycles/stage inversions, and fingerprints versions."""
+    import pytest
+    from src.contracts.engine_protocol import EngineManifest, EngineStage
+    from src.engine.facade import get_engine_registry
+    from src.engine.registry import EngineRegistry
+
+    reg = get_engine_registry()
+    order = [n.manifest.engine_id for n in reg.ordered_nodes()]
+    assert order.index("engine1_talent") < order.index("engine3_tactical") < order.index("engine_simulation")
+    assert order.index("engine2_ml_readiness") < order.index("engine3_tactical")
+
+    # Version bump automatically changes cache fingerprint
+    r1 = EngineRegistry()
+    r1.register(EngineManifest("e0", "1.0.0", EngineStage.PASS_0_PRIOR, provides=frozenset({"a"})))
+    fp1 = r1.version_fingerprint()
+    r1.register(EngineManifest("e0", "1.1.0", EngineStage.PASS_0_PRIOR, provides=frozenset({"a"})))
+    fp2 = r1.version_fingerprint()
+    assert fp1 != fp2
+
+    # Cycle detection
+    rc = EngineRegistry()
+    rc.register(EngineManifest("ea", "1.0", EngineStage.PASS_0_PRIOR, provides=frozenset({"ca"}), requires=frozenset({"cb"})))
+    rc.register(EngineManifest("eb", "1.0", EngineStage.PASS_0_PRIOR, provides=frozenset({"cb"}), requires=frozenset({"ca"})))
+    with pytest.raises(ValueError, match="Circular dependency"):
+        rc.ordered_nodes()
+
+    # Stage inversion detection
+    rs = EngineRegistry()
+    rs.register(EngineManifest("p0", "1.0", EngineStage.PASS_0_PRIOR, provides=frozenset({"c0"}), requires=frozenset({"c1"})))
+    rs.register(EngineManifest("p1", "1.0", EngineStage.PASS_1_TACTICAL, provides=frozenset({"c1"})))
+    with pytest.raises(ValueError, match="Stage inversion"):
+        rs.ordered_nodes()
+
+
+def test_engine_simulation_and_snapshot_anti_pollution_and_immutability():
+    """Pure simulation outputs & EngineRunSnapshot must be immutable and contain zero HTML/Markdown/Hex or Chinese prose."""
+    import json
+    import pytest
+    from src.contracts.engine_protocol import ConfidenceTier, FactorContribution, FactorDomain, freeze_payload
+    from src.engine.facade import compute_mc_timeline_15m, compute_poisson_scoreline_matrix
+
+    sc = compute_poisson_scoreline_matrix(
+        expected_npxg_for=1.8,
+        expected_npxg_against=0.9,
+        expected_finishing_edge=0.1,
+        our_gk_goals_prevented_p90=0.2,
+        our_gk_ml_delta=0.05,
+        opp_gk_goals_prevented_p90=0.4,
+    )
+    mc = compute_mc_timeline_15m(sc["lambda_goals_for"], sc["lambda_goals_against"])
+    fc = FactorContribution(
+        engine_id="engine_simulation",
+        factor_code="OPP_STARTING_GK_SHOT_STOPPING",
+        domain=FactorDomain.GOALKEEPER,
+        target_metric="lambda_goals_for",
+        value=-0.10,
+        mode="delta",
+        confidence=ConfidenceTier.MEDIUM,
+        sample_n=8,
+        evidence={"opp_gk": "Daffara"},
+    )
+    blob = json.dumps({"sc": sc, "mc": mc, "fc": fc.to_dict()}, ensure_ascii=False)
+    assert not re.search(r"(<div|<span|\*\*|#[0-9A-Fa-f]{6}\b)", blob)
+    assert not re.search(r"[\u4e00-\u9fff]", blob), "Chinese prose leaked into pure numeric simulation / factor contract!"
+
+    # Immutability check
+    frozen = freeze_payload({"nested": {"a": 1}, "items": [1, 2]})
+    with pytest.raises(TypeError):
+        frozen["nested"]["a"] = 99
+    assert isinstance(frozen["items"], tuple)
+
+
+def test_engine_tactical_has_zero_raw_sql_and_zero_ui_prose():
+    """Engine 3 (`src/engine/tactical/`) must consume StorageFacade exclusively (zero `.execute(...)` SQL) and emit zero UI prose."""
+    tact_dir = SRC_ROOT / "engine" / "tactical"
+    assert tact_dir.exists()
+    violations: list[str] = []
+    for f in sorted(tact_dir.rglob("*.py")):
+        src_text = f.read_text(encoding="utf-8")
+        tree = ast.parse(src_text)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "execute":
+                violations.append(f"{f.relative_to(REPO_ROOT)}:L{node.lineno} calls .execute() directly (must use StorageFacade)")
+        if re.search(r"[\u4e00-\u9fff]", src_text):
+            violations.append(f"{f.relative_to(REPO_ROOT)} contains Chinese UI prose (must stay pure domain codes)")
+        imports = _collect_imports(f)
+        for mod in imports:
+            if mod.startswith(("src.app", "src.ingestion", "playwright")):
+                violations.append(f"{f.relative_to(REPO_ROOT)} imports forbidden module '{mod}'")
+    assert not violations, "Engine 3 boundary violations:\n" + "\n".join(violations)
+
+

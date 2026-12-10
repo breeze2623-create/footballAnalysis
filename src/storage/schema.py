@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import duckdb
 
-DB_SCHEMA_VERSION = "3.0"
+DB_SCHEMA_VERSION = "3.2"
 
 
 def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
@@ -227,9 +227,87 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         expected_return VARCHAR,
         PRIMARY KEY (match_id, team_id, player_id)
     );
+
+    CREATE TABLE IF NOT EXISTS fact_match_tactical_meta (
+        match_id BIGINT,
+        team_id BIGINT,
+        kickoff_utc TIMESTAMP,
+        competition_id INT,
+        competition_name VARCHAR,
+        coach_id BIGINT,
+        coach_name VARCHAR,
+        formation VARCHAR,
+        opp_team_id BIGINT,
+        opp_coach_id BIGINT,
+        opp_coach_name VARCHAR,
+        opp_formation VARCHAR,
+        att_zone_left DOUBLE,
+        att_zone_center DOUBLE,
+        att_zone_right DOUBLE,
+        att_zone_h1_left DOUBLE,
+        att_zone_h1_center DOUBLE,
+        att_zone_h1_right DOUBLE,
+        att_zone_h2_left DOUBLE,
+        att_zone_h2_center DOUBLE,
+        att_zone_h2_right DOUBLE,
+        starter_avg_age DOUBLE,
+        PRIMARY KEY (match_id, team_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_match_substitutions (
+        match_id BIGINT,
+        team_id BIGINT,
+        sub_seq INT,
+        kickoff_utc TIMESTAMP,
+        minute INT,
+        player_in_id BIGINT,
+        player_in_name VARCHAR,
+        player_in_role VARCHAR,
+        player_out_id BIGINT,
+        player_out_name VARCHAR,
+        player_out_role VARCHAR,
+        score_diff_at_sub INT,
+        injured_out BOOLEAN,
+        PRIMARY KEY (match_id, team_id, sub_seq)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_standings_snapshot (
+        competition_id INT,
+        team_id BIGINT,
+        team_name VARCHAR,
+        competition_name VARCHAR,
+        rank_idx INT,
+        total_teams INT,
+        played INT,
+        wins INT,
+        draws INT,
+        losses INT,
+        pts INT,
+        goal_diff INT,
+        pts_to_top1 INT,
+        pts_to_top4 INT,
+        pts_to_top8 INT,
+        pts_to_playoff_cut INT,
+        pts_to_relegation INT,
+        snapshot_as_of_utc TIMESTAMP,
+        PRIMARY KEY (competition_id, team_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_schedule_horizon (
+        team_id BIGINT,
+        match_id BIGINT,
+        competition_id INT,
+        competition_name VARCHAR,
+        opponent_id BIGINT,
+        opponent_name VARCHAR,
+        kickoff_utc TIMESTAMP,
+        is_home BOOLEAN,
+        finished BOOLEAN,
+        PRIMARY KEY (team_id, match_id)
+    );
     """)
 
-    # Idempotent column migration for pre-V2.5 DuckDB files
+    # Idempotent column migration for pre-V3.2 DuckDB files
     migrations = [
         ("age", "INT DEFAULT 0"),
         ("tactical_role", "VARCHAR DEFAULT ''"),
@@ -247,6 +325,8 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         ("xgot_faced", "DOUBLE DEFAULT 0.0"),
         ("punches", "INT DEFAULT 0"),
         ("injured_sub_out", "BOOLEAN DEFAULT FALSE"),
+        ("usual_pos_id", "INT DEFAULT -1"),
+        ("match_pos_id", "INT DEFAULT -1"),
     ]
     for col, col_def in migrations:
         conn.execute(f"ALTER TABLE fact_player_match ADD COLUMN IF NOT EXISTS {col} {col_def}")

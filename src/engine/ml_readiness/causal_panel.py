@@ -277,10 +277,11 @@ def _compute_causal_panel_from_tables(
 
     p_for = float(cfg.get("league_prior_npxg", 1.32))
     p_ag = float(cfg.get("league_prior_npxga", 1.32))
-    opp_map = {
-        int(r["team_id"]): (float(r["smoothed_xg_for_pm"]), float(r["smoothed_xg_against_pm"]))
-        for _, r in df_opp.iterrows()
-    } if not df_opp.empty else {}
+    k_opp = float(cfg.get("bayesian_k", 5.0))
+    # Strictly causal rolling opponent baseline accumulators: team_id -> [sum_xgf, sum_xga, n_matches]
+    # Updated ONLY AFTER processing each kickoff_dt batch so ZERO future/same-match opponent stats leak.
+    rolling_opp_stats: Dict[int, List[float]] = {}
+    seen_team_match_for_opp: set[Tuple[int, int]] = set()
 
     injury_dates_by_pid: Dict[int, List[datetime]] = {}
     if not df_unavail.empty:
@@ -315,6 +316,7 @@ def _compute_causal_panel_from_tables(
             ctx_model_n = len(ctx_hist_y)
 
         batch_ctx_updates: List[Tuple[List[float], float]] = []
+        batch_opp_updates: List[Tuple[int, int, float, float]] = []
 
         for _, r_ser in batch.iterrows():
             r = r_ser.to_dict()
@@ -400,7 +402,24 @@ def _compute_causal_panel_from_tables(
             )
 
             opp_id = int(r.get("opponent_id") or 0)
-            opp_xgf, opp_xga = opp_map.get(opp_id, (p_for, p_ag))
+            r_opp_acc = rolling_opp_stats.get(opp_id)
+            if r_opp_acc and r_opp_acc[2] > 0:
+                opp_xgf = (r_opp_acc[0] + k_opp * p_for) / (r_opp_acc[2] + k_opp)
+                opp_xga = (r_opp_acc[1] + k_opp * p_ag) / (r_opp_acc[2] + k_opp)
+            else:
+                opp_xgf, opp_xga = p_for, p_ag
+
+            if int(r.get("imputed_flag") or 0) == 0:
+                tm_f = r.get("team_match_npxg_for")
+                tm_a = r.get("team_match_npxg_against")
+                if tm_f is not None and tm_a is not None and not (pd.isna(tm_f) or pd.isna(tm_a)):
+                    if (mid, tid) not in seen_team_match_for_opp:
+                        seen_team_match_for_opp.add((mid, tid))
+                        batch_opp_updates.append((tid, mid, float(tm_f), float(tm_a)))
+                    if opp_id > 0 and (mid, opp_id) not in seen_team_match_for_opp:
+                        seen_team_match_for_opp.add((mid, opp_id))
+                        batch_opp_updates.append((opp_id, mid, float(tm_a), float(tm_f)))
+
             tot_m = max(float(r.get("total_mins") or 90.0), 90.0)
             red_share = float(r.get("red_card_mins_for") or 0.0) / tot_m
             poss_c = (float(r.get("possession_pct") if r.get("possession_pct") is not None else 50.0) / 100.0) - 0.50
@@ -514,6 +533,14 @@ def _compute_causal_panel_from_tables(
         for cv, ay in batch_ctx_updates:
             ctx_hist_X.append(cv)
             ctx_hist_y.append(ay)
+        for o_tid, _o_mid, o_xgf, o_xga in batch_opp_updates:
+            acc = rolling_opp_stats.get(o_tid)
+            if acc is None:
+                rolling_opp_stats[o_tid] = [o_xgf, o_xga, 1.0]
+            else:
+                acc[0] += o_xgf
+                acc[1] += o_xga
+                acc[2] += 1.0
 
     return pd.DataFrame(feature_rows), pstate, df_unavail
 

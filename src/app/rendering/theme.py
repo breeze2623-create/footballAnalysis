@@ -153,6 +153,12 @@ def fmt_driver_zh(drv: Any) -> str:
     s = str(drv or "").strip()
     if not s:
         return "状态平稳"
+    if "injuredPlayerOut" in s or "因伤被换下" in s:
+        return "上一场因伤提前退场"
+    if "恢复半衰期较长" in s or "τ=" in s:
+        return "老将赛后体能恢复周期偏长"
+    if "慢性等效负荷偏高" in s or "28天慢性" in s:
+        return "近四周累计出场消耗偏高"
     if "门将低代谢" in s:
         return "门将位置消耗较低，体能储备充足"
     if "生理负荷平稳" in s:
@@ -173,7 +179,7 @@ def fmt_driver_zh(drv: Any) -> str:
         return "近期跑动覆盖与回追积极性充沛"
     if "近期赛程负荷偏高" in s or "ATL" in s or "ACWR" in s:
         return "近期连续出战负荷偏高，肌肉疲劳累积明显"
-    return s.split("(Z=")[0].split("(-")[0].strip() or s
+    return s.split("(Z=")[0].split("(-")[0].split("(τ=")[0].split("(injuredPlayerOut")[0].strip() or s
 
 
 def fmt_cap_zh(cap: Any) -> str:
@@ -187,6 +193,221 @@ def fmt_cap_zh(cap: Any) -> str:
     if "轮休" in s or "医疗" in s:
         return "高危负荷，建议优先轮休或严格控制替补时间"
     return s or "正常使用"
+
+
+# === V3.2 Engine 3 (Coach / Environment / Cross-Matchup / Factor Bus) Resilient Translators ===
+_STYLE_CODE_ZH = {
+    "POSSESSION_TERRITORIAL_CONTROL": "控球压制·阵地主导",
+    "LOW_BLOCK_COUNTER_ATTACK": "低位收口·快速反击",
+    "BALANCED_TRANSITION": "攻守均衡·注重转换",
+    "HIGH_INTENSITY_PRESS": "高位积极逼抢",
+    "MID_LOW_PASSIVE_BLOCK": "中低位稳守反击",
+    "LEFT_FLANK_OVERLOAD": "左路强侧主攻",
+    "RIGHT_FLANK_OVERLOAD": "右路强侧主攻",
+    "CENTRAL_COMBINATION_FOCUS": "中路肋部渗透为主",
+}
+
+_ADAPTATION_ROLE_ZH = {
+    "WINGER_CONVERTED_WINGBACK": "边锋改造为进攻型边翼卫",
+    "DEFENDER_PUSHED_MIDFIELD": "后卫前提到中场扫荡/推进",
+    "MIDFIELDER_AT_CENTERBACK": "中场回撤客串中卫出球",
+    "MIDFIELDER_AT_WINGBACK": "中场拉边承担翼卫职责",
+    "FORWARD_DROPPED_CENTRAL_MID": "前锋回撤担任组织中场",
+    "BALL_PLAYING_PROGRESSIVE_CB": "出球型中卫承担后场推进核心",
+    "HIGH_ATTACKING_WINGBACK": "高位进攻型边翼卫频繁杀入禁区",
+    "INVERTED_HALFSPACE_PLAYMAKER": "边路内收担任肋部组织核心",
+}
+
+_CLASH_CODE_ZH = {
+    "POSSESSION_VS_COMPACT_LOW_BLOCK": "阵地控球破密 vs 低位铁桶收口",
+    "POSSESSION_VS_HIGH_PRESS": "控球推进 vs 高位逼抢对轰",
+    "COUNTER_ATTACK_VS_POSSESSION": "稳守快速反击 vs 控球围攻",
+    "BALANCED_TACTICAL_CLASH": "攻守拉锯·中场均势博弈",
+}
+
+_POSTURE_ZH = {
+    "STRATEGIC_ROTATION_LIKELY": "战略轮换/留力倾向较高",
+    "MODERATE_ROTATION_WATCH": "存在适度轮换可能",
+    "FULL_STRENGTH": "全主力争胜态势",
+}
+
+_STAKES_ZH = {
+    "TITLE_AND_UCL_RACE": "联赛争冠与欧冠区直接卡位",
+    "UCL_TOP4_RACE": "欧冠区（前四）争夺战",
+    "RELEGATION_FIGHT": "保级生死战压力",
+    "LEAGUE_MID_TABLE": "联赛中游抢分态势",
+    "EURO_DIRECT_TOP8_ZONE": "欧战前八直通区",
+    "EURO_PLAYOFF_ELIMINATION_EDGE": "欧战附加赛晋级边缘（容错率低）",
+    "EURO_PLAYOFF_MIDDLE_ZONE": "欧战附加赛中段席位",
+    "EURO_BELOW_PLAYOFF_CUT": "欧战出线区外（背水一战）",
+    "KNOCKOUT_OR_CUP_MATCH": "杯赛淘汰/阶段关键战",
+    "CAUSAL_UNAVAILABLE": "历史积分未溯源（严守防未来泄露）",
+}
+
+_SANDWICH_ZH = {
+    "CUP_BEFORE_LEAGUE_SANDWICH": "夹心赛程（72–96小时后迎联赛关键战）",
+    "LEAGUE_BEFORE_UCL_SANDWICH": "夹心赛程（72–96小时后迎欧冠大战）",
+    "TIGHT_96H_TURNAROUND": "96小时内连续高密度作战",
+    "NO_IMMEDIATE_CONGESTION": "赛程间隔相对充裕",
+}
+
+_CORRIDOR_ZH = {"left": "左路", "center": "中路", "right": "右路"}
+
+_GATE10_PROMPT_ZH = {
+    "VERIFY_SECONDARY_CUP_ROTATION_PRIORITY": "核实俱乐部内部对本场杯赛/欧战的真实战略优先级（临近联赛关键战，确认主帅是否主动大幅轮换主力）",
+}
+
+_DOMAIN_ZH = {
+    "talent": "实力底盘",
+    "schedule": "赛程体能",
+    "physical": "个体体能",
+    "tactical": "战术博弈",
+    "coach": "主帅执教",
+    "environment": "赛事环境",
+    "goalkeeper": "门线扑救",
+}
+
+_TARGET_ZH = {
+    "expected_npxg_for": "我方进攻预期",
+    "expected_npxg_against": "我方失球风险",
+    "attack_defense_net": "攻防净效",
+    "proxy_ppda": "高位压迫强度",
+    "gk_goals_prevented": "门将兜底预期",
+    "lambda_goals_for": "我方预期进球",
+    "lambda_goals_against": "对手预期进球",
+    "player_turnover_risk": "中后场抗压与丢球风险",
+}
+
+_FACTOR_CODE_ZH = {
+    "SCHEDULE_RED_ZONE_UNDER_72H": "休整不足72小时红区负荷",
+    "SCHEDULE_AMPLE_REST_144H_PLUS": "赛前休整充沛（超过6天）",
+    "SCHEDULE_REST_DIFF": "双方赛前休整时间差",
+    "SCHEDULE_TRAVEL_LOAD": "近7天客场旅途消耗",
+    "PREV_MATCH_EXTRA_TIME": "上场120分钟加时消耗",
+    "ML_SQUAD_ATTACK_READINESS": "全队进攻线体能就绪状态",
+    "ML_SQUAD_DEFENSE_READINESS": "全队防线体能就绪状态",
+    "ML_SQUAD_PRESS_READINESS": "全队逼抢体能储备",
+    "ML_GK_READINESS_DELTA": "门将竞技状态修正",
+    "OPP_STARTING_GK_SHOT_STOPPING": "对手主力门将门线扑救压制",
+    "OPP_PRESSURE_PPDA_TRANSMISSION": "对手高位逼抢对出球失误传导",
+    "TACTICAL_ATTACK_POSSESSION_VS_COMPACT_LOW_BLOCK": "破密集铁桶阵进攻空间压缩",
+    "TACTICAL_DEFENSE_POSSESSION_VS_COMPACT_LOW_BLOCK": "对手低位反击对我方防线考验",
+    "TACTICAL_ATTACK_POSSESSION_VS_HIGH_PRESS": "高位对攻战进攻转换红利",
+    "TACTICAL_DEFENSE_POSSESSION_VS_HIGH_PRESS": "高位对攻战防线身后风险",
+    "TACTICAL_ATTACK_BALANCED_TACTICAL_CLASH": "历史同体系对位进攻修正",
+    "TACTICAL_DEFENSE_BALANCED_TACTICAL_CLASH": "历史同体系对位防守修正",
+    "ENV_OUR_STRATEGIC_ROTATION_LIKELY": "我方多线夹心赛程战略轮换倾向",
+    "ENV_OUR_MODERATE_ROTATION_WATCH": "我方多线赛程适度轮换预期",
+    "ENV_OUR_FULL_STRENGTH": "我方焦点战全主力高投入",
+    "ENV_OPP_STRATEGIC_ROTATION_LIKELY": "对手多线夹心赛程轮换倾向",
+    "ENV_OPP_MODERATE_ROTATION_WATCH": "对手适度轮换预期",
+    "ENV_OPP_FULL_STRENGTH": "对手高战意全主力投入",
+}
+
+_ADHERENCE_ZH = {
+    "EXECUTED_AS_PLANNED": "整体按赛前战术预案平稳落地",
+    "PRE_MATCH_FORMATION_SWITCH": "主帅赛前主动变阵应对",
+    "SIGNIFICANT_HALFTIME_CORRIDOR_PIVOT": "中场休息完成明显主攻走廊转移",
+    "CHANNEL_EXECUTION_DRIFT": "场上实际进攻落点较赛季常态明显偏移",
+}
+
+_MISSING_FACTOR_LOGGED: set = set()
+
+
+def fmt_style_code_zh(code: Any) -> str:
+    return _STYLE_CODE_ZH.get(str(code or ""), "攻守均衡")
+
+
+def fmt_adaptation_role_zh(code: Any) -> str:
+    return _ADAPTATION_ROLE_ZH.get(str(code or ""), "主帅专项战术部署")
+
+
+def fmt_clash_code_zh(code: Any) -> str:
+    return _CLASH_CODE_ZH.get(str(code or ""), "中场均势博弈")
+
+
+def fmt_environment_posture_zh(code: Any) -> str:
+    return _POSTURE_ZH.get(str(code or ""), "常规全主力态势")
+
+
+def fmt_stakes_zh(code: Any) -> str:
+    return _STAKES_ZH.get(str(code or ""), "常规抢分阶段")
+
+
+def fmt_sandwich_zh(code: Any) -> str:
+    return _SANDWICH_ZH.get(str(code or ""), "常规赛程节奏")
+
+
+def fmt_corridor_zh(corridor: Any) -> str:
+    return _CORRIDOR_ZH.get(str(corridor or "").lower(), "中路")
+
+
+def fmt_gate10_prompt_zh(code: Any) -> str:
+    return _GATE10_PROMPT_ZH.get(str(code or ""), "核实俱乐部赛前战意与非公开轮换安排")
+
+
+def fmt_adherence_zh(code: Any) -> str:
+    return _ADHERENCE_ZH.get(str(code or ""), "整体执行平稳")
+
+
+def fmt_what_if_title_zh(code: Any, meta: Optional[Dict[str, Any]] = None) -> str:
+    c = str(code or "")
+    m = meta or {}
+    if c == "ALT_COACH_SECONDARY_FORMATION":
+        alt = m.get("alt_formation") or "备选阵型"
+        return f"备选变阵情景（切至 {alt}）"
+    if c == "FULL_STRENGTH_NO_ROTATION":
+        return "全主力硬拼情景（拒绝留力）"
+    if c == "PROTECTIVE_ROTATION_3_STARTERS":
+        rested = m.get("rested_candidates") or []
+        suffix = f"（轮休 {', '.join(rested[:2])} 等）" if rested else "（轮休 3 名高负荷主力）"
+        return f"主力轮换保护情景{suffix}"
+    if c == "CUSTOM_WHAT_IF":
+        parts = []
+        if m.get("formation"):
+            parts.append(f"变阵 {m['formation']}")
+        if m.get("rest_players"):
+            parts.append(f"轮休 {', '.join(m['rest_players'][:3])}")
+        return f"指定推演情景（{' · '.join(parts)}）" if parts else "指定战术推演情景"
+    return "战术/轮换对比情景"
+
+
+def fmt_factor_contribution_zh(fc: Dict[str, Any]) -> Dict[str, str]:
+    """
+    Resilient presentation formatter for any Engine FactorContribution.
+    Unknown future factor codes introduced by engine upgrades gracefully fall back to clean
+    neutral Chinese domain/target phrasing (and log a notice), NEVER exposing raw snake_case/ALL_CAPS.
+    """
+    code = str(fc.get("factor_code") or "")
+    domain = _DOMAIN_ZH.get(str(fc.get("domain") or ""), "综合修正")
+    target = _TARGET_ZH.get(str(fc.get("target_metric") or ""), "本场预期")
+    val = float(fc.get("value", 0.0))
+    mode = str(fc.get("mode") or "delta")
+
+    label = _FACTOR_CODE_ZH.get(code)
+    if not label:
+        if code and code not in _MISSING_FACTOR_LOGGED:
+            from src.common.logging_setup import get_logger
+
+            _MISSING_FACTOR_LOGGED.add(code)
+            get_logger("app.rendering.theme").info(
+                "Auto-discovered new engine factor_code=%s (domain=%s); using resilient neutral Chinese fallback",
+                code,
+                fc.get("domain"),
+            )
+        label = f"{domain}因素对{target}的自动修正"
+
+    if mode == "multiplier":
+        pct = (val - 1.0) * 100.0
+        impact = f"{pct:+.1f}%"
+    elif str(fc.get("unit") or "") == "goals":
+        impact = f"{val:+.2f} 球"
+    elif str(fc.get("unit") or "") == "km":
+        impact = f"{val * 100.0:+.1f}%"
+    else:
+        impact = f"{val * 100.0:+.1f}%"
+
+    return {"domain_zh": domain, "label_zh": label, "target_zh": target, "impact_zh": impact}
 
 
 def build_base_html_css(accent_hex: str = "#C8102E", header_gradient: str = "linear-gradient(135deg, #0F172A 0%, #1E293B 65%, #7F1D1D 100%)") -> str:
