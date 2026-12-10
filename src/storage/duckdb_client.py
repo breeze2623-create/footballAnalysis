@@ -82,7 +82,8 @@ def compute_db_fingerprint(
                COALESCE(SUM(p.minutes_played), 0),
                COALESCE(SUM(p.duels_won + p.duels_total + p.recoveries + p.touches + p.dribbled_past + p.possession_lost), 0),
                COALESCE(SUM(CAST(p.injured_sub_out AS INT)), 0),
-               ROUND(COALESCE(SUM(p.rating + p.goals_prevented), 0), 4)
+               ROUND(COALESCE(SUM(p.rating + p.goals_prevented), 0), 4),
+               COALESCE(SUM(p.usual_pos_id + p.match_pos_id), 0)
         FROM fact_player_match p
         JOIN {ctx_table} m ON p.match_id = m.match_id AND p.team_id = m.team_id
         {where_m.replace('kickoff_utc', 'm.kickoff_utc')}
@@ -116,6 +117,43 @@ def compute_db_fingerprint(
         """
     ).fetchone()
 
+    tm_stats = conn.execute(
+        f"""
+        SELECT COUNT(*),
+               COALESCE(SUM(coach_id), 0),
+               ROUND(COALESCE(SUM(att_zone_left + att_zone_h1_left + att_zone_h2_left), 0), 2)
+        FROM fact_match_tactical_meta
+        {where_m}
+        """,
+        params,
+    ).fetchone()
+
+    sub_stats = conn.execute(
+        f"""
+        SELECT COUNT(*), COALESCE(SUM(minute), 0), COALESCE(SUM(CAST(injured_out AS INT)), 0)
+        FROM fact_match_substitutions
+        {where_m}
+        """,
+        params,
+    ).fetchone()
+
+    st_where = "WHERE snapshot_as_of_utc <= ?" if cut is not None else ""
+    st_stats = conn.execute(
+        f"""
+        SELECT COUNT(*), COALESCE(SUM(pts), 0), COALESCE(SUM(rank_idx), 0)
+        FROM fact_standings_snapshot
+        {st_where}
+        """,
+        params,
+    ).fetchone()
+
+    sh_stats = conn.execute(
+        """
+        SELECT COUNT(*), COALESCE(MIN(match_id), 0), COALESCE(MAX(match_id), 0)
+        FROM fact_schedule_horizon
+        """
+    ).fetchone()
+
     payload = {
         "schema_version": DB_SCHEMA_VERSION,
         "ctx_table": ctx_table,
@@ -125,6 +163,10 @@ def compute_db_fingerprint(
         "u": list(u_stats),
         "w": list(w_stats),
         "b": list(b_stats),
+        "tm": list(tm_stats),
+        "sub": list(sub_stats),
+        "st": list(st_stats),
+        "sh": list(sh_stats),
     }
     raw = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:20]

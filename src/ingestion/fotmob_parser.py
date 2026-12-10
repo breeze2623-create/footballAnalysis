@@ -610,6 +610,8 @@ def parse_and_store_match(
             "xgot_faced": _to_float(flat_p.get("xgot faced")),
             "punches": _to_int(flat_p.get("punches")),
             "injured_sub_out": pid in injured_out_pids,
+            "usual_pos_id": _to_int(usual_pos, -1) if usual_pos is not None else -1,
+            "match_pos_id": int(pos_id) if int(pos_id) > 0 else -1,
         })
         stored_pids.add(pid)
 
@@ -618,6 +620,8 @@ def parse_and_store_match(
             s_is_gk = (info["pos_id"] == 11) or (info.get("usual_pos") == 0)
             s_line = _map_pos_line(s_is_gk, info["pos_id"], usual_pos=info.get("usual_pos"))
             s_role = _map_tactical_role(s_is_gk, info["pos_id"], info.get("usual_pos"), 0.0, 0.0, formation, s_line)
+            s_up = info.get("usual_pos")
+            s_mp = int(info.get("pos_id", 0))
             player_rows.append({
                 "match_id": mid, "team_id": target_team_id, "player_id": pid,
                 "player_name": info["name"], "position_line": s_line,
@@ -640,19 +644,338 @@ def parse_and_store_match(
                 "recoveries": 0, "touches": 0, "touches_opp_box": 0, "clearances": 0,
                 "headed_clearances": 0, "defensive_actions_total": 0, "duels_lost": 0,
                 "diving_saves": 0, "xgot_faced": 0.0, "punches": 0, "injured_sub_out": False,
+                "usual_pos_id": _to_int(s_up, -1) if s_up is not None else -1,
+                "match_pos_id": s_mp if s_mp > 0 else -1,
             })
 
     store.players.upsert_player_matches(player_rows)
+
+    # V3.2: Store tactical metadata (coach, formation, H1/H2 attackingZones) & substitutions for BOTH home & away
+    meta_rows, sub_rows = _extract_match_tactical_meta_and_subs(match_json, mid, kickoff_dt, total_mins)
+    if meta_rows:
+        store.tactical.upsert_tactical_meta(meta_rows)
+    if sub_rows:
+        store.tactical.upsert_substitutions(sub_rows)
+
     return True
 
 
+def _canonical_competition_id(obj: Optional[Dict[str, Any]]) -> int:
+    """Normalize FotMob stage leagueId vs parentLeagueId (e.g. Europa League stage 943229 -> parent 73)."""
+    if not isinstance(obj, dict):
+        return 0
+    pid = _to_int(obj.get("parentLeagueId"), 0)
+    if pid > 0:
+        return pid
+    return _to_int(obj.get("leagueId") or obj.get("id"), 0)
+
+
+def _extract_match_tactical_meta_and_subs(
+    match_json: Dict[str, Any],
+    mid: int,
+    kickoff_dt: datetime,
+    total_mins: int,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Extract both sides' tactical metadata (coach, formation, attackingZones total/H1/H2, starter avg age)
+    and full substitution events (minute, score_diff_at_sub, roles, injured_out) from FotMob match JSON.
+    """
+    gen = match_json.get("general") or {}
+    content = match_json.get("content") or {}
+    lineup = content.get("lineup") or {}
+    az = content.get("attackingZones") or {}
+    events = ((content.get("matchFacts") or {}).get("events") or {}).get("events") or []
+
+    comp_id = _canonical_competition_id(gen)
+    comp_name = str(gen.get("parentLeagueName") or gen.get("leagueName") or "")
+
+    sides_info: Dict[str, Dict[str, Any]] = {}
+    player_role_map: Dict[Tuple[int, int], str] = {}
+    for side_key in ("homeTeam", "awayTeam"):
+        t_obj = lineup.get(side_key) or {}
+        tid = _to_int(t_obj.get("id"), 0)
+        if tid <= 0:
+            tid = _to_int((gen.get(side_key) or {}).get("id"), 0)
+        coach_obj = t_obj.get("coach") or {}
+        form = str(t_obj.get("formation") or "")
+        sides_info[side_key] = {
+            "team_id": tid,
+            "coach_id": _to_int(coach_obj.get("id"), 0),
+            "coach_name": str(coach_obj.get("name") or ""),
+            "formation": form,
+            "starter_avg_age": _to_float(t_obj.get("averageStarterAge"), 0.0),
+        }
+        # Map every squad player's tactical role for substitution role auditing
+        for grp_key in ("starters", "subs"):
+            for p in t_obj.get(grp_key, []) or []:
+                pid = _to_int(p.get("id"), 0)
+                if pid <= 0:
+                    continue
+                pos_id = _to_int(p.get("positionId"), 0)
+                u_pos = p.get("usualPlayingPositionId")
+                hl = p.get("horizontalLayout") or {}
+                is_gk = (pos_id == 11) or (u_pos == 0)
+                line = _map_pos_line(is_gk, pos_id, usual_pos=u_pos)
+                role = _map_tactical_role(
+                    is_gk, pos_id, u_pos, _to_float(hl.get("x"), 0.0), _to_float(hl.get("y"), 0.0), form, line
+                )
+                player_role_map[(tid, pid)] = role
+
+    meta_rows: List[Dict[str, Any]] = []
+    for side_key, opp_key, az_key in (
+        ("homeTeam", "awayTeam", "home"),
+        ("awayTeam", "homeTeam", "away"),
+    ):
+        me = sides_info[side_key]
+        op = sides_info[opp_key]
+        if me["team_id"] <= 0:
+            continue
+        az_side = az.get(az_key) if isinstance(az, dict) else None
+        az_tot = (az_side.get("total") if isinstance(az_side, dict) else None) or {}
+        az_h1 = (az_side.get("firstHalf") if isinstance(az_side, dict) else None) or {}
+        az_h2 = (az_side.get("secondHalf") if isinstance(az_side, dict) else None) or {}
+        meta_rows.append(
+            {
+                "match_id": mid,
+                "team_id": me["team_id"],
+                "kickoff_utc": kickoff_dt,
+                "competition_id": comp_id,
+                "competition_name": comp_name,
+                "coach_id": me["coach_id"],
+                "coach_name": me["coach_name"],
+                "formation": me["formation"],
+                "opp_team_id": op["team_id"],
+                "opp_coach_id": op["coach_id"],
+                "opp_coach_name": op["coach_name"],
+                "opp_formation": op["formation"],
+                "att_zone_left": _to_float(az_tot.get("left"), 0.0),
+                "att_zone_center": _to_float(az_tot.get("center"), 0.0),
+                "att_zone_right": _to_float(az_tot.get("right"), 0.0),
+                "att_zone_h1_left": _to_float(az_h1.get("left"), 0.0),
+                "att_zone_h1_center": _to_float(az_h1.get("center"), 0.0),
+                "att_zone_h1_right": _to_float(az_h1.get("right"), 0.0),
+                "att_zone_h2_left": _to_float(az_h2.get("left"), 0.0),
+                "att_zone_h2_center": _to_float(az_h2.get("center"), 0.0),
+                "att_zone_h2_right": _to_float(az_h2.get("right"), 0.0),
+                "starter_avg_age": round(float(me["starter_avg_age"]), 2),
+            }
+        )
+
+    sub_rows: List[Dict[str, Any]] = []
+    seq_counter: Dict[int, int] = {}
+    for ev in events:
+        if str(ev.get("type", "")).lower() != "substitution":
+            continue
+        ev_is_home = bool(ev.get("isHome"))
+        side_key = "homeTeam" if ev_is_home else "awayTeam"
+        tid = sides_info[side_key]["team_id"]
+        if tid <= 0:
+            continue
+        swap = ev.get("swap") or []
+        if not isinstance(swap, list) or len(swap) < 2:
+            continue
+        p_in = swap[0] or {}
+        p_out = swap[1] or {}
+        p_in_id = _to_int(p_in.get("id"), 0)
+        p_out_id = _to_int(p_out.get("id"), 0)
+        h_sc = _to_int(ev.get("homeScore"), 0)
+        a_sc = _to_int(ev.get("awayScore"), 0)
+        score_diff = (h_sc - a_sc) if ev_is_home else (a_sc - h_sc)
+        seq = seq_counter.get(tid, 0) + 1
+        seq_counter[tid] = seq
+        sub_rows.append(
+            {
+                "match_id": mid,
+                "team_id": tid,
+                "sub_seq": seq,
+                "kickoff_utc": kickoff_dt,
+                "minute": min(max(_to_int(ev.get("time"), 0), 1), total_mins),
+                "player_in_id": p_in_id,
+                "player_in_name": str(p_in.get("name") or ""),
+                "player_in_role": player_role_map.get((tid, p_in_id), ""),
+                "player_out_id": p_out_id,
+                "player_out_name": str(p_out.get("name") or ""),
+                "player_out_role": player_role_map.get((tid, p_out_id), ""),
+                "score_diff_at_sub": int(score_diff),
+                "injured_out": bool(ev.get("injuredPlayerOut", False)),
+            }
+        )
+
+    return meta_rows, sub_rows
+
+
+def _extract_table_blocks(raw_obj: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Extract FotMob league/competition table data blocks from team or league raw JSON."""
+    if not isinstance(raw_obj, dict):
+        return []
+    candidates = []
+    for container in (raw_obj.get("overview", {}).get("table"), raw_obj.get("table")):
+        if isinstance(container, list):
+            candidates.extend(container)
+        elif isinstance(container, dict):
+            candidates.append(container)
+    blocks: List[Dict[str, Any]] = []
+    seen_ids: set = set()
+    for item in candidates:
+        if not isinstance(item, dict):
+            continue
+        data = item.get("data") if isinstance(item.get("data"), dict) else item
+        rows = (data.get("table") or {}).get("all") if isinstance(data.get("table"), dict) else None
+        if not isinstance(rows, list) or not rows:
+            continue
+        cid = _canonical_competition_id(data)
+        if cid <= 0 or cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+        blocks.append(
+            {
+                "competition_id": cid,
+                "competition_name": str(data.get("leagueName") or ""),
+                "rows": rows,
+            }
+        )
+    return blocks
+
+
+def parse_and_store_team_environment(
+    conn,
+    team_raw: Optional[Dict[str, Any]],
+    league_raw: Optional[Dict[str, Any]] = None,
+    team_id_override: Optional[int] = None,
+) -> Dict[str, int]:
+    """
+    Pure offline parser for multi-competition standings snapshots & competitive schedule horizon.
+    Anti-leakage guarantee: `snapshot_as_of_utc` is strictly derived from the competition's
+    `MAX(finished kickoff_utc)` in `team_raw` (or latest stored match), NEVER wall-clock `datetime.now()`.
+    """
+    store = StorageFacade(conn)
+    standings_rows: List[Dict[str, Any]] = []
+    horizon_rows: List[Dict[str, Any]] = []
+
+    team_id = int(team_id_override or 0)
+    if team_id <= 0 and isinstance(team_raw, dict):
+        team_id = _to_int((team_raw.get("details") or {}).get("id"), 0)
+
+    # 1. Extract competitive schedule horizon & per-competition latest finished kickoff timestamp
+    comp_max_fin_dt: Dict[int, datetime] = {}
+    global_max_fin_dt: Optional[datetime] = None
+
+    if isinstance(team_raw, dict):
+        all_fx = (((team_raw.get("fixtures") or {}).get("allFixtures") or {}).get("fixtures")) or []
+        for fx in all_fx:
+            if not isinstance(fx, dict):
+                continue
+            mid = _to_int(fx.get("id"), 0)
+            tour = fx.get("tournament") or {}
+            comp_id = _canonical_competition_id(tour)
+            comp_name = str(tour.get("name") or "")
+            if comp_id == 489 or "friendl" in comp_name.lower():
+                continue
+            st = fx.get("status") or {}
+            ko_dt = _parse_utc(st.get("utcTime"))
+            if mid <= 0 or ko_dt is None:
+                continue
+            finished = bool(st.get("finished"))
+            if finished:
+                prev = comp_max_fin_dt.get(comp_id)
+                if prev is None or ko_dt > prev:
+                    comp_max_fin_dt[comp_id] = ko_dt
+                if global_max_fin_dt is None or ko_dt > global_max_fin_dt:
+                    global_max_fin_dt = ko_dt
+
+            home_obj = fx.get("home") or {}
+            away_obj = fx.get("away") or {}
+            h_id = _to_int(home_obj.get("id"), 0)
+            a_id = _to_int(away_obj.get("id"), 0)
+            if team_id > 0 and team_id in (h_id, a_id):
+                is_home = (h_id == team_id)
+                opp_obj = away_obj if is_home else home_obj
+                horizon_rows.append(
+                    {
+                        "team_id": team_id,
+                        "match_id": mid,
+                        "competition_id": comp_id,
+                        "competition_name": comp_name,
+                        "opponent_id": _to_int(opp_obj.get("id"), 0),
+                        "opponent_name": str(opp_obj.get("name") or ""),
+                        "kickoff_utc": ko_dt,
+                        "is_home": is_home,
+                        "finished": finished,
+                    }
+                )
+
+    if global_max_fin_dt is None:
+        global_max_fin_dt = store.get_max_kickoff_utc()
+
+    # 2. Extract multi-competition standings snapshots (both team overview tables & league table)
+    table_blocks = _extract_table_blocks(team_raw)
+    seen_cids = {b["competition_id"] for b in table_blocks}
+    for lb in _extract_table_blocks(league_raw):
+        if lb["competition_id"] not in seen_cids:
+            table_blocks.append(lb)
+            seen_cids.add(lb["competition_id"])
+
+    for blk in table_blocks:
+        cid = int(blk["competition_id"])
+        cname = str(blk["competition_name"])
+        rows = blk["rows"]
+        total_teams = len(rows)
+        if total_teams == 0:
+            continue
+
+        # Sort by rank idx cleanly
+        ordered = sorted(rows, key=lambda r: _to_int(r.get("idx"), 999))
+        pts_at = lambda pos_1idx: _to_int(ordered[pos_1idx - 1].get("pts"), 0) if total_teams >= pos_1idx else 0
+        p1 = pts_at(1)
+        p4 = pts_at(4)
+        p8 = pts_at(8)
+        p24 = pts_at(24) if total_teams >= 24 else 0
+        # Domestic 18-20 team league relegation line is typically rank N-2 (e.g. #18 in 20-team league)
+        rel_idx = max(total_teams - 2, 1) if total_teams <= 24 else total_teams
+        p_rel = pts_at(rel_idx) if total_teams <= 24 else 0
+
+        as_of_dt = comp_max_fin_dt.get(cid) or global_max_fin_dt
+        for r in ordered:
+            r_tid = _to_int(r.get("id"), 0)
+            if r_tid <= 0:
+                continue
+            pts = _to_int(r.get("pts"), 0)
+            standings_rows.append(
+                {
+                    "competition_id": cid,
+                    "team_id": r_tid,
+                    "team_name": str(r.get("name") or ""),
+                    "competition_name": cname,
+                    "rank_idx": _to_int(r.get("idx"), 0),
+                    "total_teams": total_teams,
+                    "played": _to_int(r.get("played"), 0),
+                    "wins": _to_int(r.get("wins"), 0),
+                    "draws": _to_int(r.get("draws"), 0),
+                    "losses": _to_int(r.get("losses"), 0),
+                    "pts": pts,
+                    "goal_diff": _to_int(r.get("goalConDiff"), 0),
+                    "pts_to_top1": pts - p1,
+                    "pts_to_top4": pts - p4 if total_teams >= 4 else 0,
+                    "pts_to_top8": pts - p8 if total_teams >= 8 else 0,
+                    "pts_to_playoff_cut": (pts - p24) if total_teams >= 24 else 0,
+                    "pts_to_relegation": (pts - p_rel) if total_teams <= 24 else 0,
+                    "snapshot_as_of_utc": as_of_dt,
+                }
+            )
+
+    n_st = store.environment.upsert_standings(standings_rows) if standings_rows else 0
+    n_sh = store.environment.upsert_schedule_horizon(horizon_rows) if horizon_rows else 0
+    return {"standings_rows": n_st, "schedule_horizon_rows": n_sh}
+
+
 def parse_and_store_match_both_teams(conn, match_json: Dict[str, Any]) -> int:
-    """将单场 FotMob JSON 的主客双方完整上下文、球员、天气与不可用名单同时入库（多队连贯语料专用）。"""
+    """将单场 FotMob JSON 的主客双方完整上下文、射门、战术元数据、换人、球员、天气与不可用名单同时入库（多队连贯语料专用）。"""
     gen = match_json.get("general") or {}
     home_id = _to_int((gen.get("homeTeam") or {}).get("id"), 0)
     away_id = _to_int((gen.get("awayTeam") or {}).get("id"), 0)
     stored = 0
-    if home_id > 0 and parse_and_store_match(conn, match_json, home_id, write_primary_table=False, write_shots=False):
+    # Write shots once on home_id (fact_shot_events already stores both teams' shots for the match_id)
+    if home_id > 0 and parse_and_store_match(conn, match_json, home_id, write_primary_table=False, write_shots=True):
         stored += 1
     if away_id > 0 and parse_and_store_match(conn, match_json, away_id, write_primary_table=False, write_shots=False):
         stored += 1

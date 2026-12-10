@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from src.common.logging_setup import get_logger
-from src.common.paths import get_corpus_db_path, get_opponent_db_path, get_team_db_path
+from src.common.paths import get_corpus_db_path, get_database_root, get_opponent_db_path, get_team_db_path
 from src.ingestion.fotmob_client import FotMobFetcher
 from src.ingestion.fotmob_parser import (
     _parse_utc,
@@ -17,6 +17,7 @@ from src.ingestion.fotmob_parser import (
     parse_and_store_league_baselines,
     parse_and_store_match,
     parse_and_store_match_both_teams,
+    parse_and_store_team_environment,
 )
 from src.ingestion.tm_client import sync_tm_injuries
 from src.ingestion.tm_parser import store_tm_injuries
@@ -88,7 +89,8 @@ def sync_team_data(
             logger.info("[2/4] Fetching league baselines (league_id=%s)...", cfg["fotmob_league_id"])
             lg_raw = fetcher.fetch_league_table(cfg["fotmob_league_id"], cfg["fotmob_league_slug"])
             b_cnt = parse_and_store_league_baselines(db.conn, lg_raw, cfg)
-            logger.info("Stored %d opponent baselines", b_cnt)
+            env_cnt = parse_and_store_team_environment(db.conn, team_raw, league_raw=lg_raw, team_id_override=tid)
+            logger.info("Stored %d opponent baselines, env=%s", b_cnt, env_cnt)
 
             logger.info("[3/4] Fetching %d finished match details...", len(target_fx))
             ok = 0
@@ -110,6 +112,7 @@ def sync_team_data(
         "matches_stored": ok,
         "matches_requested": len(target_fx),
         "tm_injuries_stored": tm_n,
+        "environment_stored": env_cnt,
         "fingerprint": fp,
     }
 
@@ -138,6 +141,7 @@ def sync_league_corpus(
                 lg_raw = fetcher.fetch_league_table(cfg["fotmob_league_id"], cfg["fotmob_league_slug"])
 
             b_cnt = parse_and_store_league_baselines(db.conn, lg_raw, cfg)
+            parse_and_store_team_environment(db.conn, None, league_raw=lg_raw)
             league_teams = extract_league_teams(lg_raw)
             league_teams.sort(key=lambda t: (0 if t["team_id"] == tid_primary else 1, t["team_id"]))
             selected_teams = league_teams[:max(int(teams_limit), 1)]
@@ -150,6 +154,7 @@ def sync_league_corpus(
                     t_raw = rstore.load_team(t_id, ttl_seconds=21600)
                     if t_raw is None:
                         t_raw = fetcher.fetch_team_overview(t_id, tinfo["slug"])
+                    parse_and_store_team_environment(db.conn, t_raw, league_raw=lg_raw, team_id_override=t_id)
                     fin, _ = extract_fixtures(t_raw)
                     comp_fin = [
                         fx for fx in fin
@@ -221,7 +226,10 @@ def rebuild_team_db_from_raw(
                 b_cnt = parse_and_store_league_baselines(tx_conn, lg_raw, cfg)
 
             upcoming_restored = False
+            env_cnt = {"standings_rows": 0, "schedule_horizon_rows": 0}
             team_raw = rstore.load_team(tid)
+            if team_raw is not None or lg_raw is not None:
+                env_cnt = parse_and_store_team_environment(tx_conn, team_raw, league_raw=lg_raw, team_id_override=tid)
             if team_raw is not None:
                 _, nxt = extract_fixtures(team_raw)
                 if nxt:
@@ -260,6 +268,7 @@ def rebuild_team_db_from_raw(
         "raw_matches_scanned": scanned,
         "matches_stored": ok_matches,
         "baselines_stored": b_cnt,
+        "environment_stored": env_cnt,
         "upcoming_restored": upcoming_restored,
         "tm_injuries_restored": tm_cnt,
         "fingerprint": fp,
@@ -287,6 +296,16 @@ def rebuild_corpus_db_from_raw(
             lg_raw = rstore.load_league(cfg["fotmob_league_id"])
             if lg_raw is not None:
                 b_cnt = parse_and_store_league_baselines(tx_conn, lg_raw, cfg)
+                parse_and_store_team_environment(tx_conn, None, league_raw=lg_raw)
+
+            teams_dir = rstore.raw_root / "fotmob" / "teams"
+            if teams_dir.exists():
+                for tf in sorted(teams_dir.glob("team_*.json")):
+                    try:
+                        t_raw = json.loads(tf.read_text(encoding="utf-8"))
+                        parse_and_store_team_environment(tx_conn, t_raw, league_raw=lg_raw)
+                    except Exception:
+                        continue
 
             ok_matches = 0
             ok_team_rows = 0
@@ -318,6 +337,60 @@ def rebuild_corpus_db_from_raw(
     return res
 
 
+def rebuild_opponent_dbs_from_raw(
+    raw_store: Optional[RawStore] = None,
+) -> Dict[str, Any]:
+    """Pure offline rebuild for all existing `database/duckdb/opponents/opp_<id>.duckdb` files from L1 RawStore."""
+    rstore = raw_store if raw_store is not None else RawStore()
+    opp_dir = get_database_root() / "duckdb" / "opponents"
+    rebuilt: list[Dict[str, Any]] = []
+    if not opp_dir.exists():
+        return {"mode": "offline_opponents_rebuild", "opponents_rebuilt": 0, "details": []}
+
+    match_files = rstore.list_match_files()
+    parsed_cache: list[tuple[int, int, Dict[str, Any]]] = []
+    for mf in match_files:
+        try:
+            m_json = json.loads(mf.read_text(encoding="utf-8"))
+            gen = m_json.get("general") or {}
+            hid = _to_int((gen.get("homeTeam") or {}).get("id"), 0)
+            aid = _to_int((gen.get("awayTeam") or {}).get("id"), 0)
+            parsed_cache.append((hid, aid, m_json))
+        except Exception:
+            continue
+
+    for db_file in sorted(opp_dir.glob("opp_*.duckdb")):
+        stem = db_file.stem
+        try:
+            opp_id = int(stem.replace("opp_", ""))
+        except ValueError:
+            continue
+        ok = 0
+        env_cnt = {"standings_rows": 0, "schedule_horizon_rows": 0}
+        with DuckDBClient(db_file) as db:
+            with db.transaction() as tx_conn:
+                t_raw = rstore.load_team(opp_id)
+                if t_raw is not None:
+                    env_cnt = parse_and_store_team_environment(tx_conn, t_raw, team_id_override=opp_id)
+                for hid, aid, m_json in parsed_cache:
+                    if opp_id in (hid, aid):
+                        if parse_and_store_match(tx_conn, m_json, opp_id, write_primary_table=True, write_shots=True):
+                            ok += 1
+            fp = db.touch_data_version(f"opp_{opp_id}")
+        rebuilt.append(
+            {
+                "opponent_id": opp_id,
+                "db_path": str(db_file),
+                "matches_stored": ok,
+                "environment_stored": env_cnt,
+                "fingerprint": fp,
+            }
+        )
+    res = {"mode": "offline_opponents_rebuild", "opponents_rebuilt": len(rebuilt), "details": rebuilt}
+    logger.info("Offline opponent DBs rebuild complete: count=%d", len(rebuilt))
+    return res
+
+
 def sync_opponent_recent_data(
     opponent_id: int,
     opponent_name: str = "",
@@ -332,11 +405,8 @@ def sync_opponent_recent_data(
 ) -> Dict[str, Any]:
     """
     Ensure reusable opponent DuckDB (`database/duckdb/opponents/opp_<id>.duckdb`) contains
-    fine-grained recent match contexts, shotmaps, player stats, and unavailable lists.
-    1) First hydrates offline from any cached L1 `RawStore` match JSONs involving `opponent_id`.
-    2) If still below `min_matches` (or `ensure_match_id` lacks opponent player rows) and network
-       is allowed, automatically fetches the opponent's recent official matches via FotMobFetcher.
-    3) Gracefully handles network/Playwright failures without crashing or fabricating data.
+    fine-grained recent match contexts, shotmaps, tactical meta, substitutions, standings/schedule,
+    player stats, and unavailable lists.
     """
     opp_id = int(opponent_id)
     if opp_id <= 0:
@@ -346,27 +416,36 @@ def sync_opponent_recent_data(
     rstore = raw_store if raw_store is not None else RawStore()
     cut = before_utc.replace(tzinfo=None) if before_utc is not None else None
 
-    def _inspect_db(conn) -> tuple[int, bool]:
+    def _inspect_db(conn) -> tuple[int, bool, bool, bool]:
         st = StorageFacade(conn)
         ctx = st.matches.get_team_recent_contexts(opp_id, limit=max(limit, min_matches), before_utc=cut)
+        n_ctx = int(len(ctx))
         has_ensured = True
         if ensure_match_id:
             mp = st.players.get_match_players(int(ensure_match_id), team_id=opp_id, only_played=True)
             has_ensured = not mp.empty
-        return int(len(ctx)), has_ensured
+        n_tm = st.tactical.count_team_tactical_meta(opp_id)
+        has_tact = n_ctx == 0 or n_tm >= min(n_ctx, min_matches)
+        has_standings = st.environment.count_team_standings(opp_id) > 0
+        return n_ctx, has_ensured, has_tact, has_standings
 
-    # Step 1: Hydrate offline from L1 RawStore (e.g. matches already archived by main team or corpus sync)
+    # Step 1: Hydrate offline from L1 RawStore (including V3.2 tactical_meta & standings backfill)
     offline_added = 0
     with DuckDBClient(target_db) as db:
-        cur_n, has_ensured = _inspect_db(db.conn)
-        if cur_n < min_matches or not has_ensured:
+        cur_n, has_ensured, has_tact, has_standings = _inspect_db(db.conn)
+        cached_team_raw = rstore.load_team(opp_id)
+        needs_env_hydrate = (not has_standings) and (cached_team_raw is not None)
+        needs_match_hydrate = (cur_n < min_matches) or (not has_ensured) or (not has_tact)
+
+        if needs_match_hydrate or needs_env_hydrate:
             with db.transaction() as tx_conn:
-                if ensure_match_id:
+                if needs_env_hydrate and cached_team_raw is not None:
+                    parse_and_store_team_environment(tx_conn, cached_team_raw, team_id_override=opp_id)
+                if ensure_match_id and (not has_ensured or not has_tact):
                     raw_em = rstore.load_match(int(ensure_match_id))
                     if raw_em and parse_and_store_match(tx_conn, raw_em, opp_id, write_primary_table=True, write_shots=True):
                         offline_added += 1
-                # Also scan archived match files if still below threshold
-                if cur_n + offline_added < min_matches:
+                if cur_n + offline_added < min_matches or not has_tact:
                     for mf in rstore.list_match_files():
                         try:
                             m_json = json.loads(mf.read_text(encoding="utf-8"))
@@ -378,11 +457,11 @@ def sync_opponent_recent_data(
                                     offline_added += 1
                         except Exception:
                             continue
-            if offline_added > 0:
+            if offline_added > 0 or needs_env_hydrate:
                 db.touch_data_version(f"opp_{opp_id}")
-            cur_n, has_ensured = _inspect_db(db.conn)
+            cur_n, has_ensured, has_tact, has_standings = _inspect_db(db.conn)
 
-        if cur_n >= min_matches and has_ensured:
+        if cur_n >= min_matches and has_ensured and has_tact and (has_standings or cached_team_raw is None):
             return {
                 "status": "local_ready",
                 "opponent_id": opp_id,
@@ -435,6 +514,8 @@ def sync_opponent_recent_data(
                 target_fx = comp_fin[-limit:]
                 seen_mids = set()
                 with db.transaction() as tx_conn:
+                    if t_raw is not None:
+                        parse_and_store_team_environment(tx_conn, t_raw, team_id_override=opp_id)
                     for fx in target_fx:
                         mid = _to_int(fx.get("id"), 0)
                         if mid <= 0 or mid in seen_mids:
@@ -447,9 +528,9 @@ def sync_opponent_recent_data(
                         raw_em = fetcher.fetch_match_details(int(ensure_match_id))
                         if raw_em and parse_and_store_match(tx_conn, raw_em, opp_id, write_primary_table=True, write_shots=True):
                             fetched_new += 1
-            if fetched_new > 0:
+            if fetched_new > 0 or t_raw is not None:
                 db.touch_data_version(f"opp_{opp_id}")
-            cur_n, has_ensured = _inspect_db(db.conn)
+            cur_n, has_ensured, has_tact, has_standings = _inspect_db(db.conn)
             return {
                 "status": "synced",
                 "opponent_id": opp_id,
