@@ -45,12 +45,24 @@ def run_walk_forward_backtest(
     panel: pd.DataFrame,
     min_train_rows: int = 250,
     n_folds: int = 8,
+    ml_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Strict chronological expanding-window walk-forward validation across outfield appearances (>=30m).
     Compares B0, B1, M1 (SignConstrainedHierarchicalRidge), M2 (MonotoneHistGBM), and M3 (Blend),
     plus public injury-onset external validity.
     """
+    mp = ml_params or {}
+    alpha_out = float(mp.get("ridge_alpha_outfield", 30.0))
+    eb_int_k = float(mp.get("eb_intercept_k", 20.0))
+    eb_slp_k = float(mp.get("eb_slope_k", 16.0))
+    gbm_depth = int(mp.get("gbm_max_depth", 3))
+    gbm_leaf = int(mp.get("gbm_min_samples_leaf", 30))
+    gbm_l2 = float(mp.get("gbm_l2_reg", 6.0))
+    gbm_iter = int(mp.get("gbm_max_iter", 80))
+    gbm_lr = float(mp.get("gbm_learning_rate", 0.04))
+    m3_w = float(mp.get("m3_ridge_weight", 0.5))
+
     out_df = panel[(~panel["is_gk"]) & (panel["minutes_played"] >= 30) & (panel["n_prior_matches"] >= 2)].copy()
     out_df = out_df.sort_values(["kickoff_utc", "match_id", "player_id"]).reset_index(drop=True)
     if len(out_df) < 40:
@@ -106,16 +118,31 @@ def run_walk_forward_backtest(
         te["freshness_eval"] = te_fresh
         te["pred_B1"] = 0.25 * ((te_fresh - f_mean) / f_std)
 
-        m1 = SignConstrainedHierarchicalRidge(OUTFIELD_FEATURES, OUTFIELD_MONOTONE_CST, OUTFIELD_PRIOR_W, alpha=30.0)
+        m1 = SignConstrainedHierarchicalRidge(
+            OUTFIELD_FEATURES,
+            OUTFIELD_MONOTONE_CST,
+            OUTFIELD_PRIOR_W,
+            alpha=alpha_out,
+            eb_intercept_k=eb_int_k,
+            eb_slope_k=eb_slp_k,
+        )
         m1.fit(tr)
         p_m1 = m1.predict(te)
         te["pred_M1"] = p_m1
 
-        m2 = MonotoneHistGBMReadiness(OUTFIELD_FEATURES, OUTFIELD_MONOTONE_CST)
+        m2 = MonotoneHistGBMReadiness(
+            OUTFIELD_FEATURES,
+            OUTFIELD_MONOTONE_CST,
+            max_depth=gbm_depth,
+            min_samples_leaf=gbm_leaf,
+            l2_regularization=gbm_l2,
+            max_iter=gbm_iter,
+            learning_rate=gbm_lr,
+        )
         m2.fit(tr)
         p_m2 = m2.predict(te) if m2.model is not None else p_m1
         te["pred_M2"] = p_m2
-        te["pred_M3"] = 0.5 * p_m1 + 0.5 * p_m2
+        te["pred_M3"] = m3_w * p_m1 + (1.0 - m3_w) * p_m2
         eval_records.append(te)
 
     if not eval_records:
@@ -188,6 +215,7 @@ def run_walk_forward_backtest(
             trend_score=compute_athletic_trend_score(ev.iloc[idx], is_gk=False),
             last_inj_out=bool(ev["last_match_injured_out"].iloc[idx]),
             ci_half_sigma=q80,
+            ml_params=ml_params,
         )[0]
         for idx in range(len(ev))
     ], dtype=float)

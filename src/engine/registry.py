@@ -58,17 +58,23 @@ class EngineRegistry:
             caps.update(node.manifest.provides)
         return sorted(caps)
 
-    def version_fingerprint(self) -> str:
-        """Deterministic short hash of all registered engine IDs, versions, stages, and capabilities."""
-        payload = [
-            {
-                "id": m.engine_id,
-                "v": m.version,
-                "stage": m.stage.value,
-                "provides": sorted(m.provides),
-            }
-            for m in self.list_manifests()
-        ]
+    def version_fingerprint(self, param_fingerprint: Optional[str] = None) -> str:
+        """Deterministic short hash of all registered engine IDs, versions, stages, capabilities, and active params."""
+        payload: Dict[str, Any] = {
+            "engines": [
+                {
+                    "id": m.engine_id,
+                    "v": m.version,
+                    "stage": m.stage.value,
+                    "provides": sorted(m.provides),
+                    "param_schema": m.param_space_version,
+                    "param_hash": m.active_param_pack_hash,
+                }
+                for m in self.list_manifests()
+            ],
+        }
+        if param_fingerprint:
+            payload["param_bundle_fp"] = str(param_fingerprint)
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()[:12]
 
@@ -123,10 +129,10 @@ class EngineRegistry:
             raise ValueError("Circular dependency detected in EngineRegistry")
         return ordered
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self, param_fingerprint: Optional[str] = None) -> Dict[str, Any]:
         return {
             "engine_count": len(self._nodes),
-            "version_fingerprint": self.version_fingerprint(),
+            "version_fingerprint": self.version_fingerprint(param_fingerprint=param_fingerprint),
             "execution_order": [n.manifest.engine_id for n in self.ordered_nodes()],
             "capabilities": self.all_capabilities(),
             "manifests": self.manifest_map(),
@@ -134,7 +140,7 @@ class EngineRegistry:
 
 
 def build_default_engine_registry() -> EngineRegistry:
-    """Create the canonical V3.2 engine registry with Pass 0, Pass 1, and Pass 2 nodes."""
+    """Create the canonical V4.0 engine registry with Pass 0, Pass 1, and Pass 2 nodes (incl. Engine 4 Calibration)."""
     reg = EngineRegistry()
     reg.register(
         EngineManifest(
@@ -144,6 +150,8 @@ def build_default_engine_registry() -> EngineRegistry:
             provides=frozenset({"team.talent_v21", "players.nine_dims_v21", "team.five_channels_v21"}),
             requires=frozenset(),
             exported_modifiers=frozenset(),
+            param_space_version="1.0.0",
+            output_contract_version="3.2.0",
         )
     )
     reg.register(
@@ -154,22 +162,33 @@ def build_default_engine_registry() -> EngineRegistry:
             provides=frozenset({"schedule.fatigue_v21", "players.workload_14d_v21"}),
             requires=frozenset(),
             exported_modifiers=frozenset({"schedule_attack_mod", "schedule_defense_mod", "schedule_ppda_mod"}),
+            param_space_version="1.0.0",
+            output_contract_version="3.2.0",
         )
     )
     reg.register(
         EngineManifest(
             engine_id="engine2_ml_readiness",
-            version="2.5.0",
+            version="2.7.0",
             stage=EngineStage.PASS_0_PRIOR,
-            provides=frozenset({"players.ml_readiness", "squad.readiness_bridge", "match.physical_audit"}),
+            provides=frozenset(
+                {
+                    "players.ml_readiness",
+                    "squad.readiness_bridge",
+                    "match.physical_audit",
+                    "players.availability_decoupled",
+                }
+            ),
             requires=frozenset(),
             exported_modifiers=frozenset({"ml_attack_delta", "ml_defense_delta", "ml_press_delta", "ml_gk_delta"}),
+            param_space_version="1.0.0",
+            output_contract_version="3.2.0",
         )
     )
     reg.register(
         EngineManifest(
             engine_id="engine3_tactical",
-            version="3.2.0",
+            version="3.6.0",
             stage=EngineStage.PASS_1_TACTICAL,
             provides=frozenset(
                 {
@@ -178,6 +197,10 @@ def build_default_engine_registry() -> EngineRegistry:
                     "tactical.cross_matchup",
                     "tactical.tempo_15m",
                     "tactical.post_drift",
+                    "tactical.projected_lineup",
+                    "tactical.availability_truth",
+                    "tactical.personnel_impact",
+                    "tactical.half_stats_drift",
                 }
             ),
             requires=frozenset({"team.talent_v21", "schedule.fatigue_v21", "players.ml_readiness"}),
@@ -188,14 +211,18 @@ def build_default_engine_registry() -> EngineRegistry:
                     "tactical_tilt_delta",
                     "tactical_ppda_mod",
                     "env_intensity_mod",
+                    "personnel_attack_mod",
+                    "personnel_defense_mod",
                 }
             ),
+            param_space_version="1.1.0",
+            output_contract_version="3.2.0",
         )
     )
     reg.register(
         EngineManifest(
             engine_id="engine_simulation",
-            version="3.2.0",
+            version="3.3.0",
             stage=EngineStage.PASS_2_PROJECTION,
             provides=frozenset(
                 {
@@ -203,10 +230,35 @@ def build_default_engine_registry() -> EngineRegistry:
                     "simulation.scoreline_poisson",
                     "simulation.mc_timeline_15m",
                     "simulation.what_if",
+                    "simulation.player_budget",
                 }
             ),
             requires=frozenset({"team.talent_v21", "schedule.fatigue_v21", "tactical.cross_matchup"}),
             exported_modifiers=frozenset({"our_gk_lambda_delta", "opp_gk_lambda_delta"}),
+            param_space_version="1.0.0",
+            output_contract_version="3.2.0",
+        )
+    )
+    reg.register(
+        EngineManifest(
+            engine_id="engine4_calibration",
+            version="5.0.0",
+            stage=EngineStage.PASS_2_PROJECTION,
+            provides=frozenset(
+                {
+                    "calibration.optuna_param_tuning",
+                    "calibration.purged_walk_forward",
+                    "calibration.bootstrap_significance",
+                    "calibration.nested_purged_cv",
+                    "calibration.feature_ablation",
+                    "calibration.strategy_comparison",
+                }
+            ),
+            requires=frozenset({"players.ml_readiness", "tactical.cross_matchup", "simulation.scoreline_poisson"}),
+            exported_modifiers=frozenset(),
+            param_space_version="1.0.0",
+            output_contract_version="4.0.0",
+            strategy_id="optuna_tpe_nested_v5",
         )
     )
     return reg

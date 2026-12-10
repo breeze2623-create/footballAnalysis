@@ -11,25 +11,35 @@ from src.engine.simulation.expectation import ENV_INTENSITY_MAX, ENV_INTENSITY_M
 from src.storage.repositories import StorageFacade
 
 
-_DOMESTIC_LEAGUE_IDS = {47, 54, 55, 87, 53, 57, 61}  # PL, Bundesliga, Serie A, LaLiga, Ligue 1, Eredivisie, Liga Portugal
 _UCL_IDS = {42}
-_EURO_SECONDARY_IDS = {73, 10216}  # Europa League, Conference League
+_EURO_SECONDARY_IDS = {73, 10216}
 
 
-def classify_competition_tier(competition_id: int, competition_name: str) -> str:
-    """Classify competition into strategic priority tiers using canonical ID + name."""
+def classify_competition_tier(
+    competition_id: int,
+    competition_name: str,
+    total_teams: int = 0,
+    domestic_league_id: int = 0,
+) -> str:
+    """Dynamically classify any global competition into strategic priority tiers without hardcoded league lock-in."""
     cid = int(competition_id or 0)
     cname = str(competition_name or "").lower()
-    if cid in _DOMESTIC_LEAGUE_IDS or any(
-        k in cname for k in ("serie a", "premier league", "la liga", "bundesliga", "ligue 1")
-    ):
-        return "DOMESTIC_LEAGUE"
     if cid in _UCL_IDS or "champions league" in cname:
         return "UEFA_CHAMPIONS_LEAGUE"
     if cid in _EURO_SECONDARY_IDS or "europa" in cname or "conference" in cname:
         return "UEFA_SECONDARY_CUP"
-    if any(k in cname for k in ("coppa", "fa cup", "efl", "carabao", "copa del rey", "dfb", "coupe")):
+    if any(k in cname for k in ("coppa", "fa cup", "efl", "carabao", "copa del rey", "dfb", "coupe", "cup", "pokal", "taça")):
         return "DOMESTIC_CUP"
+    if (domestic_league_id > 0 and cid == int(domestic_league_id)) or (12 <= int(total_teams or 0) <= 24):
+        return "DOMESTIC_LEAGUE"
+    if any(
+        k in cname
+        for k in (
+            "serie a", "premier league", "la liga", "laliga", "bundesliga", "ligue 1",
+            "eredivisie", "primeira", "liga portugal", "championship", "super lig", "pro league",
+        )
+    ):
+        return "DOMESTIC_LEAGUE"
     return "OTHER_COMPETITION"
 
 
@@ -159,10 +169,17 @@ def _build_team_environment_side(
     target_match_id: Optional[int],
     cutoff_utc: Optional[datetime],
     opp_baselines: Optional[Dict[int, Dict[str, Any]]] = None,
+    tactical_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build objective competition, standings, look-ahead congestion, and cup-rotation profile for one team."""
-    comp_tier = classify_competition_tier(target_comp_id, target_comp_name)
+    tp = tactical_params or {}
+    d_cup_int = float(tp.get("sandwich_cup_intensity_delta", -0.03))
+    d_prio_int = float(tp.get("sandwich_priority_intensity_delta", -0.025))
+    d_stakes_boost = float(tp.get("high_stakes_intensity_boost", 0.015))
+
+    eff_dom_lg_id = int(domestic_league_id or 0)
     if conn is None or int(team_id) <= 0:
+        comp_tier = classify_competition_tier(target_comp_id, target_comp_name, domestic_league_id=eff_dom_lg_id)
         return {
             "available": False,
             "team_id": int(team_id or 0),
@@ -173,6 +190,14 @@ def _build_team_environment_side(
         }
 
     store = StorageFacade(conn)
+    if eff_dom_lg_id <= 0:
+        try:
+            tm_rec = store.lake.get_team_master(int(team_id))
+            if tm_rec and int(tm_rec.get("primary_league_id") or 0) > 0:
+                eff_dom_lg_id = int(tm_rec["primary_league_id"])
+        except Exception:
+            pass
+
     st_df = store.environment.get_team_standings(int(team_id), cutoff_utc=cutoff_utc)
 
     cur_st_row: Optional[Dict[str, Any]] = None
@@ -197,11 +222,25 @@ def _build_team_environment_side(
             )
             if int(rd["competition_id"]) == int(target_comp_id):
                 cur_st_row = rd
-            if int(rd["competition_id"]) == int(domestic_league_id) or classify_competition_tier(
-                int(rd["competition_id"]), str(rd["competition_name"])
-            ) == "DOMESTIC_LEAGUE":
+            row_tier = classify_competition_tier(
+                int(rd["competition_id"]),
+                str(rd["competition_name"]),
+                total_teams=int(rd.get("total_teams") or 0),
+                domestic_league_id=eff_dom_lg_id,
+            )
+            if (eff_dom_lg_id > 0 and int(rd["competition_id"]) == eff_dom_lg_id) or row_tier == "DOMESTIC_LEAGUE":
                 if dom_st_row is None:
                     dom_st_row = rd
+                    if eff_dom_lg_id <= 0:
+                        eff_dom_lg_id = int(rd["competition_id"])
+
+    cur_total_teams = int((cur_st_row or {}).get("total_teams") or 0)
+    comp_tier = classify_competition_tier(
+        target_comp_id,
+        target_comp_name,
+        total_teams=cur_total_teams,
+        domestic_league_id=eff_dom_lg_id,
+    )
 
     stakes_code, stakes_detail = _evaluate_table_stakes(cur_st_row, comp_tier)
     dom_stakes_code, dom_stakes_detail = _evaluate_table_stakes(dom_st_row, "DOMESTIC_LEAGUE")
@@ -224,7 +263,7 @@ def _build_team_environment_side(
             hours_to_next = round((nxt_ko - target_kickoff_utc.replace(tzinfo=None)).total_seconds() / 3600.0, 1)
             nxt_cid = int(nxt["competition_id"])
             nxt_cname = str(nxt["competition_name"] or "")
-            nxt_tier = classify_competition_tier(nxt_cid, nxt_cname)
+            nxt_tier = classify_competition_tier(nxt_cid, nxt_cname, domestic_league_id=eff_dom_lg_id)
             nxt_opp_id = int(nxt["opponent_id"])
             nxt_opp_base = (opp_baselines or {}).get(nxt_opp_id)
             nxt_opp_strong = bool(nxt_opp_base and float(nxt_opp_base.get("xg_for", 1.32)) >= 1.45)
@@ -249,7 +288,7 @@ def _build_team_environment_side(
                 else:
                     sandwich_code = "TIGHT_96H_TURNAROUND"
 
-    hist_rot = _measure_historical_cup_rotation(conn, int(team_id), domestic_league_id, cutoff_utc)
+    hist_rot = _measure_historical_cup_rotation(conn, int(team_id), eff_dom_lg_id, cutoff_utc)
 
     # Compute bounded objective rotation propensity & intensity_mod
     rot_prop = 0.05
@@ -259,21 +298,41 @@ def _build_team_environment_side(
 
     if sandwich_code == "CUP_BEFORE_LEAGUE_SANDWICH":
         rot_prop += 0.30
-        intensity_delta -= 0.03
+        intensity_delta += d_cup_int
         signal_codes.append("CUP_BEFORE_LEAGUE_SANDWICH")
         if dom_stakes_code in ("TITLE_AND_UCL_RACE", "UCL_TOP4_RACE", "RELEGATION_FIGHT"):
             rot_prop += 0.25
-            intensity_delta -= 0.025
+            intensity_delta += d_prio_int
             signal_codes.append(f"DOMESTIC_PRIORITY_{dom_stakes_code}")
             gate10_prompts.append("VERIFY_SECONDARY_CUP_ROTATION_PRIORITY")
         if next_fixture and not next_fixture["is_home"]:
             rot_prop += 0.08
             intensity_delta -= 0.01
             signal_codes.append("NEXT_FIXTURE_AWAY_TRAVEL")
+        if next_fixture and next_fixture.get("next_opp_strong"):
+            rot_prop += 0.10
+            intensity_delta -= 0.01
+            signal_codes.append("NEXT_FIXTURE_STRONG_OPPONENT")
+    elif sandwich_code == "LEAGUE_BEFORE_UCL_SANDWICH":
+        rot_prop += 0.22
+        intensity_delta -= 0.02
+        signal_codes.append("LEAGUE_BEFORE_UCL_SANDWICH")
+        if next_fixture and not next_fixture["is_home"]:
+            rot_prop += 0.06
+            intensity_delta -= 0.005
+            signal_codes.append("NEXT_FIXTURE_AWAY_TRAVEL")
+        if next_fixture and next_fixture.get("next_opp_strong"):
+            rot_prop += 0.08
+            intensity_delta -= 0.005
+            signal_codes.append("NEXT_FIXTURE_STRONG_OPPONENT")
     elif sandwich_code == "TIGHT_96H_TURNAROUND":
         rot_prop += 0.15
         intensity_delta -= 0.015
         signal_codes.append("TIGHT_96H_TURNAROUND")
+        if next_fixture and next_fixture.get("next_opp_strong"):
+            rot_prop += 0.08
+            intensity_delta -= 0.005
+            signal_codes.append("NEXT_FIXTURE_STRONG_OPPONENT")
 
     # Empirical calibration from coach's actual historical cup-vs-league rotation behavior
     if comp_tier in ("UEFA_SECONDARY_CUP", "DOMESTIC_CUP") and hist_rot.get("available"):
@@ -287,9 +346,26 @@ def _build_team_environment_side(
             intensity_delta += 0.01
             signal_codes.append("HISTORICAL_COACH_FULL_STRENGTH_IN_CUP")
 
+    # Current-competition stakes modulation (strictly UEFA-only for KNOCKOUT_OR_CUP_MATCH so domestic cups aren't inverted!)
+    if stakes_code == "KNOCKOUT_OR_CUP_MATCH" and comp_tier in ("UEFA_CHAMPIONS_LEAGUE", "UEFA_SECONDARY_CUP"):
+        rot_prop -= 0.30
+        intensity_delta += 0.025
+        signal_codes.append("UEFA_KNOCKOUT_FULL_STRENGTH")
+    elif stakes_code in ("EURO_PLAYOFF_ELIMINATION_EDGE", "EURO_BELOW_PLAYOFF_CUT"):
+        rot_prop -= 0.15
+        intensity_delta += 0.015
+        signal_codes.append(f"HIGH_STAKES_{stakes_code}")
+    elif stakes_code == "EURO_DIRECT_TOP8_ZONE":
+        st_played = int(stakes_detail.get("played", 0) or 0)
+        st_top8_buf = int(stakes_detail.get("pts_to_top8", 0) or 0)
+        if st_played >= 6 or st_top8_buf >= 3:
+            rot_prop += 0.15
+            intensity_delta -= 0.01
+            signal_codes.append("EURO_DIRECT_TOP8_COMFORT")
+
     # High-stakes relegation or title six-pointer boost
     if comp_tier == "DOMESTIC_LEAGUE" and stakes_code in ("TITLE_AND_UCL_RACE", "RELEGATION_FIGHT"):
-        intensity_delta += 0.015
+        intensity_delta += d_stakes_boost
         rot_prop = max(0.0, rot_prop - 0.10)
         signal_codes.append(f"HIGH_STAKES_{stakes_code}")
 
@@ -335,6 +411,7 @@ def build_environment_context(
     target_kickoff_utc: Optional[datetime],
     target_match_id: Optional[int] = None,
     cutoff_utc: Optional[datetime] = None,
+    tactical_params: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], List[FactorContribution]]:
     """
     Build symmetric bidirectional Competition/Standings/Schedule Environment Context for BOTH
@@ -354,6 +431,7 @@ def build_environment_context(
         target_match_id=target_match_id,
         cutoff_utc=cutoff_utc,
         opp_baselines=opp_baselines,
+        tactical_params=tactical_params,
     )
     opp_env = _build_team_environment_side(
         conn=opponent_conn if opponent_conn is not None else team_conn,
@@ -365,6 +443,7 @@ def build_environment_context(
         target_match_id=target_match_id,
         cutoff_utc=cutoff_utc,
         opp_baselines=opp_baselines,
+        tactical_params=tactical_params,
     )
 
     # Net relative intensity modifier (bounded strictly to [ENV_INTENSITY_MIN, ENV_INTENSITY_MAX])

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -35,6 +36,7 @@ def _compute_1d_marginal_adaptation(
     cfg: Dict[str, Any],
     corpus_conn=None,
     opponent_conn=None,
+    tactical_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Compute 1D additive marginal tactical adaptation (NEVER 4-way joint binning)
@@ -53,6 +55,13 @@ def _compute_1d_marginal_adaptation(
             "residual_tilt_delta": 0.0,
             "behavioral_formation_preference": None,
         }
+
+    tp = tactical_params or {}
+    k_shrink = float(tp.get("eb_k_shrink", K_SHRINK))
+    style_w = float(tp.get("style_second_dim_weight", 0.5))
+    v_res_att = float(tp.get("venue_residual_att", 0.08))
+    v_res_def = float(tp.get("venue_residual_def", 0.08))
+    v_res_tilt = float(tp.get("venue_residual_tilt", 0.03))
 
     tid = int(team_id)
     store = StorageFacade(conn)
@@ -106,17 +115,17 @@ def _compute_1d_marginal_adaptation(
     valid["tilt"] = valid["opp_half_passes_for"] / (valid["opp_half_passes_for"] + valid["opp_half_passes_against"]).clip(lower=1)
     own_mean_tilt = float(valid["tilt"].mean())
 
-    # Venue-adjusted residuals (orthogonal to home/away baseline shift +-0.08 / +-0.03)
+    # Venue-adjusted residuals (orthogonal to home/away baseline shift)
     valid["res_att"] = valid.apply(
-        lambda r: float(r["npxg_for"]) - (own_mean_f + (0.08 if bool(r["is_home"]) else -0.08)),
+        lambda r: float(r["npxg_for"]) - (own_mean_f + (v_res_att if bool(r["is_home"]) else -v_res_att)),
         axis=1,
     )
     valid["res_def"] = valid.apply(
-        lambda r: float(r["npxg_against"]) - (own_mean_a - (0.08 if bool(r["is_home"]) else -0.08)),
+        lambda r: float(r["npxg_against"]) - (own_mean_a - (v_res_def if bool(r["is_home"]) else -v_res_def)),
         axis=1,
     )
     valid["res_tilt"] = valid.apply(
-        lambda r: float(r["tilt"]) - (own_mean_tilt + (0.03 if bool(r["is_home"]) else -0.03)),
+        lambda r: float(r["tilt"]) - (own_mean_tilt + (v_res_tilt if bool(r["is_home"]) else -v_res_tilt)),
         axis=1,
     )
     valid["opp_family"] = valid["opp_formation"].apply(formation_family)
@@ -142,9 +151,9 @@ def _compute_1d_marginal_adaptation(
             fam_info["raw_res_def"] = round(float(fam_sub["res_def"].mean()), 3)
             fam_info["raw_res_tilt"] = round(float(fam_sub["res_tilt"].mean()), 3)
         if n_fam >= MIN_CELL_N:
-            att_delta += _eb_shrink(float(fam_sub["res_att"].mean()) / max(own_mean_f, 0.5), n_fam)
-            def_delta += _eb_shrink(float(fam_sub["res_def"].mean()) / max(own_mean_a, 0.5), n_fam)
-            tilt_delta += _eb_shrink(float(fam_sub["res_tilt"].mean()), n_fam)
+            att_delta += _eb_shrink(float(fam_sub["res_att"].mean()) / max(own_mean_f, 0.5), n_fam, k_shrink=k_shrink)
+            def_delta += _eb_shrink(float(fam_sub["res_def"].mean()) / max(own_mean_a, 0.5), n_fam, k_shrink=k_shrink)
+            tilt_delta += _eb_shrink(float(fam_sub["res_tilt"].mean()), n_fam, k_shrink=k_shrink)
 
     # 1D Slice B: External Opponent Style Archetype (STRICTLY gated on >=3 prior external matches — zero circularity!)
     style_info: Dict[str, Any] = {"sample_n": 0, "skipped_no_external_profiles": True}
@@ -185,10 +194,9 @@ def _compute_1d_marginal_adaptation(
                 "raw_res_def": round(float(st_sub["res_def"].mean()), 3),
             }
             if n_st >= MIN_CELL_N:
-                # Half-weight second additive 1D dimension to prevent over-stacking
-                att_delta += 0.5 * _eb_shrink(float(st_sub["res_att"].mean()) / max(own_mean_f, 0.5), n_st)
-                def_delta += 0.5 * _eb_shrink(float(st_sub["res_def"].mean()) / max(own_mean_a, 0.5), n_st)
-                tilt_delta += 0.5 * _eb_shrink(float(st_sub["res_tilt"].mean()), n_st)
+                att_delta += style_w * _eb_shrink(float(st_sub["res_att"].mean()) / max(own_mean_f, 0.5), n_st, k_shrink=k_shrink)
+                def_delta += style_w * _eb_shrink(float(st_sub["res_def"].mean()) / max(own_mean_a, 0.5), n_st, k_shrink=k_shrink)
+                tilt_delta += style_w * _eb_shrink(float(st_sub["res_tilt"].mean()), n_st, k_shrink=k_shrink)
 
     return {
         "available": True,
@@ -204,6 +212,7 @@ def _compute_1d_marginal_adaptation(
 def _compute_channel_coupling(
     our_channels: Dict[str, Any],
     opp_channels: Dict[str, Any],
+    our_coach: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Compute 5-channel bidirectional leverage (`our_attack_share × opp_defensive_vulnerability`)
@@ -232,19 +241,51 @@ def _compute_channel_coupling(
     opp_att_tot = sum(opp_att.values())
     opp_def_tot = sum(opp_def.values())
 
+    base_share = {
+        "Left_Wing": 0.07,
+        "Left_HalfSpace": 0.11,
+        "Center": 0.64,
+        "Right_HalfSpace": 0.11,
+        "Right_Wing": 0.07,
+    }
+    sv = (our_coach or {}).get("style_vector") or {}
+    az = sv.get("attacking_zones_pct") or (our_coach or {}).get("attacking_zones_pct") or {}
+    z_left = float(az["left"] if az.get("left") is not None else (az.get("left_pct") if az.get("left_pct") is not None else 33.3)) / 100.0
+    z_center = float(az["center"] if az.get("center") is not None else (az.get("center_pct") if az.get("center_pct") is not None else 33.3)) / 100.0
+    z_right = float(az["right"] if az.get("right") is not None else (az.get("right_pct") if az.get("right_pct") is not None else 33.3)) / 100.0
+    zone_mult = {
+        "Left_Wing": clamp(0.75 + 0.75 * z_left, 0.82, 1.18),
+        "Left_HalfSpace": clamp(0.80 + 0.60 * z_left, 0.85, 1.15),
+        "Center": clamp(0.80 + 0.60 * z_center, 0.85, 1.15),
+        "Right_HalfSpace": clamp(0.80 + 0.60 * z_right, 0.85, 1.15),
+        "Right_Wing": clamp(0.75 + 0.75 * z_right, 0.82, 1.18),
+    }
+
     raw_exploit = {}
     raw_threat = {}
     for k in CHANNEL_KEYS:
-        raw_exploit[k] = (our_att[k] / our_att_tot) * (opp_def[k] / opp_def_tot)
-        raw_threat[k] = (opp_att[k] / opp_att_tot) * (our_def[k] / our_def_tot)
+        bs = base_share[k]
+        our_att_lift = clamp((our_att[k] / our_att_tot) / bs, 0.45, 2.20) * zone_mult[k]
+        opp_def_vuln = clamp((opp_def[k] / opp_def_tot) / bs, 0.45, 2.20)
+        opp_att_lift = clamp((opp_att[k] / opp_att_tot) / bs, 0.45, 2.20)
+        our_def_vuln = clamp((our_def[k] / our_def_tot) / bs, 0.45, 2.20)
+        raw_exploit[k] = math.sqrt(our_att_lift * opp_def_vuln)
+        raw_threat[k] = math.sqrt(opp_att_lift * our_def_vuln)
 
-    # Zero-centered leverage around 1.0 clamped to [0.85, 1.15]
+    # Strict zero-centered leverage (mean == 1.0 across all 5 channels, strictly inside [0.85, 1.15])
     mean_exp = max(sum(raw_exploit.values()) / 5.0, 1e-6)
-    leverage = {k: clamp(1.0 + 0.25 * ((raw_exploit[k] / mean_exp) - 1.0), 0.85, 1.15) for k in CHANNEL_KEYS}
-    mean_lev = sum(leverage.values()) / 5.0
-    leverage = {k: round(v / mean_lev, 4) for k, v in leverage.items()}
+    deltas = {k: 0.22 * ((raw_exploit[k] / mean_exp) - 1.0) for k in CHANNEL_KEYS}
+    max_abs_d = max((abs(v) for v in deltas.values()), default=0.0)
+    if max_abs_d > 0.145:
+        scale_d = 0.145 / max_abs_d
+        deltas = {k: v * scale_d for k, v in deltas.items()}
+    mean_d = sum(deltas.values()) / 5.0
+    leverage = {k: round(clamp(1.0 + deltas[k] - mean_d, 0.85, 1.15), 4) for k in CHANNEL_KEYS}
+    # Final rounding balance onto Center so exact mean == 1.0000
+    drift = round(5.0 - sum(leverage.values()), 4)
+    leverage["Center"] = round(clamp(leverage["Center"] + drift, 0.85, 1.15), 4)
 
-    # Non-center flank tie-break for richer tactical focus when Center dominates
+    # Non-center flank tie-break for richer tactical focus
     best_exploit = max(CHANNEL_KEYS, key=lambda k: raw_exploit[k])
     best_threat = max(CHANNEL_KEYS, key=lambda k: raw_threat[k])
     flanks = ("Left_Wing", "Left_HalfSpace", "Right_HalfSpace", "Right_Wing")
@@ -302,6 +343,7 @@ def build_cross_matchup_state(
     corpus_conn=None,
     opponent_id: Optional[int] = None,
     cutoff_utc: Optional[datetime] = None,
+    tactical_params: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], List[FactorContribution], List[Dict[str, Any]]]:
     """
     Pass 1 Symmetric Cross-Matchup Engine (Team A + Coach A <-> Team B + Coach B).
@@ -331,6 +373,7 @@ def build_cross_matchup_state(
         cfg=cfg,
         corpus_conn=corpus_conn,
         opponent_conn=opponent_conn,
+        tactical_params=tactical_params,
     )
     opp_src_conn = opponent_conn if opponent_conn is not None else corpus_conn
     opp_adapt = _compute_1d_marginal_adaptation(
@@ -342,6 +385,7 @@ def build_cross_matchup_state(
         cfg=cfg,
         corpus_conn=corpus_conn,
         opponent_conn=team_conn,
+        tactical_params=tactical_params,
     )
 
     h2h_info = _check_direct_h2h_coaches(
@@ -406,6 +450,7 @@ def build_cross_matchup_state(
     ch_coupling = _compute_channel_coupling(
         our_channels=our_coach.get("five_channels") or {},
         opp_channels=opp_coach.get("five_channels") or {},
+        our_coach=our_coach,
     )
 
     # 15m tempo collision weights (blending our attacking tempo & opponent conceding vulnerability)
@@ -428,9 +473,11 @@ def build_cross_matchup_state(
     our_gk = our_coach.get("starting_gk") or {}
     opp_gk = opp_coach.get("starting_gk") or {}
     starting_gks = {
+        "our_gk_player_id": our_gk.get("player_id"),
         "our_gk_name": our_gk.get("player_name"),
         "our_gk_goals_prevented_p90": our_gk.get("goals_prevented_p90"),
         "our_gk_matches": int(our_gk.get("matches", 0)),
+        "opp_gk_player_id": opp_gk.get("player_id"),
         "opp_gk_name": opp_gk.get("player_name"),
         "opp_gk_goals_prevented_p90": opp_gk.get("goals_prevented_p90"),
         "opp_gk_matches": int(opp_gk.get("matches", 0)),
@@ -485,6 +532,7 @@ def build_cross_matchup_state(
             )
         )
     if opp_ppda_pressure_scale != 1.0:
+        opp_avg_tilt = round(float((opp_coach.get("style_vector") or {}).get("avg_half_pitch_tilt", 0.50)), 4)
         factors.append(
             FactorContribution(
                 engine_id="engine3_tactical",
@@ -497,7 +545,7 @@ def build_cross_matchup_state(
                 sample_n=int(opp_coach.get("sample_matches", 0)),
                 unit="ratio",
                 higher_is_better=False,
-                evidence={"opp_avg_ppda": opp_ppda},
+                evidence={"opp_avg_ppda": opp_ppda, "opp_avg_tilt": opp_avg_tilt},
             )
         )
 
@@ -549,6 +597,74 @@ def build_cross_matchup_state(
             }
         )
 
+    # V5.0: Individual team home/away/form splits context (strictly causal when cutoff_utc is set!)
+    def _extract_splits_summary(c_conn, q_tid: int) -> Dict[str, Any]:
+        if c_conn is None or int(q_tid) <= 0:
+            return {"available": False}
+        st_c = StorageFacade(c_conn)
+        if cutoff_utc is not None:
+            ctx_c = st_c.matches.get_team_recent_contexts(int(q_tid), limit=40, before_utc=cutoff_utc)
+            if ctx_c.empty:
+                return {"available": False}
+            ctx_c = ctx_c.sort_values("kickoff_utc", ascending=True)
+            def _agg_split(sub_df: pd.DataFrame) -> Dict[str, Any]:
+                pl = max(int(len(sub_df)), 1)
+                gf = int(sub_df["goals_for"].fillna(0).sum())
+                ga = int(sub_df["goals_against"].fillna(0).sum())
+                pts = int(sum(3 if int(r["goals_for"]) > int(r["goals_against"]) else (1 if int(r["goals_for"]) == int(r["goals_against"]) else 0) for _, r in sub_df.iterrows()))
+                return {
+                    "played": int(len(sub_df)),
+                    "pts": pts,
+                    "ppg": round(pts / pl, 2),
+                    "gf_pm": round(gf / pl, 2),
+                    "ga_pm": round(ga / pl, 2),
+                }
+            out_c: Dict[str, Any] = {
+                "available": True,
+                "competition_id": 0,
+                "competition_name": "causal_all_comps",
+                "all": _agg_split(ctx_c),
+                "form": _agg_split(ctx_c.tail(5)),
+            }
+            h_df = ctx_c[ctx_c["is_home"].astype(bool)]
+            a_df = ctx_c[~ctx_c["is_home"].astype(bool)]
+            if not h_df.empty:
+                out_c["home"] = _agg_split(h_df)
+            if not a_df.empty:
+                out_c["away"] = _agg_split(a_df)
+            return out_c
+
+        sp_df = st_c.environment.get_team_league_splits(int(q_tid))
+        if sp_df.empty:
+            return {"available": False}
+        # Prefer domestic league table (largest played count or non-UEFA)
+        by_cid = sp_df.groupby("competition_id")["played"].max().sort_values(ascending=False)
+        dom_cid = int(by_cid.index[0])
+        sub = sp_df[sp_df["competition_id"] == dom_cid]
+        out: Dict[str, Any] = {
+            "available": True,
+            "competition_id": dom_cid,
+            "competition_name": str(sub.iloc[0]["competition_name"] or ""),
+        }
+        for stype in ("all", "home", "away", "form"):
+            sr = sub[sub["split_type"] == stype]
+            if not sr.empty:
+                r0 = sr.iloc[0]
+                pl = max(int(r0["played"]), 1)
+                out[stype] = {
+                    "played": int(r0["played"]),
+                    "pts": int(r0["pts"]),
+                    "ppg": round(float(r0["pts"]) / pl, 2),
+                    "gf_pm": round(float(r0["goals_for"]) / pl, 2),
+                    "ga_pm": round(float(r0["goals_against"]) / pl, 2),
+                }
+        return out
+
+    our_splits = _extract_splits_summary(team_conn, our_tid)
+    opp_splits = _extract_splits_summary(opp_src_conn, opp_tid)
+    if not opp_splits.get("available"):
+        opp_splits = _extract_splits_summary(team_conn, opp_tid)
+
     tactical_field = {
         "available": True,
         "clash_code": clash_code,
@@ -556,6 +672,7 @@ def build_cross_matchup_state(
         "projected_opp_formation": opp_form or "unknown",
         "expected_block_height": "LOW_BLOCK" if opp_is_low_block else ("HIGH_LINE" if opp_is_high_press else "MID_BLOCK"),
         "opp_ppda_pressure_scale": opp_ppda_pressure_scale,
+        "opp_avg_tilt": round(float((opp_coach.get("style_vector") or {}).get("avg_half_pitch_tilt", 0.50)), 4),
         "tactical_deltas": {
             "attack_mod": attack_mod,
             "defense_mod": defense_mod,
@@ -569,5 +686,9 @@ def build_cross_matchup_state(
         "our_cross_adaptation": our_adapt,
         "opp_cross_adaptation": opp_adapt,
         "head_to_head_coaches": h2h_info,
+        "venue_splits_context": {
+            "our": our_splits,
+            "opponent": opp_splits,
+        },
     }
     return tactical_field, factors, what_if_candidates

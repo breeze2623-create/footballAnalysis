@@ -24,11 +24,15 @@ class SignConstrainedHierarchicalRidge:
         monotone_cst: List[int],
         prior_w: np.ndarray,
         alpha: float = 25.0,
+        eb_intercept_k: float = 20.0,
+        eb_slope_k: float = 16.0,
     ):
         self.feature_names = feature_names
         self.monotone_cst = monotone_cst
         self.prior_w = np.asarray(prior_w, dtype=float)
         self.alpha = float(alpha)
+        self.eb_intercept_k = float(eb_intercept_k)
+        self.eb_slope_k = float(eb_slope_k)
         self.mean_: Optional[np.ndarray] = None
         self.std_: Optional[np.ndarray] = None
         self.coef_: np.ndarray = self.prior_w.copy()
@@ -60,13 +64,46 @@ class SignConstrainedHierarchicalRidge:
 
         n_f = len(self.feature_names)
         sqrt_a = math.sqrt(self.alpha)
-        A_top = np.hstack([Xs, np.ones((len(Xs), 1), dtype=float)])
-        A_reg = np.hstack([sqrt_a * np.eye(n_f, dtype=float), np.zeros((n_f, 1), dtype=float)])
-        A = np.vstack([A_top, A_reg])
-        b_vec = np.concatenate([y, sqrt_a * self.prior_w])
 
-        lb = np.array([0.0 if c > 0 else -np.inf for c in self.monotone_cst] + [-1.0], dtype=float)
-        ub = np.array([0.0 if c < 0 else np.inf for c in self.monotone_cst] + [1.0], dtype=float)
+        # Mundlak (1978) Correlated Random Effects control:
+        # Augment fit() with training-fold within-player mean of negative-sign workload features
+        # so cross-sectional starter survivorship bias does not pin dynamic fatigue slopes to 0.0.
+        neg_load_idx = [i for i, c in enumerate(self.monotone_cst) if c < 0]
+        use_mundlak = (
+            "player_id" in sub.columns
+            and len(neg_load_idx) > 0
+            and int(sub["player_id"].nunique()) >= 4
+            and self.fitted_n_ >= 30
+        )
+        if use_mundlak:
+            pids_fit = sub["player_id"].to_numpy()
+            X_bar_load = np.zeros((len(Xs), len(neg_load_idx)), dtype=float)
+            for pid_u in np.unique(pids_fit):
+                m_u = pids_fit == pid_u
+                X_bar_load[m_u] = Xs[m_u][:, neg_load_idx].mean(axis=0)
+            n_m = len(neg_load_idx)
+            sqrt_m = math.sqrt(max(self.alpha * 0.25, 4.0))
+            A_top = np.hstack([Xs, np.ones((len(Xs), 1), dtype=float), X_bar_load])
+            A_reg_f = np.hstack([
+                sqrt_a * np.eye(n_f, dtype=float),
+                np.zeros((n_f, 1 + n_m), dtype=float),
+            ])
+            A_reg_m = np.hstack([
+                np.zeros((n_m, n_f + 1), dtype=float),
+                sqrt_m * np.eye(n_m, dtype=float),
+            ])
+            A = np.vstack([A_top, A_reg_f, A_reg_m])
+            b_vec = np.concatenate([y, sqrt_a * self.prior_w, np.zeros(n_m, dtype=float)])
+            lb = np.array([0.0 if c > 0 else -np.inf for c in self.monotone_cst] + [-1.0] + [-np.inf] * n_m, dtype=float)
+            ub = np.array([0.0 if c < 0 else np.inf for c in self.monotone_cst] + [1.0] + [np.inf] * n_m, dtype=float)
+        else:
+            A_top = np.hstack([Xs, np.ones((len(Xs), 1), dtype=float)])
+            A_reg = np.hstack([sqrt_a * np.eye(n_f, dtype=float), np.zeros((n_f, 1), dtype=float)])
+            A = np.vstack([A_top, A_reg])
+            b_vec = np.concatenate([y, sqrt_a * self.prior_w])
+            lb = np.array([0.0 if c > 0 else -np.inf for c in self.monotone_cst] + [-1.0], dtype=float)
+            ub = np.array([0.0 if c < 0 else np.inf for c in self.monotone_cst] + [1.0], dtype=float)
+
         res = lsq_linear(A, b_vec, bounds=(lb, ub), method="trf")
         self.coef_ = res.x[:n_f]
         self.intercept_ = float(res.x[n_f])
@@ -85,9 +122,9 @@ class SignConstrainedHierarchicalRidge:
             if n_p < 3:
                 continue
             r_p = resid[mask]
-            self.player_intercepts_[int(pid)] = float(_clamp(r_p.sum() / (n_p + 20.0), -0.20, 0.20))
+            self.player_intercepts_[int(pid)] = float(_clamp(r_p.sum() / (n_p + self.eb_intercept_k), -0.20, 0.20))
             az_p = atl_z[mask]
-            denom = float(np.dot(az_p, az_p)) + 16.0
+            denom = float(np.dot(az_p, az_p)) + self.eb_slope_k
             slope_p = float(np.dot(az_p, r_p) / denom)
             self.player_atl_slopes_[int(pid)] = float(_clamp(slope_p, -0.15, 0.0))
 
@@ -119,9 +156,23 @@ class SignConstrainedHierarchicalRidge:
 class MonotoneHistGBMReadiness:
     """Physiologically monotone-constrained HistGradientBoostingRegressor for nonlinear thresholds."""
 
-    def __init__(self, feature_names: List[str], monotone_cst: List[int]):
+    def __init__(
+        self,
+        feature_names: List[str],
+        monotone_cst: List[int],
+        max_depth: int = 3,
+        min_samples_leaf: int = 30,
+        l2_regularization: float = 6.0,
+        max_iter: int = 80,
+        learning_rate: float = 0.04,
+    ):
         self.feature_names = feature_names
         self.monotone_cst = monotone_cst
+        self.max_depth = int(max_depth)
+        self.min_samples_leaf = int(min_samples_leaf)
+        self.l2_regularization = float(l2_regularization)
+        self.max_iter = int(max_iter)
+        self.learning_rate = float(learning_rate)
         self.model: Optional[HistGradientBoostingRegressor] = None
         self.fitted_n_: int = 0
 
@@ -135,11 +186,11 @@ class MonotoneHistGBMReadiness:
         y = sub[target_col].fillna(0.0).to_numpy(dtype=float)
         self.model = HistGradientBoostingRegressor(
             monotonic_cst=self.monotone_cst,
-            max_depth=3,
-            min_samples_leaf=30,
-            l2_regularization=6.0,
-            max_iter=80,
-            learning_rate=0.04,
+            max_depth=self.max_depth,
+            min_samples_leaf=self.min_samples_leaf,
+            l2_regularization=self.l2_regularization,
+            max_iter=self.max_iter,
+            learning_rate=self.learning_rate,
             random_state=42,
         )
         self.model.fit(X, y)

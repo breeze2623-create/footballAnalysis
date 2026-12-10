@@ -494,8 +494,10 @@ def build_coach_tactical_profile(
         style_codes.append("LOW_BLOCK_COUNTER_ATTACK")
     else:
         style_codes.append("BALANCED_TRANSITION")
-    if avg_ppda <= 7.5:
+    if avg_ppda <= 7.5 and avg_tilt >= 0.44:
         style_codes.append("HIGH_INTENSITY_PRESS")
+    elif avg_ppda <= 7.5 and avg_tilt < 0.44:
+        style_codes.append("COMPACT_AGGRESSIVE_DUEL_BLOCK")
     elif avg_ppda >= 11.5:
         style_codes.append("MID_LOW_PASSIVE_BLOCK")
     if az_avg["left"] >= 40.0:
@@ -505,7 +507,92 @@ def build_coach_tactical_profile(
     elif az_avg["center"] >= 34.0:
         style_codes.append("CENTRAL_COMBINATION_FOCUS")
 
-    # Substitutions, role deployments, conditional formation switches
+    # V5.0: Half-by-half stats, momentum, and rich style indicators (strictly causal)
+    half_df = store.matches.get_team_half_stats(tid, before_utc=cutoff_utc)
+    if tenure_mids and not half_df.empty:
+        h_sub = half_df[half_df["match_id"].isin(tenure_mids)]
+        if not h_sub.empty:
+            half_df = h_sub
+    half_metrics: Dict[str, Any] = {"available": False}
+    if not half_df.empty:
+        h1_xg_f = round(float(half_df["h1_xg_for"].mean()), 3)
+        h2_xg_f = round(float(half_df["h2_xg_for"].mean()), 3)
+        h1_xg_a = round(float(half_df["h1_xg_against"].mean()), 3)
+        h2_xg_a = round(float(half_df["h2_xg_against"].mean()), 3)
+        h1_mom = round(float(half_df["h1_momentum_mean"].mean()), 2)
+        h2_mom = round(float(half_df["h2_momentum_mean"].mean()), 2)
+        late_mom = round(float(half_df["late_momentum_75_90"].mean()), 2)
+        bc_pm = round(float(half_df["big_chances_for"].mean()), 2)
+        bc_ag_pm = round(float(half_df["big_chances_against"].mean()), 2)
+        sib = float(half_df["shots_in_box_for"].sum())
+        sob = float(half_df["shots_out_box_for"].sum())
+        box_share = round(sib / max(sib + sob, 1.0), 3)
+        half_metrics = {
+            "available": True,
+            "sample_n": int(len(half_df)),
+            "h1_xg_for": h1_xg_f,
+            "h2_xg_for": h2_xg_f,
+            "h2_xg_shift": round(h2_xg_f - h1_xg_f, 3),
+            "h1_xg_against": h1_xg_a,
+            "h2_xg_against": h2_xg_a,
+            "h1_momentum_mean": h1_mom,
+            "h2_momentum_mean": h2_mom,
+            "late_momentum_75_90": late_mom,
+            "big_chances_pm": bc_pm,
+            "big_chances_against_pm": bc_ag_pm,
+            "box_shot_share": box_share,
+            "acc_crosses_pm": round(float(half_df["acc_crosses_for"].mean()), 2),
+            "acc_long_balls_pm": round(float(half_df["acc_long_balls_for"].mean()), 2),
+            "offsides_pm": round(float(half_df["offsides_for"].mean()), 2),
+            "corners_pm": round(float(half_df["corners_for"].mean()), 2),
+        }
+
+    # V5.0: EWMA / recent-5 vs full-tenure tactical trend detection
+    recent_trend: Dict[str, Any] = {"available": False}
+    if not valid_c.empty and len(valid_c) >= 4:
+        vc_desc = valid_c.sort_values("kickoff_utc", ascending=False)
+        r5 = vc_desc.head(5)
+        r5_poss = round(float(r5["possession_pct"].mean()), 1)
+        r5_ppda = round(float((r5["own_half_passes_against"] / r5["def_actions_for"].clip(lower=1)).mean()), 2)
+        r5_npxg = round(float(r5["npxg_for"].mean()), 2)
+        r5_forms = [str(f).strip() for f in tenure_df.head(5)["formation"].tolist() if str(f).strip()] if not tenure_df.empty else []
+        r5_primary_form = Counter(r5_forms).most_common(1)[0][0] if r5_forms else primary_form
+        recent_trend = {
+            "available": True,
+            "window_n": int(len(r5)),
+            "recent_possession_pct": r5_poss,
+            "possession_drift": round(r5_poss - avg_poss, 1),
+            "recent_proxy_ppda": r5_ppda,
+            "pressing_drift": round(r5_ppda - avg_ppda, 2),
+            "recent_npxg_for": r5_npxg,
+            "recent_primary_formation": r5_primary_form,
+            "formation_drift_detected": bool(r5_primary_form and primary_form and r5_primary_form != primary_form),
+        }
+
+    # V5.0: Cross-team / multi-season coach career prior from Master Lakehouse tenure table (strictly causal)
+    career_prior: Dict[str, Any] = {"available": False}
+    if coach_id > 0:
+        try:
+            ct_df = store.lake.get_coach_tenure_summary(coach_id, before_utc=cutoff_utc)
+            if not ct_df.empty:
+                tot_m = int(ct_df["matches_count"].fillna(0).sum())
+                tot_w = int(ct_df["wins"].fillna(0).sum()) if "wins" in ct_df.columns else 0
+                tot_d = int(ct_df["draws"].fillna(0).sum()) if "draws" in ct_df.columns else 0
+                tot_l = int(ct_df["losses"].fillna(0).sum()) if "losses" in ct_df.columns else 0
+                if tot_m > 0:
+                    career_prior = {
+                        "available": True,
+                        "total_recorded_matches": tot_m,
+                        "wins": tot_w,
+                        "draws": tot_d,
+                        "losses": tot_l,
+                        "career_ppg": round((3.0 * tot_w + tot_d) / max(tot_w + tot_d + tot_l, 1), 2) if (tot_w + tot_d + tot_l) > 0 else 0.0,
+                        "teams_managed_recorded": int(ct_df["team_id"].nunique()),
+                    }
+        except Exception:
+            pass
+
+    # Substitutions, role deployments (annotated with live availability truth), conditional formation switches
     subs_df = store.tactical.get_team_substitutions(tid, before_utc=cutoff_utc)
     sub_habits = _compute_substitution_habits(subs_df, tenure_mids)
 
@@ -514,7 +601,17 @@ def build_coach_tactical_profile(
         if cutoff_utc is not None
         else store.players.get_team_appearances(tid, only_played=False)
     )
+    avail_map = store.players.get_effective_availability(
+        tid,
+        before_utc=cutoff_utc,
+        include_live_squad=(cutoff_utc is None),
+    )
     role_deployments = _compute_role_deployments(players_df, tenure_mids)
+    for rd in role_deployments:
+        av = avail_map.get(int(rd["player_id"]))
+        rd["availability_status"] = str(av["status"]) if av else "AVAILABLE"
+        rd["is_available"] = not bool(av and av.get("is_hard_excluded"))
+        rd["expected_return"] = str(av.get("expected_return") or "") if av else ""
 
     # Fetch unavailable counts per match for trigger analysis
     unavail_rows = []
@@ -525,23 +622,34 @@ def build_coach_tactical_profile(
     unavail_df = pd.concat(unavail_rows, ignore_index=True) if unavail_rows else pd.DataFrame()
     cond_switches = _compute_conditional_formation_triggers(tenure_df, unavail_df, primary_form)
 
-    # Projected starting GK shot-stopping rate (for unified Pass 2 Poisson adjustment)
+    # Projected starting GK shot-stopping rate (strictly excluding injured/suspended GKs!)
     starting_gk: Dict[str, Any] = {"player_name": None, "goals_prevented_p90": None, "matches": 0}
     if players_df is not None and not players_df.empty:
         gk_df = players_df[(players_df["position_line"] == "GK") & (players_df["minutes_played"] >= 45)]
         if not gk_df.empty:
             gk_agg = (
-                gk_df.groupby("player_name")
+                gk_df.groupby(["player_id", "player_name"])
                 .agg(mins=("minutes_played", "sum"), gp=("goals_prevented", "sum"), games=("match_id", "nunique"))
                 .sort_values("mins", ascending=False)
+                .reset_index()
             )
-            top_gk_name = str(gk_agg.index[0])
-            top_row = gk_agg.iloc[0]
-            if float(top_row["mins"]) >= 180.0:
+            chosen_gk = None
+            for _, grow in gk_agg.iterrows():
+                g_av = avail_map.get(int(grow["player_id"]))
+                if g_av and g_av.get("is_hard_excluded"):
+                    continue
+                chosen_gk = grow
+                break
+            if chosen_gk is None:
+                chosen_gk = gk_agg.iloc[0]
+            if float(chosen_gk["mins"]) >= 90.0:
+                gk_m = float(chosen_gk["mins"])
+                gk_eb_p90 = round((float(chosen_gk["gp"]) / (gk_m / 90.0)) * (gk_m / (gk_m + 360.0)), 3)
                 starting_gk = {
-                    "player_name": top_gk_name,
-                    "goals_prevented_p90": round(float(top_row["gp"]) / (float(top_row["mins"]) / 90.0), 3),
-                    "matches": int(top_row["games"]),
+                    "player_id": int(chosen_gk["player_id"]),
+                    "player_name": str(chosen_gk["player_name"]),
+                    "goals_prevented_p90": gk_eb_p90,
+                    "matches": int(chosen_gk["games"]),
                 }
 
     return {
@@ -553,6 +661,7 @@ def build_coach_tactical_profile(
         "confidence": conf.value,
         "sample_matches": int(sample_n),
         "tenure_info": tenure_info,
+        "career_prior": career_prior,
         "primary_formation": primary_form,
         "secondary_formation": secondary_form,
         "formation_family": formation_family(primary_form),
@@ -568,6 +677,8 @@ def build_coach_tactical_profile(
             "attacking_zones_pct": az_avg,
             "mean_h1_to_h2_zone_shift": mean_h1_h2_shift,
         },
+        "half_and_momentum_profile": half_metrics,
+        "recent_trend": recent_trend,
         "style_codes": style_codes,
         "five_channels": five_channels,
         "tempo_15m": tempo_15m,

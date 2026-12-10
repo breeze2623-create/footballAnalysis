@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from src.common.math_utils import clamp as _clamp
 from src.engine.ml_readiness.physiology import age_recovery_tau_days
@@ -12,40 +12,64 @@ def _map_readiness_and_quadrant(
     trend_score: float,
     last_inj_out: bool,
     ci_half_sigma: float,
+    ml_params: Optional[Dict[str, Any]] = None,
+    kalman_level: float = 0.0,
+    cusum_neg: float = 0.0,
+    last_mins: float = 0.0,
+    last_y_ath: float = 0.0,
+    kalman_trend: float = 0.0,
 ) -> Tuple[float, float, float, str, str, str]:
     """Map ML predicted delta + freshness + trend into calibrated 0-100 readiness, CI, tier, quadrant, and minute cap."""
+    mp = ml_params or {}
+    w_ml = float(mp.get("readiness_ml_weight", 0.40))
+    w_fr = float(mp.get("readiness_freshness_weight", 0.25))
+    w_tr = max(0.05, 1.0 - w_ml - w_fr)
+    w_tot = w_ml + w_fr + w_tr
+    w_ml, w_fr, w_tr = w_ml / w_tot, w_fr / w_tot, w_tr / w_tot
+
     ml_comp = _clamp(73.0 + 28.0 * float(y_hat), 8.0, 98.0)
-    readiness = 0.40 * ml_comp + 0.25 * freshness + 0.35 * trend_score
+    readiness = w_ml * ml_comp + w_fr * freshness + w_tr * trend_score
     if last_inj_out:
         readiness = min(readiness, 46.0)
     readiness = round(_clamp(readiness, 5.0, 98.0), 1)
 
-    ci_pts = round(0.40 * 28.0 * float(ci_half_sigma), 1)
+    ci_pts = round(w_ml * 28.0 * float(ci_half_sigma), 1)
     ci_lo = round(_clamp(readiness - ci_pts, 0.0, 100.0), 1)
     ci_hi = round(_clamp(readiness + ci_pts, 0.0, 100.0), 1)
 
-    if readiness >= 75.0:
-        tier = "GREEN_READY"
-    elif readiness >= 55.0:
-        tier = "AMBER_WATCH"
-    else:
-        tier = "RED_HIGH_RISK"
+    # MECE Quadrant partition with active-rebound guard & zero dead zone:
+    # - Freshness >= 68.0 splits exhaustively into Q4 (sustained non-load decline or extreme low readiness) vs Q1
+    # - Freshness < 68.0 keeps precautionary trend < 65.0 split into Q3 vs Q2
+    active_rebound = (float(last_mins) >= 25.0 and float(last_y_ath) >= 0.35) or (float(kalman_trend) >= 0.05)
+    is_sustained_decline = (not active_rebound) and (
+        (trend_score < 60.0)
+        or (trend_score < 63.0 and (float(kalman_level) <= -0.25 or float(cusum_neg) >= 0.45))
+    )
 
     if last_inj_out:
         quad = "Q3_FATIGUE_COLLAPSE"
         cap = "上场伤退·必须先过第10项队医核查/建议轮休"
-    elif freshness >= 68.0 and trend_score >= 65.0:
-        quad = "Q1_FRESH_STRONG"
-        cap = "90m OK（状态充沛）"
-    elif freshness < 68.0 and trend_score >= 65.0:
+    elif freshness >= 68.0:
+        if is_sustained_decline or readiness < 55.0:
+            quad = "Q4_NON_LOAD_DECLINE"
+            cap = "触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）"
+        else:
+            quad = "Q1_FRESH_STRONG"
+            cap = "90m OK（状态充沛）"
+    elif trend_score >= 65.0:
         quad = "Q2_OVERLOAD_RISK"
         cap = "建议 60-65m 保护性换人（防过载拉伤）"
-    elif freshness < 68.0 and trend_score < 65.0:
+    else:
         quad = "Q3_FATIGUE_COLLAPSE"
         cap = "强烈建议轮休或替补 20-30m（高负荷+机能下滑）"
+
+    # Canonical V5.0 risk_tier enum strictly aligned with quadrant (zero badge contradiction, 0 L2 break)
+    if last_inj_out or quad == "Q3_FATIGUE_COLLAPSE" or readiness < 55.0:
+        tier = "RED_HIGH_RISK"
+    elif quad in ("Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE"):
+        tier = "AMBER_WATCH"
     else:
-        quad = "Q4_NON_LOAD_DECLINE"
-        cap = "触发第10项人工核查（低负荷却机能下滑：排查轻伤/心态/战术）"
+        tier = "GREEN_READY"
 
     return readiness, ci_lo, ci_hi, tier, quad, cap
 
@@ -93,7 +117,7 @@ def _build_top_drivers(
             drivers.append((abs(feats["kalman_trend"]) * 5.0 + 1.5, f"Kalman运动状态呈下降斜率({feats['kalman_trend']:+.2f}/场)"))
 
     if not drivers:
-        if trend_score < 65.0:
+        if trend_score < 60.0 or (trend_score < 63.0 and (feats["kalman_level"] <= -0.25 or feats["cusum_neg"] >= 0.45)):
             drivers.append((
                 2.0,
                 f"综合运动机能低于个人基线(趋势{trend_score:.0f}；Kalman={feats['kalman_level']:+.2f}σ, 对抗Z={feats['duel_ewma_z']:+.2f}, 跑动Z={feats['workrate_ewma_z']:+.2f})",
@@ -105,7 +129,10 @@ def _build_top_drivers(
     return [d[1] for d in drivers[:3]]
 
 
-def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, Any]:
+def summarize_squad_readiness_for_match(
+    ml_result: Dict[str, Any],
+    ml_params: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """
     Standard Engine 2.5 -> Application Layer Bridge Contract.
     Aggregates individual ML readiness into:
@@ -120,7 +147,27 @@ def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, 
             "reason": "Engine 2.5 不可用或无球员就绪度数据",
         }
 
-    players: List[Dict[str, Any]] = list(ml_result["players"])
+    all_players: List[Dict[str, Any]] = list(ml_result["players"])
+    players: List[Dict[str, Any]] = [
+        p for p in all_players
+        if p.get("is_available_for_selection", True) and p.get("risk_tier") != "UNAVAILABLE_OUT"
+    ]
+    unavailable_out: List[Dict[str, Any]] = list(ml_result.get("unavailable_ledger") or [])
+    if not unavailable_out:
+        unavailable_out = [
+            {
+                "player_id": p.get("player_id"),
+                "player_name": p["player_name"],
+                "position_line": p.get("position_line", ""),
+                "tactical_role": p.get("tactical_role", ""),
+                "status": p.get("availability_status", "UNAVAILABLE_OUT"),
+                "expected_return": p.get("expected_return", ""),
+                "reason_detail": p.get("unavailable_reason", ""),
+                "sources": p.get("availability_sources", []),
+            }
+            for p in all_players
+            if not p.get("is_available_for_selection", True) or p.get("risk_tier") == "UNAVAILABLE_OUT"
+        ]
 
     def _player_weight(p: Dict[str, Any]) -> float:
         eq28 = float(p.get("eq_mins_28d") or 0.0)
@@ -217,10 +264,15 @@ def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, 
     prs_st = _pool_stats(press_pool)
     gk_st = line_readiness["GK"]
 
+    mp = ml_params or {}
+    trend_div = max(float(mp.get("bridge_trend_divisor", 300.0)), 50.0)
+    red_coef = float(mp.get("bridge_red_coef", -0.18))
+    ov_coef = float(mp.get("bridge_overload_coef", -0.025))
+
     def _orthogonal_delta(st: Dict[str, Any], lo: float, hi: float) -> float:
-        trend_term = _clamp((st["weighted_trend"] - 72.0) / 300.0, -0.05, 0.025)
-        red_term = _clamp(-0.18 * st["red_weight_share"], -0.06, 0.0)
-        overload_term = _clamp(-0.025 * st["overload_excess"], -0.03, 0.0)
+        trend_term = _clamp((st["weighted_trend"] - 72.0) / trend_div, -0.05, 0.025)
+        red_term = _clamp(red_coef * st["red_weight_share"], -0.06, 0.0)
+        overload_term = _clamp(ov_coef * st["overload_excess"], -0.03, 0.0)
         return round(_clamp(trend_term + red_term + overload_term, lo, hi), 4)
 
     ml_attack_delta = _orthogonal_delta(att_st, -0.08, 0.03)
@@ -284,9 +336,13 @@ def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, 
     ]
 
     ml_reasons: List[str] = []
+    if unavailable_out:
+        un_names = "/".join(x["player_name"] for x in unavailable_out[:4])
+        un_suffix = "等" if len(unavailable_out) > 4 else ""
+        ml_reasons.append(f"官方伤停/缺阵池({len(unavailable_out)}人已剥离健康均值: {un_names}{un_suffix})")
     if rest_red:
         names = "/".join(f"{x['player_name']}({x['readiness']:.1f})" for x in rest_red[:3])
-        ml_reasons.append(f"引擎2.5红危/伤退核心({names})")
+        ml_reasons.append(f"引擎2.5健康池红危({names})")
     if cap_60m_q2:
         names = "/".join(f"{x['player_name']}(充沛{x['freshness']:.0f})" for x in cap_60m_q2[:3])
         ml_reasons.append(f"引擎2.5 Q2负荷过载({names})")
@@ -295,9 +351,9 @@ def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, 
         ml_reasons.append(f"引擎2.5 Q4非赛程滑坡({names})")
     if not ml_reasons:
         if outfield_stats["weighted_trend"] >= 75.0:
-            ml_reasons.append(f"引擎2.5外场核心机能充沛(趋势{outfield_stats['weighted_trend']:.1f})")
+            ml_reasons.append(f"引擎2.5外场可用核心机能充沛(趋势{outfield_stats['weighted_trend']:.1f})")
         else:
-            ml_reasons.append(f"引擎2.5外场个体状态平稳(核心就绪{outfield_stats['weighted_readiness']:.1f})")
+            ml_reasons.append(f"引擎2.5外场可用核心状态平稳(就绪{outfield_stats['weighted_readiness']:.1f})")
     if gk_exempt:
         g0 = gk_exempt[0]
         ml_reasons.append(f"门将低代谢豁免({g0['player_name']} 14d={g0['raw_mins_14d']}m→等效{g0['eq_mins_14d']:.0f}m，不拖累外场)")
@@ -308,6 +364,8 @@ def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, 
         "core_outfield_freshness": outfield_stats["weighted_freshness"],
         "core_outfield_trend": outfield_stats["weighted_trend"],
         "gk_readiness": gk_st["weighted_readiness"],
+        "available_outfield_count": len(outfield_all),
+        "unavailable_count": len(unavailable_out),
         "line_readiness": line_readiness,
         "orthogonal_deltas": {
             "ml_attack_delta": ml_attack_delta,
@@ -318,10 +376,11 @@ def summarize_squad_readiness_for_match(ml_result: Dict[str, Any]) -> Dict[str, 
         },
         "ml_reasons": ml_reasons,
         "rotation_plan": {
+            "unavailable_injured_or_suspended": unavailable_out,
             "rest_or_medical_red": rest_red,
             "sub_cap_60m_q2": cap_60m_q2,
             "manual_gate_10_q4": gate10_q4,
             "gk_low_drain_exempt": gk_exempt,
         },
-        "manual_gate_10_triggers": [p["player_name"] for p in players if p.get("triggers_manual_gate_10")],
+        "manual_gate_10_triggers": [p["player_name"] for p in all_players if p.get("triggers_manual_gate_10")],
     }

@@ -44,6 +44,7 @@ def compute_poisson_scoreline_matrix(
     penalty_rate_against: float = 0.11,
     rho: float = -0.06,
     max_goals: int = 7,
+    sim_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Pure numeric Dixon-Coles bivariate Poisson scoreline & market probability kernel.
@@ -55,12 +56,20 @@ def compute_poisson_scoreline_matrix(
       - When only legacy `expected_gk_prevented` is passed (backward compatibility), falls back
         cleanly to the V3.1 formula without stacking both terms.
     """
-    fin_adj = clamp(0.35 * float(expected_finishing_edge), -0.35, 0.35)
+    sp = sim_params or {}
+    eff_rho = float(sp.get("dixon_coles_rho", rho))
+    eff_fin_shrink = float(sp.get("finishing_shrink", 0.35))
+    eff_gk_shrink = float(sp.get("gk_shot_stopping_shrink", GK_SHOT_STOPPING_SHRINK))
+    eff_pen_for = float(sp.get("penalty_rate_for", penalty_rate_for))
+    eff_pen_ag = float(sp.get("penalty_rate_against", penalty_rate_against))
+    eff_temp = max(float(sp.get("prob_temperature", 1.0)), 0.5)
+
+    fin_adj = clamp(eff_fin_shrink * float(expected_finishing_edge), -0.35, 0.35)
 
     # Symmetric GK shot-stopping adjustment (SINGLE site — never double-counted)
     if our_gk_goals_prevented_p90 is not None:
         our_gk_effective = float(our_gk_goals_prevented_p90) + float(our_gk_ml_delta)
-        our_gk_adj = clamp(GK_SHOT_STOPPING_SHRINK * our_gk_effective, -GK_MAX_DELTA, GK_MAX_DELTA)
+        our_gk_adj = clamp(eff_gk_shrink * our_gk_effective, -GK_MAX_DELTA, GK_MAX_DELTA)
         gk_mode = "unified_symmetric_starting_gk"
     elif expected_gk_prevented is not None:
         our_gk_adj = clamp(0.35 * float(expected_gk_prevented), -0.35, 0.35)
@@ -70,18 +79,18 @@ def compute_poisson_scoreline_matrix(
         gk_mode = "none"
 
     opp_gk_adj = (
-        clamp(GK_SHOT_STOPPING_SHRINK * float(opp_gk_goals_prevented_p90), -GK_MAX_DELTA, GK_MAX_DELTA)
+        clamp(eff_gk_shrink * float(opp_gk_goals_prevented_p90), -GK_MAX_DELTA, GK_MAX_DELTA)
         if opp_gk_goals_prevented_p90 is not None
         else 0.0
     )
 
     lam_for = clamp(
-        float(expected_npxg_for) + float(penalty_rate_for) + fin_adj - opp_gk_adj,
+        float(expected_npxg_for) + eff_pen_for + fin_adj - opp_gk_adj,
         0.20,
         4.50,
     )
     lam_ag = clamp(
-        float(expected_npxg_against) + float(penalty_rate_against) - our_gk_adj,
+        float(expected_npxg_against) + eff_pen_ag - our_gk_adj,
         0.20,
         4.50,
     )
@@ -92,7 +101,7 @@ def compute_poisson_scoreline_matrix(
         row_p: List[float] = []
         pi = poisson_pmf(i, lam_for)
         for j in range(max_goals + 1):
-            p = pi * poisson_pmf(j, lam_ag) * dixon_coles_tau(i, j, lam_for, lam_ag, rho=rho)
+            p = pi * poisson_pmf(j, lam_ag) * dixon_coles_tau(i, j, lam_for, lam_ag, rho=eff_rho)
             row_p.append(p)
             total_p += p
         grid.append(row_p)
@@ -101,6 +110,19 @@ def compute_poisson_scoreline_matrix(
     for i in range(max_goals + 1):
         for j in range(max_goals + 1):
             grid[i][j] /= norm
+
+    # Optional calibrated temperature scaling (exact identity when prob_temperature == 1.0)
+    if abs(eff_temp - 1.0) > 1e-6:
+        inv_t = 1.0 / eff_temp
+        t_sum = 0.0
+        for i in range(max_goals + 1):
+            for j in range(max_goals + 1):
+                grid[i][j] = max(grid[i][j], 1e-12) ** inv_t
+                t_sum += grid[i][j]
+        t_norm = max(t_sum, 1e-12)
+        for i in range(max_goals + 1):
+            for j in range(max_goals + 1):
+                grid[i][j] /= t_norm
 
     win_p = draw_p = loss_p = 0.0
     over25_p = btts_p = cs_for_p = cs_ag_p = 0.0
@@ -157,7 +179,7 @@ def compute_poisson_scoreline_matrix(
     l_pct = round(100.0 - w_pct - d_pct, 1)
 
     return {
-        "model": f"Deterministic Bivariate Poisson + Dixon-Coles (rho={rho:.2f})",
+        "model": f"Deterministic Bivariate Poisson + Dixon-Coles (rho={eff_rho:.2f})",
         "lambda_goals_for": round(lam_for, 3),
         "lambda_goals_against": round(lam_ag, 3),
         "expected_total_goals": round(lam_for + lam_ag, 2),
