@@ -5,93 +5,94 @@
 <rect x="0" y="0" width="720" height="560" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
 <text x="360.0" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">AC Milan 中场线 (MID) 量化画像雷达图</text>
 <text x="360.0" y="53" text-anchor="middle" font-size="12" fill="#475569">核心主力 8 人 (≥270m) | 小样本观察 3 人</text>
-<polygon points="360.0,245.0 381.2,252.7 392.5,272.3 388.6,294.5 371.3,309.0 348.7,309.0 331.4,294.5 327.5,272.3 338.8,252.7" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
-<text x="364.0" y="256.0" font-size="9.5" fill="#94A3B8">20</text>
-<polygon points="360.0,212.0 402.4,227.4 425.0,266.5 417.2,311.0 382.6,340.0 337.4,340.0 302.8,311.0 295.0,266.5 317.6,227.4" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
-<text x="364.0" y="223.0" font-size="9.5" fill="#94A3B8">40</text>
-<polygon points="360.0,179.0 423.6,202.2 457.5,260.8 445.7,327.5 393.9,371.0 326.1,371.0 274.3,327.5 262.5,260.8 296.4,202.2" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
-<text x="364.0" y="190.0" font-size="9.5" fill="#94A3B8">60</text>
-<polygon points="360.0,146.0 444.8,176.9 490.0,255.1 474.3,344.0 405.1,402.0 314.9,402.0 245.7,344.0 230.0,255.1 275.2,176.9" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
-<text x="364.0" y="157.0" font-size="9.5" fill="#94A3B8">80</text>
+<polygon points="360.0,258.0 372.9,262.7 379.7,274.5 377.3,288.0 366.8,296.8 353.2,296.8 342.7,288.0 340.3,274.5 347.1,262.7" fill="none" stroke="#CBD5E1" stroke-width="0.8" stroke-dasharray="2,2"/>
+<polygon points="360.0,229.0 391.5,240.5 408.3,269.5 402.4,302.5 376.8,324.0 343.2,324.0 317.6,302.5 311.7,269.5 328.5,240.5" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="240.0" font-size="9.5" fill="#94A3B8">20</text>
+<polygon points="360.0,200.0 410.1,218.2 436.8,264.5 427.5,317.0 386.7,351.3 333.3,351.3 292.5,317.0 283.2,264.5 309.9,218.2" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="211.0" font-size="9.5" fill="#94A3B8">40</text>
+<polygon points="360.0,171.0 428.8,196.0 465.4,259.4 452.7,331.5 396.6,378.5 323.4,378.5 267.3,331.5 254.6,259.4 291.2,196.0" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="182.0" font-size="9.5" fill="#94A3B8">60</text>
+<polygon points="360.0,142.0 447.4,173.8 493.9,254.4 477.8,346.0 406.5,405.8 313.5,405.8 242.2,346.0 226.1,254.4 272.6,173.8" fill="none" stroke="#E2E8F0" stroke-width="0.9"/>
+<text x="364.0" y="153.0" font-size="9.5" fill="#94A3B8">80</text>
 <polygon points="360.0,113.0 466.1,151.6 522.5,249.3 502.9,360.5 416.4,433.0 303.6,433.0 217.1,360.5 197.5,249.3 253.9,151.6" fill="none" stroke="#CBD5E1" stroke-width="1.3"/>
 <text x="364.0" y="124.0" font-size="9.5" fill="#94A3B8">100</text>
-<line x1="360.0" y1="278.0" x2="360.0" y2="113.0" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="360.0" y1="258.0" x2="360.0" y2="113.0" stroke="#E2E8F0" stroke-width="1"/>
 <text x="360.0" y="85.0" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">终结效率</text>
 <text x="360.0" y="99.0" text-anchor="middle" font-size="10" fill="#64748B">Finishing</text>
-<line x1="360.0" y1="278.0" x2="466.1" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="372.9" y1="262.7" x2="466.1" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
 <text x="481.5" y="129.2" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">机会创造</text>
 <text x="481.5" y="143.2" text-anchor="start" font-size="10" fill="#64748B">Creation</text>
-<line x1="360.0" y1="278.0" x2="522.5" y2="249.3" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="379.7" y1="274.5" x2="522.5" y2="249.3" stroke="#E2E8F0" stroke-width="1"/>
 <text x="546.1" y="245.2" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">传导推进</text>
 <text x="546.1" y="259.2" text-anchor="start" font-size="10" fill="#64748B">Progression</text>
-<line x1="360.0" y1="278.0" x2="502.9" y2="360.5" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="377.3" y1="288.0" x2="502.9" y2="360.5" stroke="#E2E8F0" stroke-width="1"/>
 <text x="523.7" y="372.5" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">进攻对抗</text>
 <text x="523.7" y="386.5" text-anchor="start" font-size="10" fill="#64748B">Off. Duels</text>
-<line x1="360.0" y1="278.0" x2="416.4" y2="433.0" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="366.8" y1="296.8" x2="416.4" y2="433.0" stroke="#E2E8F0" stroke-width="1"/>
 <text x="424.6" y="463.6" text-anchor="start" font-size="12" font-weight="600" fill="#1E293B">防守对抗</text>
 <text x="424.6" y="477.6" text-anchor="start" font-size="10" fill="#64748B">Def. Duels</text>
-<line x1="360.0" y1="278.0" x2="303.6" y2="433.0" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="353.2" y1="296.8" x2="303.6" y2="433.0" stroke="#E2E8F0" stroke-width="1"/>
 <text x="295.4" y="463.6" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">空中支点</text>
 <text x="295.4" y="477.6" text-anchor="end" font-size="10" fill="#64748B">Aerial/Pivot</text>
-<line x1="360.0" y1="278.0" x2="217.1" y2="360.5" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="342.7" y1="288.0" x2="217.1" y2="360.5" stroke="#E2E8F0" stroke-width="1"/>
 <text x="196.3" y="380.5" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">体能强度</text>
 <text x="196.3" y="394.5" text-anchor="end" font-size="10" fill="#64748B">Physical</text>
-<line x1="360.0" y1="278.0" x2="197.5" y2="249.3" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="340.3" y1="274.5" x2="197.5" y2="249.3" stroke="#E2E8F0" stroke-width="1"/>
 <text x="173.9" y="245.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">健康出勤</text>
 <text x="173.9" y="259.2" text-anchor="end" font-size="10" fill="#64748B">Availability</text>
-<line x1="360.0" y1="278.0" x2="253.9" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="347.1" y1="262.7" x2="253.9" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
 <text x="238.5" y="129.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">稳定影响</text>
 <text x="238.5" y="143.2" text-anchor="end" font-size="10" fill="#64748B">Stability</text>
-<polygon points="360.0,219.4 413.7,214.0 522.5,249.3 419.4,312.3 392.4,367.0 339.1,335.5 297.8,313.9 219.1,253.2 263.1,162.5" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
-<circle cx="360.0" cy="219.4" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="413.7" cy="214.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<polygon points="360.0,206.5 420.0,206.5 522.5,249.3 429.6,318.2 395.3,375.0 334.8,347.3 288.1,319.5 216.5,252.7 262.0,161.2" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="360.0" cy="206.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="420.0" cy="206.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="419.4" cy="312.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="392.4" cy="367.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="339.1" cy="335.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="297.8" cy="313.9" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="219.1" cy="253.2" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="263.1" cy="162.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<polygon points="360.0,273.5 405.9,223.3 522.5,249.3 409.4,306.5 377.7,326.7 354.7,292.6 304.7,309.9 219.1,253.2 256.0,154.0" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
-<circle cx="360.0" cy="273.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="405.9" cy="223.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="429.6" cy="318.2" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="395.3" cy="375.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="334.8" cy="347.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="288.1" cy="319.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="216.5" cy="252.7" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="262.0" cy="161.2" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<polygon points="360.0,254.1 413.2,214.6 522.5,249.3 420.8,313.1 382.4,339.6 348.5,309.6 294.1,316.1 216.5,252.7 255.7,153.7" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="360.0" cy="254.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="413.2" cy="214.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="409.4" cy="306.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="377.7" cy="326.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="354.7" cy="292.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="304.7" cy="309.9" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="219.1" cy="253.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="256.0" cy="154.0" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<polygon points="360.0,113.0 389.0,243.5 473.6,258.0 488.7,352.3 368.1,300.2 332.6,353.4 298.0,313.8 197.5,249.3 312.5,221.4" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="420.8" cy="313.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="382.4" cy="339.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="348.5" cy="309.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="294.1" cy="316.1" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="216.5" cy="252.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="255.7" cy="153.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<polygon points="360.0,113.0 398.3,232.4 479.5,256.9 490.5,353.3 373.9,316.3 329.1,363.0 288.2,319.5 197.5,249.3 305.4,212.9" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="360.0,108.5 364.5,113.0 360.0,117.5 355.5,113.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="389.0,239.0 393.5,243.5 389.0,248.0 384.5,243.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="473.6,253.5 478.1,258.0 473.6,262.5 469.1,258.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="488.7,347.8 493.2,352.3 488.7,356.8 484.2,352.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="368.1,295.7 372.6,300.2 368.1,304.7 363.6,300.2" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="332.6,348.9 337.1,353.4 332.6,357.9 328.1,353.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="298.0,309.3 302.5,313.8 298.0,318.3 293.5,313.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="398.3,227.9 402.8,232.4 398.3,236.9 393.8,232.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="479.5,252.4 484.0,256.9 479.5,261.4 475.0,256.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="490.5,348.8 495.0,353.3 490.5,357.8 486.0,353.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="373.9,311.8 378.4,316.3 373.9,320.8 369.4,316.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="329.1,358.5 333.6,363.0 329.1,367.5 324.6,363.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="288.2,315.0 292.7,319.5 288.2,324.0 283.7,319.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="197.5,244.8 202.0,249.3 197.5,253.8 193.0,249.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="312.5,216.9 317.0,221.4 312.5,225.9 308.0,221.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="360.0,252.8 384.9,248.3 522.5,249.3 406.2,304.6 387.9,354.6 345.2,318.8 312.7,305.3 197.5,249.3 280.0,182.7" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
-<circle cx="360.0" cy="252.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="384.9" cy="248.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<polygon points="305.4,208.4 309.9,212.9 305.4,217.4 300.9,212.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="360.0,235.8 394.8,236.6 522.5,249.3 417.9,311.4 391.3,364.1 340.1,332.6 301.1,312.0 197.5,249.3 276.9,178.9" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
+<circle cx="360.0" cy="235.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="394.8" cy="236.6" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="406.2" cy="304.6" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="387.9" cy="354.6" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="345.2" cy="318.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="312.7" cy="305.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="417.9" cy="311.4" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="391.3" cy="364.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="340.1" cy="332.6" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="301.1" cy="312.0" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="197.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="280.0" cy="182.7" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<polygon points="360.0,239.9 421.2,205.1 456.7,261.0 427.7,317.1 381.7,337.7 349.8,305.9 316.6,303.1 305.9,268.5 273.0,174.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
-<circle cx="360.0" cy="239.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="421.2" cy="205.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="456.7" cy="261.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="427.7" cy="317.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="381.7" cy="337.7" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="349.8" cy="305.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="316.6" cy="303.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="305.9" cy="268.5" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="273.0" cy="174.4" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="276.9" cy="178.9" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<polygon points="360.0,224.5 426.6,198.6 464.7,259.5 436.8,322.4 385.9,349.3 344.2,321.3 304.5,310.0 292.8,266.1 270.7,171.6" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
+<circle cx="360.0" cy="224.5" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="426.6" cy="198.6" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="464.7" cy="259.5" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="436.8" cy="322.4" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="385.9" cy="349.3" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="344.2" cy="321.3" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="304.5" cy="310.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="292.8" cy="266.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="270.7" cy="171.6" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#C8102E" stroke-width="2.4"/>
 <circle cx="57.0" cy="488.0" r="3.2" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.8"/>
 <text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">Adrien Rabiot (984m)</text>
