@@ -85,11 +85,17 @@ def test_offline_parsers_strictly_exclude_network_and_browser_libraries():
 
 
 def test_engine_ml_readiness_has_zero_raw_sql():
-    """Engine 2.5 (`src/engine/ml_readiness/`) must access DuckDB solely via StorageFacade repositories."""
+    """Engine 2.5 (`src/engine/ml_readiness/`) must access DuckDB solely via StorageFacade repositories (zero `.execute()`)."""
     raw_sql_pattern = re.compile(r"\bSELECT\b.+\bFROM\s+(?:fact_|dim_|meta_)", re.IGNORECASE)
     for py_file in _iter_py(SRC_ROOT / "engine" / "ml_readiness"):
         text = py_file.read_text(encoding="utf-8")
         assert not raw_sql_pattern.search(text), f"Raw SQL found in Engine 2.5 module {py_file.relative_to(REPO_ROOT)}"
+        tree = ast.parse(text, filename=str(py_file))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "execute":
+                raise AssertionError(
+                    f"Direct .execute() call in Engine 2.5 module {py_file.relative_to(REPO_ROOT)}:L{node.lineno} (must use StorageFacade)"
+                )
 
 
 def test_v21_read_only_math_kernels_are_byte_identical_to_baseline():
@@ -251,5 +257,29 @@ def test_engine_tactical_has_zero_raw_sql_and_zero_ui_prose():
             if mod.startswith(("src.app", "src.ingestion", "playwright")):
                 violations.append(f"{f.relative_to(REPO_ROOT)} imports forbidden module '{mod}'")
     assert not violations, "Engine 3 boundary violations:\n" + "\n".join(violations)
+
+
+def test_engine4_calibration_strict_isolation_and_zero_raw_sql():
+    """Engine 4 (`src/engine/calibration/`) must NEVER import app, ingestion, playwright, httpx, subprocess, or run raw SQL / UI prose."""
+    cal_dir = SRC_ROOT / "engine" / "calibration"
+    assert cal_dir.exists()
+    forbidden = ("src.app", "src.ingestion", "playwright", "httpx", "matplotlib", "subprocess")
+    violations: list[str] = []
+    for f in sorted(cal_dir.rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        src_text = f.read_text(encoding="utf-8")
+        tree = ast.parse(src_text)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "execute":
+                violations.append(f"{f.relative_to(REPO_ROOT)}:L{node.lineno} calls .execute() directly (must use StorageFacade)")
+        if re.search(r"[\u4e00-\u9fff]", src_text):
+            violations.append(f"{f.relative_to(REPO_ROOT)} contains Chinese UI prose (must stay pure domain codes)")
+        imports = _collect_imports(f)
+        for mod in imports:
+            if any(mod == p or mod.startswith(p + ".") for p in forbidden):
+                violations.append(f"{f.relative_to(REPO_ROOT)} imports forbidden module '{mod}'")
+    assert not violations, "Engine 4 calibration boundary violations:\n" + "\n".join(violations)
+
 
 
