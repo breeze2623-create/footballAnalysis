@@ -1,0 +1,26 @@
+{
+  "protocol_version": "4.0.0",
+  "engine_id": "engine2_schedule_mod",
+  "scope": "global",
+  "version": "1.0.0",
+  "schema_version": "1.0.0",
+  "content_hash": "fb85d53b7fa4def0",
+  "created_utc": "2026-12-10T06:47:45.782610Z",
+  "parent_version": null,
+  "corpus_fingerprint": "",
+  "instruction_summary": "V3.2 bit-identical baseline global parameter pack",
+  "values": {
+    "short_rest_72h_delta": -0.06,
+    "ample_rest_144h_delta": 0.02,
+    "rest_diff_divisor": 120.0,
+    "rest_diff_cap": 0.05,
+    "travel_1000km_delta": -0.03,
+    "travel_500km_delta": -0.015,
+    "prev_et_delta": -0.06,
+    "prev_red_delta": -0.04,
+    "prev_low_poss_delta": -0.04,
+    "ppda_fatigue_scale": 1.5
+  },
+  "dataset_summary": {},
+  "validation_metrics": {}
+}

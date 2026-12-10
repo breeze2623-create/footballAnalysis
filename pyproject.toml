@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "football-quant-agent"
-version = "3.1.0"
-description = "Modern Football Tactical & Dual-Engine + Engine 2.5 ML Readiness + Broadcaster-Grade Match Intelligence Agent (V3.1 Layered Architecture)"
+version = "4.0.0"
+description = "Modern Football Tactical & Self-Evolving Multi-Engine Platform (V4.0: V2.1 + Engine 2.5 ML + Engine 3 Tactical + Engine 4 Optuna Calibration + Master Historical Lakehouse)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -17,6 +17,7 @@ dependencies = [
     "httpx>=0.27.0",
     "matplotlib>=3.9.0",
     "scikit-learn>=1.5.0",
+    "optuna>=4.0.0",
 ]
 
 [project.optional-dependencies]

@@ -199,7 +199,15 @@ def create_causal_point_in_time_conn(
     if kept_mids:
         mid_list = sorted(kept_mids)
         placeholders = ",".join("?" for _ in mid_list)
-        for tbl in ("fact_shot_events", "fact_player_match", "fact_player_unavailable", "fact_match_weather"):
+        for tbl in (
+            "fact_shot_events",
+            "fact_player_match",
+            "fact_player_unavailable",
+            "fact_match_weather",
+            "fact_match_half_stats",
+            "fact_match_referee_venue",
+            "fact_match_pre_odds",
+        ):
             try:
                 sub = source_conn.execute(
                     f"SELECT * FROM {tbl} WHERE match_id IN ({placeholders})",
@@ -220,16 +228,51 @@ def create_causal_point_in_time_conn(
         except Exception:
             pass
 
-    # 3. Standings snapshot strictly filtered by causal snapshot_as_of_utc
+    # 3. Standings snapshot & history strictly filtered by causal snapshot_as_of_utc
+    for st_tbl in ("fact_standings_snapshot", "fact_standings_history", "fact_team_league_splits"):
+        try:
+            st_df = source_conn.execute(
+                f"""
+                SELECT * FROM {st_tbl}
+                WHERE snapshot_as_of_utc IS NOT NULL AND snapshot_as_of_utc {op} ?
+                """,
+                [cut],
+            ).df()
+            _copy_df_into_table(mem, st_tbl, st_df)
+        except Exception:
+            pass
+
+    # 3b. Static reference master dimensions (zero future match/injury leakage: bio/positions/venues/competitions only)
+    for dim_tbl in ("dim_competitions_master", "dim_teams_master"):
+        try:
+            ddf = source_conn.execute(f"SELECT * FROM {dim_tbl}").df()
+            _copy_df_into_table(mem, dim_tbl, ddf)
+        except Exception:
+            pass
     try:
-        st_df = source_conn.execute(
+        # Preserve only static bio/position attributes of dim_players_master (zero post-cutoff match counts or timestamps)
+        pm_df = source_conn.execute(
+            """
+            SELECT player_id, player_name, latest_team_id, latest_position_line, latest_tactical_role,
+                   usual_pos_id, latest_age, position_ids_desc, height_cm, date_of_birth,
+                   market_value_eur, shirt_number
+            FROM dim_players_master
+            """
+        ).df()
+        _copy_df_into_table(mem, "dim_players_master", pm_df)
+    except Exception:
+        pass
+    try:
+        # Causal coach tenure history: keep historical career entries or tenures ending before cutoff
+        ct_df = source_conn.execute(
             f"""
-            SELECT * FROM fact_standings_snapshot
-            WHERE snapshot_as_of_utc IS NOT NULL AND snapshot_as_of_utc {op} ?
+            SELECT * FROM fact_coach_tenure_history
+            WHERE COALESCE(source, 'match_derived') != 'match_derived'
+               OR (last_match_utc IS NOT NULL AND last_match_utc {op} ?)
             """,
             [cut],
         ).df()
-        _copy_df_into_table(mem, "fact_standings_snapshot", st_df)
+        _copy_df_into_table(mem, "fact_coach_tenure_history", ct_df)
     except Exception:
         pass
 

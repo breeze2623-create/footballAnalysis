@@ -153,7 +153,7 @@ def get_corpus_db_path(league_slug: Optional[str] = None, *, for_write: bool = F
     Resolve league-scoped multi-team corpus DuckDB under database/duckdb/corpus/<league>.duckdb.
     Gracefully falls back to legacy data/corpus.duckdb on reads when un-migrated.
     """
-    fname = f"{_slug_filename(league_slug or 'serie_a')}.duckdb"
+    fname = f"{_slug_filename(league_slug or 'default')}.duckdb"
     primary = get_corpus_db_dir() / fname
     if for_write or primary.exists():
         return primary
@@ -171,9 +171,65 @@ def get_features_dir() -> Path:
     return d
 
 
+def get_training_sets_dir() -> Path:
+    """L3 Gold reusable ML training dataset store (Parquet panels shared across optimization runs)."""
+    d = get_database_root() / "features" / "training_sets"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def get_models_dir() -> Path:
     """L4 Reusable calibrated ML model & backtest cache store."""
     d = get_database_root() / "models" / "engine2_ml"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def get_experiments_dir() -> Path:
+    """L4 Persistent ML optimization experiment & Optuna RDB study store (protected from routine cache clear)."""
+    d = get_database_root() / "models" / "experiments"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def get_optuna_storage_path() -> Path:
+    """SQLite database path backing Optuna RDBStorage for resumable hyperparameter/parameter studies."""
+    return get_experiments_dir() / "optuna_studies.db"
+
+
+def get_master_db_dir() -> Path:
+    """L2 Silver long-term reusable master historical lakehouse directory."""
+    d = get_duckdb_dir() / "master"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def get_master_lake_db_path() -> Path:
+    """Resolve persistent cross-league, cross-season reusable historical lakehouse DuckDB."""
+    return get_master_db_dir() / "historical_lake.duckdb"
+
+
+def get_params_dir() -> Path:
+    """
+    L0 Git-tracked versioned parameter pack store (database/reference/params/).
+    Falls back to repo reference params when external FOOTBALL_QUANT_DATA_DIR has none yet.
+    """
+    db_params = get_database_root() / "reference" / "params"
+    if db_params.exists() and (db_params / "active_manifest.json").exists():
+        return db_params
+    repo_params = get_project_root() / "database" / "reference" / "params"
+    if repo_params.exists() and (repo_params / "active_manifest.json").exists():
+        return repo_params
+    db_params.mkdir(parents=True, exist_ok=True)
+    return db_params
+
+
+def get_params_write_dir() -> Path:
+    """Resolve writable L0 parameter pack root (respecting FOOTBALL_QUANT_DATA_DIR when set)."""
+    if os.environ.get("FOOTBALL_QUANT_DATA_DIR"):
+        d = get_database_root() / "reference" / "params"
+    else:
+        d = get_project_root() / "database" / "reference" / "params"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -216,6 +272,13 @@ def get_output_dir() -> Path:
     out = Path(env_out).expanduser().resolve() if env_out else (get_project_root() / "outputs")
     out.mkdir(parents=True, exist_ok=True)
     return out
+
+
+def get_optimization_output_dir(out_dir: Optional[Path] = None) -> Path:
+    base = Path(out_dir) if out_dir is not None else get_output_dir()
+    d = base / "optimization"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 
 def get_charts_dir(out_dir: Optional[Path] = None) -> Path:

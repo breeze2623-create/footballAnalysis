@@ -1,0 +1,49 @@
+{
+  "version": "4.0.0",
+  "active": {
+    "global": {
+      "engine2_schedule_mod": "1.0.0",
+      "engine2_ml_readiness": "1.0.0",
+      "engine3_tactical": "1.0.0",
+      "engine_simulation": "1.0.0"
+    }
+  },
+  "history": [
+    {
+      "timestamp_utc": "2026-12-10T06:47:45.783303Z",
+      "action": "activate",
+      "scope": "global",
+      "engine_id": "engine2_schedule_mod",
+      "from_version": null,
+      "to_version": "1.0.0",
+      "content_hash": "fb85d53b7fa4def0"
+    },
+    {
+      "timestamp_utc": "2026-12-10T06:47:45.785486Z",
+      "action": "activate",
+      "scope": "global",
+      "engine_id": "engine2_ml_readiness",
+      "from_version": null,
+      "to_version": "1.0.0",
+      "content_hash": "87896fd80b405cca"
+    },
+    {
+      "timestamp_utc": "2026-12-10T06:47:45.786343Z",
+      "action": "activate",
+      "scope": "global",
+      "engine_id": "engine3_tactical",
+      "from_version": null,
+      "to_version": "1.0.0",
+      "content_hash": "1639fdaeed906726"
+    },
+    {
+      "timestamp_utc": "2026-12-10T06:47:45.787489Z",
+      "action": "activate",
+      "scope": "global",
+      "engine_id": "engine_simulation",
+      "from_version": null,
+      "to_version": "1.0.0",
+      "content_hash": "f2ba7aff017c78cb"
+    }
+  ]
+}

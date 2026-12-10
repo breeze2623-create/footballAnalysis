@@ -1,0 +1,1022 @@
+{
+  "snapshot_format_version": "5.0.0",
+  "engine_protocol_version": "3.2.0",
+  "v21_sha256": {
+    "src/engine/v21/engine1_talent.py": "013451642960b988c32dda99069a77b192d3dabd61573737e03fd354cdf84dd0",
+    "src/engine/v21/engine2_fatigue.py": "85b7e4c2333446c9a1f4a02c7fe58c68133093135324a0475571a3f8d82f58bf"
+  },
+  "facade_methods": {
+    "__init__": {
+      "params": [
+        {
+          "name": "conn",
+          "required": true,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "cfg",
+          "required": true,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "corpus_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "use_cache",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "feature_cache",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "model_cache",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "registry",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "params_dir",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "param_overrides",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "execute_request": {
+      "params": [
+        {
+          "name": "request",
+          "required": true,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "review_opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_preview_snapshot": {
+      "params": [
+        {
+          "name": "opponent_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "is_home",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "competition_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "competition_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "target_kickoff_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "ref_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "cutoff_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "tactical_overrides",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_review_snapshot": {
+      "params": [
+        {
+          "name": "match_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "ref_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_full_suite": {
+      "params": [
+        {
+          "name": "review_match_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "ref_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "include_backtest",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "preview_opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "review_opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "preview_opponent_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "preview_opponent_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "preview_is_home",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "tactical_overrides",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_preview_engines": {
+      "params": [
+        {
+          "name": "ref_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "cutoff_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "is_home",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "competition_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "competition_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "target_kickoff_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "tactical_overrides",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_review_engines": {
+      "params": [
+        {
+          "name": "match_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "ref_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "opponent_name",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_review_audit": {
+      "params": [
+        {
+          "name": "match_id",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_fatigue_backtest": {
+      "params": [
+        {
+          "name": "replay_players",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "ref_utc",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_tactical_backtest": {
+      "params": [
+        {
+          "name": "min_prior_matches",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "max_eval_matches",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        }
+      ]
+    },
+    "run_parameter_optimization": {
+      "params": [
+        {
+          "name": "request",
+          "required": true,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "lake_conn",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "training_cache",
+          "required": false,
+          "kind": "POSITIONAL_OR_KEYWORD"
+        },
+        {
+          "name": "feature_tiers",
+          "required": false,
+          "kind": "KEYWORD_ONLY"
+        },
+        {
+          "name": "enable_nested_cv",
+          "required": false,
+          "kind": "KEYWORD_ONLY"
+        },
+        {
+          "name": "enable_market_benchmark",
+          "required": false,
+          "kind": "KEYWORD_ONLY"
+        },
+        {
+          "name": "iteration_mode",
+          "required": false,
+          "kind": "KEYWORD_ONLY"
+        }
+      ]
+    }
+  },
+  "dataclass_fields": {
+    "EngineManifest": [
+      "engine_id",
+      "version",
+      "stage",
+      "provides",
+      "requires",
+      "exported_modifiers",
+      "param_space_version",
+      "active_param_pack_hash",
+      "output_contract_version",
+      "strategy_id"
+    ],
+    "FactorContribution": [
+      "engine_id",
+      "factor_code",
+      "domain",
+      "target_metric",
+      "value",
+      "mode",
+      "confidence",
+      "sample_n",
+      "unit",
+      "higher_is_better",
+      "evidence"
+    ],
+    "EngineRequest": [
+      "team_key",
+      "scenario",
+      "opponent_id",
+      "opponent_name",
+      "is_home",
+      "match_id",
+      "competition_id",
+      "competition_name",
+      "target_kickoff_utc",
+      "ref_utc",
+      "cutoff_utc",
+      "include_backtest",
+      "tactical_overrides",
+      "require_online_corpus",
+      "param_overrides"
+    ],
+    "EngineRunSnapshot": [
+      "protocol_version",
+      "team_key",
+      "scenario",
+      "as_of_utc",
+      "cutoff_utc",
+      "engine_version_fingerprint",
+      "engine_manifests",
+      "capabilities",
+      "factor_ledger",
+      "engine1",
+      "engine2",
+      "engine2_ml",
+      "physical_audit",
+      "engine3_tactical",
+      "match_simulation",
+      "what_if_scenarios"
+    ],
+    "AcquisitionSpec": [
+      "spec_id",
+      "league_ids",
+      "league_slugs",
+      "team_ids",
+      "team_slugs",
+      "match_ids",
+      "seasons",
+      "teams_limit",
+      "matches_per_team",
+      "competition_only",
+      "season_only",
+      "include_primary_all_comps",
+      "include_availability",
+      "include_tm_injuries",
+      "include_opponent_league_tables",
+      "allow_network",
+      "max_new_fetches",
+      "instruction_summary"
+    ],
+    "ModelIterationSpec": [
+      "spec_id",
+      "acquisition",
+      "target_engines",
+      "iteration_mode",
+      "feature_tiers",
+      "enable_nested_cv",
+      "enable_market_benchmark",
+      "param_scope",
+      "n_trials",
+      "n_outer_folds",
+      "embargo_days",
+      "random_seed",
+      "execution_mode",
+      "create_pr",
+      "instruction_summary"
+    ],
+    "ReportSpec": [
+      "report_type",
+      "team_key",
+      "team_id",
+      "opponent_id",
+      "opponent_name",
+      "is_home",
+      "match_id",
+      "formation_override",
+      "rest_players",
+      "execution_mode",
+      "auto_resolve_gaps",
+      "fmt",
+      "render_charts"
+    ],
+    "DataRequirement": [
+      "requirement_id",
+      "entity_type",
+      "entity_id",
+      "entity_name",
+      "slug",
+      "min_matches",
+      "include_all_comps",
+      "include_availability",
+      "include_league_table",
+      "seasons",
+      "mandatory"
+    ],
+    "DataGapReport": [
+      "satisfied",
+      "execution_mode",
+      "requirements_checked",
+      "auto_acquired",
+      "unresolved_blockers",
+      "warnings"
+    ],
+    "OptimizationRequest": [
+      "request_id",
+      "dataset_scope",
+      "target_engines",
+      "param_scope",
+      "n_trials_per_stage",
+      "n_outer_folds",
+      "embargo_days",
+      "prior_anchor_strength",
+      "random_seed",
+      "min_rps_improvement",
+      "min_ml_mae_improvement",
+      "max_slice_degradation_rps",
+      "max_slice_degradation_mae",
+      "bootstrap_samples",
+      "study_storage_url",
+      "instruction_summary"
+    ],
+    "ParamPack": [
+      "engine_id",
+      "scope",
+      "version",
+      "schema_version",
+      "values",
+      "created_utc",
+      "parent_version",
+      "corpus_fingerprint",
+      "dataset_summary",
+      "validation_metrics",
+      "instruction_summary",
+      "content_hash"
+    ],
+    "CompatibilityReport": [
+      "status",
+      "max_level",
+      "requires_user_confirmation",
+      "baseline_version",
+      "candidate_fingerprint",
+      "issues",
+      "summary"
+    ],
+    "AcceptanceScorecard": [
+      "overall_passed",
+      "generated_utc",
+      "team_key",
+      "baseline_fingerprint",
+      "candidate_fingerprint",
+      "pillars",
+      "golden_report_diffs"
+    ]
+  },
+  "report_bundle_keys": [
+    "artifacts",
+    "engine1",
+    "engine2",
+    "engine2_ml_readiness",
+    "manual_gate_reminder",
+    "match_preview",
+    "match_review",
+    "meta",
+    "radar_profiles",
+    "team"
+  ],
+  "engines": {
+    "engine1_talent": {
+      "stage": "PASS_0_PRIOR",
+      "provides": [
+        "players.nine_dims_v21",
+        "team.five_channels_v21",
+        "team.talent_v21"
+      ],
+      "exported_modifiers": [],
+      "output_contract_version": "3.2.0"
+    },
+    "engine2_fatigue": {
+      "stage": "PASS_0_PRIOR",
+      "provides": [
+        "players.workload_14d_v21",
+        "schedule.fatigue_v21"
+      ],
+      "exported_modifiers": [
+        "schedule_attack_mod",
+        "schedule_defense_mod",
+        "schedule_ppda_mod"
+      ],
+      "output_contract_version": "3.2.0"
+    },
+    "engine2_ml_readiness": {
+      "stage": "PASS_0_PRIOR",
+      "provides": [
+        "match.physical_audit",
+        "players.availability_decoupled",
+        "players.ml_readiness",
+        "squad.readiness_bridge"
+      ],
+      "exported_modifiers": [
+        "ml_attack_delta",
+        "ml_defense_delta",
+        "ml_gk_delta",
+        "ml_press_delta"
+      ],
+      "output_contract_version": "3.2.0"
+    },
+    "engine3_tactical": {
+      "stage": "PASS_1_TACTICAL",
+      "provides": [
+        "tactical.availability_truth",
+        "tactical.coach_profile",
+        "tactical.cross_matchup",
+        "tactical.environment",
+        "tactical.half_stats_drift",
+        "tactical.personnel_impact",
+        "tactical.post_drift",
+        "tactical.projected_lineup",
+        "tactical.tempo_15m"
+      ],
+      "exported_modifiers": [
+        "env_intensity_mod",
+        "personnel_attack_mod",
+        "personnel_defense_mod",
+        "tactical_attack_mod",
+        "tactical_defense_mod",
+        "tactical_ppda_mod",
+        "tactical_tilt_delta"
+      ],
+      "output_contract_version": "3.2.0"
+    },
+    "engine_simulation": {
+      "stage": "PASS_2_PROJECTION",
+      "provides": [
+        "simulation.match_expectation",
+        "simulation.mc_timeline_15m",
+        "simulation.player_budget",
+        "simulation.scoreline_poisson",
+        "simulation.what_if"
+      ],
+      "exported_modifiers": [
+        "opp_gk_lambda_delta",
+        "our_gk_lambda_delta"
+      ],
+      "output_contract_version": "3.2.0"
+    },
+    "engine4_calibration": {
+      "stage": "PASS_2_PROJECTION",
+      "provides": [
+        "calibration.bootstrap_significance",
+        "calibration.feature_ablation",
+        "calibration.nested_purged_cv",
+        "calibration.optuna_param_tuning",
+        "calibration.purged_walk_forward",
+        "calibration.strategy_comparison"
+      ],
+      "exported_modifiers": [],
+      "output_contract_version": "4.0.0"
+    }
+  },
+  "param_spaces": {
+    "engine1_prior": {
+      "schema_version": "1.0.0",
+      "params": {
+        "bayesian_k": {
+          "dtype": "int",
+          "stage": "STAGE_A_PRIOR",
+          "low": 2,
+          "high": 14,
+          "monotonic_sign": 0
+        },
+        "league_prior_npxg": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 0.9,
+          "high": 1.85,
+          "monotonic_sign": 0
+        },
+        "league_prior_npxga": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 0.9,
+          "high": 1.85,
+          "monotonic_sign": 0
+        },
+        "sliding_window_minutes": {
+          "dtype": "int",
+          "stage": "STAGE_A_PRIOR",
+          "low": 540,
+          "high": 1620,
+          "monotonic_sign": 0
+        }
+      }
+    },
+    "engine2_ml_readiness": {
+      "schema_version": "1.0.0",
+      "params": {
+        "ridge_alpha_outfield": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 5.0,
+          "high": 120.0,
+          "monotonic_sign": 0
+        },
+        "ridge_alpha_gk": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 5.0,
+          "high": 80.0,
+          "monotonic_sign": 0
+        },
+        "eb_intercept_k": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 6.0,
+          "high": 50.0,
+          "monotonic_sign": 0
+        },
+        "eb_slope_k": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 5.0,
+          "high": 45.0,
+          "monotonic_sign": 0
+        },
+        "gbm_max_depth": {
+          "dtype": "int",
+          "stage": "STAGE_A_PRIOR",
+          "low": 2,
+          "high": 5,
+          "monotonic_sign": 0
+        },
+        "gbm_min_samples_leaf": {
+          "dtype": "int",
+          "stage": "STAGE_A_PRIOR",
+          "low": 15,
+          "high": 70,
+          "monotonic_sign": 0
+        },
+        "gbm_l2_reg": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 1.0,
+          "high": 22.0,
+          "monotonic_sign": 0
+        },
+        "gbm_max_iter": {
+          "dtype": "int",
+          "stage": "STAGE_A_PRIOR",
+          "low": 40,
+          "high": 160,
+          "monotonic_sign": 0
+        },
+        "gbm_learning_rate": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 0.015,
+          "high": 0.1,
+          "monotonic_sign": 0
+        },
+        "m3_ridge_weight": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 0.15,
+          "high": 0.85,
+          "monotonic_sign": 0
+        },
+        "readiness_ml_weight": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 0.25,
+          "high": 0.55,
+          "monotonic_sign": 0
+        },
+        "readiness_freshness_weight": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 0.15,
+          "high": 0.4,
+          "monotonic_sign": 0
+        },
+        "bridge_trend_divisor": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": 180.0,
+          "high": 500.0,
+          "monotonic_sign": 0
+        },
+        "bridge_red_coef": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": -0.3,
+          "high": -0.05,
+          "monotonic_sign": -1
+        },
+        "bridge_overload_coef": {
+          "dtype": "float",
+          "stage": "STAGE_A_PRIOR",
+          "low": -0.06,
+          "high": -0.005,
+          "monotonic_sign": -1
+        }
+      }
+    },
+    "engine2_schedule_mod": {
+      "schema_version": "1.0.0",
+      "params": {
+        "short_rest_72h_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.12,
+          "high": -0.005,
+          "monotonic_sign": -1
+        },
+        "ample_rest_144h_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.0,
+          "high": 0.06,
+          "monotonic_sign": 1
+        },
+        "rest_diff_divisor": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 60.0,
+          "high": 240.0,
+          "monotonic_sign": 1
+        },
+        "rest_diff_cap": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.02,
+          "high": 0.09,
+          "monotonic_sign": 1
+        },
+        "travel_1000km_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.07,
+          "high": 0.0,
+          "monotonic_sign": -1
+        },
+        "travel_500km_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.04,
+          "high": 0.0,
+          "monotonic_sign": -1
+        },
+        "prev_et_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.12,
+          "high": -0.01,
+          "monotonic_sign": -1
+        },
+        "prev_red_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.09,
+          "high": 0.0,
+          "monotonic_sign": -1
+        },
+        "prev_low_poss_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.09,
+          "high": 0.0,
+          "monotonic_sign": -1
+        },
+        "ppda_fatigue_scale": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.8,
+          "high": 2.4,
+          "monotonic_sign": 1
+        }
+      }
+    },
+    "engine3_tactical": {
+      "schema_version": "1.1.0",
+      "params": {
+        "eb_k_shrink": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 3.0,
+          "high": 25.0,
+          "monotonic_sign": 0
+        },
+        "style_second_dim_weight": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.1,
+          "high": 0.9,
+          "monotonic_sign": 0
+        },
+        "venue_residual_att": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.01,
+          "high": 0.22,
+          "monotonic_sign": 0
+        },
+        "venue_residual_def": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.01,
+          "high": 0.22,
+          "monotonic_sign": 0
+        },
+        "venue_residual_tilt": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.005,
+          "high": 0.08,
+          "monotonic_sign": 0
+        },
+        "sandwich_cup_intensity_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.07,
+          "high": 0.0,
+          "monotonic_sign": -1
+        },
+        "sandwich_priority_intensity_delta": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": -0.06,
+          "high": 0.0,
+          "monotonic_sign": -1
+        },
+        "high_stakes_intensity_boost": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.0,
+          "high": 0.04,
+          "monotonic_sign": 1
+        },
+        "lineup_recency_decay": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.6,
+          "high": 0.92,
+          "monotonic_sign": 0
+        },
+        "personnel_impact_scale": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.3,
+          "high": 1.5,
+          "monotonic_sign": 1
+        }
+      }
+    },
+    "engine_simulation": {
+      "schema_version": "1.0.0",
+      "params": {
+        "venue_att_shift": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.0,
+          "high": 0.24,
+          "monotonic_sign": 0
+        },
+        "venue_def_shift": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.0,
+          "high": 0.24,
+          "monotonic_sign": 0
+        },
+        "venue_tilt_shift": {
+          "dtype": "float",
+          "stage": "STAGE_B_RESIDUAL",
+          "low": 0.0,
+          "high": 0.08,
+          "monotonic_sign": 0
+        },
+        "dixon_coles_rho": {
+          "dtype": "float",
+          "stage": "STAGE_C_PROJECTION",
+          "low": -0.18,
+          "high": 0.05,
+          "monotonic_sign": 0
+        },
+        "finishing_shrink": {
+          "dtype": "float",
+          "stage": "STAGE_C_PROJECTION",
+          "low": 0.0,
+          "high": 0.65,
+          "monotonic_sign": 0
+        },
+        "gk_shot_stopping_shrink": {
+          "dtype": "float",
+          "stage": "STAGE_C_PROJECTION",
+          "low": 0.05,
+          "high": 0.5,
+          "monotonic_sign": 0
+        },
+        "penalty_rate_for": {
+          "dtype": "float",
+          "stage": "STAGE_C_PROJECTION",
+          "low": 0.04,
+          "high": 0.22,
+          "monotonic_sign": 0
+        },
+        "penalty_rate_against": {
+          "dtype": "float",
+          "stage": "STAGE_C_PROJECTION",
+          "low": 0.04,
+          "high": 0.22,
+          "monotonic_sign": 0
+        },
+        "prob_temperature": {
+          "dtype": "float",
+          "stage": "STAGE_C_PROJECTION",
+          "low": 0.75,
+          "high": 1.35,
+          "monotonic_sign": 0
+        }
+      }
+    }
+  }
+}
