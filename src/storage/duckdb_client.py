@@ -34,16 +34,74 @@ def upsert_row(conn: duckdb.DuckDBPyConnection, table: str, row: Dict[str, Any])
 
 
 def upsert_many(conn: duckdb.DuckDBPyConnection, table: str, rows: Sequence[Dict[str, Any]]) -> int:
-    """Batch idempotent upsert for high-throughput ingestion and offline rebuilds."""
+    """Batch idempotent upsert using DuckDB native DataFrame bulk registration for high-throughput rebuilds."""
     if not rows:
         return 0
-    cols = list(rows[0].keys())
-    placeholders = ",".join(["?"] * len(cols))
+    cols: list[str] = []
+    seen: set[str] = set()
+    for r in rows:
+        for k in r.keys():
+            if k not in seen:
+                seen.add(k)
+                cols.append(k)
     col_sql = ",".join(cols)
+    if len(rows) >= 8:
+        try:
+            import pandas as pd
+
+            df = pd.DataFrame([{c: r.get(c) for c in cols} for r in rows], columns=cols)
+            tmp_view = f"_tmp_upsert_{table}"
+            conn.register(tmp_view, df)
+            try:
+                conn.execute(f"INSERT OR REPLACE INTO {table} ({col_sql}) SELECT {col_sql} FROM {tmp_view}")
+                return len(rows)
+            finally:
+                try:
+                    conn.unregister(tmp_view)
+                except Exception:
+                    pass
+        except Exception as e:
+            logger.debug("Bulk DataFrame upsert fallback to executemany on %s: %s", table, e)
+    placeholders = ",".join(["?"] * len(cols))
     sql = f"INSERT OR REPLACE INTO {table} ({col_sql}) VALUES ({placeholders})"
-    values = [[r[c] for c in cols] for r in rows]
+    values = [[r.get(c) for c in cols] for r in rows]
     conn.executemany(sql, values)
     return len(rows)
+
+
+def resolve_runtime_corpus_db_path(
+    cfg: Optional[Dict[str, Any]] = None,
+    explicit_corpus_path: Optional[Path] = None,
+) -> Optional[Path]:
+    """
+    Single source of truth for resolving the multi-team corpus/lakehouse DuckDB path
+    shared identically by AnalysisService and AcceptanceService (zero split-brain).
+    Priority:
+      1. Explicit caller-provided `explicit_corpus_path` (if exists)
+      2. Persistent Master Historical Lakehouse (`historical_lake.duckdb`) when populated (>= 2 matches)
+      3. League-scoped corpus (`corpus/<league_slug>.duckdb`) when populated
+    """
+    from src.common.paths import get_corpus_db_path, get_master_lake_db_path
+
+    if explicit_corpus_path is not None:
+        p = Path(explicit_corpus_path)
+        return p if p.exists() else None
+    lake_p = get_master_lake_db_path()
+    if lake_p.exists() and lake_p.stat().st_size > 0:
+        try:
+            with DuckDBClient(lake_p) as ldb:
+                n_m = int(ldb.conn.execute("SELECT COUNT(DISTINCT match_id) FROM fact_matches_all_comps").fetchone()[0])
+                n_c = int(ldb.conn.execute("SELECT COUNT(DISTINCT match_id) FROM fact_team_match_context").fetchone()[0])
+                if max(n_m, n_c) >= 2:
+                    return lake_p
+        except Exception:
+            pass
+    lg_slug = str((cfg or {}).get("fotmob_league_slug") or "").strip() or None
+    if lg_slug:
+        corp = get_corpus_db_path(lg_slug, for_write=False)
+        if corp.exists() and corp.stat().st_size > 0:
+            return corp
+    return None
 
 
 def compute_db_fingerprint(
@@ -51,9 +109,9 @@ def compute_db_fingerprint(
     cutoff_utc: Optional[datetime] = None,
 ) -> str:
     """
-    Compute a deterministic, content-sensitive SHA-256 fingerprint over panel tables
+    Compute a deterministic, content-sensitive SHA-256 fingerprint over ALL V2.1-V5.0 panel tables
     strictly up to `cutoff_utc` (if given), guaranteeing zero future-data cache pollution
-    and immediate invalidation even on in-place stat mutations.
+    and immediate invalidation on in-place stat, availability, or metadata mutations.
     """
     cut = cutoff_utc.replace(tzinfo=None) if cutoff_utc is not None else None
     has_ctx = conn.execute("SELECT COUNT(*) FROM fact_team_match_context").fetchone()[0] > 0
@@ -62,7 +120,14 @@ def compute_db_fingerprint(
     where_m = "WHERE kickoff_utc <= ?" if cut is not None else ""
     params = [cut] if cut is not None else []
 
-    m_stats = conn.execute(
+    def _safe_q(sql: str, q_params: Sequence[Any] = ()) -> list[Any]:
+        try:
+            row = conn.execute(sql, list(q_params)).fetchone()
+            return list(row) if row is not None else []
+        except Exception:
+            return []
+
+    m_stats = _safe_q(
         f"""
         SELECT COUNT(*),
                COALESCE(MIN(match_id), 0),
@@ -74,9 +139,9 @@ def compute_db_fingerprint(
         {where_m}
         """,
         params,
-    ).fetchone()
+    )
 
-    p_stats = conn.execute(
+    p_stats = _safe_q(
         f"""
         SELECT COUNT(*),
                COALESCE(SUM(p.minutes_played), 0),
@@ -89,9 +154,9 @@ def compute_db_fingerprint(
         {where_m.replace('kickoff_utc', 'm.kickoff_utc')}
         """,
         params,
-    ).fetchone()
+    )
 
-    u_stats = conn.execute(
+    u_stats = _safe_q(
         f"""
         SELECT COUNT(*), COALESCE(SUM(u.player_id), 0)
         FROM fact_player_unavailable u
@@ -99,25 +164,25 @@ def compute_db_fingerprint(
         {where_m.replace('kickoff_utc', 'm.kickoff_utc')}
         """,
         params,
-    ).fetchone()
+    )
 
-    w_stats = conn.execute(
+    w_stats = _safe_q(
         f"""
         SELECT COUNT(*), ROUND(COALESCE(SUM(w.temperature + w.relative_humidity + w.precipitation), 0), 3)
         FROM fact_match_weather w
         WHERE w.match_id IN (SELECT match_id FROM {ctx_table} {where_m})
         """,
         params,
-    ).fetchone()
+    )
 
-    b_stats = conn.execute(
+    b_stats = _safe_q(
         """
         SELECT COUNT(*), ROUND(COALESCE(SUM(smoothed_xg_for_pm + smoothed_xg_against_pm), 0), 4)
         FROM dim_opponent_baselines
         """
-    ).fetchone()
+    )
 
-    tm_stats = conn.execute(
+    tm_stats = _safe_q(
         f"""
         SELECT COUNT(*),
                COALESCE(SUM(coach_id), 0),
@@ -126,47 +191,124 @@ def compute_db_fingerprint(
         {where_m}
         """,
         params,
-    ).fetchone()
+    )
 
-    sub_stats = conn.execute(
+    sub_stats = _safe_q(
         f"""
         SELECT COUNT(*), COALESCE(SUM(minute), 0), COALESCE(SUM(CAST(injured_out AS INT)), 0)
         FROM fact_match_substitutions
         {where_m}
         """,
         params,
-    ).fetchone()
+    )
 
     st_where = "WHERE snapshot_as_of_utc <= ?" if cut is not None else ""
-    st_stats = conn.execute(
+    st_stats = _safe_q(
         f"""
         SELECT COUNT(*), COALESCE(SUM(pts), 0), COALESCE(SUM(rank_idx), 0)
         FROM fact_standings_snapshot
         {st_where}
         """,
         params,
-    ).fetchone()
+    )
 
-    sh_stats = conn.execute(
+    sh_stats = _safe_q(
         """
         SELECT COUNT(*), COALESCE(MIN(match_id), 0), COALESCE(MAX(match_id), 0)
         FROM fact_schedule_horizon
         """
-    ).fetchone()
+    )
+
+    # V5.0 causal match & environment tables
+    half_stats = _safe_q(
+        f"""
+        SELECT COUNT(*),
+               ROUND(COALESCE(SUM(h1_xg_for + h2_xg_for + h1_xg_against + h2_xg_against), 0), 4),
+               COALESCE(SUM(big_chances_for + big_chances_against), 0)
+        FROM fact_match_half_stats
+        {where_m}
+        """,
+        params,
+    )
+    rv_stats = _safe_q(
+        f"""
+        SELECT COUNT(*), COALESCE(SUM(referee_id), 0),
+               COALESCE(SUM(total_starter_mv_home + total_starter_mv_away), 0)
+        FROM fact_match_referee_venue
+        {where_m}
+        """,
+        params,
+    )
+    splits_stats = _safe_q(
+        f"""
+        SELECT COUNT(*), COALESCE(SUM(pts), 0), ROUND(COALESCE(SUM(xg_for + xg_against), 0), 3)
+        FROM fact_team_league_splits
+        {st_where}
+        """,
+        params,
+    )
+    odds_stats = _safe_q(
+        f"""
+        SELECT COUNT(*), ROUND(COALESCE(SUM(implied_p_home + implied_p_draw + implied_p_away), 0), 4)
+        FROM fact_match_pre_odds
+        {where_m}
+        """,
+        params,
+    )
+    pm_master_stats = _safe_q(
+        """
+        SELECT COUNT(*), COALESCE(SUM(market_value_eur), 0), COALESCE(SUM(height_cm), 0)
+        FROM dim_players_master
+        """
+    )
+
+    # Live-only availability & transfer tables (included ONLY when cut is None to keep historical cutoff hashes invariant)
+    sq_avail_stats: list[Any] = []
+    tm_inj_stats: list[Any] = []
+    tr_stats: list[Any] = []
+    if cut is None:
+        sq_avail_stats = _safe_q(
+            """
+            SELECT COUNT(*), COALESCE(SUM(player_id), 0),
+                   COALESCE(CAST(MAX(as_of_utc) AS VARCHAR), '')
+            FROM fact_squad_availability
+            """
+        )
+        tm_inj_stats = _safe_q(
+            """
+            SELECT COUNT(*), COALESCE(SUM(club_id), 0),
+                   COALESCE(CAST(MAX(updated_utc) AS VARCHAR), '')
+            FROM fact_injuries_meta
+            """
+        )
+        tr_stats = _safe_q(
+            """
+            SELECT COUNT(*), COALESCE(SUM(players_in_count + players_out_count), 0)
+            FROM fact_team_transfers_summary
+            """
+        )
 
     payload = {
         "schema_version": DB_SCHEMA_VERSION,
         "ctx_table": ctx_table,
         "cutoff": cut.isoformat() if cut is not None else "full",
-        "m": list(m_stats),
-        "p": list(p_stats),
-        "u": list(u_stats),
-        "w": list(w_stats),
-        "b": list(b_stats),
-        "tm": list(tm_stats),
-        "sub": list(sub_stats),
-        "st": list(st_stats),
-        "sh": list(sh_stats),
+        "m": m_stats,
+        "p": p_stats,
+        "u": u_stats,
+        "w": w_stats,
+        "b": b_stats,
+        "tm": tm_stats,
+        "sub": sub_stats,
+        "st": st_stats,
+        "sh": sh_stats,
+        "half": half_stats,
+        "rv": rv_stats,
+        "splits": splits_stats,
+        "odds": odds_stats,
+        "pm_master": pm_master_stats,
+        "sq_avail": sq_avail_stats,
+        "tm_inj": tm_inj_stats,
+        "tr": tr_stats,
     }
     raw = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:20]

@@ -197,20 +197,23 @@ def render_readiness_quadrant_svg(
         r = max(0.0, min(1.0, (float(v) - y_min) / max(y_max - y_min, 1.0)))
         return pad_t + (1.0 - r) * plot_h
 
-    x_cut, y_cut = sx(68.0), sy(65.0)
+    x_cut = sx(68.0)
+    y_cut_l = sy(65.0)
+    y_cut_r = sy(60.0)
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(title)}">',
         f'<rect width="100%" height="100%" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>',
         f'<text x="{width/2:.1f}" y="27" text-anchor="middle" font-family={FONT_STACK} font-size="15.5" font-weight="700" fill="#0F172A">{escape(title)}</text>',
         f'<text x="{width/2:.1f}" y="47" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" fill="#64748B">{escape(subtitle)}</text>',
-        f'<rect x="{x_cut:.1f}" y="{pad_t}" width="{pad_l + plot_w - x_cut:.1f}" height="{y_cut - pad_t:.1f}" fill="#F0FDF4"/>',
-        f'<rect x="{pad_l}" y="{pad_t}" width="{x_cut - pad_l:.1f}" height="{y_cut - pad_t:.1f}" fill="#FFFBEB"/>',
-        f'<rect x="{pad_l}" y="{y_cut:.1f}" width="{x_cut - pad_l:.1f}" height="{pad_t + plot_h - y_cut:.1f}" fill="#FEF2F2"/>',
-        f'<rect x="{x_cut:.1f}" y="{y_cut:.1f}" width="{pad_l + plot_w - x_cut:.1f}" height="{pad_t + plot_h - y_cut:.1f}" fill="#FFF7ED"/>',
+        f'<rect x="{x_cut:.1f}" y="{pad_t}" width="{pad_l + plot_w - x_cut:.1f}" height="{y_cut_r - pad_t:.1f}" fill="#F0FDF4"/>',
+        f'<rect x="{pad_l}" y="{pad_t}" width="{x_cut - pad_l:.1f}" height="{y_cut_l - pad_t:.1f}" fill="#FFFBEB"/>',
+        f'<rect x="{pad_l}" y="{y_cut_l:.1f}" width="{x_cut - pad_l:.1f}" height="{pad_t + plot_h - y_cut_l:.1f}" fill="#FEF2F2"/>',
+        f'<rect x="{x_cut:.1f}" y="{y_cut_r:.1f}" width="{pad_l + plot_w - x_cut:.1f}" height="{pad_t + plot_h - y_cut_r:.1f}" fill="#FFF7ED"/>',
         f'<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="none" stroke="#CBD5E1" stroke-width="1"/>',
         f'<line x1="{x_cut:.1f}" y1="{pad_t}" x2="{x_cut:.1f}" y2="{pad_t + plot_h}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
-        f'<line x1="{pad_l}" y1="{y_cut:.1f}" x2="{pad_l + plot_w}" y2="{y_cut:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
-        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + 16}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#15803D">充沛稳健（正常首发）</text>',
+        f'<line x1="{pad_l}" y1="{y_cut_l:.1f}" x2="{x_cut:.1f}" y2="{y_cut_l:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
+        f'<line x1="{x_cut:.1f}" y1="{y_cut_r:.1f}" x2="{pad_l + plot_w}" y2="{y_cut_r:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
+        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + 16}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#15803D">充沛稳健（正常首发｜↗为反弹豁免）</text>',
         f'<text x="{pad_l + 8}" y="{pad_t + 16}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B45309">负荷偏高（建议60分钟保护）</text>',
         f'<text x="{pad_l + 8}" y="{pad_t + plot_h - 8}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B91C1C">疲劳高危（建议轮休）</text>',
         f'<text x="{pad_l + plot_w - 8}" y="{pad_t + plot_h - 8}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#C2410C">状态异常下滑（赛前重点核实）</text>',
@@ -219,7 +222,7 @@ def render_readiness_quadrant_svg(
     x_ticks = sorted({int(x_min), 68, 100} | {v for v in range(20, 101, 10) if x_min <= v <= x_max and abs(v - 68) >= 5})
     for xv in x_ticks:
         parts.append(f'<text x="{sx(xv):.1f}" y="{pad_t + plot_h + 16}" text-anchor="middle" font-family={FONT_STACK} font-size="10" fill="#64748B">{xv}</text>')
-    y_ticks = sorted({int(y_min), 65, int(y_max)} | {v for v in range(20, 101, 10) if y_min <= v <= y_max and abs(v - 65) >= 4})
+    y_ticks = sorted({int(y_min), 60, 65, int(y_max)} | {v for v in range(20, 101, 10) if y_min <= v <= y_max and abs(v - 65) >= 4 and abs(v - 60) >= 4})
     for yv in y_ticks:
         parts.append(f'<text x="{pad_l - 8}" y="{sy(yv) + 3.5:.1f}" text-anchor="end" font-family={FONT_STACK} font-size="10" fill="#64748B">{yv}</text>')
 
@@ -452,16 +455,36 @@ def render_post_match_physical_svg(
     width: int = 780,
 ) -> str:
     """
-    Pure-SVG Post-Match Physical State & Pre->Post Shift Dumbbell Chart.
-    Visualizes each appeared player's pre-match readiness (hollow dot) -> post-match readiness (solid dot)
-    against risk zones (<55 Red, 55-68 Amber, >=68 Green).
+    Pure-SVG Post-Match Immediate Physical Depletion Dumbbell Chart (T0 -> T_FT).
+    Plots each appeared player's pre-match physiological freshness (hollow dot) ->
+    frozen-window immediate full-time freshness (solid dot, strictly <= pre_freshness),
+    decoupling `injured_sub_out` into a red badge instead of crushing the x-axis to 0.
     """
-    valid = [r for r in audit_rows if r.get("post_readiness") is not None]
+    def _pre_f(r: Dict[str, Any]) -> Optional[float]:
+        v = r.get("pre_freshness")
+        if v is None:
+            v = r.get("pre_readiness")
+        return float(v) if v is not None else None
+
+    def _post_f(r: Dict[str, Any]) -> Optional[float]:
+        v = r.get("immediate_post_freshness")
+        if v is None:
+            v = r.get("post_readiness")
+        return float(v) if v is not None else None
+
+    def _drain_f(r: Dict[str, Any]) -> float:
+        if r.get("acute_freshness_drain") is not None:
+            return float(r["acute_freshness_drain"])
+        pv = _post_f(r)
+        rv = _pre_f(r)
+        return (pv - rv) if (pv is not None and rv is not None) else 0.0
+
+    valid = [r for r in audit_rows if _post_f(r) is not None]
     valid.sort(
         key=lambda r: (
             0 if r.get("injured_sub_out") else 1,
-            float(r.get("delta_readiness") if r.get("delta_readiness") is not None else 0.0),
-            float(r.get("post_readiness", 75.0)),
+            _drain_f(r),
+            _post_f(r) if _post_f(r) is not None else 75.0,
         )
     )
     items = valid[:max_items]
@@ -470,17 +493,18 @@ def render_post_match_physical_svg(
     top_pad, bot_pad = 84, 44
     height = max(230, top_pad + len(items) * row_h + bot_pad)
     left_label_w = 184.0
-    right_note_w = 152.0
+    right_note_w = 176.0
     plot_w = width - left_label_w - right_note_w
 
     all_scores: List[float] = []
     for r in items:
-        if r.get("pre_readiness") is not None:
-            all_scores.append(float(r["pre_readiness"]))
-        if r.get("post_readiness") is not None:
-            all_scores.append(float(r["post_readiness"]))
+        pv, qv = _pre_f(r), _post_f(r)
+        if pv is not None:
+            all_scores.append(pv)
+        if qv is not None:
+            all_scores.append(qv)
     x_min = max(0.0, min([40.0] + [s - 6.0 for s in all_scores]))
-    x_max = min(100.0, max([92.0] + [s + 4.0 for s in all_scores]))
+    x_max = min(100.0, max([96.0] + [s + 4.0 for s in all_scores]))
     x_min = math.floor(x_min / 5.0) * 5.0
     x_max = math.ceil(x_max / 5.0) * 5.0
 
@@ -499,11 +523,11 @@ def render_post_match_physical_svg(
     plot_y0 = top_pad - 10
     plot_h = max(len(items) * row_h + 6, 60)
 
-    # Background readiness zones: Red <55, Amber 55-68, Green >=68
+    # Background physiological freshness zones: Red <55, Amber 55-68, Green >=68
     zones = [
-        (x_min, min(55.0, x_max), "#FEF2F2", "#B91C1C", "疲劳高危"),
+        (x_min, min(55.0, x_max), "#FEF2F2", "#B91C1C", "重度耗竭"),
         (max(55.0, x_min), min(68.0, x_max), "#FFFBEB", "#B45309", "负荷警戒"),
-        (max(68.0, x_min), x_max, "#F0FDF4", "#15803D", "充沛健康"),
+        (max(68.0, x_min), x_max, "#F0FDF4", "#15803D", "体能充沛"),
     ]
     for z0, z1, zfill, ztxt, zlbl in zones:
         if z1 > z0 + 1.0:
@@ -520,25 +544,22 @@ def render_post_match_physical_svg(
     # Legend top-right
     leg_x = width - right_note_w + 10
     parts.append(f'<circle cx="{leg_x:.1f}" cy="64" r="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>')
-    parts.append(f'<text x="{leg_x + 8:.1f}" y="68" font-size="10" fill="#475569">赛前</text>')
-    parts.append(f'<circle cx="{leg_x + 48:.1f}" cy="64" r="4.5" fill="#2563EB"/>')
-    parts.append(f'<text x="{leg_x + 56:.1f}" y="68" font-size="10" fill="#475569">赛后</text>')
+    parts.append(f'<text x="{leg_x + 8:.1f}" y="68" font-size="10" fill="#475569">赛前开球</text>')
+    parts.append(f'<circle cx="{leg_x + 68:.1f}" cy="64" r="4.5" fill="#2563EB"/>')
+    parts.append(f'<text x="{leg_x + 76:.1f}" y="68" font-size="10" fill="#475569">终场即时</text>')
 
     for idx, r in enumerate(items):
         y = top_pad + idx * row_h
         cy = y + 12.0
-        post_v = float(r["post_readiness"])
-        pre_v = float(r["pre_readiness"]) if r.get("pre_readiness") is not None else post_v
-        dlt = float(r["delta_readiness"]) if r.get("delta_readiness") is not None else (post_v - pre_v)
+        post_v = float(_post_f(r))
+        pre_v = float(_pre_f(r)) if _pre_f(r) is not None else post_v
+        dlt = _drain_f(r)
         inj = bool(r.get("injured_sub_out"))
-        post_q = str(r.get("post_quadrant") or "")
 
-        if inj or post_v < 55.0 or post_q == "Q3_FATIGUE_COLLAPSE":
+        if inj or post_v < 55.0:
             col = "#DC2626"
-        elif dlt <= -3.0 or post_q in ("Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE"):
+        elif post_v < 68.0 or dlt <= -10.0:
             col = "#D97706"
-        elif dlt >= 0.5:
-            col = "#16A34A"
         else:
             col = "#2563EB"
 
@@ -551,7 +572,7 @@ def render_post_match_physical_svg(
         parts.append(f'<circle cx="{x_pre:.1f}" cy="{cy:.1f}" r="4.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>')
         parts.append(f'<circle cx="{x_post:.1f}" cy="{cy:.1f}" r="5.0" fill="{col}" stroke="#FFFFFF" stroke-width="1.2"/>')
 
-        tag_extra = " 伤退" if inj else (" 降级" if "→" in str(r.get("quadrant_shift", "")) and dlt < 0 else (" 回升" if "→" in str(r.get("quadrant_shift", "")) and dlt > 0 else ""))
+        tag_extra = " 🚑伤退" if inj else ""
         note = f"{pre_v:.1f} → {post_v:.1f} ({dlt:+.1f}){tag_extra}"
         parts.append(f'<text x="{left_label_w + plot_w + 10:.1f}" y="{cy + 4:.1f}" font-size="10.2" font-weight="600" fill="{col}">{escape(note)}</text>')
 
@@ -560,7 +581,7 @@ def render_post_match_physical_svg(
     for tv in range(int(x_min), int(x_max) + 1, 10):
         if x_min <= tv <= x_max:
             parts.append(f'<text x="{sx(tv):.1f}" y="{tick_y:.1f}" text-anchor="middle" font-size="9.5" fill="#64748B">{tv}</text>')
-    parts.append(f'<text x="{left_label_w + plot_w / 2:.1f}" y="{height - 10:.1f}" text-anchor="middle" font-size="10" fill="#64748B">个体体能状态分（空心点 = 赛前，实心点 = 赛后；向左移动代表本场消耗下滑）</text>')
+    parts.append(f'<text x="{left_label_w + plot_w / 2:.1f}" y="{height - 10:.1f}" text-anchor="middle" font-size="10" fill="#64748B">生理体能新鲜度（空心点 = 赛前开球，实心点 = 终场即时；全员出场均向左消耗，伤退单独标红）</text>')
 
     if not items:
         parts.append(f'<text x="{width/2:.1f}" y="{height/2:.1f}" text-anchor="middle" font-size="13" fill="#94A3B8">暂无赛后体能变化记录</text>')

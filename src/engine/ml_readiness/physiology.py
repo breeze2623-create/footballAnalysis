@@ -6,6 +6,7 @@ from typing import Any, Dict, Optional
 from src.common.math_utils import clamp as _clamp
 from src.engine.ml_readiness.constants import (
     ROLE_ACTION_NORM_P90,
+    ROLE_CTL_FLOOR,
     ROLE_METABOLIC_WEIGHT,
 )
 
@@ -131,6 +132,124 @@ def compute_physiological_freshness(feats: Dict[str, Any], is_gk: bool) -> float
         + 24.0 * inj_r
     )
     return round(_clamp(95.0 - penalty, 10.0, 98.0), 1)
+
+
+def build_debutant_pre_features(role: str, age: int = 24) -> Dict[str, Any]:
+    """Deterministic zero-load pre-match feature prior for debut appearances (matches causal_panel ROLE_CTL_FLOOR)."""
+    eff_role = resolve_tactical_role(role, role)
+    eff_age = int(age) if int(age or 0) > 0 else 24
+    ctl_floor = ROLE_CTL_FLOOR.get(eff_role, 50.0)
+    return {
+        "atl_eq": 0.0,
+        "ctl_eq": float(ctl_floor),
+        "acwr": 0.0,
+        "eq_mins_28d": 0.0,
+        "short_rest_penalty": 0.0,
+        "travel_km_7d": 0.0,
+        "age_excess": round(max(0.0, (float(eff_age) - 26.0) / 10.0), 4),
+        "injury_return_risk": 0.0,
+    }
+
+
+def compute_immediate_post_match_state(
+    pre_features: Optional[Dict[str, Any]],
+    eq_load_this_match: float,
+    minutes_played: int,
+    role: str,
+    age: int,
+    pre_freshness_override: Optional[float] = None,
+) -> Dict[str, float]:
+    """
+    Frozen-window instantaneous full-time (T_FT) physical depletion operator.
+
+    Mathematical guarantees:
+      - Historical rolling windows (travel_km_7d, injury_return_risk, short_rest_penalty) remain frozen at T_0
+        so no phantom window-boundary jumps or 2h exponential recovery reversals can occur during a match.
+      - Reuses the exact `ROLE_CTL_FLOOR[role]` denominator and `age_excess = max(0, (age - 26)/10)` from
+        `causal_panel.py`, guaranteeing ACWR_FT >= ACWR_T0 and incremental Banister penalty dP_ban >= 0 unconditionally.
+      - When minutes_played == 0: acute_freshness_drain == 0.0 and immediate_post_freshness == pre_freshness.
+      - When minutes_played > 0: acute_freshness_drain <= -0.1 strictly and immediate_post_freshness < pre_freshness
+        (with immediate floor 1.0 vs T_0 floor 10.0 preventing lower-clamp collision), strictly monotone in load.
+    """
+    eff_role = resolve_tactical_role(role, role)
+    is_gk = (eff_role == "GK")
+    eff_age = int(age) if int(age or 0) > 0 else 26
+    base_feats = dict(pre_features) if isinstance(pre_features, dict) and pre_features else build_debutant_pre_features(eff_role, eff_age)
+
+    pre_atl = float(base_feats.get("atl_eq") or 0.0)
+    pre_ctl = float(base_feats.get("ctl_eq") or 0.0)
+    pre_eq28 = float(base_feats.get("eq_mins_28d") or 0.0)
+    ctl_floor = ROLE_CTL_FLOOR.get(eff_role, 50.0)
+    ctl_denom = max(pre_ctl, ctl_floor)
+    pre_acwr = _clamp(pre_atl / ctl_denom, 0.0, 2.5)
+    age_ex_ban = max(0.0, (float(eff_age) - 26.0) / 10.0)
+
+    if pre_freshness_override is not None:
+        pre_fresh = round(float(pre_freshness_override), 1)
+    else:
+        pre_fresh = compute_physiological_freshness(
+            {
+                "atl_eq": pre_atl,
+                "acwr": pre_acwr,
+                "eq_mins_28d": pre_eq28,
+                "short_rest_penalty": float(base_feats.get("short_rest_penalty") or 0.0),
+                "travel_km_7d": float(base_feats.get("travel_km_7d") or 0.0),
+                "age_excess": age_ex_ban,
+                "injury_return_risk": float(base_feats.get("injury_return_risk") or 0.0),
+            },
+            is_gk=is_gk,
+        )
+
+    mins = int(minutes_played or 0)
+    load = max(float(eq_load_this_match or 0.0), 0.0)
+    if mins <= 0:
+        return {
+            "pre_freshness": pre_fresh,
+            "pre_atl": round(pre_atl, 1),
+            "immediate_post_atl": round(pre_atl, 1),
+            "immediate_post_acwr": round(pre_acwr, 3),
+            "immediate_post_freshness": pre_fresh,
+            "acute_freshness_drain": 0.0,
+        }
+
+    # Ensure positive load even if a 1m cameo had 0.0 recorded events
+    eff_load = max(load, mins * ROLE_METABOLIC_WEIGHT.get(eff_role, 1.0) * 0.80)
+    post_atl = pre_atl + eff_load
+    post_eq28 = pre_eq28 + eff_load
+    post_acwr = _clamp(post_atl / ctl_denom, 0.0, 2.5)
+
+    if is_gk:
+        d_ban = (
+            0.14 * (post_atl - pre_atl)
+            + 5.0 * (max(0.0, post_acwr - 1.25) - max(0.0, pre_acwr - 1.25))
+        )
+    else:
+        d_ban = (
+            0.135 * (post_atl - pre_atl)
+            + 10.5 * (max(0.0, post_acwr - 1.05) - max(0.0, pre_acwr - 1.05))
+            + 0.020 * (max(0.0, post_eq28 - 180.0) - max(0.0, pre_eq28 - 180.0))
+            + 6.5 * age_ex_ban * ((post_atl - pre_atl) / 100.0)
+        )
+    d_ban = max(0.0, d_ban)
+
+    alpha_role = 1.5 if is_gk else 3.5
+    age_acute = max(0.0, (float(eff_age) - 29.0) / 10.0)
+    d_acute = alpha_role * ((eff_load / 90.0) ** 0.85) * (1.0 + 0.25 * age_acute)
+
+    drain = -max(0.1, round(d_ban + d_acute, 1))
+    imm_post = round(max(1.0, pre_fresh + drain), 1)
+    if imm_post >= pre_fresh:
+        imm_post = round(max(1.0, pre_fresh - 0.1), 1)
+        drain = round(imm_post - pre_fresh, 1)
+
+    return {
+        "pre_freshness": pre_fresh,
+        "pre_atl": round(pre_atl, 1),
+        "immediate_post_atl": round(post_atl, 1),
+        "immediate_post_acwr": round(post_acwr, 3),
+        "immediate_post_freshness": imm_post,
+        "acute_freshness_drain": drain,
+    }
 
 
 def compute_athletic_trend_score(feats: Dict[str, Any], is_gk: bool) -> float:

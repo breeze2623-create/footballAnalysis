@@ -1,0 +1,31 @@
+{
+  "protocol_version": "4.0.0",
+  "engine_id": "engine2_ml_readiness",
+  "scope": "global",
+  "version": "1.0.0",
+  "schema_version": "1.0.0",
+  "content_hash": "87896fd80b405cca",
+  "created_utc": "2026-12-10T06:47:45.782610Z",
+  "parent_version": null,
+  "corpus_fingerprint": "",
+  "instruction_summary": "V3.2 bit-identical baseline global parameter pack",
+  "values": {
+    "ridge_alpha_outfield": 30.0,
+    "ridge_alpha_gk": 20.0,
+    "eb_intercept_k": 20.0,
+    "eb_slope_k": 16.0,
+    "gbm_max_depth": 3,
+    "gbm_min_samples_leaf": 30,
+    "gbm_l2_reg": 6.0,
+    "gbm_max_iter": 80,
+    "gbm_learning_rate": 0.04,
+    "m3_ridge_weight": 0.5,
+    "readiness_ml_weight": 0.4,
+    "readiness_freshness_weight": 0.25,
+    "bridge_trend_divisor": 300.0,
+    "bridge_red_coef": -0.18,
+    "bridge_overload_coef": -0.025
+  },
+  "dataset_summary": {},
+  "validation_metrics": {}
+}

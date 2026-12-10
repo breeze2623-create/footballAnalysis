@@ -177,21 +177,23 @@ def save_readiness_quadrant_png(
     shown = select_quadrant_players(players, max_n=16)
     x_min, x_max, y_min, y_max = compute_quadrant_bounds(shown)
     y_span = max(y_max - y_min, 1.0)
-    y_cut_frac = max(0.0, min(1.0, (65.0 - y_min) / y_span))
+    y_cut_l_frac = max(0.0, min(1.0, (65.0 - y_min) / y_span))
+    y_cut_r_frac = max(0.0, min(1.0, (60.0 - y_min) / y_span))
 
     fig, ax = plt.subplots(figsize=(8.6, 5.5), dpi=160)
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_xlim(x_min, x_max)
     ax.set_ylim(y_min, y_max)
 
-    ax.axvspan(68, x_max, ymin=y_cut_frac, ymax=1.0, color="#F0FDF4", alpha=0.85, zorder=0)
-    ax.axvspan(x_min, 68, ymin=y_cut_frac, ymax=1.0, color="#FFFBEB", alpha=0.85, zorder=0)
-    ax.axvspan(x_min, 68, ymin=0.0, ymax=y_cut_frac, color="#FEF2F2", alpha=0.85, zorder=0)
-    ax.axvspan(68, x_max, ymin=0.0, ymax=y_cut_frac, color="#FFF7ED", alpha=0.85, zorder=0)
+    ax.axvspan(68, x_max, ymin=y_cut_r_frac, ymax=1.0, color="#F0FDF4", alpha=0.85, zorder=0)
+    ax.axvspan(x_min, 68, ymin=y_cut_l_frac, ymax=1.0, color="#FFFBEB", alpha=0.85, zorder=0)
+    ax.axvspan(x_min, 68, ymin=0.0, ymax=y_cut_l_frac, color="#FEF2F2", alpha=0.85, zorder=0)
+    ax.axvspan(68, x_max, ymin=0.0, ymax=y_cut_r_frac, color="#FFF7ED", alpha=0.85, zorder=0)
     ax.axvline(68, color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
-    ax.axhline(65, color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
+    ax.plot([x_min, 68], [65.0, 65.0], color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
+    ax.plot([68, x_max], [60.0, 60.0], color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
 
-    ax.text(x_max - 0.8, y_max - 1.0, "充沛稳健", ha="right", va="top", fontsize=9, fontweight="bold", color="#15803D")
+    ax.text(x_max - 0.8, y_max - 1.0, "充沛稳健（↗为反弹豁免）", ha="right", va="top", fontsize=9, fontweight="bold", color="#15803D")
     ax.text(x_min + 0.8, y_max - 1.0, "负荷偏高（60分钟保护）", ha="left", va="top", fontsize=9, fontweight="bold", color="#B45309")
     ax.text(x_min + 0.8, y_min + 1.0, "疲劳高危（建议轮休）", ha="left", va="bottom", fontsize=9, fontweight="bold", color="#B91C1C")
     ax.text(x_max - 0.8, y_min + 1.0, "状态异常下滑（赛前核实）", ha="right", va="bottom", fontsize=9, fontweight="bold", color="#C2410C")
@@ -414,19 +416,38 @@ def save_post_match_physical_png(
     audit_rows: List[Dict[str, Any]],
     max_items: int = 16,
 ) -> bool:
-    """Render 160-DPI PNG twin of Post-Match Physical State & Pre->Post Shift Dumbbell Chart."""
+    """Render 160-DPI PNG twin of Post-Match Immediate Physical Depletion (T0 -> T_FT) Dumbbell Chart."""
     try:
         plt = _configure_matplotlib_cjk()
         import math as _math
     except Exception:
         return False
 
-    valid = [r for r in audit_rows if r.get("post_readiness") is not None]
+    def _pre_f(r: Dict[str, Any]) -> Optional[float]:
+        v = r.get("pre_freshness")
+        if v is None:
+            v = r.get("pre_readiness")
+        return float(v) if v is not None else None
+
+    def _post_f(r: Dict[str, Any]) -> Optional[float]:
+        v = r.get("immediate_post_freshness")
+        if v is None:
+            v = r.get("post_readiness")
+        return float(v) if v is not None else None
+
+    def _drain_f(r: Dict[str, Any]) -> float:
+        if r.get("acute_freshness_drain") is not None:
+            return float(r["acute_freshness_drain"])
+        pv = _post_f(r)
+        rv = _pre_f(r)
+        return (pv - rv) if (pv is not None and rv is not None) else 0.0
+
+    valid = [r for r in audit_rows if _post_f(r) is not None]
     valid.sort(
         key=lambda r: (
             0 if r.get("injured_sub_out") else 1,
-            float(r.get("delta_readiness") if r.get("delta_readiness") is not None else 0.0),
-            float(r.get("post_readiness", 75.0)),
+            _drain_f(r),
+            _post_f(r) if _post_f(r) is not None else 75.0,
         )
     )
     items = valid[:max_items]
@@ -436,13 +457,15 @@ def save_post_match_physical_png(
     items_rev = list(reversed(items))
     all_scores: List[float] = []
     for r in items_rev:
-        if r.get("pre_readiness") is not None:
-            all_scores.append(float(r["pre_readiness"]))
-        all_scores.append(float(r["post_readiness"]))
+        pv, qv = _pre_f(r), _post_f(r)
+        if pv is not None:
+            all_scores.append(pv)
+        if qv is not None:
+            all_scores.append(qv)
 
     x_min = max(0.0, _math.floor(min([40.0] + [s - 6.0 for s in all_scores]) / 5.0) * 5.0)
-    x_max = min(100.0, _math.ceil(max([92.0] + [s + 4.0 for s in all_scores]) / 5.0) * 5.0)
-    x_right = x_max + (x_max - x_min) * 0.34
+    x_max = min(100.0, _math.ceil(max([96.0] + [s + 4.0 for s in all_scores]) / 5.0) * 5.0)
+    x_right = x_max + (x_max - x_min) * 0.36
 
     fig_h = max(4.0, 0.38 * len(items_rev) + 1.9)
     fig, ax = plt.subplots(figsize=(9.2, fig_h), dpi=160)
@@ -461,18 +484,15 @@ def save_post_match_physical_png(
     labels = [f"{r.get('player_name', '')} ({int(r.get('minutes_played', 0))}m)" for r in items_rev]
 
     for idx, r in enumerate(items_rev):
-        post_v = float(r["post_readiness"])
-        pre_v = float(r["pre_readiness"]) if r.get("pre_readiness") is not None else post_v
-        dlt = float(r["delta_readiness"]) if r.get("delta_readiness") is not None else (post_v - pre_v)
+        post_v = float(_post_f(r))
+        pre_v = float(_pre_f(r)) if _pre_f(r) is not None else post_v
+        dlt = _drain_f(r)
         inj = bool(r.get("injured_sub_out"))
-        post_q = str(r.get("post_quadrant") or "")
 
-        if inj or post_v < 55.0 or post_q == "Q3_FATIGUE_COLLAPSE":
+        if inj or post_v < 55.0:
             col = "#DC2626"
-        elif dlt <= -3.0 or post_q in ("Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE"):
+        elif post_v < 68.0 or dlt <= -10.0:
             col = "#D97706"
-        elif dlt >= 0.5:
-            col = "#16A34A"
         else:
             col = "#2563EB"
 
@@ -480,25 +500,25 @@ def save_post_match_physical_png(
         ax.scatter([pre_v], [idx], s=42, facecolors="#FFFFFF", edgecolors="#64748B", linewidths=1.5, zorder=3)
         ax.scatter([post_v], [idx], s=66, color=col, edgecolors="#FFFFFF", linewidths=1.1, zorder=4)
 
-        tag_extra = " 伤退" if inj else (" 降级" if "→" in str(r.get("quadrant_shift", "")) and dlt < 0 else (" 回升" if "→" in str(r.get("quadrant_shift", "")) and dlt > 0 else ""))
+        tag_extra = " [伤退]" if inj else ""
         note = f"{pre_v:.1f} → {post_v:.1f} ({dlt:+.1f}){tag_extra}"
         ax.text(x_max + (x_max - x_min) * 0.03, idx, note, va="center", ha="left", fontsize=8.0, fontweight="bold", color=col)
 
     # Zone header labels
     y_top = len(items_rev) - 0.35
     if min(55.0, x_max) - x_min >= 8:
-        ax.text((x_min + min(55.0, x_max)) / 2, y_top, "疲劳高危", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#B91C1C")
+        ax.text((x_min + min(55.0, x_max)) / 2, y_top, "重度耗竭", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#B91C1C")
     if min(68.0, x_max) - max(55.0, x_min) >= 8:
         ax.text((max(55.0, x_min) + min(68.0, x_max)) / 2, y_top, "负荷警戒", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#B45309")
     if x_max - max(68.0, x_min) >= 8:
-        ax.text((max(68.0, x_min) + x_max) / 2, y_top, "充沛健康", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#15803D")
+        ax.text((max(68.0, x_min) + x_max) / 2, y_top, "体能充沛", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#15803D")
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=8.6, color="#1E293B")
     ax.set_xticks([t for t in range(int(x_min), int(x_max) + 1, 10) if t <= 100])
     ax.set_xlim(x_min, x_right)
     ax.set_ylim(-0.7, len(items_rev) + 0.2)
-    ax.set_xlabel("个体体能状态分（空心点 = 赛前 ｜ 实心点 = 赛后，向左代表本场消耗下滑）", fontsize=8.8, color="#334155")
+    ax.set_xlabel("生理体能新鲜度（空心点 = 赛前开球 ｜ 实心点 = 终场即时，全员出场均向左消耗）", fontsize=8.8, color="#334155")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color("#CBD5E1")

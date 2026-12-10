@@ -23,21 +23,21 @@ def _format_v21_fatigue_reasons(reason_codes: List[Dict[str, Any]]) -> List[str]
         val = item.get("value")
         delta = float(item.get("delta", 0.0))
         if code == "SCHEDULE_RED_ZONE_UNDER_72H":
-            out.append(f"休整<72h红区({float(val):.1f}h: -6%)")
+            out.append(f"休整<72h红区({float(val):.1f}h: {delta:+.1%})")
         elif code == "SCHEDULE_AMPLE_REST_144H_PLUS":
-            out.append(f"充沛休整({float(val):.1f}h: +2%)")
+            out.append(f"充沛休整({float(val):.1f}h: {delta:+.1%})")
         elif code == "SCHEDULE_REST_DIFF":
             out.append(f"相对休息差({float(val):+.1f}h: {delta:+.1%})")
         elif code == "SCHEDULE_TRAVEL_LONG_HAUL":
-            out.append(f"7日远征({float(val):.0f}km: -3%)")
+            out.append(f"7日远征({float(val):.0f}km: {delta:+.1%})")
         elif code == "SCHEDULE_TRAVEL_MEDIUM":
-            out.append(f"7日客场航程({float(val):.0f}km: -1.5%)")
+            out.append(f"7日客场航程({float(val):.0f}km: {delta:+.1%})")
         elif code == "PREV_MATCH_EXTRA_TIME":
-            out.append("上场120分钟加时(-6%)")
+            out.append(f"上场120分钟加时({delta:+.1%})")
         elif code == "PREV_MATCH_RED_CARD_DRAIN":
-            out.append(f"上场少打一人{int(val)}分钟(-4%)")
+            out.append(f"上场少打一人{int(val)}分钟({delta:+.1%})")
         elif code == "PREV_MATCH_LOW_POSSESSION_DRAIN":
-            out.append("上场低控球(<38%)折返消耗(-4%)")
+            out.append(f"上场低控球(<38%)折返消耗({delta:+.1%})")
     return out
 
 
@@ -56,6 +56,8 @@ def _compute_fatigue_multipliers(
     prev_red_mins: int,
     prev_low_poss: bool,
     ml_bridge: Optional[Dict[str, Any]] = None,
+    schedule_params: Optional[Dict[str, Any]] = None,
+    opp_rest_hours: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Delegate numeric fatigue calculation to Engine Facade and attach presentation reasons."""
     res = _engine_compute_fatigue(
@@ -66,6 +68,8 @@ def _compute_fatigue_multipliers(
         prev_red_mins=prev_red_mins,
         prev_low_poss=prev_low_poss,
         ml_bridge=ml_bridge,
+        schedule_params=schedule_params,
+        opp_rest_hours=opp_rest_hours,
     )
     v21_reasons = _format_v21_fatigue_reasons(res.get("v21_reason_codes", []))
     if res.get("ml_bridge_applied"):
@@ -88,6 +92,7 @@ def _compute_match_expectation(
     cfg: Dict[str, Any],
     tactical_deltas: Optional[Dict[str, Any]] = None,
     env_deltas: Optional[Dict[str, Any]] = None,
+    sim_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Delegate numeric Pre-Match Expected Values to Engine Facade and attach 7-axis radar scores."""
     res = _engine_compute_expectation(
@@ -98,6 +103,7 @@ def _compute_match_expectation(
         cfg=cfg,
         tactical_deltas=tactical_deltas,
         env_deltas=env_deltas,
+        sim_params=sim_params,
     )
     res["scores"] = normalize_match_vector(res["raw_metrics"])
     return res
@@ -114,6 +120,8 @@ def build_pre_match_preview(
     preloaded_opp_map: Optional[Dict[int, Dict[str, Any]]] = None,
     tactical_deltas: Optional[Dict[str, Any]] = None,
     env_deltas: Optional[Dict[str, Any]] = None,
+    schedule_params: Optional[Dict[str, Any]] = None,
+    sim_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build Pre-Match Preview radar & MECE detail table showing Season Baseline vs Match Expected Value."""
     tid = cfg["fotmob_team_id"]
@@ -197,6 +205,7 @@ def build_pre_match_preview(
         prev_red_mins=int(drain.get("played_down_a_man_mins", 0)),
         prev_low_poss=bool(drain.get("low_possession_exhaustion", False)),
         ml_bridge=ml_bridge,
+        schedule_params=schedule_params,
     )
     expected = _compute_match_expectation(
         baseline,
@@ -206,6 +215,7 @@ def build_pre_match_preview(
         cfg,
         tactical_deltas=tactical_deltas,
         env_deltas=env_deltas,
+        sim_params=sim_params,
     )
 
     table_rows = []
@@ -259,10 +269,14 @@ def build_post_match_review(
     physical_audit: Optional[Dict[str, Any]] = None,
     preloaded_matches: Optional[pd.DataFrame] = None,
     preloaded_opp_map: Optional[Dict[int, Dict[str, Any]]] = None,
+    tactical_deltas: Optional[Dict[str, Any]] = None,
+    env_deltas: Optional[Dict[str, Any]] = None,
+    schedule_params: Optional[Dict[str, Any]] = None,
+    sim_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Build Post-Match Review radar & MECE detail table displaying:
-      1) Pre-Match Expected (strictly from prior matches, zero leakage)
+      1) Pre-Match Expected (strictly from prior matches, zero leakage, incl. causal Engine 3 + calibrated ParamPack)
       2) Match Actual (raw observed performance)
       3) Post-Match Adjusted (denoised true performance)
       + Post-Match Updated Season Bayesian Baseline & optional Player Physical Audit.
@@ -354,8 +368,18 @@ def build_post_match_review(
         prev_red_mins=prev_red,
         prev_low_poss=prev_low_poss,
         ml_bridge=pre_ml_bridge,
+        schedule_params=schedule_params,
     )
-    pre_expected = _compute_match_expectation(prior_baseline, opp_info, is_home, pre_fatigue, cfg)
+    pre_expected = _compute_match_expectation(
+        prior_baseline,
+        opp_info,
+        is_home,
+        pre_fatigue,
+        cfg,
+        tactical_deltas=tactical_deltas,
+        env_deltas=env_deltas,
+        sim_params=sim_params,
+    )
 
     if imputed_flag == 0:
         act_op_for = float(row["open_play_xg_for"])
@@ -418,9 +442,13 @@ def build_post_match_review(
             gs_fin_raw = float(((fs["xgot"] - fs["xg"]) * fs["w"]).sum()) * min(time_norm, 1.35)
             gs_gk_raw = float(((ags["xgot"] - ags["is_goal"].astype(float)) * ags["w"]).sum()) * min(time_norm, 1.35)
 
-    venue_att = 0.08 if is_home else -0.08
-    venue_def = 0.08 if is_home else -0.08
-    venue_tilt = 0.03 if is_home else -0.03
+    sp = sim_params or {}
+    v_att_mag = float(sp.get("venue_att_shift", 0.08))
+    v_def_mag = float(sp.get("venue_def_shift", 0.08))
+    v_tilt_mag = float(sp.get("venue_tilt_shift", 0.03))
+    venue_att = v_att_mag if is_home else -v_att_mag
+    venue_def = v_def_mag if is_home else -v_def_mag
+    venue_tilt = v_tilt_mag if is_home else -v_tilt_mag
     opp_def_diff = opp_xg_a - p_ag
     opp_att_diff = opp_xg_f - p_for
     opp_net_diff = opp_xg_a - opp_xg_f

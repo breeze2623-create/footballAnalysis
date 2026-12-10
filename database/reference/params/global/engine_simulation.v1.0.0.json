@@ -1,0 +1,25 @@
+{
+  "protocol_version": "4.0.0",
+  "engine_id": "engine_simulation",
+  "scope": "global",
+  "version": "1.0.0",
+  "schema_version": "1.0.0",
+  "content_hash": "f2ba7aff017c78cb",
+  "created_utc": "2026-12-10T06:47:45.782610Z",
+  "parent_version": null,
+  "corpus_fingerprint": "",
+  "instruction_summary": "V3.2 bit-identical baseline global parameter pack",
+  "values": {
+    "venue_att_shift": 0.08,
+    "venue_def_shift": 0.08,
+    "venue_tilt_shift": 0.03,
+    "dixon_coles_rho": -0.06,
+    "finishing_shrink": 0.35,
+    "gk_shot_stopping_shrink": 0.25,
+    "penalty_rate_for": 0.11,
+    "penalty_rate_against": 0.11,
+    "prob_temperature": 1.0
+  },
+  "dataset_summary": {},
+  "validation_metrics": {}
+}

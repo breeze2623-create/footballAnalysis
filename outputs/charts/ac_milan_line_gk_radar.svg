@@ -34,13 +34,13 @@
 <line x1="342.7" y1="268.0" x2="217.1" y2="195.5" stroke="#E2E8F0" stroke-width="1"/>
 <text x="196.3" y="183.5" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">发挥稳定</text>
 <text x="196.3" y="197.5" text-anchor="end" font-size="10" fill="#64748B">Consistency</text>
-<polygon points="360.0,204.9 452.7,224.5 502.9,360.5 360.0,433.3 275.7,326.6 305.1,246.3" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,204.9 452.7,224.5 502.9,360.5 360.0,435.3 273.1,328.2 298.5,242.5" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="204.9" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="452.7" cy="224.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="502.9" cy="360.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="360.0" cy="433.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="275.7" cy="326.6" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="305.1" cy="246.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="360.0" cy="435.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="273.1" cy="328.2" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="298.5" cy="242.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#C8102E" stroke-width="2.4"/>
 <circle cx="57.0" cy="488.0" r="3.2" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.8"/>
 <text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">Mike Maignan (927m)</text>

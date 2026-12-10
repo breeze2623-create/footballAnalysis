@@ -29,11 +29,13 @@ class RawStore:
         self.raw_root = Path(raw_root) if raw_root is not None else get_raw_root()
         self.legacy_raw_dir = Path(legacy_raw_dir) if legacy_raw_dir is not None else (get_legacy_data_dir() / "raw")
         self.fotmob_leagues_dir = self.raw_root / "fotmob" / "leagues"
+        self.fotmob_standings_hist_dir = self.raw_root / "fotmob" / "standings_history"
         self.fotmob_teams_dir = self.raw_root / "fotmob" / "teams"
         self.fotmob_matches_dir = self.raw_root / "fotmob" / "matches"
         self.tm_injuries_dir = self.raw_root / "transfermarkt" / "injuries"
         for d in (
             self.fotmob_leagues_dir,
+            self.fotmob_standings_hist_dir,
             self.fotmob_teams_dir,
             self.fotmob_matches_dir,
             self.tm_injuries_dir,
@@ -68,7 +70,13 @@ class RawStore:
 
     def save_league(self, league_id: int, data: Dict[str, Any]) -> Path:
         p = self.league_path(league_id)
-        p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        text = json.dumps(data, ensure_ascii=False, indent=2)
+        p.write_text(text, encoding="utf-8")
+        # Also keep a dated snapshot for historical standings time-series replay
+        today = datetime.now(timezone.utc).strftime("%Y%m%d")
+        hist = self.fotmob_standings_hist_dir / f"league_{int(league_id)}_{today}.json"
+        if not hist.exists():
+            hist.write_text(text, encoding="utf-8")
         return p
 
     def load_league(self, league_id: int, ttl_seconds: Optional[int] = None) -> Optional[Dict[str, Any]]:

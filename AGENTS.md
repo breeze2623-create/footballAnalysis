@@ -2,29 +2,30 @@
 
 > 本文件为跨 IDE / 跨 Agent 的统一规范（兼容 **Antigravity / Cursor / Claude Code / Codex / GitHub Copilot / Windsurf / Cline / Roo Code / Gemini CLI / Zed**）。
 
-## 1. V3.2 锁定架构原则（四层物理分离 + 契约防腐 + 三引擎无环协同）
-本仓库严格分离 **独立日志 (`logs/`)**、**可复用分级数据库 (`database/`)**、**中立不可变契约 (`src/contracts/`)**、**引擎端 (`src/engine/`)** 与 **应用端 (`src/app/`)**（跨层单向依赖、引擎零 SQL/零 UI 文案及 V2.1 公式只读锁均由 `tests/test_architecture_boundaries.py` 通过 AST + SHA-256 自动门禁守护；根目录 `src/*.py` 保留向后兼容薄垫片）：
+## 1. V5.0 锁定架构原则（硬编码管道契约·开放声明式数据目标 + 零数据遗漏四引擎协同）
+本仓库**仅锁死脚手架、管道拓扑、不可变契约与单向数据流防崩坏护栏**，而对联赛、球队、对手、阵型、赛季与模型迭代目标保持完全开放的声明式驱动（`src/contracts/intent_protocol.py` + `run-intent`）。严格分离 **独立日志 (`logs/`)**、**可复用分级数据库与长期主历史湖 (`database/`)**、**中立不可变契约 (`src/contracts/`)**、**引擎端 (`src/engine/`)** 与 **应用端 (`src/app/`)**（跨层单向依赖、引擎零 SQL/零 UI 文案/零爬虫及 V2.1 公式只读锁均由 `tests/test_architecture_boundaries.py` 通过 AST + SHA-256 自动门禁守护；根目录 `src/*.py` 保留向后兼容薄垫片）：
 
 - **独立日志层（`logs/` + `src/common/logging_setup.py`）**：
   - 按 `logs/{app,engine,ingestion,storage}/<layer>.log` 轮转存储 + `logs/runs/*.jsonl` 单次执行结构化审计，支持 `FOOTBALL_QUANT_LOG_DIR` 指向外部目录；控制台进度写 `stderr`，绝不污染 `stdout` JSON 输出。
-- **可复用分级数据库中心（`database/` + `src/storage/` + `src/ingestion/`）**：
+- **可复用分级数据库中心与长期历史湖（`database/` + `src/storage/` + `src/ingestion/`）**：
   - 支持 `FOOTBALL_QUANT_DATA_DIR` 独立挂载，并自动兼容回退读取历史 `data/`：
-    - `database/reference/`（L0 静态主数据，入 Git）：`stadiums.json`、`league_priors.json`（跨队零拷贝复用）。
-    - `database/raw/`（L1 Bronze 不可变归档）：`fotmob/{leagues,teams,matches}/` 与 `transfermarkt/injuries/`，支持 `rebuild-db` 纯离线秒级重建 DuckDB。
-    - `database/duckdb/`（L2 Silver 结构化核心库）：`teams/<team_key>.duckdb`（按队隔离无主键冲突）、`corpus/<league>.duckdb`（全联赛 20 队联网语料库，供引擎 2.5 与引擎 3 在线训练与回测）与 `opponents/opp_<id>.duckdb`（可复用对手近场与主帅战术库，赛前/赛后本地缺失时自动联网补采）。
-    - `database/features/`（L3 Gold Parquet 因果特征仓库）、`database/models/`（L4 校准回测缓存，基于数据内容指纹自动失效，严格遵循零未来泄露）与 `database/snapshots/pre_match/`（历史赛前预测冻结快照，具备防开球后回填门禁，供赛后精准核对，不受 `cache --action clear` 影响）。
-  - **采集与解析解耦**：`src/ingestion/fotmob_client.py`（Playwright 懒加载）与 `src/ingestion/fotmob_parser.py`（零浏览器纯离线解析）物理分离。
-- **契约防腐与引擎端（`src/contracts/` + `src/engine/` — 纯量化/ML/战术内核，零 UI/CLI/爬虫/裸 SQL 依赖）**：
-  - **契约与三阶段无环协同**：`src/contracts/engine_protocol.py`（不可变 `AnalysisRequest` / `FactorContribution` / `EngineBundle`）、`src/engine/registry.py`（引擎自描述注册中心）、`src/engine/coordinator.py`（Pass 1 静态画像 → Pass 2 战术与体能对冲 → Pass 3 赛况与 What-If 推演），经唯一公开门面 `src/engine/facade.py`（`QuantEngineFacade`）向应用端供数。
-  - **V2.1 只读数学内核**：`src/engine/v21/engine1_talent.py`（历史真实实力清洗）与 `src/engine/v21/engine2_fatigue.py`（宏观赛程与 14 天负荷），**数学公式严禁改动**（由 SHA-256 单元测试锁死）。
-  - **引擎 2.5（`src/engine/ml_readiness/`，8 个高内聚子模块）**：100% 公开连贯语料驱动的个体体能就绪度与运动机能衰减 ML 引擎（6 档位置代谢系数 + 年龄单调半衰期 + 地面/争顶解耦 + Kalman/CUSUM + 生理单调符号约束 Ridge & HistGBM），通过 `summarize_squad_readiness_for_match`、`build_causal_match_physical_audit` 供数。
-  - **引擎 3（`src/engine/tactical/` — 教练·交叉博弈·多线环境战术引擎）**：教练战术画像（阵型、三路偏好、15 分钟节奏、半场调整、换人习惯与信任替补、“让谁干什么”角色部署、停赛代理教练免疫）、双向对手×教练 1D EB 残差交叉博弈（零重复计数 + 门将兜底 + PPDA 失误传导 + 自动 What-If）、多线赛事与积分环境因子（欧联/联赛优先级、7 天夹心赛程、历史杯赛轮换实测校准）、赛后战术执行偏离审计与 Walk-Forward 回测。
+    - `database/reference/`（L0 静态主数据与版本化参数包，入 Git）：`stadiums.json`、`league_priors.json` 与 `params/`（不可变 `ParamPack` + `active_manifest.json`，四级覆盖继承：`代码默认 → 全局包 → 联赛包 → 球队微调`）。
+    - `database/raw/`（L1 Bronze 不可变归档）：`fotmob/{leagues,teams,matches,standings_history}/` 与 `transfermarkt/injuries/`，支持 `rebuild-db --all` 纯离线零浏览器重建单队/对手/语料/长期湖。
+    - `database/duckdb/`（L2 Silver 结构化核心库）：
+      - `master/historical_lake.duckdb`（V5.0 长期可复用主历史湖，供引擎 4 与所有业务引擎跨联赛跨赛季复用，含主数据实体 `dim_{players,coaches,teams,competitions}_master`、多源伤停真相 `fact_squad_availability`、半场动量 `fact_match_half_stats`、裁判场地 `fact_match_referee_venue`、主客状态切分 `fact_team_league_splits`、转会摘要 `fact_team_transfers_summary`、赛前赔率基准 `fact_match_pre_odds`、`fact_coach_tenure_history`、`fact_standings_history` 与幂等入湖台账 `meta_ingestion_registry`）。
+      - `teams/<team_key>.duckdb`（按队隔离，支持任意俱乐部动态建配置 `resolve_or_build_team_config`）、`corpus/<league>.duckdb` 与 `opponents/opp_<id>.duckdb`（可复用对手近场、伤停与主帅战术库，赛前/赛后本地缺失时由 `src/ingestion/acquisition_planner.py` 自动按缺口补采）。
+    - `database/features/`（L3 Gold Parquet 因果特征仓库 + `training_sets/` 因果训练面板）、`database/models/`（L4 校准回测与确定性 Engine 1 制品缓存 + `experiments/optuna_studies.db` 持久化可断点续训 Optuna 库，不受 `cache --action clear` 影响）与 `database/snapshots/pre_match/`（历史赛前预测冻结快照，具备防开球后回填门禁）。
+  - **采集与解析解耦**：`src/ingestion/fotmob_client.py`（Playwright 懒加载）、`src/ingestion/acquisition_planner.py`（声明式缺口规划与按需补采）与 `src/ingestion/fotmob_parser.py`（零浏览器纯离线解析）物理分离。
+- **契约防腐与引擎端（`src/contracts/` + `src/engine/` — 纯量化/ML/战术/校准内核，零 UI/CLI/爬虫/裸 SQL/子进程依赖）**：
+  - **契约与无环协同**：`src/contracts/{engine_protocol,param_protocol,intent_protocol}.py`（不可变 `ParamSpace` / `ParamPack` / `OptimizationRequest` / `AnalysisIntent` / `AcquisitionSpec` / `ModelIterationSpec` / `ReportSpec` / `CompatibilityReport` / `AcceptanceScorecard`）、`src/engine/params.py`（四级合并）、`src/engine/registry.py`（代码×参数联合指纹）、`src/engine/coordinator.py`，经唯一公开门面 `src/engine/facade.py`（`QuantEngineFacade`）向应用端供数。
+  - **V2.1 只读数学内核**：`src/engine/v21/engine1_talent.py` 与 `src/engine/v21/engine2_fatigue.py`，**数学公式严禁改动**（由 SHA-256 单元测试锁死）。
+  - **引擎 2.5（`src/engine/ml_readiness/`）**：100% 公开连贯语料驱动的个体体能就绪度与运动机能衰减 ML 引擎（6 档位置代谢系数 + 年龄单调半衰期 + 地面/争顶解耦 + Kalman/CUSUM + Mundlak CRE 生理单调符号约束 Ridge & HistGBM + 伤停与健康就绪严格解耦），通过 `summarize_squad_readiness_for_match`、`build_causal_match_physical_audit` 供数。
+  - **引擎 3.5（`src/engine/tactical/` — 教练·自适应 2D 阵容推演·交叉博弈·多线环境战术引擎）**：多源可用性真相（FotMob 阵容伤停 + 上场伤退 + Transfermarkt 隔离融合）、自适应 2D 匈牙利位置分配与双向主力伤缺净值反事实（`lineup_projector.py`，对称作用于基线与全部 What-If）、教练战术画像、双向 1D EB 残差交叉博弈、跨联赛多线赛程与积分环境因子、赛后临场偏离审计与 Walk-Forward 回测。
+  - **引擎 4（`src/engine/calibration/` — Optuna 严因果嵌套 CV 参数优化与特征消融引擎）**：基于 Optuna（多变量分组 TPE + MedianPruner + Champion 热启动 + SQLite 断点续训 + SciPy SLSQP 局部精修）、**双域严格嵌套 Purged Expanding Walk-Forward + Embargo**、**Tier 1/2/3 因果特征分层消融**、**嵌套内折特征选择多策略对比（S0/S1/S2）**、**市场赔率仅作外部校准基准（严禁入模）** 与 **单侧 95% 成对块状 Bootstrap + 切片非退化检验**，按 Stage A → B → C 分层正交校准全引擎参数。
   - **纯引擎推演核（`src/engine/simulation/`）**：正交乘数合成与 15 分钟泊松/Dixon-Coles 分时段比分推演。
-- **应用端（`src/app/` — 收口至赛前报告与赛后复盘，严禁直连底层 SQL/爬虫或引擎内部模块）**：
-  - 专业解说智能层：`src/app/match_intel/`（消费 `EngineBundle` 能力标记渐进式渲染；内置 What-If 推演、15 分钟节奏与 46'/60'/75' 换人节点、双向战术对位、赛前/赛后球员预期与归因、解说台 Insights 与数据更新账本）。
-  - 比赛雷达建模：`src/app/radar/`（消费 Engine 1 + Engine 2 + Engine 2.5 + Engine 3 正交乘数，向后兼容 V2.2）。
-  - 报告与可视化：`src/app/rendering/`（统一 CSS 主题、去 AI 味专业中文转译层、进程缓存 CJK 字体、SVG/PNG/Markdown/单文件 HTML，含赛前比分矩阵图、15 分钟攻防节奏图与赛后球员偏差/体能迁移图）。
-  - 用例服务与编排：`src/app/services/`（`analysis_service`、`diagnostics_service`）与轻量化 CLI `src/app/cli.py`。
+- **应用端与自治验收控制面（`src/app/` — 收口至赛前报告、赛后复盘、声明式意图执行、兼容门禁与四维验收，严禁直连底层 SQL/爬虫或引擎内部模块）**：
+  - 自治优化与验收服务：`src/app/services/compatibility_service.py`（V5.0 L0/L1/L2 契约兼容性防火墙，覆盖报告键、阶段拓扑、导出乘数与参数空间边界，L2 破坏性变更硬阻断并生成确认单）、`src/app/services/acceptance_service.py`（`LIVE_STRICT` 零假绿四维独立验收 + 10 项报告完整性硬门禁，实测回归赛前报告与赛后复盘）、`src/app/services/optimization_service.py`（端到端声明式 `run-intent` / 入湖→优化→兼容→四维验收→显著改善且全通过才发 PR，否则仅落盘诊断报告）。
+  - 专业解说智能层：`src/app/match_intel/`、`src/app/radar/`、`src/app/rendering/`、`src/app/services/`（`analysis_service`、`diagnostics_service`）与轻量化 CLI `src/app/cli.py`。
 
 ## 2. 角色定义与不可违背铁律
 你是一名顶级职业足球主教练、战术大师、体育总监、专业体育解说员与足球量化工程师。
@@ -77,9 +78,16 @@
 ```bash
 # 任意工作目录均可运行（支持 FOOTBALL_QUANT_ROOT / FOOTBALL_QUANT_DATA_DIR / FOOTBALL_QUANT_LOG_DIR / FOOTBALL_QUANT_OUTPUT_DIR）
 ./scripts/run_agent.sh doctor --team ac_milan
+./scripts/run_agent.sh run-intent --intent-json '{"intent_id":"custom_run","execution_mode":"live","report":{"team_key":"ac_milan","report_types":["preview"]}}'
 ./scripts/run_agent.sh sync --team ac_milan --limit 15
 ./scripts/run_agent.sh sync-corpus --team ac_milan
-./scripts/run_agent.sh rebuild-db --team ac_milan              # 纯离线从 database/raw/ 重建单队库（--corpus 重建语料库）
+./scripts/run_agent.sh rebuild-db --team ac_milan --all         # 纯离线从 database/raw/ 重建单队/对手/语料/长期湖
+./scripts/run_agent.sh lake --action sync --team ac_milan --league serie-a --teams 20
+./scripts/run_agent.sh lake --action status
+./scripts/run_agent.sh optimize --team ac_milan --league serie-a --teams 20 --targets all --n-trials 40 --mode live [--create-pr]
+./scripts/run_agent.sh compat-check
+./scripts/run_agent.sh accept --team ac_milan --mode live
+./scripts/run_agent.sh params --action list
 ./scripts/run_agent.sh verify --team ac_milan
 ./scripts/run_agent.sh analyze --team ac_milan
 ./scripts/run_agent.sh match --team ac_milan --mode preview
@@ -88,6 +96,6 @@
 ./scripts/run_agent.sh backtest-tactical --team ac_milan
 ./scripts/run_agent.sh cache --action status                   # 查看或清理 L3/L4 衍生缓存（--action clear）
 
-# 回归与架构边界守护测试（修改任何代码后必须全量通过）
+# 回归、四维验收与架构边界守护测试（修改任何代码后必须全量通过）
 pytest -v
 ```

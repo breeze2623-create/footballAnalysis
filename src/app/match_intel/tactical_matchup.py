@@ -50,6 +50,7 @@ def build_pre_match_tactical_matchup(
     preview_core: Dict[str, Any],
     opp_profile: Dict[str, Any],
     player_dossier: Dict[str, Any],
+    engine3_tactical: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Build Bidirectional Pre-Match Tactical Analysis considering BOTH teams across 5 MECE dimensions:
@@ -79,15 +80,51 @@ def build_pre_match_tactical_matchup(
     our_ch = _summarize_our_channels(engine1)
     opp_ch = opp_profile.get("five_channels")
 
-    # 1. Match Tone Classification
+    # 1. Match Tone Classification (aligned with Engine 3 clash_code and opponent half-pitch tilt)
     exp_tilt = float(exp_raw.get("half_pitch_tilt", 0.50))
     exp_net = float(exp_hl.get("expected_net_npxg", 0.0))
     exp_ppda = float(exp_raw.get("proxy_ppda", 11.0))
-    if exp_tilt >= 0.55 and exp_net >= 0.30:
+    opp_tilt_val = float(opp_m["avg_half_pitch_tilt"]) if opp_m.get("avg_half_pitch_tilt") is not None else None
+    opp_ppda_val = float(opp_m["avg_proxy_ppda"]) if opp_m.get("avg_proxy_ppda") is not None else None
+    opp_true_high_press = bool(opp_ppda_val is not None and opp_ppda_val <= 9.5 and (opp_tilt_val is None or opp_tilt_val >= 0.44))
+    tf = ((engine3_tactical or {}).get("tactical_field") or {}) if isinstance(engine3_tactical, dict) else {}
+    e3_clash = str(tf.get("clash_code") or "")
+    cc = (tf.get("channel_coupling") or {}) if tf.get("available") else {}
+    coupled_att_zh = ""
+    coupled_def_zh = ""
+    if cc.get("available"):
+        p_exp = str(cc.get("our_primary_exploit_channel") or "")
+        s_exp = str(cc.get("our_secondary_flank_exploit") or "")
+        p_thr = str(cc.get("opp_primary_counter_channel") or "")
+        s_thr = str(cc.get("opp_secondary_flank_counter") or "")
+        if p_exp:
+            if p_exp == "Center" and s_exp and s_exp != "Center":
+                coupled_att_zh = f"{CHANNEL_ZH_MAP.get(p_exp, p_exp)}+{CHANNEL_ZH_MAP.get(s_exp, s_exp)}"
+            else:
+                coupled_att_zh = CHANNEL_ZH_MAP.get(p_exp, p_exp)
+        if p_thr:
+            if p_thr == "Center" and s_thr and s_thr != "Center":
+                coupled_def_zh = f"{CHANNEL_ZH_MAP.get(p_thr, p_thr)}+{CHANNEL_ZH_MAP.get(s_thr, s_thr)}"
+            else:
+                coupled_def_zh = CHANNEL_ZH_MAP.get(p_thr, p_thr)
+        if our_ch.get("available"):
+            our_ch["season_strongest_attack_zh"] = our_ch.get("strongest_attack_zh")
+            our_ch["season_leakiest_defense_zh"] = our_ch.get("leakiest_defense_zh")
+            if coupled_att_zh:
+                our_ch["strongest_attack_zh"] = coupled_att_zh
+                our_ch["strongest_attack_key"] = p_exp
+            if coupled_def_zh:
+                our_ch["leakiest_defense_zh"] = coupled_def_zh
+                our_ch["leakiest_defense_key"] = p_thr
+            our_ch["coupled_from_engine3"] = True
+
+    if e3_clash == "POSSESSION_VS_COMPACT_LOW_BLOCK" or (exp_tilt >= 0.55 and opp_tilt_val is not None and opp_tilt_val <= 0.44):
+        tone = f"{venue_zh}控球压制·阵地破密战"
+    elif exp_tilt >= 0.55 and exp_net >= 0.30:
         tone = f"{venue_zh}控球压制·阵地破密战"
     elif exp_tilt <= 0.45 and exp_net <= -0.15:
         tone = f"{venue_zh}承压守转·高效防反考验"
-    elif exp_ppda <= 9.5 and (opp_m.get("avg_proxy_ppda") is not None and float(opp_m["avg_proxy_ppda"]) <= 10.0):
+    elif exp_ppda <= 9.5 and opp_true_high_press:
         tone = "双高位逼抢·中场高速转换对攻"
     elif abs(exp_net) <= 0.25:
         tone = "势均力敌拉锯·细节与换人决胜"
@@ -97,14 +134,15 @@ def build_pre_match_tactical_matchup(
     # 2. Five Bidirectional Axes
     axes_matrix: List[Dict[str, Any]] = []
 
-    # Axis 1: Formation & Channels
-    our_att_ch = our_ch.get("strongest_attack_zh", "中肋通道") if our_ch.get("available") else "常规阵地"
-    our_leak_ch = our_ch.get("leakiest_defense_zh", "肋部转换") if our_ch.get("available") else "转换身后"
+    # Axis 1: Formation & Channels (SSoT aligned with Engine 3.5 channel_coupling)
+    season_att_ch = our_ch.get("season_strongest_attack_zh") or our_ch.get("strongest_attack_zh", "中肋通道") if our_ch.get("available") else "常规阵地"
+    our_att_ch = coupled_att_zh or (our_ch.get("strongest_attack_zh", "中肋通道") if our_ch.get("available") else "常规阵地")
+    our_leak_ch = coupled_def_zh or (our_ch.get("leakiest_defense_zh", "肋部转换") if our_ch.get("available") else "转换身后")
     if opp_ch:
         opp_att_label = _format_channel_focus(opp_ch.get("channels"), str(opp_ch.get("strongest_attack_channel", "")), "npxg_for")
         opp_leak_label = _format_channel_focus(opp_ch.get("channels"), str(opp_ch.get("leakiest_defense_channel", "")), "npxg_against")
         opp_side_str = f"常用 {opp_form}；进攻主通道「{opp_att_label}」，防守失位高发「{opp_leak_label}」"
-        ch_verdict = f"重点用我方「{our_att_ch}」精准冲击对手「{opp_leak_label}」软肋，同时严防对手沿「{opp_att_label}」反击我方「{our_leak_ch}」。"
+        ch_verdict = f"结合双方通道耦合，重点沿「{our_att_ch}」精准冲击对手「{opp_leak_label}」软肋，同时严防对手沿「{opp_att_label}」反击我方「{our_leak_ch}」。"
     elif opp_tier != "BASELINE_FALLBACK":
         opp_side_str = f"近期常用 {opp_form}（{'·'.join(opp_profile.get('style_tags', [])[:2])}）；场均失 NPxG {opp_m.get('avg_npxg_against', '—')}"
         ch_verdict = f"{our_form} 对位 {opp_form}：发挥我方「{our_att_ch}」主攻火力，同时在「{our_leak_ch}」配置协防保护。"
@@ -112,9 +150,14 @@ def build_pre_match_tactical_matchup(
         opp_side_str = f"无近场阵型语料；联赛防守基准失 xG {opp_b.get('opp_smoothed_xg_against', 1.32):.2f}/场"
         ch_verdict = f"立足我方 {our_form} 与「{our_att_ch}」优势通道组织强攻，并重点补强「{our_leak_ch}」防反保护。"
 
+    our_axis1_desc = (
+        f"常用 {our_form}；本场耦合最优突破口「{our_att_ch}」（赛季常态「{season_att_ch}」），重点防线协防「{our_leak_ch}」"
+        if (coupled_att_zh and season_att_ch and coupled_att_zh != season_att_ch)
+        else f"常用 {our_form}；进攻最强「{our_att_ch}」，防守失位最多「{our_leak_ch}」"
+    )
     axes_matrix.append({
         "dimension": "1. 阵型与空间通道对位",
-        "our_side": f"常用 {our_form}；进攻最强「{our_att_ch}」，防守失位最多「{our_leak_ch}」",
+        "our_side": our_axis1_desc,
         "opp_side": opp_side_str,
         "verdict": ch_verdict,
     })
@@ -145,11 +188,13 @@ def build_pre_match_tactical_matchup(
     # Axis 3: High Press vs Buildup (PPDA)
     our_ppda = float(t1.get("avg_proxy_ppda", 11.0))
     ppda_mult = float(fat.get("ppda_multiplier", 1.0))
-    if opp_m.get("avg_proxy_ppda") is not None:
-        opp_ppda = float(opp_m["avg_proxy_ppda"])
+    if opp_ppda_val is not None:
+        opp_ppda = opp_ppda_val
         opp_press_str = f"近场压迫强度 PPDA {opp_ppda:.1f}，对抗密度 {opp_m.get('avg_duels_density', 0):.0f}"
-        if opp_ppda <= 9.5:
-            press_v = f"对手前场逼抢很凶（PPDA {opp_ppda:.1f}），我方后场出球需防失误；受赛程消耗影响，我方本场更适合分段施压而非全场死抢。"
+        if opp_true_high_press:
+            press_v = f"对手前场逼抢很凶（PPDA {opp_ppda:.1f}，前场压制 {opp_tilt_val:.1%}），我方后场出球需防失误；受赛程消耗影响，我方本场更适合分段施压而非全场死抢。" if opp_tilt_val is not None else f"对手前场逼抢很凶（PPDA {opp_ppda:.1f}），我方后场出球需防失误；受赛程消耗影响，我方本场更适合分段施压而非全场死抢。"
+        elif opp_ppda <= 9.5 and opp_tilt_val is not None and opp_tilt_val < 0.44:
+            press_v = f"对手虽以低位落位为主（半场倾斜仅 {opp_tilt_val:.1%}），但本方半场围抢凶狠（PPDA {opp_ppda:.1f}，高强度肉搏）；我方在肋部背身接球须加快一脚出球节奏，避免落入局部包夹陷阱。"
         else:
             press_v = f"对手逼抢偏温和（PPDA {opp_ppda:.1f}），我方中后场从容组织空间充裕；可在前30分钟加强前场反抢直接制造机会。"
     else:
@@ -169,16 +214,16 @@ def build_pre_match_tactical_matchup(
     if opp_m.get("avg_set_play_xg_for") is not None:
         opp_sp_str = f"近场定位球场均攻 {opp_m['avg_set_play_xg_for']:.2f} / 丢 {opp_m['avg_set_play_xg_against']:.2f} 预期进球"
         sp_v = (
-            f"我方本场定位球净预期 {exp_sp_diff:+.2f}，而对手定位球防守场均要丢 {opp_m['avg_set_play_xg_against']:.2f} 预期进球，"
+            f"我方本场单场定位球净预期 {exp_sp_diff:+.2f}，而对手定位球防守场均要丢 {opp_m['avg_set_play_xg_against']:.2f} 预期进球，"
             + ("角球与前场任意球是破密集的绝佳武器。" if exp_sp_diff >= 0.06 or opp_m["avg_set_play_xg_against"] >= 0.35 else "死球防守盯人与二点保护不容疏漏。")
         )
     else:
         opp_sp_str = "暂缺对手近期定位球细分数据"
-        sp_v = f"我方赛季定位球净差 {our_sp_tot:+.2f}，本场预期 {exp_sp_diff:+.2f}，{'具备死球得分红利' if exp_sp_diff >= 0.05 else '须守牢角球前点与后点空当'}。"
+        sp_v = f"我方赛季累计定位球净差 {our_sp_tot:+.2f}，本场单场预期 {exp_sp_diff:+.2f}，{'具备死球得分红利' if exp_sp_diff >= 0.05 else '须守牢角球前点与后点空当'}。"
 
     axes_matrix.append({
         "dimension": "4. 定位球与高空攻防",
-        "our_side": f"赛季定位球净差 {our_sp_tot:+.2f}，本场预期 {exp_sp_diff:+.2f}",
+        "our_side": f"赛季累计净差 {our_sp_tot:+.2f}｜本场预期 {exp_sp_diff:+.2f}",
         "opp_side": opp_sp_str,
         "verdict": sp_v,
     })
@@ -218,34 +263,52 @@ def build_pre_match_tactical_matchup(
         "verdict": phys_v,
     })
 
-    # 3. Key 1v1 / Positional Battles
+    # 3. Key 1v1 / Positional Battles (strictly excluding confirmed unavailable opponent players!)
     key_battles: List[Dict[str, str]] = []
     proj_xi = player_dossier.get("projected_xi") or []
     opp_kp = opp_profile.get("key_players") or {}
     our_fwds = [p for p in proj_xi if p["line"] in ("FWD", "MID")]
     our_defs = [p for p in proj_xi if p["line"] == "DEF"]
     our_gks = [p for p in proj_xi if p["line"] == "GK"]
+    avail_opp_defs = [p for p in (opp_kp.get("defensive_anchors") or []) if not p.get("is_unavailable")]
+    avail_opp_atts = [p for p in (opp_kp.get("top_attackers") or []) if not p.get("is_unavailable")]
+    avail_opp_cres = [p for p in (opp_kp.get("top_creators") or []) if not p.get("is_unavailable")]
+    opp_gk = opp_kp.get("goalkeeper")
+    if isinstance(opp_gk, dict) and opp_gk.get("is_unavailable"):
+        opp_gk = None
 
-    if our_fwds and opp_kp.get("available") and opp_kp.get("defensive_anchors"):
-        att0 = max(our_fwds, key=lambda x: x["exp_goal_involvement"])
-        odef0 = opp_kp["defensive_anchors"][0]
+    if our_fwds and opp_kp.get("available") and avail_opp_defs:
+        prim_core = player_dossier.get("primary_attacking_core")
+        if isinstance(prim_core, dict) and prim_core.get("player_name"):
+            att0 = prim_core
+        else:
+            att0 = max(our_fwds, key=lambda x: x["exp_goal_involvement"])
+        odef0 = avail_opp_defs[0]
         key_battles.append({
             "matchup": f"{att0['player_name']} ({our_name}) vs {odef0['player_name']} ({opp_name})",
-            "focus": f"我方头号预期火力（本场预期 xG+xA {att0['exp_goal_involvement']:.2f}）直面对手防线枢纽（防守动作 {odef0['def_actions_p90']:.1f}/90，评分 {odef0['avg_rating']:.2f}）。",
+            "focus": f"我方进攻核心（本场预期 xG+xA {att0['exp_goal_involvement']:.2f}，预期评分 {att0.get('exp_rating') or '—'}）直面对手防线枢纽（防守动作 {odef0['def_actions_p90']:.1f}/90，评分 {odef0['avg_rating']:.2f}）。",
         })
-    if our_defs and opp_kp.get("available") and opp_kp.get("top_attackers"):
+    if our_defs and opp_kp.get("available") and avail_opp_atts:
         def0 = max(our_defs, key=lambda x: float(x.get("def_actions_p90", 0.0)))
-        oatt0 = opp_kp["top_attackers"][0]
+        oatt0 = avail_opp_atts[0]
+        oatt_role = "头号射手" if (int(oatt0.get("goals", 0)) >= 1 or float(oatt0.get("xg_p90", 0.0)) >= 0.15) else "锋线主攻点"
         key_battles.append({
             "matchup": f"{def0['player_name']} ({our_name}) vs {oatt0['player_name']} ({opp_name})",
-            "focus": f"我方防线大闸（预期防守 {def0['exp_def_actions']:.1f} 次）盯防对手头号射手（近场 xG/90 {oatt0['xg_p90']:.2f}，{oatt0['goals']}球）。",
+            "focus": f"我方防线大闸（预期防守 {def0['exp_def_actions']:.1f} 次）盯防对手{oatt_role}（近场 xG/90 {oatt0['xg_p90']:.2f}，{oatt0['goals']}球）。",
         })
-    if our_gks and opp_kp.get("available") and opp_kp.get("goalkeeper"):
+    if our_gks and opp_kp.get("available") and opp_gk:
         gk0 = our_gks[0]
-        ogk0 = opp_kp["goalkeeper"]
+        ogk0 = opp_gk
+        our_gp_p90 = gk0.get("gk_goals_prevented_p90")
+        our_gp_m = int(gk0.get("gk_matches_season") or 0)
+        our_gk_str = (
+            f"近{our_gp_m}场场均超额扑救 {our_gp_p90:+.2f} 球（本场模型收缩预计 {gk0.get('exp_goals_prevented', 0.0):+.2f} 球；近900m窗口累计 {gk0['gk_goals_prevented']:+.2f}）"
+            if (our_gp_p90 is not None and our_gp_m > 0)
+            else f"近900m窗口累计拯救 {gk0['gk_goals_prevented']:+.2f}（本场预计面对 xGOT {gk0['exp_xgot_faced']:.2f}）"
+        )
         key_battles.append({
             "matchup": f"门将兜底对决：{gk0['player_name']} vs {ogk0['player_name']}",
-            "focus": f"我方门将赛季拯救 {gk0['gk_goals_prevented']:+.2f}（本场预计面对 xGOT {gk0['exp_xgot_faced']:.2f}）vs 对手门将近期拯救 {ogk0['goals_prevented']:+.2f}（{ogk0['saves']}扑救）。",
+            "focus": f"我方门将{our_gk_str} vs 对手门将近{ogk0.get('matches', 0)}场累计拯救 {ogk0['goals_prevented']:+.2f}（{ogk0['saves']}扑救）。",
         })
     if not key_battles:
         key_battles.append({
@@ -253,18 +316,18 @@ def build_pre_match_tactical_matchup(
             "focus": f"围绕预期净 NPxG {exp_net:+.2f} 与半场倾斜 {exp_tilt:.1%}，测试对手防线（基准失 xG {opp_b.get('opp_smoothed_xg_against', 1.32):.2f}/场）承压极限。",
         })
 
-    # Actionable Tactical Keys for Both Sides
+    # Actionable Tactical Keys for Both Sides (strictly aligned with coupled channel SSoT)
     our_keys = [
-        f"主攻路线：聚焦「{our_att_ch}」高产通道，力争将本场期望 NPxG {exp_hl.get('expected_npxg_for', 1.3):.2f} 转化为高质门框内射门（xGOT）。",
+        f"主攻路线：聚焦本场耦合高杠杆通道「{our_att_ch}」，力争将本场期望 NPxG {exp_hl.get('expected_npxg_for', 1.3):.2f} 转化为高质门框内射门（xGOT）。",
         f"压迫与控盘：维持预期半场倾斜 {exp_tilt:.1%}，{'控制压迫节奏避免 60 分钟体能崩塌' if ppda_mult >= 1.05 else '利用前场反抢在对方出球端制造直接射门'}。",
         f"换人时间窗：{'提前锁定第 60–65 分钟轮换 ' + '、'.join(q2_list[:3]) if q2_list else '65 分钟后视比分启用替补边路/锋线速度点改变节奏'}。",
     ]
     opp_threat_keys = []
-    if opp_kp.get("available") and opp_kp.get("top_attackers"):
-        oa = opp_kp["top_attackers"][0]
+    if opp_kp.get("available") and avail_opp_atts:
+        oa = avail_opp_atts[0]
         opp_threat_keys.append(f"头号终结点：{oa['player_name']}（近场 {oa['goals']}球，xG/90 {oa['xg_p90']:.2f}），必须切断其禁区肋部接球路线。")
-    if opp_kp.get("available") and opp_kp.get("top_creators"):
-        oc = opp_kp["top_creators"][0]
+    if opp_kp.get("available") and avail_opp_cres:
+        oc = avail_opp_cres[0]
         opp_threat_keys.append(f"头号发动点：{oc['player_name']}（xA/90 {oc['xa_p90']:.2f}，创机 {oc['chances_created_p90']:.1f}/90），限制其正面持球观察时间。")
     if opp_ch:
         opp_threat_keys.append(f"对手最强侧翼/通道为「{opp_ch['strongest_attack_zh']}」，须与我方「{our_leak_ch}」防守补位联动。")
@@ -328,12 +391,14 @@ def _extract_match_events_timeline(
                     "text": f"🚑 伤退换下：{pname} 第 {int(p['sub_off_min'])} 分钟因伤离场",
                 })
             elif (not bool(p["is_starter"])) and int(p["minutes_played"]) > 0:
+                r_val = float(p["rating"]) if pd.notna(p["rating"]) else 0.0
+                r_txt = f"评分 {r_val:.1f}" if r_val > 0.0 else "无评分"
                 events.append({
                     "minute": int(p["sub_on_min"]),
                     "type": "SUB_ON",
                     "team": our_team_name,
                     "is_ours": True,
-                    "text": f"🔄 替补登场：{pname}（踢 {int(p['minutes_played'])}m，评分 {float(p['rating']):.1f}）",
+                    "text": f"🔄 替补登场：{pname}（踢 {int(p['minutes_played'])}m，{r_txt}）",
                 })
 
     events.sort(key=lambda x: (x["minute"], 0 if x["type"] == "GOAL" else (1 if x["type"] in ("RED_CARD", "INJURY_SUB") else 2)))
@@ -578,24 +643,30 @@ def build_post_match_tactical_review(
                 "evidence": f"门将 Goals Prevented {gk_row['actual_raw']:+.2f} 球。",
             })
 
-    # 7) Five-channel match spotlight
-    best_ch = max(channel_comparison, key=lambda c: c["match_npxg_for"])
-    worst_ch = max(channel_comparison, key=lambda c: c["match_npxg_against"])
-    if best_ch["match_npxg_for"] >= 0.35:
+    # 7) Five-channel match spotlight (strictly gated on positive surprise/concession delta vs season avg!)
+    att_surging = [
+        c for c in channel_comparison
+        if float(c["match_npxg_for"]) >= 0.35 and float(c["delta_attack_vs_avg"]) >= 0.12
+    ]
+    if att_surging:
+        best_ch = max(att_surging, key=lambda c: (float(c["delta_attack_vs_avg"]), float(c["match_npxg_for"])))
         d_att = float(best_ch["delta_attack_vs_avg"])
-        cmp_att = "高于" if d_att >= 0 else "低于"
         highlights.append({
             "tag": f"主攻通道·{best_ch['channel_zh']}",
-            "title": f"「{best_ch['channel_zh']}」成为本场最主要进攻火力来源",
-            "evidence": f"该通道创造 {best_ch['match_npxg_for']:.2f} NPxG（{best_ch['match_shots_for']}射，{cmp_att}赛季场均 {best_ch['season_avg_npxg_for']:.2f}，差值 {d_att:+.2f}）。",
+            "title": f"「{best_ch['channel_zh']}」通道火力显著超额打穿对手防线",
+            "evidence": f"该通道创造 {best_ch['match_npxg_for']:.2f} NPxG（{best_ch['match_shots_for']}射，高于赛季场均 {best_ch['season_avg_npxg_for']:.2f}，增量 {d_att:+.2f}）。",
         })
-    if worst_ch["match_npxg_against"] >= 0.40:
+    def_leaking = [
+        c for c in channel_comparison
+        if float(c["match_npxg_against"]) >= 0.40 and float(c["delta_defense_vs_avg"]) >= 0.15
+    ]
+    if def_leaking:
+        worst_ch = max(def_leaking, key=lambda c: (float(c["delta_defense_vs_avg"]), float(c["match_npxg_against"])))
         d_def = float(worst_ch["delta_defense_vs_avg"])
-        cmp_def = "高于" if d_def >= 0 else "低于"
         flaws.append({
             "tag": f"防守通道承压·{worst_ch['channel_zh']}",
-            "title": f"「{worst_ch['channel_zh']}」是本场承受对手威胁最大的防区",
-            "evidence": f"该通道被对手打出 {worst_ch['match_npxg_against']:.2f} NPxG（{worst_ch['match_shots_against']}射，{cmp_def}赛季场均失 {worst_ch['season_avg_npxg_against']:.2f}，差值 {d_def:+.2f}）。",
+            "title": f"「{worst_ch['channel_zh']}」通道失守幅度明显超出赛季常态",
+            "evidence": f"该通道被对手打出 {worst_ch['match_npxg_against']:.2f} NPxG（{worst_ch['match_shots_against']}射，高于赛季场均失 {worst_ch['season_avg_npxg_against']:.2f}，增量 {d_def:+.2f}）。",
         })
 
     # Ensure non-empty MECE presentation

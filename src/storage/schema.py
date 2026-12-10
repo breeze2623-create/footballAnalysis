@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import duckdb
 
-DB_SCHEMA_VERSION = "3.2"
+DB_SCHEMA_VERSION = "5.0"
 
 
 def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
-    """Idempotently initialize DuckDB tables & column migrations for both team DBs and league corpus DBs."""
+    """Idempotently initialize DuckDB tables & column migrations for team, corpus, opponent, and master lake DBs."""
     conn.execute("""
     CREATE TABLE IF NOT EXISTS meta_data_version (
         scope VARCHAR PRIMARY KEY,
@@ -305,9 +305,217 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         finished BOOLEAN,
         PRIMARY KEY (team_id, match_id)
     );
+    CREATE TABLE IF NOT EXISTS dim_teams_master (
+        team_id BIGINT PRIMARY KEY,
+        team_name VARCHAR,
+        short_name VARCHAR,
+        slug VARCHAR,
+        primary_league_id INT DEFAULT 0,
+        primary_league_slug VARCHAR DEFAULT '',
+        updated_utc TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS dim_competitions_master (
+        competition_id INT PRIMARY KEY,
+        competition_name VARCHAR,
+        competition_tier VARCHAR DEFAULT '',
+        updated_utc TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS dim_players_master (
+        player_id BIGINT PRIMARY KEY,
+        player_name VARCHAR,
+        latest_team_id BIGINT DEFAULT 0,
+        latest_position_line VARCHAR DEFAULT '',
+        latest_tactical_role VARCHAR DEFAULT '',
+        usual_pos_id INT DEFAULT -1,
+        latest_age INT DEFAULT 0,
+        first_seen_utc TIMESTAMP,
+        last_seen_utc TIMESTAMP,
+        total_matches_recorded INT DEFAULT 0,
+        updated_utc TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS dim_coaches_master (
+        coach_id BIGINT PRIMARY KEY,
+        coach_name VARCHAR,
+        latest_team_id BIGINT DEFAULT 0,
+        first_seen_utc TIMESTAMP,
+        last_seen_utc TIMESTAMP,
+        total_matches_recorded INT DEFAULT 0,
+        updated_utc TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_coach_tenure_history (
+        coach_id BIGINT,
+        team_id BIGINT,
+        coach_name VARCHAR,
+        first_match_utc TIMESTAMP,
+        last_match_utc TIMESTAMP,
+        matches_count INT DEFAULT 0,
+        PRIMARY KEY (coach_id, team_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_standings_history (
+        competition_id INT,
+        team_id BIGINT,
+        snapshot_date VARCHAR,
+        team_name VARCHAR,
+        competition_name VARCHAR,
+        rank_idx INT,
+        total_teams INT,
+        played INT,
+        wins INT,
+        draws INT,
+        losses INT,
+        pts INT,
+        goal_diff INT,
+        pts_to_top1 INT,
+        pts_to_top4 INT,
+        pts_to_top8 INT,
+        pts_to_playoff_cut INT,
+        pts_to_relegation INT,
+        snapshot_as_of_utc TIMESTAMP,
+        PRIMARY KEY (competition_id, team_id, snapshot_date)
+    );
+
+    CREATE TABLE IF NOT EXISTS meta_ingestion_registry (
+        entity_type VARCHAR,
+        entity_id VARCHAR,
+        source VARCHAR,
+        parser_version VARCHAR,
+        competition_id INT DEFAULT 0,
+        season_tag VARCHAR DEFAULT '',
+        kickoff_utc TIMESTAMP,
+        content_hash VARCHAR DEFAULT '',
+        ingested_utc TIMESTAMP,
+        PRIMARY KEY (entity_type, entity_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_squad_availability (
+        team_id BIGINT,
+        player_id BIGINT,
+        source VARCHAR,
+        as_of_utc TIMESTAMP,
+        player_name VARCHAR,
+        status_code VARCHAR,
+        unavail_type VARCHAR,
+        injury_id INT DEFAULT 0,
+        expected_return VARCHAR DEFAULT '',
+        expected_return_date VARCHAR DEFAULT '',
+        is_confirmed_out BOOLEAN DEFAULT TRUE,
+        reason_detail VARCHAR DEFAULT '',
+        PRIMARY KEY (team_id, player_id, source)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_match_half_stats (
+        match_id BIGINT,
+        team_id BIGINT,
+        kickoff_utc TIMESTAMP,
+        h1_xg_for DOUBLE DEFAULT 0.0,
+        h1_xg_against DOUBLE DEFAULT 0.0,
+        h2_xg_for DOUBLE DEFAULT 0.0,
+        h2_xg_against DOUBLE DEFAULT 0.0,
+        h1_poss_for DOUBLE DEFAULT 50.0,
+        h2_poss_for DOUBLE DEFAULT 50.0,
+        h1_shots_for INT DEFAULT 0,
+        h1_shots_against INT DEFAULT 0,
+        h2_shots_for INT DEFAULT 0,
+        h2_shots_against INT DEFAULT 0,
+        h1_momentum_mean DOUBLE DEFAULT 0.0,
+        h2_momentum_mean DOUBLE DEFAULT 0.0,
+        late_momentum_75_90 DOUBLE DEFAULT 0.0,
+        big_chances_for INT DEFAULT 0,
+        big_chances_against INT DEFAULT 0,
+        big_chances_missed_for INT DEFAULT 0,
+        shots_in_box_for INT DEFAULT 0,
+        shots_in_box_against INT DEFAULT 0,
+        shots_out_box_for INT DEFAULT 0,
+        corners_for INT DEFAULT 0,
+        corners_against INT DEFAULT 0,
+        acc_crosses_for INT DEFAULT 0,
+        acc_long_balls_for INT DEFAULT 0,
+        offsides_for INT DEFAULT 0,
+        clearances_for INT DEFAULT 0,
+        ground_duels_won_for INT DEFAULT 0,
+        aerials_won_for INT DEFAULT 0,
+        dribbles_succ_for INT DEFAULT 0,
+        fouls_for INT DEFAULT 0,
+        yellow_cards_for INT DEFAULT 0,
+        red_cards_for INT DEFAULT 0,
+        PRIMARY KEY (match_id, team_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_match_referee_venue (
+        match_id BIGINT PRIMARY KEY,
+        kickoff_utc TIMESTAMP,
+        referee_id BIGINT DEFAULT 0,
+        referee_name VARCHAR DEFAULT '',
+        referee_country VARCHAR DEFAULT '',
+        ref_matches_officiated INT DEFAULT 0,
+        ref_avg_yellows DOUBLE DEFAULT 0.0,
+        ref_avg_reds DOUBLE DEFAULT 0.0,
+        ref_avg_penalties DOUBLE DEFAULT 0.0,
+        stadium_name VARCHAR DEFAULT '',
+        stadium_city VARCHAR DEFAULT '',
+        stadium_country VARCHAR DEFAULT '',
+        stadium_lat DOUBLE DEFAULT 0.0,
+        stadium_lon DOUBLE DEFAULT 0.0,
+        stadium_capacity INT DEFAULT 0,
+        stadium_surface VARCHAR DEFAULT '',
+        attendance INT DEFAULT 0,
+        leg_info VARCHAR DEFAULT '',
+        total_starter_mv_home BIGINT DEFAULT 0,
+        total_starter_mv_away BIGINT DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_team_league_splits (
+        competition_id INT,
+        team_id BIGINT,
+        split_type VARCHAR,
+        team_name VARCHAR,
+        competition_name VARCHAR,
+        played INT DEFAULT 0,
+        wins INT DEFAULT 0,
+        draws INT DEFAULT 0,
+        losses INT DEFAULT 0,
+        goals_for INT DEFAULT 0,
+        goals_against INT DEFAULT 0,
+        pts INT DEFAULT 0,
+        xg_for DOUBLE DEFAULT 0.0,
+        xg_against DOUBLE DEFAULT 0.0,
+        snapshot_as_of_utc TIMESTAMP,
+        PRIMARY KEY (competition_id, team_id, split_type)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_team_transfers_summary (
+        team_id BIGINT,
+        season_tag VARCHAR,
+        players_in_count INT DEFAULT 0,
+        players_out_count INT DEFAULT 0,
+        extensions_count INT DEFAULT 0,
+        squad_churn_ratio DOUBLE DEFAULT 0.0,
+        updated_utc TIMESTAMP,
+        PRIMARY KEY (team_id, season_tag)
+    );
+
+    CREATE TABLE IF NOT EXISTS fact_match_pre_odds (
+        match_id BIGINT PRIMARY KEY,
+        home_team_id BIGINT DEFAULT 0,
+        away_team_id BIGINT DEFAULT 0,
+        kickoff_utc TIMESTAMP,
+        implied_p_home DOUBLE DEFAULT 0.0,
+        implied_p_draw DOUBLE DEFAULT 0.0,
+        implied_p_away DOUBLE DEFAULT 0.0,
+        odds_home DOUBLE DEFAULT 0.0,
+        odds_draw DOUBLE DEFAULT 0.0,
+        odds_away DOUBLE DEFAULT 0.0,
+        source VARCHAR DEFAULT 'fotmob',
+        captured_utc TIMESTAMP
+    );
     """)
 
-    # Idempotent column migration for pre-V3.2 DuckDB files
+    # Idempotent column migration for pre-V3.2/V4.0/V5.0 DuckDB files
     migrations = [
         ("age", "INT DEFAULT 0"),
         ("tactical_role", "VARCHAR DEFAULT ''"),
@@ -330,3 +538,36 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
     ]
     for col, col_def in migrations:
         conn.execute(f"ALTER TABLE fact_player_match ADD COLUMN IF NOT EXISTS {col} {col_def}")
+
+    for tbl in ("fact_matches_all_comps", "fact_team_match_context"):
+        conn.execute(f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS competition_id INT DEFAULT 0")
+        conn.execute(f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS season_tag VARCHAR DEFAULT ''")
+
+    for col, col_def in (
+        ("position_ids_desc", "VARCHAR DEFAULT ''"),
+        ("height_cm", "INT DEFAULT 0"),
+        ("date_of_birth", "VARCHAR DEFAULT ''"),
+        ("market_value_eur", "BIGINT DEFAULT 0"),
+        ("shirt_number", "VARCHAR DEFAULT ''"),
+    ):
+        conn.execute(f"ALTER TABLE dim_players_master ADD COLUMN IF NOT EXISTS {col} {col_def}")
+
+    for col, col_def in (
+        ("stadium_name", "VARCHAR DEFAULT ''"),
+        ("stadium_lat", "DOUBLE DEFAULT 0.0"),
+        ("stadium_lon", "DOUBLE DEFAULT 0.0"),
+        ("stadium_surface", "VARCHAR DEFAULT ''"),
+        ("stadium_capacity", "INT DEFAULT 0"),
+        ("country_code", "VARCHAR DEFAULT ''"),
+    ):
+        conn.execute(f"ALTER TABLE dim_teams_master ADD COLUMN IF NOT EXISTS {col} {col_def}")
+
+    for col, col_def in (
+        ("wins", "INT DEFAULT 0"),
+        ("draws", "INT DEFAULT 0"),
+        ("losses", "INT DEFAULT 0"),
+        ("points_per_game", "DOUBLE DEFAULT 0.0"),
+        ("season_tag", "VARCHAR DEFAULT ''"),
+        ("source", "VARCHAR DEFAULT 'match_derived'"),
+    ):
+        conn.execute(f"ALTER TABLE fact_coach_tenure_history ADD COLUMN IF NOT EXISTS {col} {col_def}")

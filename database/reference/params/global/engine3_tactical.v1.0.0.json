@@ -1,0 +1,24 @@
+{
+  "protocol_version": "4.0.0",
+  "engine_id": "engine3_tactical",
+  "scope": "global",
+  "version": "1.0.0",
+  "schema_version": "1.0.0",
+  "content_hash": "1639fdaeed906726",
+  "created_utc": "2026-12-10T06:47:45.782610Z",
+  "parent_version": null,
+  "corpus_fingerprint": "",
+  "instruction_summary": "V3.2 bit-identical baseline global parameter pack",
+  "values": {
+    "eb_k_shrink": 8.0,
+    "style_second_dim_weight": 0.5,
+    "venue_residual_att": 0.08,
+    "venue_residual_def": 0.08,
+    "venue_residual_tilt": 0.03,
+    "sandwich_cup_intensity_delta": -0.03,
+    "sandwich_priority_intensity_delta": -0.025,
+    "high_stakes_intensity_boost": 0.015
+  },
+  "dataset_summary": {},
+  "validation_metrics": {}
+}

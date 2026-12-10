@@ -234,9 +234,110 @@ class ModelCacheStore:
         logger.info("ModelCache SAVED: %s (champion=%s)", p.name, payload.get("champion"))
         return p
 
+    def _artifact_path(self, scope: str, fingerprint: str, cutoff_utc: Optional[datetime]) -> Path:
+        name = f"art_{_safe_key(scope)}_{_safe_key(fingerprint)}_v{MODEL_CACHE_VERSION}_{_cutoff_tag(cutoff_utc)}.json"
+        return self.models_dir / name
+
+    def load_json_artifact(
+        self,
+        scope: str,
+        fingerprint: str,
+        cutoff_utc: Optional[datetime] = None,
+    ) -> Optional[Dict[str, Any]]:
+        p = self._artifact_path(scope, fingerprint, cutoff_utc)
+        if not p.exists():
+            return None
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            if doc.get("fingerprint") != fingerprint or doc.get("model_version") != MODEL_CACHE_VERSION:
+                return None
+            logger.debug("ModelCache artifact HIT: %s", p.name)
+            payload = doc.get("payload")
+            return payload if isinstance(payload, dict) else None
+        except Exception as e:
+            logger.warning("ModelCache artifact read error (%s), recomputing: %s", p.name, e)
+            return None
+
+    def save_json_artifact(
+        self,
+        scope: str,
+        fingerprint: str,
+        payload: Dict[str, Any],
+        cutoff_utc: Optional[datetime] = None,
+    ) -> Path:
+        p = self._artifact_path(scope, fingerprint, cutoff_utc)
+        doc = {
+            "scope": scope,
+            "fingerprint": fingerprint,
+            "model_version": MODEL_CACHE_VERSION,
+            "cutoff_tag": _cutoff_tag(cutoff_utc),
+            "saved_utc": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
+            "payload": payload,
+        }
+        p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        logger.debug("ModelCache artifact SAVED: %s", p.name)
+        return p
+
+
+class TrainingSetCacheStore:
+    """
+    L3 Gold Reusable ML Training Dataset Store (Parquet).
+    Persists causal match & player training panels keyed by `(scope, dataset_fingerprint, version)`
+    so Engine 4 Optuna experiments & re-runs reuse precomputed causal features across runs.
+    """
+
+    TRAINING_SET_VERSION = "4.0.0"
+
+    def __init__(self, training_sets_dir: Optional[Path] = None):
+        from src.common.paths import get_training_sets_dir
+
+        self.training_sets_dir = (
+            Path(training_sets_dir) if training_sets_dir is not None else get_training_sets_dir()
+        )
+        self.training_sets_dir.mkdir(parents=True, exist_ok=True)
+
+    def _stem(self, scope: str, fingerprint: str, panel_name: str) -> Path:
+        fname = f"ts_{_safe_key(scope)}_{_safe_key(panel_name)}_{_safe_key(fingerprint)}_v{self.TRAINING_SET_VERSION}"
+        return self.training_sets_dir / fname
+
+    def load_dataframe(self, scope: str, fingerprint: str, panel_name: str) -> Optional[pd.DataFrame]:
+        stem = self._stem(scope, fingerprint, panel_name)
+        pq_path = stem.with_suffix(".parquet")
+        meta_path = stem.with_suffix(".meta.json")
+        if not (pq_path.exists() and meta_path.exists()):
+            return None
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if meta.get("fingerprint") != fingerprint or meta.get("version") != self.TRAINING_SET_VERSION:
+                return None
+            df = _read_df_parquet(pq_path)
+            logger.info("TrainingSetCache HIT: %s (rows=%d)", stem.name, len(df))
+            return df
+        except Exception as e:
+            logger.warning("TrainingSetCache read error (%s): %s", stem.name, e)
+            return None
+
+    def save_dataframe(self, scope: str, fingerprint: str, panel_name: str, df: pd.DataFrame) -> Path:
+        stem = self._stem(scope, fingerprint, panel_name)
+        pq_path = stem.with_suffix(".parquet")
+        meta_path = stem.with_suffix(".meta.json")
+        if not df.empty:
+            _write_df_parquet(df, pq_path)
+        meta = {
+            "scope": scope,
+            "panel_name": panel_name,
+            "fingerprint": fingerprint,
+            "version": self.TRAINING_SET_VERSION,
+            "rows": int(len(df)),
+            "saved_utc": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
+        }
+        meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.info("TrainingSetCache SAVED: %s (rows=%d)", stem.name, len(df))
+        return pq_path if not df.empty else meta_path
+
 
 class CacheManager:
-    """Safely inspect or clear ONLY L3/L4 derived caches (never touches reference/raw/duckdb)."""
+    """Safely inspect or clear ONLY L3/L4 derived caches (never touches reference/raw/duckdb/experiments/snapshots)."""
 
     def __init__(self, features_dir: Optional[Path] = None, models_dir: Optional[Path] = None):
         self.features_dir = Path(features_dir) if features_dir is not None else get_features_dir()

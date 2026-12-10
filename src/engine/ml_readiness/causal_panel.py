@@ -81,6 +81,10 @@ def _extract_raw_athletic_components(
     ]
     if role in ("ST", "AM_W", "WB_FB"):
         w_terms.append((0.18, z(box_t / p90, "box_p90")))
+    elif role == "CM_DM" and "prog_p90" in pri:
+        prog_tot = float(row.get("passes_final3rd") or 0.0) + float(row.get("line_breaking_passes") or 0.0)
+        if prog_tot > 0.0:
+            w_terms.append((0.12, z(prog_tot / p90, "prog_p90")))
     w_sum_wt = sum(wt for wt, _ in w_terms)
     workrate_z = sum(wt * v for wt, v in w_terms) / max(w_sum_wt, 1e-6)
 
@@ -91,8 +95,11 @@ def _extract_raw_athletic_components(
     if gd_t <= 0.0 and duels_tot > 0.0:
         gd_w, gd_t = duels_won, duels_tot
 
-    ground_pct = (gd_w + 4.0 * prior_duel_rate) / (gd_t + 4.0)
-    aerial_pct = (ae_w + 3.0 * prior_aerial_rate) / (ae_t + 3.0)
+    # Stronger prior shrinkage when duel volume is tiny (<=4 duels) to suppress single-match noise
+    gd_k = 8.0 if gd_t <= 4.0 else 4.0
+    ae_k = 6.0 if ae_t <= 4.0 else 3.0
+    ground_pct = (gd_w + gd_k * prior_duel_rate) / (gd_t + gd_k)
+    aerial_pct = (ae_w + ae_k * prior_aerial_rate) / (ae_t + ae_k)
     drb_s = float(row.get("dribbles_succ") or 0.0)
     drb_pct = (drb_s + 2.0 * prior_drb_rate) / (drb_att + 2.0)
 
@@ -195,7 +202,13 @@ def _compute_pre_match_features_from_state(
     rest_hours: Optional[float] = None
     if st["last_ko"] is not None:
         rest_hours = round(max((target_ko - st["last_ko"]).total_seconds() / 3600.0, 0.0), 1)
-    short_rest_penalty = _clamp((96.0 - rest_hours) / 96.0, 0.0, 1.0) if (rest_hours is not None and rest_hours < 96.0) else 0.0
+    raw_srp = _clamp((96.0 - rest_hours) / 96.0, 0.0, 1.0) if (rest_hours is not None and rest_hours < 96.0) else 0.0
+    if raw_srp > 0.0 and st.get("load_hist"):
+        last_eq_load = float(st["load_hist"][-1].get("eq_load", 60.0))
+        load_scale = _clamp(last_eq_load / 60.0, 0.0, 1.0)
+        short_rest_penalty = raw_srp * load_scale
+    else:
+        short_rest_penalty = raw_srp
 
     k_lvl, k_trd, k_var = _kalman_predict_state(st, target_ko)
     delta_d = (target_ko - st["last_ko"]).total_seconds() / 86400.0 if st["last_ko"] is not None else 7.0
@@ -249,12 +262,52 @@ def _compute_pre_match_features_from_state(
     }
 
 
+_POS_TOKEN_TO_ROLE: Dict[str, str] = {
+    "GK": "GK",
+    "CB": "CB",
+    "LB": "WB_FB",
+    "RB": "WB_FB",
+    "LWB": "WB_FB",
+    "RWB": "WB_FB",
+    "WB": "WB_FB",
+    "FB": "WB_FB",
+    "CDM": "CM_DM",
+    "DM": "CM_DM",
+    "CM": "CM_DM",
+    "CAM": "AM_W",
+    "AM": "AM_W",
+    "LM": "AM_W",
+    "RM": "AM_W",
+    "LW": "AM_W",
+    "RW": "AM_W",
+    "W": "AM_W",
+    "ST": "ST",
+    "CF": "ST",
+    "SS": "ST",
+    "FW": "ST",
+}
+
+
+def _canonical_role_from_master(master_rec: Optional[Dict[str, Any]]) -> str:
+    """Derive a player's primary physiological/tactical role from dim_players_master.position_ids_desc."""
+    if not isinstance(master_rec, dict):
+        return ""
+    desc = str(master_rec.get("position_ids_desc") or "").strip().upper()
+    if desc:
+        primary_tok = desc.split(",")[0].strip().split("/")[0].strip()
+        if primary_tok in _POS_TOKEN_TO_ROLE:
+            return _POS_TOKEN_TO_ROLE[primary_tok]
+    return ""
+
+
 def _compute_causal_panel_from_tables(
     df_all: pd.DataFrame,
     df_unavail: pd.DataFrame,
     df_opp: pd.DataFrame,
     cfg: Dict[str, Any],
     cutoff_utc: Optional[datetime] = None,
+    teams_master: Optional[Dict[int, Dict[str, Any]]] = None,
+    player_masters: Optional[Dict[int, Dict[str, Any]]] = None,
 ) -> Tuple[pd.DataFrame, Dict[int, Dict[str, Any]], pd.DataFrame]:
     if df_all.empty:
         return pd.DataFrame(), {}, pd.DataFrame()
@@ -294,7 +347,24 @@ def _compute_causal_panel_from_tables(
 
     home_lat = float(cfg.get("home_stadium", {}).get("lat", 45.4781))
     home_lon = float(cfg.get("home_stadium", {}).get("lon", 9.1240))
-    coords = cfg.get("stadium_coords", {})
+    coords = dict(cfg.get("stadium_coords") or {})
+    # Build per-team stadium coordinate directory from dim_teams_master + L0 stadium_coords (zero San Siro hardcoding!)
+    team_home_coords: Dict[int, Tuple[float, float]] = {}
+    if cfg.get("fotmob_team_id"):
+        team_home_coords[int(cfg["fotmob_team_id"])] = (home_lat, home_lon)
+    for t_id_m, t_rec in (teams_master or {}).items():
+        slat = float(t_rec.get("stadium_lat") or 0.0)
+        slon = float(t_rec.get("stadium_lon") or 0.0)
+        tname_m = str(t_rec.get("team_name") or "").strip()
+        if slat != 0.0 or slon != 0.0:
+            team_home_coords[int(t_id_m)] = (slat, slon)
+            if tname_m:
+                coords.setdefault(tname_m, [slat, slon])
+        elif tname_m and tname_m in coords:
+            c = coords[tname_m]
+            if isinstance(c, (list, tuple)) and len(c) >= 2:
+                team_home_coords[int(t_id_m)] = (float(c[0]), float(c[1]))
+    pm_dir = player_masters or {}
 
     pstate: Dict[int, Dict[str, Any]] = {}
     ctx_hist_X: List[List[float]] = []
@@ -325,7 +395,11 @@ def _compute_causal_panel_from_tables(
             mid = int(r["match_id"])
             pname = str(r["player_name"])
             mins = int(r["minutes_played"])
-            role = resolve_tactical_role(r.get("tactical_role"), r.get("position_line"))
+            is_st = bool(r.get("is_starter"))
+            raw_role = resolve_tactical_role(r.get("tactical_role"), r.get("position_line"))
+            master_role = _canonical_role_from_master(pm_dir.get(pid))
+            # For substitute cameos without starter coordinates, anchor role to master primary position if available
+            role = raw_role if is_st else (master_role or raw_role)
             is_gk = (role == "GK")
             age = int(r.get("age") or 0)
 
@@ -337,7 +411,9 @@ def _compute_causal_panel_from_tables(
                     "player_name": pname,
                     "team_id": tid,
                     "position_line": str(r.get("position_line") or "MID"),
-                    "last_role": role,
+                    "last_role": master_role or role,
+                    "role_starter_mins": {},
+                    "role_all_mins": {},
                     "age": age,
                     "n_matches": 0,
                     "total_mins": 0,
@@ -374,13 +450,20 @@ def _compute_causal_panel_from_tables(
                 st["team_id"] = tid
                 st["player_name"] = pname
                 st["position_line"] = str(r.get("position_line") or st["position_line"])
-                if mins >= 20 or st["total_mins"] < 20:
-                    st["last_role"] = role
                 if age > 0:
                     st["age"] = age
 
+            # Update canonical role strictly from starter minutes (or master primary role for pure subs)
+            st["role_all_mins"][role] = st["role_all_mins"].get(role, 0) + mins
+            if is_st:
+                st["role_starter_mins"][role] = st["role_starter_mins"].get(role, 0) + mins
+                st["last_role"] = max(st["role_starter_mins"].items(), key=lambda kv: (kv[1], kv[0] == role))[0]
+            elif not st["role_starter_mins"]:
+                st["last_role"] = master_role or max(st["role_all_mins"].items(), key=lambda kv: kv[1])[0]
+
             eff_age = st["age"] if st["age"] > 0 else 26
             tau_a = age_recovery_tau_days(eff_age)
+            t_lat, t_lon = team_home_coords.get(tid, (home_lat, home_lon))
 
             feats = _compute_pre_match_features_from_state(
                 st=st,
@@ -389,8 +472,8 @@ def _compute_causal_panel_from_tables(
                 eff_age=eff_age,
                 tau_a=tau_a,
                 injury_dates=injury_dates_by_pid.get(pid, []),
-                home_lat=home_lat,
-                home_lon=home_lon,
+                home_lat=t_lat,
+                home_lon=t_lon,
                 coords=coords,
             )
 
@@ -565,8 +648,22 @@ def build_causal_feature_panel_bundle(
             return cached
 
     df_all, df_unavail, df_opp = store.players.get_unified_panel_tables()
+    try:
+        teams_master = store.lake.get_all_teams_master()
+    except Exception:
+        teams_master = {}
+    try:
+        player_masters = store.players.get_player_master_profiles()
+    except Exception:
+        player_masters = {}
     panel_df, pstate, unavail_cut = _compute_causal_panel_from_tables(
-        df_all, df_unavail, df_opp, cfg, cutoff_utc=cutoff_utc
+        df_all,
+        df_unavail,
+        df_opp,
+        cfg,
+        cutoff_utc=cutoff_utc,
+        teams_master=teams_master,
+        player_masters=player_masters,
     )
 
     if feature_cache is not None and cache_scope and fp is not None:

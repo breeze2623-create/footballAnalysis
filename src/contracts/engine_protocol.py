@@ -73,6 +73,10 @@ class EngineManifest:
     provides: FrozenSet[str] = field(default_factory=frozenset)
     requires: FrozenSet[str] = field(default_factory=frozenset)
     exported_modifiers: FrozenSet[str] = field(default_factory=frozenset)
+    param_space_version: str = "1.0.0"
+    active_param_pack_hash: str = ""
+    output_contract_version: str = "3.2.0"
+    strategy_id: str = "default"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -82,6 +86,10 @@ class EngineManifest:
             "provides": sorted(self.provides),
             "requires": sorted(self.requires),
             "exported_modifiers": sorted(self.exported_modifiers),
+            "param_space_version": self.param_space_version,
+            "active_param_pack_hash": self.active_param_pack_hash,
+            "output_contract_version": self.output_contract_version,
+            "strategy_id": self.strategy_id,
         }
 
 
@@ -157,6 +165,7 @@ class EngineRequest:
     include_backtest: bool = False
     tactical_overrides: Optional[TacticalOverrides] = None
     require_online_corpus: bool = False
+    param_overrides: Optional[Mapping[str, Mapping[str, Any]]] = None
 
 
 @dataclass(frozen=True)

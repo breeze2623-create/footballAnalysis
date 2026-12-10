@@ -51,6 +51,7 @@ ROLE_METRIC_PRIORS: Dict[str, Dict[str, Tuple[float, float]]] = {
     "CM_DM": {
         "rec_p90": (5.5, 2.5), "def_p90": (5.2, 2.7), "tch_p90": (70.0, 20.0),
         "box_p90": (1.8, 1.8), "duel_vol_p90": (10.0, 4.0), "att_act_p90": (2.6, 1.9),
+        "prog_p90": (5.8, 3.2),
         "duel_pct": (0.53, 0.14), "aerial_pct": (0.50, 0.18), "drb_pct": (0.56, 0.22),
         "dp_p90": (1.10, 1.00), "lost_p90": (1.15, 1.05), "fc_p90": (1.30, 1.05),
     },
