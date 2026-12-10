@@ -235,13 +235,18 @@ def build_all_radar_outputs(
     physical_audit: Optional[Dict[str, Any]] = None,
     tactical_deltas: Optional[Dict[str, Any]] = None,
     env_deltas: Optional[Dict[str, Any]] = None,
+    preview_opp_map: Optional[Dict[int, Dict[str, Any]]] = None,
     review_opp_map: Optional[Dict[int, Dict[str, Any]]] = None,
+    schedule_params: Optional[Dict[str, Any]] = None,
+    sim_params: Optional[Dict[str, Any]] = None,
+    review_tactical_deltas: Optional[Dict[str, Any]] = None,
+    review_env_deltas: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Assemble complete MECE radar profiles + pre-match preview + post-match review (single DB read shared)."""
     tid = cfg["fotmob_team_id"]
     store = StorageFacade(conn)
     df_matches = store.matches.get_team_matches(tid, ascending=True)
-    opp_map = store.baselines.get_opponent_map()
+    opp_map = preview_opp_map if preview_opp_map is not None else store.baselines.get_opponent_map()
 
     tc = build_team_and_channel_radars(conn, cfg, engine1, preloaded_matches=df_matches)
     player_lines = build_player_line_radars(engine1, engine2_ml=engine2_ml)
@@ -256,6 +261,8 @@ def build_all_radar_outputs(
         preloaded_opp_map=opp_map,
         tactical_deltas=tactical_deltas,
         env_deltas=env_deltas,
+        schedule_params=schedule_params,
+        sim_params=sim_params,
     )
     review = build_post_match_review(
         conn,
@@ -264,6 +271,10 @@ def build_all_radar_outputs(
         physical_audit=physical_audit,
         preloaded_matches=df_matches,
         preloaded_opp_map=review_opp_map,
+        tactical_deltas=review_tactical_deltas,
+        env_deltas=review_env_deltas,
+        schedule_params=schedule_params,
+        sim_params=sim_params,
     )
 
     return {

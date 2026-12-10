@@ -45,11 +45,11 @@ from src.common.paths import (
 )
 from src.contracts.engine_protocol import TacticalOverrides
 from src.contracts.schemas import SCHEMA_VERSION
-from src.engine.facade import QuantEngineFacade
+from src.engine.facade import QuantEngineFacade, apply_engine1_prior_to_cfg, resolve_engine_params
 from src.ingestion.sync_service import sync_league_corpus, sync_opponent_recent_data
 from src.storage.cache_store import FeatureCacheStore, ModelCacheStore
 from src.storage.causal_view import compute_causal_opponent_baselines, create_causal_point_in_time_conn
-from src.storage.duckdb_client import DuckDBClient
+from src.storage.duckdb_client import DuckDBClient, resolve_runtime_corpus_db_path
 from src.storage.repositories import StorageFacade
 from src.storage.snapshot_store import PreMatchSnapshotStore
 
@@ -66,9 +66,7 @@ def _resolve_db_paths(
     if corpus_db_path is not None and Path(corpus_db_path).exists():
         target_corpus = Path(corpus_db_path)
     elif db_path is None:
-        default_corpus = get_corpus_db_path(cfg.get("fotmob_league_slug"), for_write=False)
-        if default_corpus.exists():
-            target_corpus = default_corpus
+        target_corpus = resolve_runtime_corpus_db_path(cfg, explicit_corpus_path=corpus_db_path)
     return target_db, target_corpus
 
 
@@ -82,25 +80,26 @@ def _ensure_online_corpus_db(
     """
     Enforce online multi-team league corpus for production model training & backtesting.
     Isolated unit tests passing an explicit synthetic `db_path` are unaffected; production CLI runs
-    require a populated online league corpus and auto-sync it via `sync_league_corpus` when missing.
+    require a populated online league corpus (or master historical lake) and auto-sync when missing.
     """
     if corpus_db_path is not None and Path(corpus_db_path).exists():
         return Path(corpus_db_path)
     if db_path is not None:
         return None  # Explicit synthetic/local test DB override
 
-    default_corpus = get_corpus_db_path(cfg.get("fotmob_league_slug"), for_write=False)
+    resolved = resolve_runtime_corpus_db_path(cfg, explicit_corpus_path=corpus_db_path)
     corpus_ok = False
-    if default_corpus.exists():
+    if resolved is not None and resolved.exists():
         try:
-            with DuckDBClient(default_corpus) as cdb:
+            with DuckDBClient(resolved) as cdb:
                 n_m = len(StorageFacade(cdb.conn).matches.get_all_valid_contexts())
                 corpus_ok = n_m >= min_corpus_matches
         except Exception:
             corpus_ok = False
-    if corpus_ok:
-        return default_corpus
+    if corpus_ok and resolved is not None:
+        return resolved
 
+    default_corpus = resolved if resolved is not None else get_corpus_db_path(cfg.get("fotmob_league_slug"), for_write=False)
     offline_env = os.environ.get("FOOTBALL_QUANT_OFFLINE", "").strip().lower() in ("1", "true", "yes")
     if offline_env and default_corpus.exists():
         return default_corpus
@@ -110,8 +109,8 @@ def _ensure_online_corpus_db(
             default_corpus,
         )
         sync_league_corpus(cfg, teams_limit=20, matches_per_team=15)
-        refreshed = get_corpus_db_path(cfg.get("fotmob_league_slug"), for_write=False)
-        if refreshed.exists():
+        refreshed = resolve_runtime_corpus_db_path(cfg)
+        if refreshed is not None and refreshed.exists():
             return refreshed
 
     raise RuntimeError(
@@ -125,6 +124,41 @@ def _should_use_disk_cache(db_path: Optional[Path], use_cache: Optional[bool]) -
     if use_cache is not None:
         return bool(use_cache)
     return db_path is None or bool(os.environ.get("FOOTBALL_QUANT_DATA_DIR"))
+
+
+def _should_use_disk_opponent_db(
+    cfg: Dict[str, Any],
+    db_path: Optional[Path],
+    use_disk_opponent_db: Optional[bool] = None,
+) -> bool:
+    """Decouple L2 reusable opponent DB discovery (`opponents/opp_<id>.duckdb`) from L3/L4 `use_cache` toggle."""
+    if use_disk_opponent_db is not None:
+        return bool(use_disk_opponent_db)
+    if db_path is None or bool(os.environ.get("FOOTBALL_QUANT_DATA_DIR")):
+        return True
+    try:
+        return Path(db_path).resolve() == get_team_db_path(cfg["team_key"], for_write=False).resolve()
+    except Exception:
+        return False
+
+
+def _merge_opponent_baselines(team_conn, opp_conn=None, corpus_conn=None) -> Dict[int, Dict[str, Any]]:
+    """Merge `dim_opponent_baselines` across team, opponent (cross-league!), and corpus/lake DBs matching Coordinator Pass 2."""
+    merged: Dict[int, Dict[str, Any]] = {}
+    if team_conn is not None:
+        try:
+            merged.update(StorageFacade(team_conn).baselines.get_opponent_map())
+        except Exception:
+            pass
+    for extra in (opp_conn, corpus_conn):
+        if extra is None or extra is team_conn:
+            continue
+        try:
+            for k_oid, v_info in StorageFacade(extra).baselines.get_opponent_map().items():
+                merged.setdefault(int(k_oid), v_info)
+        except Exception:
+            continue
+    return merged
 
 
 def _resolve_auto_fetch(db_path: Optional[Path], auto_fetch_opponent: Optional[bool]) -> bool:
@@ -345,6 +379,8 @@ def _enrich_pre_match_preview(
     formation_override: Optional[str] = None,
     rest_players_override: Optional[List[str]] = None,
     ref_utc: Optional[datetime] = None,
+    sim_params: Optional[Dict[str, Any]] = None,
+    is_live_preview: bool = True,
 ) -> Dict[str, Any]:
     """Attach V3.2 Broadcaster-Grade pre-match intelligence + Engine 3 Coach/Cross-Matchup/Env/What-If."""
     if not isinstance(preview, dict) or not preview.get("available"):
@@ -353,8 +389,6 @@ def _enrich_pre_match_preview(
     fx = preview.get("fixture") or {}
     opp_id = fx.get("opponent_id")
     opp_name = str(fx.get("opponent") or "")
-    opp_map = StorageFacade(team_conn).baselines.get_opponent_map()
-    opp_baseline = opp_map.get(int(opp_id)) if opp_id else None
 
     ko_dt = None
     if fx.get("kickoff_utc"):
@@ -380,6 +414,9 @@ def _enrich_pre_match_preview(
         )
         opp_conn = local_opp_client.conn if local_opp_client is not None else None
 
+    opp_map = _merge_opponent_baselines(team_conn, opp_conn, corpus_conn)
+    opp_baseline = opp_map.get(int(opp_id)) if opp_id else None
+
     try:
         opp_profile = build_opponent_profile(
             opp_id=opp_id,
@@ -391,12 +428,15 @@ def _enrich_pre_match_preview(
             opponent_conn=opp_conn,
             cutoff_utc=ko_dt,
             auto_fetch_meta=fetch_meta,
+            is_live_preview=is_live_preview,
+            ref_utc=ref_utc or ko_dt,
         )
     finally:
         if local_opp_client is not None:
             local_opp_client.close()
 
     tact_field = (engine3_tactical or {}).get("tactical_field") if isinstance(engine3_tactical, dict) else None
+    proj_lineup = (engine3_tactical or {}).get("projected_lineup") if isinstance(engine3_tactical, dict) else None
     player_dossier = build_pre_match_player_dossier(
         team_conn,
         cfg,
@@ -407,6 +447,9 @@ def _enrich_pre_match_preview(
         tactical_field=tact_field,
         formation_override=formation_override,
         rest_players_override=rest_players_override,
+        projected_lineup=proj_lineup,
+        ref_utc=ref_utc or ko_dt,
+        sim_params=sim_params,
     )
     tactical_matchup = build_pre_match_tactical_matchup(
         cfg,
@@ -415,6 +458,7 @@ def _enrich_pre_match_preview(
         preview_core=preview,
         opp_profile=opp_profile,
         player_dossier=player_dossier,
+        engine3_tactical=engine3_tactical,
     )
 
     exp = preview.get("match_expected") or {}
@@ -446,6 +490,7 @@ def _enrich_pre_match_preview(
         opp_gk_goals_prevented_p90=gk_info.get("opp_gk_goals_prevented_p90"),
         our_tempo_weights_15m=(tact_field or {}).get("our_tempo_weights_15m"),
         opp_tempo_weights_15m=(tact_field or {}).get("opp_tempo_weights_15m"),
+        sim_params=sim_params,
     )
     cue_sheet = synthesize_pre_match_commentary(
         team_name=str(cfg.get("team_name", "我方")),
@@ -509,9 +554,6 @@ def _enrich_post_match_review(
     opp_name = str(mi.get("opponent") or "")
     m_ko = datetime.fromisoformat(str(mi["kickoff_utc"]).replace("Z", "")).replace(tzinfo=None)
 
-    opp_map = StorageFacade(team_conn).baselines.get_opponent_map()
-    opp_baseline = opp_map.get(opp_id) if opp_id else None
-
     local_opp_client: Optional[DuckDBClient] = None
     if preopened_opp_conn is not None:
         opp_conn = preopened_opp_conn
@@ -529,6 +571,9 @@ def _enrich_post_match_review(
         )
         opp_conn = local_opp_client.conn if local_opp_client is not None else None
 
+    opp_map = _merge_opponent_baselines(team_conn, opp_conn, corpus_conn)
+    opp_baseline = opp_map.get(opp_id) if opp_id else None
+
     try:
         opp_profile = build_opponent_profile(
             opp_id=opp_id,
@@ -540,6 +585,8 @@ def _enrich_post_match_review(
             opponent_conn=opp_conn,
             cutoff_utc=m_ko,
             auto_fetch_meta=fetch_meta,
+            is_live_preview=False,
+            ref_utc=m_ko,
         )
         player_eval = build_post_match_player_evaluation(
             team_conn,
@@ -625,6 +672,7 @@ def run_full_analysis(
     model_cache: Optional[ModelCacheStore] = None,
     auto_fetch_opponent: Optional[bool] = None,
     snapshot_store: Optional[PreMatchSnapshotStore] = None,
+    use_disk_opponent_db: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Full dual-engine + Engine 2.5 + Engine 3 Tactical + Broadcaster Match Intelligence MECE analysis."""
     target_db, target_corpus = _resolve_db_paths(cfg, db_path, corpus_db_path)
@@ -632,6 +680,7 @@ def run_full_analysis(
     target_out.mkdir(parents=True, exist_ok=True)
     charts_dir = get_charts_dir(target_out)
     disk_cache = _should_use_disk_cache(db_path, use_cache)
+    allow_disk_opp = _should_use_disk_opponent_db(cfg, db_path, use_disk_opponent_db)
     allow_net = _resolve_auto_fetch(db_path, auto_fetch_opponent)
 
     with DuckDBClient(target_db) as team_db:
@@ -652,7 +701,7 @@ def run_full_analysis(
                 before_utc=p_tgt["kickoff_utc"],
                 ensure_match_id=None,
                 allow_network=allow_net,
-                disk_enabled=disk_cache,
+                disk_enabled=allow_disk_opp,
             )
             if r_tgt["opponent_id"] and r_tgt["opponent_id"] == p_tgt["opponent_id"] and prev_opp_client is not None:
                 rev_opp_conn = prev_opp_client.conn
@@ -666,7 +715,7 @@ def run_full_analysis(
                     before_utc=r_tgt["kickoff_utc"],
                     ensure_match_id=r_tgt["match_id"],
                     allow_network=allow_net,
-                    disk_enabled=disk_cache,
+                    disk_enabled=allow_disk_opp,
                 )
                 rev_opp_conn = rev_opp_client.conn if rev_opp_client is not None else None
 
@@ -692,43 +741,69 @@ def run_full_analysis(
             tact_deltas = ((e3.get("tactical_field") or {}).get("tactical_deltas")) if isinstance(e3, dict) else None
             env_deltas = ((e3.get("environment") or {}).get("environment_deltas")) if isinstance(e3, dict) else None
 
+            # Run strictly causal review engines for the reviewed match so `analyze` and `match --mode review`
+            # NEVER split-brain on pre-match Parma baseline or upcoming Sunderland Engine 3 tactical state!
+            rev_ko_dt = r_tgt.get("kickoff_utc")
+            rev_eng = facade.run_review_engines(
+                match_id=r_tgt["match_id"],
+                ref_utc=(rev_ko_dt + timedelta(hours=3)) if rev_ko_dt is not None else None,
+                opponent_conn=rev_opp_conn,
+                opponent_id=r_tgt["opponent_id"],
+                opponent_name=r_tgt["opponent_name"] or None,
+            )
+            rev_e3 = rev_eng.get("engine3_tactical") or {}
+            rev_tact_deltas = ((rev_e3.get("tactical_field") or {}).get("tactical_deltas")) if isinstance(rev_e3, dict) else None
+            rev_env_deltas = ((rev_e3.get("environment") or {}).get("environment_deltas")) if isinstance(rev_e3, dict) else None
+            rev_phys_audit = rev_eng.get("physical_audit") or eng["physical_audit"]
+
+            prev_opp_map = _merge_opponent_baselines(team_db.conn, prev_opp_conn, corpus_conn)
             rev_opp_map = (
-                compute_causal_opponent_baselines([corpus_conn, rev_opp_conn, team_db.conn], before_utc=r_tgt["kickoff_utc"], cfg=cfg)
-                if r_tgt.get("kickoff_utc") is not None
+                compute_causal_opponent_baselines([corpus_conn, rev_opp_conn, team_db.conn], before_utc=rev_ko_dt, cfg=cfg)
+                if rev_ko_dt is not None
                 else None
             )
             if rev_opp_map is not None and r_tgt.get("opponent_id") and int(r_tgt["opponent_id"]) not in rev_opp_map:
-                static_m = StorageFacade(team_db.conn).baselines.get_opponent_map()
+                static_m = _merge_opponent_baselines(team_db.conn, rev_opp_conn, corpus_conn)
                 if int(r_tgt["opponent_id"]) in static_m:
                     fb_item = dict(static_m[int(r_tgt["opponent_id"])])
                     fb_item["source"] = f"static_table_fallback (n={fb_item.get('matches_played', 0)})"
                     rev_opp_map[int(r_tgt["opponent_id"])] = fb_item
 
+            param_bundle = resolve_engine_params(cfg)
+            eff_cfg = apply_engine1_prior_to_cfg(cfg, param_bundle)
+            sched_params = param_bundle.for_engine("engine2_schedule_mod")
+            sim_params = param_bundle.for_engine("engine_simulation")
+
             radar_bundle = build_all_radar_outputs(
                 team_db.conn,
-                cfg,
+                eff_cfg,
                 eng["engine1"],
                 eng["engine2"],
                 review_match_id=review_match_id,
                 preview_opponent=preview_opponent,
                 preview_is_home=preview_is_home,
                 engine2_ml=eng["engine2_ml"],
-                physical_audit=eng["physical_audit"],
+                physical_audit=rev_phys_audit,
                 tactical_deltas=tact_deltas,
                 env_deltas=env_deltas,
+                review_tactical_deltas=rev_tact_deltas,
+                review_env_deltas=rev_env_deltas,
+                preview_opp_map=prev_opp_map,
                 review_opp_map=rev_opp_map,
+                schedule_params=sched_params,
+                sim_params=sim_params,
             )
             _attach_snapshot_metadata(radar_bundle["match_preview"], eng)
             _enrich_pre_match_preview(
                 radar_bundle["match_preview"],
                 team_db.conn,
-                cfg,
+                eff_cfg,
                 engine1=eng["engine1"],
                 engine2=eng["engine2"],
                 engine2_ml=eng["engine2_ml"],
                 corpus_conn=corpus_conn,
                 allow_network=allow_net,
-                disk_enabled=disk_cache,
+                disk_enabled=allow_disk_opp,
                 snapshot_store=snapshot_store,
                 save_snapshot=not bool(preview_opponent),
                 preopened_opp_conn=prev_opp_conn,
@@ -736,23 +811,25 @@ def run_full_analysis(
                 engine3_tactical=e3,
                 match_simulation=eng.get("match_simulation"),
                 what_if_scenarios=eng.get("what_if_scenarios"),
+                sim_params=sim_params,
+                is_live_preview=True,
             )
-            _attach_snapshot_metadata(radar_bundle["match_review"], eng)
+            _attach_snapshot_metadata(radar_bundle["match_review"], rev_eng)
             _enrich_post_match_review(
                 radar_bundle["match_review"],
                 team_db.conn,
-                cfg,
+                eff_cfg,
                 engine1=eng["engine1"],
                 engine2=eng["engine2"],
                 engine2_ml=eng["engine2_ml"],
-                physical_audit=eng["physical_audit"],
+                physical_audit=rev_phys_audit,
                 corpus_conn=corpus_conn,
                 allow_network=allow_net,
-                disk_enabled=disk_cache,
+                disk_enabled=allow_disk_opp,
                 snapshot_store=snapshot_store,
                 preopened_opp_conn=rev_opp_conn,
                 preopened_fetch_meta=rev_fetch_meta,
-                engine3_tactical=e3,
+                engine3_tactical=rev_e3,
             )
         finally:
             if rev_opp_client is not None:
@@ -831,6 +908,8 @@ def run_match_briefing(
     formation_override: Optional[str] = None,
     rest_players_override: Optional[List[str]] = None,
     as_of_utc: Optional[datetime] = None,
+    param_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
+    use_disk_opponent_db: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Dedicated Broadcaster-Grade Pre-Match Preview or Post-Match Review briefing orchestration (V3.2)."""
     target_db, target_corpus = _resolve_db_paths(cfg, db_path, corpus_db_path)
@@ -838,6 +917,7 @@ def run_match_briefing(
     target_out.mkdir(parents=True, exist_ok=True)
     charts_dir = get_charts_dir(target_out)
     disk_cache = _should_use_disk_cache(db_path, use_cache)
+    allow_disk_opp = _should_use_disk_opponent_db(cfg, db_path, use_disk_opponent_db)
     allow_net = _resolve_auto_fetch(db_path, auto_fetch_opponent)
 
     team_key = cfg["team_key"]
@@ -885,7 +965,7 @@ def run_match_briefing(
                     before_utc=replay_cutoff or p_tgt["kickoff_utc"],
                     ensure_match_id=None,
                     allow_network=allow_net,
-                    disk_enabled=disk_cache,
+                    disk_enabled=allow_disk_opp,
                 )
                 opp_conn = opp_client.conn if opp_client is not None else None
 
@@ -924,7 +1004,13 @@ def run_match_briefing(
                     eff_opp_override = opponent
                     eff_is_home = is_home
 
-                facade = QuantEngineFacade(active_team_conn, cfg, corpus_conn=corpus_conn, use_cache=eff_use_cache)
+                facade = QuantEngineFacade(
+                    active_team_conn,
+                    cfg,
+                    corpus_conn=corpus_conn,
+                    use_cache=eff_use_cache,
+                    param_overrides=param_overrides,
+                )
 
                 overrides = None
                 if formation_override or rest_players_override:
@@ -952,15 +1038,24 @@ def run_match_briefing(
                 tact_deltas = ((e3.get("tactical_field") or {}).get("tactical_deltas")) if isinstance(e3, dict) else None
                 env_deltas = ((e3.get("environment") or {}).get("environment_deltas")) if isinstance(e3, dict) else None
 
+                param_bundle = resolve_engine_params(cfg, overrides=param_overrides)
+                eff_cfg = apply_engine1_prior_to_cfg(cfg, param_bundle)
+                sched_params = param_bundle.for_engine("engine2_schedule_mod")
+                sim_params = param_bundle.for_engine("engine_simulation")
+                prev_opp_map = _merge_opponent_baselines(active_team_conn, active_opp_conn, corpus_conn)
+
                 payload = build_pre_match_preview(
                     active_team_conn,
-                    cfg,
+                    eff_cfg,
                     engine2,
                     opponent_name_override=eff_opp_override,
                     is_home_override=eff_is_home,
                     engine2_ml=engine2_ml,
+                    preloaded_opp_map=prev_opp_map,
                     tactical_deltas=tact_deltas,
                     env_deltas=env_deltas,
+                    schedule_params=sched_params,
+                    sim_params=sim_params,
                 )
                 payload["engine2_ml_readiness"] = engine2_ml
                 if is_causal_replay:
@@ -981,13 +1076,13 @@ def run_match_briefing(
                 _enrich_pre_match_preview(
                     payload,
                     active_team_conn,
-                    cfg,
+                    eff_cfg,
                     engine1=engine1,
                     engine2=engine2,
                     engine2_ml=engine2_ml,
                     corpus_conn=corpus_conn,
                     allow_network=False if is_causal_replay else allow_net,
-                    disk_enabled=eff_use_cache,
+                    disk_enabled=False if is_causal_replay else allow_disk_opp,
                     snapshot_store=snapshot_store,
                     save_snapshot=should_save_snap,
                     preopened_opp_conn=active_opp_conn,
@@ -998,6 +1093,8 @@ def run_match_briefing(
                     formation_override=formation_override,
                     rest_players_override=rest_players_override,
                     ref_utc=eff_ref_utc,
+                    sim_params=sim_params,
+                    is_live_preview=(not is_causal_replay),
                 )
 
                 stem = f"{team_key}_match_preview"
@@ -1046,7 +1143,7 @@ def run_match_briefing(
                 before_utc=rev_ko,
                 ensure_match_id=r_tgt["match_id"],
                 allow_network=allow_net,
-                disk_enabled=disk_cache,
+                disk_enabled=allow_disk_opp,
             )
             opp_conn = opp_client.conn if opp_client is not None else None
 
@@ -1072,7 +1169,13 @@ def run_match_briefing(
                 active_rev_team_conn = team_db.conn
                 eff_rev_cache = disk_cache
 
-            facade = QuantEngineFacade(active_rev_team_conn, cfg, corpus_conn=corpus_conn, use_cache=eff_rev_cache)
+            facade = QuantEngineFacade(
+                active_rev_team_conn,
+                cfg,
+                corpus_conn=corpus_conn,
+                use_cache=eff_rev_cache,
+                param_overrides=param_overrides,
+            )
             eng = facade.run_review_engines(
                 match_id=match_id,
                 ref_utc=eff_rev_ref_utc,
@@ -1089,35 +1192,47 @@ def run_match_briefing(
                 else None
             )
             if causal_opp_map is not None and r_tgt.get("opponent_id") and int(r_tgt["opponent_id"]) not in causal_opp_map:
-                static_m = StorageFacade(team_db.conn).baselines.get_opponent_map()
+                static_m = _merge_opponent_baselines(team_db.conn, opp_conn, corpus_conn)
                 if int(r_tgt["opponent_id"]) in static_m:
                     fb_item = dict(static_m[int(r_tgt["opponent_id"])])
                     fb_item["source"] = f"static_table_fallback (n={fb_item.get('matches_played', 0)})"
                     causal_opp_map[int(r_tgt["opponent_id"])] = fb_item
 
+            rev_e3 = eng.get("engine3_tactical") or {}
+            rev_tact_deltas = ((rev_e3.get("tactical_field") or {}).get("tactical_deltas")) if isinstance(rev_e3, dict) else None
+            rev_env_deltas = ((rev_e3.get("environment") or {}).get("environment_deltas")) if isinstance(rev_e3, dict) else None
+            param_bundle = resolve_engine_params(cfg, overrides=param_overrides)
+            eff_cfg = apply_engine1_prior_to_cfg(cfg, param_bundle)
+            sched_params = param_bundle.for_engine("engine2_schedule_mod")
+            sim_params = param_bundle.for_engine("engine_simulation")
+
             payload = build_post_match_review(
                 active_rev_team_conn,
-                cfg,
+                eff_cfg,
                 match_id=match_id,
                 physical_audit=physical_audit,
                 preloaded_opp_map=causal_opp_map,
+                tactical_deltas=rev_tact_deltas,
+                env_deltas=rev_env_deltas,
+                schedule_params=sched_params,
+                sim_params=sim_params,
             )
             _attach_snapshot_metadata(payload, eng)
             _enrich_post_match_review(
                 payload,
                 active_rev_team_conn,
-                cfg,
+                eff_cfg,
                 engine1=eng["engine1"],
                 engine2=eng["engine2"],
                 engine2_ml=eng["engine2_ml"],
                 physical_audit=physical_audit,
                 corpus_conn=corpus_conn,
                 allow_network=allow_net,
-                disk_enabled=disk_cache,
+                disk_enabled=allow_disk_opp,
                 snapshot_store=snapshot_store,
                 preopened_opp_conn=opp_conn,
                 preopened_fetch_meta=fetch_meta,
-                engine3_tactical=eng.get("engine3_tactical"),
+                engine3_tactical=rev_e3,
             )
 
             mid_tag = payload.get("match_info", {}).get("match_id", match_id or "latest")

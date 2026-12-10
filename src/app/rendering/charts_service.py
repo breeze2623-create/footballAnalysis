@@ -294,8 +294,8 @@ def generate_review_charts(
 
     pa = review.get("post_match_physical_audit")
     if isinstance(pa, dict) and pa.get("available") and pa.get("player_audit_rows"):
-        ph_title = f"{team_name}（{mi['venue_label']}）{mi['score']} {mi['opponent']} — 赛后球员体能状态与消耗变化"
-        ph_sub = "空心点 = 赛前体能 ｜ 实心点 = 赛后体能（按本场消耗跌幅与伤退风险由高到低排序）"
+        ph_title = f"{team_name}（{mi['venue_label']}）{mi['score']} {mi['opponent']} — 赛前→终场即时生理体能消耗"
+        ph_sub = "空心点 = 赛前开球新鲜度 ｜ 实心点 = 终场哨即时新鲜度（全员出场均呈真实消耗，伤退单独标红）"
         svg_ph = render_post_match_physical_svg(ph_title, ph_sub, pa["player_audit_rows"])
         ph_svg_p = charts_dir / f"{stem}_physical_shift.svg"
         ph_png_p = charts_dir / f"{stem}_physical_shift.png"

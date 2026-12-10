@@ -76,8 +76,10 @@ def _derive_opponent_style_tags(metrics: Dict[str, Any], opp_baseline: Optional[
         elif tilt <= 0.44:
             tags.append("低位紧凑收口")
     if ppda is not None:
-        if ppda <= 9.0:
+        if ppda <= 9.0 and (tilt is None or tilt >= 0.44):
             tags.append("前场高压逼抢")
+        elif ppda <= 9.0 and tilt is not None and tilt < 0.44:
+            tags.append("低位落位·局部凶狠围抢")
         elif ppda >= 13.5:
             tags.append("中低位保守落位")
     if npxg_f is not None and npxg_f >= 1.55:
@@ -104,7 +106,10 @@ def _derive_opponent_style_tags(metrics: Dict[str, Any], opp_baseline: Optional[
     return tags or ["均衡务实型打法"]
 
 
-def _summarize_opponent_players(df_pl: pd.DataFrame) -> Dict[str, Any]:
+def _summarize_opponent_players(
+    df_pl: pd.DataFrame,
+    unavail_pids: Optional[set[int]] = None,
+) -> Dict[str, Any]:
     if df_pl.empty:
         return {
             "available": False,
@@ -116,6 +121,7 @@ def _summarize_opponent_players(df_pl: pd.DataFrame) -> Dict[str, Any]:
             "goalkeeper": None,
         }
 
+    excl_pids = set(unavail_pids or set())
     # Formation distribution from starters
     starters = df_pl[df_pl["is_starter"] == True]  # noqa: E712
     f_list = [str(f).strip() for f in starters["formation"].dropna().tolist() if str(f).strip()]
@@ -176,14 +182,36 @@ def _summarize_opponent_players(df_pl: pd.DataFrame) -> Dict[str, Any]:
             "duel_win_pct": round(100.0 * du_w / du_t, 1) if int(grp["duels_total"].sum()) > 0 else None,
             "goals_prevented": round(gp_tot, 2),
             "saves": saves_tot,
+            "is_unavailable": bool(int(pid) in excl_pids),
         })
 
-    outfield = [r for r in records if r["line"] != "GK"]
-    gks = [r for r in records if r["line"] == "GK"]
+    outfield_all = [r for r in records if r["line"] != "GK"]
+    gks_all = [r for r in records if r["line"] == "GK"]
 
-    top_attackers = sorted(outfield, key=lambda x: (-x["xg_p90"], -x["goals"], -x["avg_rating"]))[:4]
+    # Prefer available players with >=180m sample (fallback >=90m, then all available, then full pool)
+    def _filter_reliable(pool: List[Dict[str, Any]], min_count: int = 2) -> List[Dict[str, Any]]:
+        avail_pool = [r for r in pool if not r.get("is_unavailable")]
+        base = avail_pool if len(avail_pool) >= min_count else pool
+        hi = [r for r in base if int(r["mins"]) >= 180]
+        if len(hi) >= min_count:
+            return hi
+        mid = [r for r in base if int(r["mins"]) >= 90]
+        if len(mid) >= min_count:
+            return mid
+        return base
+
+    outfield = _filter_reliable(outfield_all, min_count=3)
+    def_pool = _filter_reliable([r for r in outfield_all if r["line"] in ("DEF", "MID")], min_count=2)
+    gks_avail = [r for r in gks_all if not r.get("is_unavailable")]
+    gks = gks_avail if gks_avail else gks_all
+
+    att_candidates = [
+        r for r in outfield
+        if r["line"] != "DEF" and not (r["def_actions_p90"] >= 4.0 and r["goals"] == 0 and r["xg_p90"] < 0.15)
+    ]
+    att_pool = att_candidates if len(att_candidates) >= 2 else outfield
+    top_attackers = sorted(att_pool, key=lambda x: (-x["xg_p90"], -x["goals"], -x["avg_rating"]))[:4]
     top_creators = sorted(outfield, key=lambda x: (-(x["xa_p90"] + 0.15 * x["chances_created_p90"]), -x["assists"], -x["avg_rating"]))[:4]
-    def_pool = [r for r in outfield if r["line"] in ("DEF", "MID")]
     defensive_anchors = sorted(def_pool, key=lambda x: (-(x["def_actions_p90"] + 0.3 * x["avg_rating"]), -x["mins"]))[:3]
     main_gk = sorted(gks, key=lambda x: (-x["mins"], -x["avg_rating"]))[0] if gks else None
 
@@ -209,6 +237,8 @@ def build_opponent_profile(
     cutoff_utc: Optional[datetime] = None,
     limit: int = 8,
     auto_fetch_meta: Optional[Dict[str, Any]] = None,
+    is_live_preview: bool = False,
+    ref_utc: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """
     Build bidirectional Opponent Tactical & Personnel Profile.
@@ -224,6 +254,47 @@ def build_opponent_profile(
         limit=limit,
         before_utc=cutoff_utc,
     )
+
+    # Resolve opponent live / causal unavailable players BEFORE picking key threats
+    unavailable_list: List[Dict[str, Any]] = []
+    seen_un_pids: set[int] = set()
+    include_live_opp_squad = bool(is_live_preview or cutoff_utc is None)
+    eff_ref_utc = ref_utc or cutoff_utc
+    if src_conn is not None and opp_id and int(opp_id) > 0:
+        try:
+            eff_avail = StorageFacade(src_conn).players.get_effective_availability(
+                int(opp_id),
+                before_utc=None if include_live_opp_squad else cutoff_utc,
+                include_live_squad=include_live_opp_squad,
+                ref_utc=eff_ref_utc,
+            )
+            for pid_k, info in sorted(eff_avail.items(), key=lambda kv: str(kv[1].get("player_name") or "")):
+                if not info.get("is_hard_excluded"):
+                    continue
+                seen_un_pids.add(int(pid_k))
+                unavailable_list.append({
+                    "player_id": int(pid_k),
+                    "player_name": str(info.get("player_name") or f"player_{pid_k}"),
+                    "age": 0,
+                    "type": str(info.get("status") or "UNAVAILABLE_INJURED"),
+                    "expected_return": str(info.get("expected_return") or ""),
+                    "sources": list(info.get("sources") or []),
+                })
+        except Exception:
+            pass
+    if not df_un.empty:
+        for _, u in df_un.iterrows():
+            upid = int(u["player_id"])
+            if upid in seen_un_pids:
+                continue
+            seen_un_pids.add(upid)
+            unavailable_list.append({
+                "player_id": upid,
+                "player_name": str(u["player_name"]),
+                "age": int(u["age"]) if pd.notna(u["age"]) else 0,
+                "type": str(u["unavail_type"] or "injury"),
+                "expected_return": str(u["expected_return"] or ""),
+            })
 
     # Head-to-head history from main team DB (strictly before cutoff_utc)
     h2h_rows: List[Dict[str, Any]] = []
@@ -245,7 +316,7 @@ def build_opponent_profile(
             pass
 
     n_matches = int(len(df_ctx))
-    player_summary = _summarize_opponent_players(df_pl)
+    player_summary = _summarize_opponent_players(df_pl, unavail_pids=seen_un_pids)
 
     if n_matches >= 3 and player_summary["available"]:
         tier = "FULL_BIDIRECTIONAL"
@@ -340,17 +411,6 @@ def build_opponent_profile(
             except Exception:
                 opp_channels = None
 
-    unavailable_list: List[Dict[str, Any]] = []
-    if not df_un.empty:
-        for _, u in df_un.iterrows():
-            unavailable_list.append({
-                "player_id": int(u["player_id"]),
-                "player_name": str(u["player_name"]),
-                "age": int(u["age"]) if pd.notna(u["age"]) else 0,
-                "type": str(u["unavail_type"] or "injury"),
-                "expected_return": str(u["expected_return"] or ""),
-            })
-
     style_tags = _derive_opponent_style_tags(metrics, opp_baseline)
 
     return {
@@ -358,6 +418,7 @@ def build_opponent_profile(
         "opponent_name": opp_name,
         "data_tier": tier,
         "data_tier_label": tier_label,
+        "matches_analyzed": n_matches,
         "source_db": src_name,
         "auto_fetch_meta": auto_fetch_meta,
         "baseline": opp_baseline,

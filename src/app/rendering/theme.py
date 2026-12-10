@@ -28,6 +28,7 @@ TIER_COLORS: Dict[str, str] = {
     "RED_HIGH_RISK": "#DC2626",
     "AMBER_WATCH": "#D97706",
     "GREEN_READY": "#16A34A",
+    "UNAVAILABLE_OUT": "#64748B",
 }
 
 
@@ -59,6 +60,7 @@ _QUADRANT_ZH: Dict[str, str] = {
     "Q2_OVERLOAD_RISK": "负荷偏高",
     "Q3_FATIGUE_COLLAPSE": "疲劳高危",
     "Q4_NON_LOAD_DECLINE": "状态异常下滑",
+    "UNAVAILABLE_OUT": "伤停缺阵",
 }
 
 _STATUS_ZH: Dict[str, str] = {
@@ -82,7 +84,122 @@ _ROLE_ZH: Dict[str, str] = {
     "DEF": "后卫",
     "MID": "中场",
     "FWD": "前锋",
+    "SQUAD": "一线队",
 }
+
+_AVAIL_STATUS_ZH: Dict[str, str] = {
+    "AVAILABLE": "健康可用",
+    "UNAVAILABLE_INJURED": "伤病缺阵",
+    "UNAVAILABLE_SUSPENDED": "停赛缺阵",
+    "UNAVAILABLE_INTERNATIONAL": "国家队征召缺阵",
+    "DOUBTFUL_INJURY_SUB": "上场伤退出战存疑",
+    "DOUBTFUL_TRAINING": "出战存疑",
+    "CUSTOM_RESTED": "推演指定轮休",
+}
+
+
+def fmt_avail_status_zh(status: Any) -> str:
+    s = str(status or "").strip()
+    return _AVAIL_STATUS_ZH.get(s, "伤停缺阵")
+
+
+_MONTH_ZH: Dict[str, str] = {
+    "january": "1月", "jan": "1月",
+    "february": "2月", "feb": "2月",
+    "march": "3月", "mar": "3月",
+    "april": "4月", "apr": "4月",
+    "may": "5月",
+    "june": "6月", "jun": "6月",
+    "july": "7月", "jul": "7月",
+    "august": "8月", "aug": "8月",
+    "september": "9月", "sep": "9月", "sept": "9月",
+    "october": "10月", "oct": "10月",
+    "november": "11月", "nov": "11月",
+    "december": "12月", "dec": "12月",
+}
+
+_PERIOD_ZH: Dict[str, str] = {
+    "early": "上旬",
+    "mid": "中旬",
+    "middle": "中旬",
+    "late": "下旬",
+    "end": "底",
+}
+
+
+def fmt_expected_return_zh(ret: Any) -> str:
+    """Localize FotMob English expected_return dates (e.g. 'Early January 2027', 'About 2-3 weeks') into clean Chinese."""
+    import re as _re
+
+    s = str(ret or "").strip()
+    if not s:
+        return ""
+    low = s.lower()
+    if low in ("unknown", "none", "n/a", "tbd", "?"):
+        return "复出时间待定"
+    if "back in training" in low:
+        return "已恢复合练"
+    if "a few days" in low:
+        return "数日内"
+    if "a few weeks" in low:
+        return "数周后"
+    if "doubtful" in low:
+        return "出战存疑"
+    m_wk = _re.match(r"^(?:about\s+)?(\d+(?:\s*-\s*\d+)?)\s+weeks?$", low)
+    if m_wk:
+        return f"约{m_wk.group(1).replace(' ', '')}周"
+    m_day = _re.match(r"^(?:about\s+)?(\d+(?:\s*-\s*\d+)?)\s+days?$", low)
+    if m_day:
+        return f"约{m_day.group(1).replace(' ', '')}天"
+    m_mon = _re.match(r"^(?:about\s+)?(\d+(?:\s*-\s*\d+)?)\s+months?$", low)
+    if m_mon:
+        return f"约{m_mon.group(1).replace(' ', '')}个月"
+    # e.g. "Early January 2027" / "Late December 2026" / "Mid-February 2027"
+    m_pm = _re.match(r"^(early|mid|middle|late|end)[\s-]+([a-z]+)(?:\s+(\d{4}))?$", low)
+    if m_pm and m_pm.group(2) in _MONTH_ZH:
+        yr = f"{m_pm.group(3)}年" if m_pm.group(3) else ""
+        return f"{yr}{_MONTH_ZH[m_pm.group(2)]}{_PERIOD_ZH[m_pm.group(1)]}"
+    # e.g. "January 2027"
+    m_my = _re.match(r"^([a-z]+)\s+(\d{4})$", low)
+    if m_my and m_my.group(1) in _MONTH_ZH:
+        return f"{m_my.group(2)}年{_MONTH_ZH[m_my.group(1)]}"
+    # e.g. "12 Jan 2027" / "Jan 12, 2027"
+    m_dmy = _re.match(r"^(\d{1,2})\s+([a-z]+)\s+(\d{4})$", low)
+    if m_dmy and m_dmy.group(2) in _MONTH_ZH:
+        return f"{m_dmy.group(3)}年{_MONTH_ZH[m_dmy.group(2)]}{int(m_dmy.group(1))}日"
+    m_mdy = _re.match(r"^([a-z]+)\s+(\d{1,2}),?\s+(\d{4})$", low)
+    if m_mdy and m_mdy.group(1) in _MONTH_ZH:
+        return f"{m_mdy.group(3)}年{_MONTH_ZH[m_mdy.group(1)]}{int(m_mdy.group(2))}日"
+    return s
+
+
+def fmt_injury_label_zh(label: Any) -> str:
+    """Localize embedded English status codes and return dates inside injury/ML driver strings."""
+    s = str(label or "").strip()
+    if not s:
+        return "伤停缺阵"
+    for code, zh in sorted(_AVAIL_STATUS_ZH.items(), key=lambda kv: -len(kv[0])):
+        if code in s:
+            s = s.replace(code, zh)
+    marker = "预计复出:"
+    if marker in s:
+        prefix, rest = s.split(marker, 1)
+        # Handle either end-of-string ')'/'）' or mid-string '; ' (e.g. top_drivers with source tag)
+        sep_idx = -1
+        for sep in (";", "；", "）", ")"):
+            idx = rest.find(sep)
+            if idx != -1 and (sep_idx == -1 or idx < sep_idx):
+                sep_idx = idx
+        if sep_idx != -1:
+            inner = rest[:sep_idx].strip()
+            tail = rest[sep_idx:]
+        else:
+            inner = rest.strip()
+            tail = ""
+        loc = fmt_expected_return_zh(inner)
+        return f"{prefix}{marker} {loc}{tail}"
+    return s
+
 
 _LIGHT_ZH: Dict[str, str] = {
     "RED_HIGH_RISK": "红灯高危",
@@ -100,9 +217,15 @@ def fmt_quadrant_shift_zh(shift: Any) -> str:
     s = str(shift or "").strip()
     if not s:
         return "平稳"
+    if "->" in s:
+        a, b = [x.strip() for x in s.split("->", 1)]
+        return f"{fmt_quadrant_zh(a)} → {fmt_quadrant_zh(b)}"
     if "→" in s:
         a, b = [x.strip() for x in s.split("→", 1)]
         return f"{fmt_quadrant_zh(a)} → {fmt_quadrant_zh(b)}"
+    if s.startswith("HOLD "):
+        q = s[5:].strip()
+        return f"保持{fmt_quadrant_zh(q)}"
     if s.startswith("维持"):
         q = s.replace("维持", "").strip()
         return f"保持{fmt_quadrant_zh(q)}"
@@ -201,6 +324,7 @@ _STYLE_CODE_ZH = {
     "LOW_BLOCK_COUNTER_ATTACK": "低位收口·快速反击",
     "BALANCED_TRANSITION": "攻守均衡·注重转换",
     "HIGH_INTENSITY_PRESS": "高位积极逼抢",
+    "COMPACT_AGGRESSIVE_DUEL_BLOCK": "低位紧逼·高对抗围抢",
     "MID_LOW_PASSIVE_BLOCK": "中低位稳守反击",
     "LEFT_FLANK_OVERLOAD": "左路强侧主攻",
     "RIGHT_FLANK_OVERLOAD": "右路强侧主攻",
@@ -245,8 +369,8 @@ _STAKES_ZH = {
 }
 
 _SANDWICH_ZH = {
-    "CUP_BEFORE_LEAGUE_SANDWICH": "夹心赛程（72–96小时后迎联赛关键战）",
-    "LEAGUE_BEFORE_UCL_SANDWICH": "夹心赛程（72–96小时后迎欧冠大战）",
+    "CUP_BEFORE_LEAGUE_SANDWICH": "夹心赛程（96小时内迎联赛关键战）",
+    "LEAGUE_BEFORE_UCL_SANDWICH": "夹心赛程（96小时内迎欧冠大战）",
     "TIGHT_96H_TURNAROUND": "96小时内连续高密度作战",
     "NO_IMMEDIATE_CONGESTION": "赛程间隔相对充裕",
 }
@@ -284,24 +408,58 @@ _FACTOR_CODE_ZH = {
     "SCHEDULE_REST_DIFF": "双方赛前休整时间差",
     "SCHEDULE_TRAVEL_LOAD": "近7天客场旅途消耗",
     "PREV_MATCH_EXTRA_TIME": "上场120分钟加时消耗",
+    "PREV_MATCH_RED_CARD_DRAIN": "上场少打一人体能透支",
+    "PREV_MATCH_LOW_POSSESSION_DRAIN": "上场低控球无球折返消耗",
     "ML_SQUAD_ATTACK_READINESS": "全队进攻线体能就绪状态",
     "ML_SQUAD_DEFENSE_READINESS": "全队防线体能就绪状态",
     "ML_SQUAD_PRESS_READINESS": "全队逼抢体能储备",
     "ML_GK_READINESS_DELTA": "门将竞技状态修正",
     "OPP_STARTING_GK_SHOT_STOPPING": "对手主力门将门线扑救压制",
     "OPP_PRESSURE_PPDA_TRANSMISSION": "对手高位逼抢对出球失误传导",
-    "TACTICAL_ATTACK_POSSESSION_VS_COMPACT_LOW_BLOCK": "破密集铁桶阵进攻空间压缩",
-    "TACTICAL_DEFENSE_POSSESSION_VS_COMPACT_LOW_BLOCK": "对手低位反击对我方防线考验",
-    "TACTICAL_ATTACK_POSSESSION_VS_HIGH_PRESS": "高位对攻战进攻转换红利",
+    "PERSONNEL_INJURY_ATT_DROP": "主力伤缺对位顶替对进攻预期影响",
+    "PERSONNEL_INJURY_DEF_DROP": "主力伤缺对位顶替对防线稳固度影响",
+    "OPP_PERSONNEL_INJURY_ATT_GAIN": "对手防线/中后场主力伤缺带来的进攻空间红利",
+    "OPP_PERSONNEL_INJURY_DEF_GAIN": "对手进攻核心伤缺带来的防守减压收益",
+    "LINEUP_ROTATION_ATT_SHIFT": "我方战略轮换阵容对进攻预期影响",
+    "LINEUP_ROTATION_DEF_SHIFT": "我方战略轮换阵容对防线稳固度影响",
+    "OPP_ROTATION_ATT_GAIN": "对手战略轮换带来的进攻空间红利",
+    "OPP_ROTATION_DEF_GAIN": "对手战略轮换带来的防守减压收益",
+    "TACTICAL_ATTACK_POSSESSION_VS_COMPACT_LOW_BLOCK": "破密集铁桶阵进攻空间修正",
+    "TACTICAL_DEFENSE_POSSESSION_VS_COMPACT_LOW_BLOCK": "对手低位反击对我方防线影响",
+    "TACTICAL_ATTACK_POSSESSION_VS_HIGH_PRESS": "高位对攻战进攻转换修正",
     "TACTICAL_DEFENSE_POSSESSION_VS_HIGH_PRESS": "高位对攻战防线身后风险",
     "TACTICAL_ATTACK_BALANCED_TACTICAL_CLASH": "历史同体系对位进攻修正",
     "TACTICAL_DEFENSE_BALANCED_TACTICAL_CLASH": "历史同体系对位防守修正",
-    "ENV_OUR_STRATEGIC_ROTATION_LIKELY": "我方多线夹心赛程战略轮换倾向",
-    "ENV_OUR_MODERATE_ROTATION_WATCH": "我方多线赛程适度轮换预期",
+    "ENV_OUR_STRATEGIC_ROTATION_LIKELY": "我方多线夹心赛程战略轮换残余强度修正",
+    "ENV_OUR_MODERATE_ROTATION_WATCH": "我方多线赛程适度轮换残余强度修正",
     "ENV_OUR_FULL_STRENGTH": "我方焦点战全主力高投入",
-    "ENV_OPP_STRATEGIC_ROTATION_LIKELY": "对手多线夹心赛程轮换倾向",
-    "ENV_OPP_MODERATE_ROTATION_WATCH": "对手适度轮换预期",
+    "ENV_OPP_STRATEGIC_ROTATION_LIKELY": "对手多线夹心赛程战略轮换残余强度修正",
+    "ENV_OPP_MODERATE_ROTATION_WATCH": "对手适度轮换残余强度修正",
     "ENV_OPP_FULL_STRENGTH": "对手高战意全主力投入",
+}
+
+_ROTATION_REASON_ZH = {
+    "CUP_BEFORE_LEAGUE_SANDWICH": "夹心赛（下轮联赛硬仗留力）",
+    "LEAGUE_BEFORE_UCL_SANDWICH": "夹心赛（下轮欧冠留力）",
+    "COACH_CUP_ROTATION_TIER_AFFINITY": "主帅同级杯赛习惯轮换",
+    "HIGH_RECENT_LOAD": "近期连续高负荷保护",
+    "NEXT_OPP_STRONG_SANDWICH": "下轮迎战强敌战略保留",
+    "TIGHT_TURNAROUND_CONGESTION": "96h内连轴高密度赛程",
+    "VETERAN_RECOVERY_PROTECTION": "老将负荷保护轮休",
+    "STRATEGIC_SQUAD_ROTATION": "多线阵容战略轮换",
+}
+
+_TACTICAL_ROLE_ZH = {
+    "GK": "门将",
+    "CB": "中卫",
+    "WB_FB": "边卫/翼卫",
+    "CM_DM": "中前卫/后腰",
+    "AM_W": "边锋/前腰",
+    "ST": "中锋",
+    "DEF": "后卫",
+    "MID": "中场",
+    "FWD": "前锋",
+    "SQUAD": "一线队",
 }
 
 _ADHERENCE_ZH = {
@@ -350,6 +508,21 @@ def fmt_adherence_zh(code: Any) -> str:
     return _ADHERENCE_ZH.get(str(code or ""), "整体执行平稳")
 
 
+def fmt_rotation_reasons_zh(codes: Any) -> str:
+    if not codes:
+        return "多线赛程战略轮休"
+    labels = [_ROTATION_REASON_ZH.get(str(c), str(c)) for c in codes]
+    return " · ".join(dict.fromkeys(labels))
+
+
+def fmt_tactical_role_zh(role: Any, fallback_line: Any = "") -> str:
+    r = str(role or "").strip()
+    if r in _TACTICAL_ROLE_ZH:
+        return _TACTICAL_ROLE_ZH[r]
+    fl = str(fallback_line or "").strip().upper()
+    return _TACTICAL_ROLE_ZH.get(fl, r or fl or "—")
+
+
 def fmt_what_if_title_zh(code: Any, meta: Optional[Dict[str, Any]] = None) -> str:
     c = str(code or "")
     m = meta or {}
@@ -357,6 +530,14 @@ def fmt_what_if_title_zh(code: Any, meta: Optional[Dict[str, Any]] = None) -> st
         alt = m.get("alt_formation") or "备选阵型"
         return f"备选变阵情景（切至 {alt}）"
     if c == "FULL_STRENGTH_NO_ROTATION":
+        restored = m.get("restored_starters") or []
+        names = [
+            str(x.get("player_name") if isinstance(x, dict) else x)
+            for x in restored
+            if (x.get("player_name") if isinstance(x, dict) else x)
+        ]
+        if names:
+            return f"全主力硬拼情景（回归 {'、'.join(names[:3])}）"
         return "全主力硬拼情景（拒绝留力）"
     if c == "PROTECTIVE_ROTATION_3_STARTERS":
         rested = m.get("rested_candidates") or []
@@ -375,8 +556,8 @@ def fmt_what_if_title_zh(code: Any, meta: Optional[Dict[str, Any]] = None) -> st
 def fmt_factor_contribution_zh(fc: Dict[str, Any]) -> Dict[str, str]:
     """
     Resilient presentation formatter for any Engine FactorContribution.
-    Unknown future factor codes introduced by engine upgrades gracefully fall back to clean
-    neutral Chinese domain/target phrasing (and log a notice), NEVER exposing raw snake_case/ALL_CAPS.
+    Sign-aware for directional tactical factors; unknown future codes gracefully fall back
+    to clean neutral Chinese domain/target phrasing.
     """
     code = str(fc.get("factor_code") or "")
     domain = _DOMAIN_ZH.get(str(fc.get("domain") or ""), "综合修正")
@@ -385,6 +566,22 @@ def fmt_factor_contribution_zh(fc: Dict[str, Any]) -> Dict[str, str]:
     mode = str(fc.get("mode") or "delta")
 
     label = _FACTOR_CODE_ZH.get(code)
+    if code == "OPP_PRESSURE_PPDA_TRANSMISSION":
+        ev = fc.get("evidence") or {}
+        if ev.get("opp_avg_tilt") is not None and float(ev.get("opp_avg_tilt")) < 0.44:
+            label = "对手中低位紧逼围抢对出球失误传导"
+    elif code == "TACTICAL_ATTACK_POSSESSION_VS_COMPACT_LOW_BLOCK":
+        label = "破密集铁桶阵进攻空间压缩" if val < 1.0 else "破密防体系进攻转化红利"
+    elif code == "TACTICAL_DEFENSE_POSSESSION_VS_COMPACT_LOW_BLOCK":
+        label = "对手低位反击对我方防线考验" if val > 1.0 else "对手低位防反受制·我方防线减压"
+    elif code == "TACTICAL_ATTACK_POSSESSION_VS_HIGH_PRESS":
+        label = "高位对攻战进攻转换红利" if val >= 1.0 else "对手高压逼抢压制我方进攻组织"
+    elif code == "TACTICAL_DEFENSE_POSSESSION_VS_HIGH_PRESS":
+        label = "高位对攻战防线身后风险" if val > 1.0 else "高位反压制有效封锁对手进攻"
+    elif code == "OPP_ROTATION_ATT_GAIN":
+        label = "对手战略轮换带来的防线松动红利" if val >= 1.0 else "对手轮换防线补强带来的进攻收窄"
+    elif code == "OPP_ROTATION_DEF_GAIN":
+        label = "对手战略轮换带来的防守减压收益" if val <= 1.0 else "对手轮换生力军冲击带来的防线承压"
     if not label:
         if code and code not in _MISSING_FACTOR_LOGGED:
             from src.common.logging_setup import get_logger

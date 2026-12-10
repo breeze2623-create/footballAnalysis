@@ -5,15 +5,20 @@ from typing import Any, Dict, List, Tuple
 
 
 def select_quadrant_players(players: List[Dict[str, Any]], max_n: int = 16) -> List[Dict[str, Any]]:
-    """Select active rotation players & all flagged risk/Q4 players so 1m cameos do not clutter Q1."""
-    shown = [
+    """Select active available rotation players & all flagged risk/Q4 players (excluding UNAVAILABLE_OUT)."""
+    avail = [
         p for p in players
+        if p.get("is_available_for_selection", True) and p.get("risk_tier") != "UNAVAILABLE_OUT"
+    ]
+    pool = avail if avail else list(players)
+    shown = [
+        p for p in pool
         if p.get("risk_tier") != "GREEN_READY"
         or p.get("quadrant") != "Q1_FRESH_STRONG"
         or int(p.get("raw_mins_14d") or 0) >= 30
     ]
     if not shown:
-        shown = list(players)
+        shown = list(pool)
     shown.sort(key=lambda p: (
         0 if p.get("risk_tier") == "RED_HIGH_RISK" else (1 if p.get("risk_tier") == "AMBER_WATCH" else (2 if p.get("quadrant") != "Q1_FRESH_STRONG" else 3)),
         p.get("readiness_score", 100.0),
@@ -36,13 +41,25 @@ _SHORT_ROLE_ZH: Dict[str, str] = {
 }
 
 
+_NOBILIARY_PREFIXES = {"de", "del", "della", "di", "da", "van", "von", "le", "la", "al", "el", "st", "san", "dos", "das"}
+
+
 def short_quadrant_label(p: Dict[str, Any]) -> str:
     parts = str(p["player_name"]).split()
-    short_name = parts[-1] if parts else str(p["player_name"])
-    if len(short_name) <= 3 and len(parts) >= 2:
-        short_name = f"{parts[0][0]}.{short_name}"
+    if len(parts) >= 2 and parts[-2].lower().rstrip(".") in _NOBILIARY_PREFIXES:
+        short_name = f"{parts[-2]} {parts[-1]}"
+    else:
+        short_name = parts[-1] if parts else str(p["player_name"])
+        if len(short_name) <= 3 and len(parts) >= 2:
+            short_name = f"{parts[0][0]}.{short_name}"
     role_zh = _SHORT_ROLE_ZH.get(str(p.get("tactical_role", "")), str(p.get("tactical_role", "")))
-    return f"{short_name}({role_zh})"
+    is_rebound = (
+        float(p.get("physiological_freshness", 100.0)) >= 68.0
+        and float(p.get("athletic_trend_score", 100.0)) < 60.0
+        and str(p.get("quadrant") or "") == "Q1_FRESH_STRONG"
+    )
+    tag = "↗" if is_rebound else ""
+    return f"{short_name}({role_zh}){tag}"
 
 
 def compute_quadrant_bounds(shown: List[Dict[str, Any]]) -> Tuple[float, float, float, float]:
@@ -53,6 +70,12 @@ def compute_quadrant_bounds(shown: List[Dict[str, Any]]) -> Tuple[float, float, 
     y_min = max(20.0, min(45.0, math.floor((min(ys) - 7.0) / 5.0) * 5.0))
     y_max = min(100.0, max(92.0, math.ceil((max(ys) + 6.0) / 5.0) * 5.0))
     return x_min, x_max, y_min, y_max
+
+
+def _visual_text_width(lbl: str, char_w: float) -> float:
+    """Estimate rendered text width accounting for wider CJK glyphs (~1.65x ASCII)."""
+    eff_chars = sum(1.65 if ord(ch) > 127 else 1.0 for ch in lbl)
+    return max(eff_chars * char_w, char_w * 5.0)
 
 
 def place_non_overlapping_labels(
@@ -81,21 +104,21 @@ def place_non_overlapping_labels(
         return ox * oy
 
     offsets = [
-        (1, -lbl_h * 0.8, 1.0), (-1, -lbl_h * 0.8, 1.0),
-        (1, lbl_h * 1.15, 1.0), (-1, lbl_h * 1.15, 1.0),
-        (1, -lbl_h * 1.95, 1.4), (-1, -lbl_h * 1.95, 1.4),
-        (1, lbl_h * 2.25, 1.4), (-1, lbl_h * 2.25, 1.4),
-        (1, -lbl_h * 3.1, 2.0), (-1, -lbl_h * 3.1, 2.0),
-        (1, lbl_h * 3.35, 2.0), (-1, lbl_h * 3.35, 2.0),
+        (1, -lbl_h * 0.85, 1.0), (-1, -lbl_h * 0.85, 1.0),
+        (1, lbl_h * 1.2, 1.0), (-1, lbl_h * 1.2, 1.0),
+        (1, -lbl_h * 2.05, 1.4), (-1, -lbl_h * 2.05, 1.4),
+        (1, lbl_h * 2.35, 1.4), (-1, lbl_h * 2.35, 1.4),
+        (1, -lbl_h * 3.25, 2.0), (-1, -lbl_h * 3.25, 2.0),
+        (1, lbl_h * 3.5, 2.0), (-1, lbl_h * 3.5, 2.0),
         (1, 0.0, 2.5), (-1, 0.0, 2.5),
-        (1, -lbl_h * 4.3, 2.8), (-1, -lbl_h * 4.3, 2.8),
-        (1, lbl_h * 4.5, 2.8), (-1, lbl_h * 4.5, 2.8),
+        (1, -lbl_h * 4.45, 2.8), (-1, -lbl_h * 4.45, 2.8),
+        (1, lbl_h * 4.65, 2.8), (-1, lbl_h * 4.65, 2.8),
     ]
 
     results: List[Tuple[float, float, str, bool]] = []
-    dot_pad = lbl_h * 0.55
+    dot_pad = lbl_h * 0.60
     for px, py, lbl in points:
-        w = max(len(lbl) * char_w, char_w * 5.0)
+        w = _visual_text_width(lbl, char_w)
         best_cost = float("inf")
         best_choice = (px + 8.0, py - lbl_h * 0.6, "start", False, (px + 8.0, py - lbl_h, px + 8.0 + w, py))
 
@@ -106,8 +129,8 @@ def place_non_overlapping_labels(
             anchor = "start" if sgn > 0 else "end"
             bx0 = lx if anchor == "start" else lx - w
             bx1 = lx + w if anchor == "start" else lx
-            by0 = ly - lbl_h * 0.85
-            by1 = ly + lbl_h * 0.25
+            by0 = ly - lbl_h * 0.90
+            by1 = ly + lbl_h * 0.30
 
             out_pen = 0.0
             if bx0 < box_x0 + 3.0:
@@ -119,7 +142,7 @@ def place_non_overlapping_labels(
             if by1 > box_y1 - 3.0:
                 out_pen += (by1 - (box_y1 - 3.0)) * 80.0
 
-            cand_box = (bx0 - 2.0, by0 - 1.5, bx1 + 2.0, by1 + 1.5)
+            cand_box = (bx0 - 3.5, by0 - 2.5, bx1 + 3.5, by1 + 2.5)
             ov = sum(_overlap_area(cand_box, pb) for pb in placed_boxes)
             dot_ov = sum(
                 _overlap_area(cand_box, (ox - dot_pad, oy - dot_pad, ox + dot_pad, oy + dot_pad))
@@ -127,7 +150,7 @@ def place_non_overlapping_labels(
                 if (ox != px or oy != py)
             )
             dist_cost = math.hypot(lx - px, ly - py) * 0.45
-            cost = ov * 12.0 + dot_ov * 6.0 + out_pen + dist_cost
+            cost = ov * 16.0 + dot_ov * 8.0 + out_pen + dist_cost
             if cost < best_cost:
                 best_cost = cost
                 needs_leader = math.hypot(lx - px, ly - py) > lbl_h * 1.45

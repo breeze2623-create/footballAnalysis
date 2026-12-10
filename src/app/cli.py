@@ -5,20 +5,34 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from src.app.services.acceptance_service import run_four_pillar_acceptance
 from src.app.services.analysis_service import (
     run_fatigue_backtest_report,
     run_full_analysis,
     run_match_briefing,
     run_tactical_backtest_report,
 )
+from src.app.services.compatibility_service import (
+    format_breaking_change_approval_notice,
+    run_compatibility_check,
+)
 from src.app.services.diagnostics_service import run_doctor, run_verify
-from src.common.config import load_team_config
+from src.app.services.optimization_service import (
+    run_autonomous_optimization_workflow,
+    run_declarative_intent,
+)
+from src.common.config import load_team_config, resolve_or_build_team_config
 from src.common.logging_setup import RunAuditRecorder, get_logger, setup_logging
+from src.contracts.intent_protocol import ExecutionMode
+from src.engine.facade import get_param_store
 from src.ingestion.sync_service import (
+    get_lake_status,
     rebuild_corpus_db_from_raw,
+    rebuild_lake_from_raw,
     rebuild_opponent_dbs_from_raw,
     rebuild_team_db_from_raw,
     sync_league_corpus,
+    sync_league_season_to_lake,
     sync_team_data,
 )
 from src.storage.cache_store import CacheManager
@@ -67,6 +81,7 @@ def cmd_rebuild_db(
             "team": rebuild_team_db_from_raw(cfg, db_path=db_path),
             "opponents": rebuild_opponent_dbs_from_raw(),
             "corpus": rebuild_corpus_db_from_raw(cfg, corpus_db_path=corpus_db_path),
+            "lake": rebuild_lake_from_raw(cfg=cfg),
         }
     elif opponents:
         res = rebuild_opponent_dbs_from_raw()
@@ -74,7 +89,7 @@ def cmd_rebuild_db(
         res = rebuild_corpus_db_from_raw(cfg, corpus_db_path=corpus_db_path)
     else:
         res = rebuild_team_db_from_raw(cfg, db_path=db_path)
-    print(json.dumps(res, ensure_ascii=False, indent=2))
+    print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
     return res
 
 
@@ -204,9 +219,198 @@ def cmd_cache(action: str) -> Dict[str, Any]:
     return res
 
 
+def cmd_lake(
+    cfg: dict,
+    action: str = "status",
+    league: Optional[str] = None,
+    teams_limit: int = 20,
+    matches_per_team: Optional[int] = None,
+    all_comps: bool = False,
+    cross_seasons: bool = False,
+    headed: bool = False,
+) -> Dict[str, Any]:
+    if action == "rebuild":
+        res = rebuild_lake_from_raw(cfg=cfg)
+    elif action == "sync":
+        from src.app.services.optimization_service import resolve_league_spec
+
+        lg_id, lg_slug = resolve_league_spec(league, cfg)
+        res = sync_league_season_to_lake(
+            cfg=cfg,
+            league_id=lg_id,
+            league_slug=lg_slug,
+            teams_limit=teams_limit,
+            matches_per_team=matches_per_team,
+            competition_only=not all_comps,
+            season_only=not cross_seasons,
+            allow_network=True,
+            headed=headed,
+        )
+    else:
+        res = get_lake_status()
+    print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    return res
+
+
+def cmd_compat_check() -> Dict[str, Any]:
+    rep = run_compatibility_check()
+    out = rep.to_dict()
+    if rep.requires_user_confirmation:
+        out["approval_notice_markdown"] = format_breaking_change_approval_notice(rep)
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return out
+
+
+def _parse_cli_mode(mode_arg: Optional[str], no_network: bool = False) -> ExecutionMode:
+    if mode_arg:
+        m = mode_arg.strip().lower()
+        if m in ("live", "live_strict"):
+            return ExecutionMode.LIVE_STRICT
+        if m in ("offline", "offline_deterministic"):
+            return ExecutionMode.OFFLINE_DETERMINISTIC
+        if m in ("causal", "causal_replay"):
+            return ExecutionMode.CAUSAL_REPLAY
+    return ExecutionMode.OFFLINE_DETERMINISTIC if no_network else ExecutionMode.LIVE_STRICT
+
+
+def cmd_accept(
+    cfg: dict,
+    pillars: Optional[List[str]] = None,
+    match_id: Optional[int] = None,
+    mode: str = "live",
+) -> Dict[str, Any]:
+    eff_mode = _parse_cli_mode(mode)
+    sc = run_four_pillar_acceptance(
+        cfg=cfg,
+        pillars=pillars,
+        review_match_id=match_id,
+        execution_mode=eff_mode,
+        allow_network=(eff_mode == ExecutionMode.LIVE_STRICT),
+    )
+    out = sc.to_dict()
+    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+    return out
+
+
+def cmd_params(
+    action: str = "list",
+    scope: str = "league:serie_a",
+    engine_id: Optional[str] = None,
+    to_version: Optional[str] = None,
+    league: Optional[str] = None,
+) -> Dict[str, Any]:
+    pstore = get_param_store()
+    if action == "diff":
+        lg = league or (scope.split(":", 1)[1] if ":" in scope else "serie_a")
+        res = pstore.diff_against_defaults(league_slug=lg)
+    elif action == "rollback":
+        if not engine_id:
+            raise ValueError("--engine is required for `params --action rollback`")
+        res = pstore.rollback(scope=scope, engine_id=engine_id, to_version=to_version)
+    else:
+        res = pstore.list_packs()
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return res
+
+
+def cmd_optimize(
+    cfg: dict,
+    league: Optional[str] = None,
+    teams_limit: int = 20,
+    matches_per_team: Optional[int] = None,
+    all_comps: bool = False,
+    cross_seasons: bool = False,
+    targets: Optional[List[str]] = None,
+    scope: Optional[str] = None,
+    n_trials: int = 40,
+    n_folds: int = 5,
+    embargo_days: int = 3,
+    seed: int = 42,
+    no_network: bool = False,
+    mode: Optional[str] = None,
+    create_pr: bool = False,
+    dry_run: bool = False,
+    apply_local: bool = False,
+    instruction: str = "",
+    out_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    eff_mode = _parse_cli_mode(mode, no_network=no_network)
+    res = run_autonomous_optimization_workflow(
+        cfg=cfg,
+        league=league,
+        teams_limit=teams_limit,
+        matches_per_team=matches_per_team,
+        competition_only=not all_comps,
+        season_only=not cross_seasons,
+        target_engines=targets,
+        param_scope=scope,
+        n_trials=n_trials,
+        n_outer_folds=n_folds,
+        embargo_days=embargo_days,
+        random_seed=seed,
+        allow_network=(not no_network and eff_mode == ExecutionMode.LIVE_STRICT),
+        create_pr=create_pr,
+        dry_run=dry_run,
+        apply_local=apply_local,
+        instruction=instruction,
+        out_dir=out_dir,
+        execution_mode=eff_mode,
+    )
+    # Emit clean compact summary to stdout JSON (full details persisted in optimization_report.json & .md)
+    rq_aud = (((res.get("acceptance") or {}).get("pillars") or {}).get("report_quality") or {}).get("metrics", {}).get("integrity_audit")
+    summary = {
+        "run_id": res.get("run_id"),
+        "decision": res.get("decision"),
+        "execution_mode": res.get("execution_mode"),
+        "evaluation_protocol": ((res.get("calibration") or {}).get("evaluation") or {}).get("evaluation_protocol"),
+        "param_scope": res.get("param_scope"),
+        "promoted_engines": (res.get("calibration") or {}).get("promoted_engines", []),
+        "compatibility_status": (res.get("compatibility") or {}).get("status"),
+        "acceptance_overall_passed": (res.get("acceptance") or {}).get("overall_passed"),
+        "acceptance_pillars": {
+            k: {"passed": v.get("passed"), "score": v.get("score")}
+            for k, v in ((res.get("acceptance") or {}).get("pillars") or {}).items()
+        },
+        "integrity_audit": rq_aud,
+        "pr_delivery": res.get("pr_delivery"),
+        "report_md_path": res.get("report_md_path"),
+        "report_json_path": res.get("report_json_path"),
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+    return res
+
+
+def cmd_run_intent(
+    cfg: Optional[dict],
+    spec_input: str,
+    out_dir: Optional[Path] = None,
+    team_hint: Optional[str] = None,
+) -> Dict[str, Any]:
+    raw_txt = str(spec_input).strip()
+    if raw_txt.startswith("{"):
+        spec_dict = json.loads(raw_txt)
+    else:
+        p = Path(raw_txt)
+        if p.exists() and p.is_file():
+            spec_dict = json.loads(p.read_text(encoding="utf-8"))
+        else:
+            spec_dict = json.loads(raw_txt)
+    eff_cfg = cfg
+    if eff_cfg is None:
+        eff_cfg = resolve_or_build_team_config(
+            team_key=str(spec_dict.get("team_key") or team_hint or "").strip() or None,
+            team_id=int(spec_dict["team_id"]) if spec_dict.get("team_id") is not None else None,
+            team_name=str(spec_dict.get("team_name") or "").strip() or None,
+            league_slug=str(spec_dict.get("league") or "").strip() or None,
+        )
+    res = run_declarative_intent(spec_dict=spec_dict, cfg=eff_cfg, out_dir=out_dir)
+    print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    return res
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        description="Football Quant Dual-Engine CLI (V3.2 Multi-Engine Locked Architecture: Storage + Contracts + Engines 1/2/2.5/3 + Broadcaster App + Independent Logs)"
+        description="Football Quant Dual-Engine CLI (V4.0 Multi-Engine Platform: V2.1 + E2.5 ML + E3 Tactical + E4 Optuna Calibration + Master Lakehouse + Four-Pillar Acceptance)"
     )
     ap.add_argument("--log-level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], default="INFO", help="日志级别（写入独立 logs/ 与 stderr）")
     ap.add_argument("--out-dir", type=Path, default=None, help="覆盖默认 outputs/ 产物目录")
@@ -227,12 +431,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_reb.add_argument("--team", default="ac_milan")
     p_reb.add_argument("--corpus", action="store_true", help="重建联赛多队语料库而非单队主库")
     p_reb.add_argument("--opponents", action="store_true", help="重建所有已缓存对手库 database/duckdb/opponents/")
-    p_reb.add_argument("--all", dest="rebuild_all", action="store_true", help="一次性离线重建主队库 + 对手库 + 语料库")
+    p_reb.add_argument("--lake", action="store_true", help="重建长期共享主历史库 database/duckdb/master/historical_lake.duckdb")
+    p_reb.add_argument("--all", dest="rebuild_all", action="store_true", help="一次性离线重建主队库 + 对手库 + 语料库 + 长期主库")
 
     p_ver = sub.add_parser("verify", help="确定性数据完整性与字段映射自检闸门")
     p_ver.add_argument("--team", default="ac_milan")
 
-    p_doc = sub.add_parser("doctor", help="五维全栈架构自检（日志 / 数据库 / 引擎注册表 / 应用 / 多 IDE 规范）")
+    p_doc = sub.add_parser("doctor", help="全栈架构自检（日志 / 数据库 / 长期湖 / 参数仓 / 引擎注册表 / 应用 / 多 IDE 规范）")
     p_doc.add_argument("--team", default="ac_milan")
 
     p_ana = sub.add_parser("analyze", help="运行全套引擎（V2.1 + 引擎2.5 + 引擎3战术）并输出 JSON + 全套图表 + MD + HTML 报告")
@@ -268,8 +473,57 @@ def build_parser() -> argparse.ArgumentParser:
     p_btt.add_argument("--max-matches", type=int, default=120, help="最大滚动评测场次上限（默认 120）")
     p_btt.add_argument("--no-auto-sync", action="store_true", help="若联赛语料库缺失则报错而非自动联网同步")
 
-    p_cache = sub.add_parser("cache", help="查看或清理 L3/L4 可复用衍生缓存（绝不删除原始归档、核心库与历史赛前快照）")
+    p_cache = sub.add_parser("cache", help="查看或清理 L3/L4 可复用衍生缓存（绝不删除原始归档、核心库、长期实验库与历史赛前快照）")
     p_cache.add_argument("--action", choices=["status", "clear"], default="status")
+
+    p_lake = sub.add_parser("lake", help="V4.0 长期可复用主历史数据库（球员/教练/球队/全粒度比赛/时序积分榜）管理")
+    p_lake.add_argument("--team", default="ac_milan")
+    p_lake.add_argument("--action", choices=["status", "sync", "rebuild"], default="status")
+    p_lake.add_argument("--league", type=str, default=None, help="联赛标识（如 serie-a / premier-league）")
+    p_lake.add_argument("--teams", type=int, default=20)
+    p_lake.add_argument("--matches-per-team", type=int, default=None)
+    p_lake.add_argument("--all-comps", action="store_true", help="包含杯赛/欧战（默认仅目标联赛）")
+    p_lake.add_argument("--cross-seasons", action="store_true", help="跨赛季回溯（默认仅本赛季）")
+    p_lake.add_argument("--headed", action="store_true")
+
+    p_opt = sub.add_parser("optimize", help="V4.0 Engine 4 Optuna 分层参数优化 + 长期库沉淀 + 兼容预检 + 四维验收 + 达标自动发 PR")
+    p_opt.add_argument("--team", default="ac_milan", help="参考与验收球队配置")
+    p_opt.add_argument("--league", type=str, default=None, help="目标训练联赛（默认取球队所属联赛，如 serie-a）")
+    p_opt.add_argument("--teams", type=int, default=20, help="目标联赛球队数（默认 20 全量）")
+    p_opt.add_argument("--matches-per-team", type=int, default=None, help="每队最大场次（不填则采集本赛季全部比赛）")
+    p_opt.add_argument("--all-comps", action="store_true", help="包含球队所有赛事（默认仅采集本联赛比赛）")
+    p_opt.add_argument("--cross-seasons", action="store_true", help="跨赛季（默认仅本赛季）")
+    p_opt.add_argument("--targets", nargs="*", default=["all"], help="目标优化引擎列表（默认 all）")
+    p_opt.add_argument("--scope", type=str, default=None, help="参数包作用域（默认 league:<slug>）")
+    p_opt.add_argument("--n-trials", type=int, default=40, help="Optuna 每阶段试验次数")
+    p_opt.add_argument("--n-folds", type=int, default=5, help="Purged Walk-Forward 外层折数")
+    p_opt.add_argument("--embargo-days", type=int, default=3, help="Purge 隔离天数")
+    p_opt.add_argument("--seed", type=int, default=42)
+    p_opt.add_argument("--no-network", action="store_true", help="纯离线模式（仅复用本地长期库与 L1 RawStore）")
+    p_opt.add_argument("--mode", choices=["live", "offline"], default=None, help="执行模式：live(LIVE_STRICT) 或 offline(OFFLINE_DETERMINISTIC)")
+    p_opt.add_argument("--create-pr", action="store_true", help="达标并通过四维验收时自动创建分支并发起 GitHub PR")
+    p_opt.add_argument("--dry-run", action="store_true", help="演练模式（不执行 git push / gh pr）")
+    p_opt.add_argument("--apply-local", action="store_true", help="达标时直接写入本地 L0 参数包（不发 PR）")
+    p_opt.add_argument("--instruction", type=str, default="", help="记录本次优化/迭代的用户指令")
+
+    sub.add_parser("compat-check", help="V5.0 全引擎契约兼容性与 L2 破坏性变更提前确认闸门")
+
+    p_acc = sub.add_parser("accept", help="V5.0 应用侧四维独立验收（准确度 / 报告质量 / 性能 / 架构稳定性，含零假绿门禁）")
+    p_acc.add_argument("--team", default="ac_milan")
+    p_acc.add_argument("--pillars", nargs="*", default=None, choices=["accuracy", "report_quality", "performance", "architecture_stability"])
+    p_acc.add_argument("--match-id", type=int, default=None)
+    p_acc.add_argument("--mode", choices=["live", "offline"], default="live", help="执行模式：live(LIVE_STRICT，自动补采并硬验收) 或 offline(OFFLINE_DETERMINISTIC)")
+
+    p_int = sub.add_parser("run-intent", help="V5.0 声明式意图执行器（支持下游 Agent 灵活下发任意球队/联赛 acquire / iterate / report JSON 指令）")
+    p_int.add_argument("--team", default=None, help="可选默认参考球队键（未填时自动从 spec 中的 team_key / team_id 解析，支持任意俱乐部）")
+    p_int.add_argument("--spec", "--intent-json", dest="spec", type=str, required=True, help="JSON 文件路径或内联 JSON 字符串")
+
+    p_par = sub.add_parser("params", help="V5.0 联赛级/全局版本化参数包查询、对比与秒级回滚")
+    p_par.add_argument("--action", choices=["list", "diff", "rollback"], default="list")
+    p_par.add_argument("--scope", type=str, default="league:serie_a")
+    p_par.add_argument("--engine", type=str, default=None)
+    p_par.add_argument("--to-version", type=str, default=None)
+    p_par.add_argument("--league", type=str, default=None)
 
     return ap
 
@@ -283,6 +537,24 @@ def main(argv=None):
         with RunAuditRecorder(cmd="cache", team="", run_id=run_id, extra={"action": args.action}):
             cmd_cache(args.action)
         return
+    if args.cmd == "compat-check":
+        with RunAuditRecorder(cmd="compat-check", team="", run_id=run_id):
+            cmd_compat_check()
+        return
+    if args.cmd == "params":
+        with RunAuditRecorder(cmd="params", team="", run_id=run_id, extra={"action": args.action}):
+            cmd_params(
+                action=args.action,
+                scope=args.scope,
+                engine_id=args.engine,
+                to_version=args.to_version,
+                league=args.league,
+            )
+        return
+    if args.cmd == "run-intent":
+        with RunAuditRecorder(cmd="run-intent", team=str(args.team or "dynamic"), run_id=run_id):
+            cmd_run_intent(None, spec_input=args.spec, out_dir=args.out_dir, team_hint=args.team)
+        return
 
     cfg = load_cfg(args.team)
     with RunAuditRecorder(cmd=args.cmd, team=args.team, run_id=run_id):
@@ -291,11 +563,50 @@ def main(argv=None):
         elif args.cmd == "sync-corpus":
             cmd_sync_corpus(cfg, teams_limit=args.teams, matches_per_team=args.matches_per_team, headed=args.headed)
         elif args.cmd == "rebuild-db":
-            cmd_rebuild_db(cfg, corpus=args.corpus, opponents=args.opponents, rebuild_all=args.rebuild_all)
+            if getattr(args, "lake", False):
+                res = rebuild_lake_from_raw(cfg=cfg)
+                print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+            else:
+                cmd_rebuild_db(cfg, corpus=args.corpus, opponents=args.opponents, rebuild_all=args.rebuild_all)
         elif args.cmd == "verify":
             cmd_verify(cfg)
         elif args.cmd == "doctor":
             cmd_doctor(cfg)
+        elif args.cmd == "lake":
+            cmd_lake(
+                cfg,
+                action=args.action,
+                league=args.league,
+                teams_limit=args.teams,
+                matches_per_team=args.matches_per_team,
+                all_comps=args.all_comps,
+                cross_seasons=args.cross_seasons,
+                headed=args.headed,
+            )
+        elif args.cmd == "accept":
+            cmd_accept(cfg, pillars=args.pillars, match_id=args.match_id, mode=args.mode)
+        elif args.cmd == "optimize":
+            cmd_optimize(
+                cfg,
+                league=args.league,
+                teams_limit=args.teams,
+                matches_per_team=args.matches_per_team,
+                all_comps=args.all_comps,
+                cross_seasons=args.cross_seasons,
+                targets=args.targets,
+                scope=args.scope,
+                n_trials=args.n_trials,
+                n_folds=args.n_folds,
+                embargo_days=args.embargo_days,
+                seed=args.seed,
+                no_network=args.no_network,
+                mode=args.mode,
+                create_pr=args.create_pr,
+                dry_run=args.dry_run,
+                apply_local=args.apply_local,
+                instruction=args.instruction,
+                out_dir=args.out_dir,
+            )
         elif args.cmd == "analyze":
             cmd_analyze(
                 cfg,

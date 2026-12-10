@@ -102,7 +102,7 @@ def run_doctor(
     issues: List[str] = []
     warnings: List[str] = []
 
-    required_pkgs = ["duckdb", "pandas", "numpy", "scipy", "sklearn", "matplotlib", "playwright"]
+    required_pkgs = ["duckdb", "pandas", "numpy", "scipy", "sklearn", "optuna", "matplotlib", "playwright"]
     pkg_status = {pkg: (importlib.util.find_spec(pkg) is not None) for pkg in required_pkgs}
     missing_pkgs = [p for p, ok in pkg_status.items() if not ok]
     if missing_pkgs:
@@ -132,6 +132,18 @@ def run_doctor(
             corp_info["injured_sub_outs"] = c_store.players.count_injured_sub_outs()
     else:
         warnings.append("尚未构建全联赛语料库 database/duckdb/corpus/（可运行 sync-corpus 提升引擎 2.5 泛化力）")
+
+    from src.common.paths import get_master_lake_db_path, get_params_dir
+
+    lake_path = get_master_lake_db_path()
+    lake_info: Dict[str, Any] = {"exists": lake_path.exists(), "path": str(lake_path)}
+    if lake_path.exists():
+        try:
+            with DuckDBClient(lake_path) as l_db:
+                lake_info["summary"] = StorageFacade(l_db.conn).lake.summary()
+        except Exception as exc:
+            lake_info["busy_locked"] = True
+            lake_info["note"] = f"Master lake currently locked by active writer ({type(exc).__name__})"
 
     ref_dir = get_reference_dir()
     ref_ok = (ref_dir / "stadiums.json").exists() and (ref_dir / "league_priors.json").exists()
@@ -185,7 +197,9 @@ def run_doctor(
         "architecture_layers": {
             "database_root": str(get_database_root()),
             "reference_ready": ref_ok,
+            "params_dir": str(get_params_dir()),
             "team_db_path": str(target_db),
+            "master_lake": lake_info,
             "log_root": str(get_log_root()),
             "output_root": str(get_output_dir()),
             "raw_archive": RawStore().summary(),
@@ -198,6 +212,7 @@ def run_doctor(
             "public_corpus": corp_info,
         },
         "engine_registry": eng_health.get("registry", {}),
+        "param_registry": eng_health.get("param_registry", {}),
         "engine_app_contracts_ok": contracts_ok,
         "ide_agent_files": ide_status,
         "issues": issues,
