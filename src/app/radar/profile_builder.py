@@ -233,6 +233,9 @@ def build_all_radar_outputs(
     preview_is_home: Optional[bool] = None,
     engine2_ml: Optional[Dict[str, Any]] = None,
     physical_audit: Optional[Dict[str, Any]] = None,
+    tactical_deltas: Optional[Dict[str, Any]] = None,
+    env_deltas: Optional[Dict[str, Any]] = None,
+    review_opp_map: Optional[Dict[int, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Assemble complete MECE radar profiles + pre-match preview + post-match review (single DB read shared)."""
     tid = cfg["fotmob_team_id"]
@@ -251,6 +254,8 @@ def build_all_radar_outputs(
         engine2_ml=engine2_ml,
         preloaded_matches=df_matches,
         preloaded_opp_map=opp_map,
+        tactical_deltas=tactical_deltas,
+        env_deltas=env_deltas,
     )
     review = build_post_match_review(
         conn,
@@ -258,7 +263,7 @@ def build_all_radar_outputs(
         match_id=review_match_id,
         physical_audit=physical_audit,
         preloaded_matches=df_matches,
-        preloaded_opp_map=opp_map,
+        preloaded_opp_map=review_opp_map,
     )
 
     return {

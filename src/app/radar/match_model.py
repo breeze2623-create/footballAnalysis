@@ -7,78 +7,45 @@ import pandas as pd
 
 from src.app.radar.axes import MATCH_RADAR_AXES, normalize_match_vector
 from src.common.math_utils import clamp as _clamp, gs_weight as _gs_weight, haversine_km as _haversine_km
-from src.engine.ml_readiness.bridge import summarize_squad_readiness_for_match
+from src.engine.facade import (
+    compute_baseline_from_matches as _engine_compute_baseline,
+    compute_fatigue_multipliers as _engine_compute_fatigue,
+    compute_match_expectation as _engine_compute_expectation,
+    summarize_squad_readiness_for_match,
+)
 from src.storage.repositories import StorageFacade
 
 
+def _format_v21_fatigue_reasons(reason_codes: List[Dict[str, Any]]) -> List[str]:
+    out: List[str] = []
+    for item in reason_codes:
+        code = str(item.get("code", ""))
+        val = item.get("value")
+        delta = float(item.get("delta", 0.0))
+        if code == "SCHEDULE_RED_ZONE_UNDER_72H":
+            out.append(f"休整<72h红区({float(val):.1f}h: -6%)")
+        elif code == "SCHEDULE_AMPLE_REST_144H_PLUS":
+            out.append(f"充沛休整({float(val):.1f}h: +2%)")
+        elif code == "SCHEDULE_REST_DIFF":
+            out.append(f"相对休息差({float(val):+.1f}h: {delta:+.1%})")
+        elif code == "SCHEDULE_TRAVEL_LONG_HAUL":
+            out.append(f"7日远征({float(val):.0f}km: -3%)")
+        elif code == "SCHEDULE_TRAVEL_MEDIUM":
+            out.append(f"7日客场航程({float(val):.0f}km: -1.5%)")
+        elif code == "PREV_MATCH_EXTRA_TIME":
+            out.append("上场120分钟加时(-6%)")
+        elif code == "PREV_MATCH_RED_CARD_DRAIN":
+            out.append(f"上场少打一人{int(val)}分钟(-4%)")
+        elif code == "PREV_MATCH_LOW_POSSESSION_DRAIN":
+            out.append("上场低控球(<38%)折返消耗(-4%)")
+    return out
+
+
 def _compute_baseline_from_matches(valid_m: pd.DataFrame, cfg: Dict[str, Any]) -> Dict[str, Any]:
-    """Compute Bayesian-smoothed team baseline on the 7 MECE match radar axes."""
-    k = float(cfg["bayesian_k"])
-    p_for = float(cfg["league_prior_npxg"])
-    p_ag = float(cfg["league_prior_npxga"])
-    n = len(valid_m)
-
-    if n == 0:
-        raw = {
-            "open_play_xg_for": round(p_for * 0.78, 3),
-            "set_play_xg_diff": 0.0,
-            "finishing_edge": 0.0,
-            "half_pitch_tilt": 0.50,
-            "proxy_ppda": 11.0,
-            "npxg_against": round(p_ag, 3),
-            "gk_goals_prevented": 0.0,
-        }
-        return {
-            "sample_matches": 0,
-            "smoothed_npxg_for": round(p_for, 3),
-            "smoothed_npxg_against": round(p_ag, 3),
-            "open_play_share": 0.78,
-            "set_play_xg_for_pm": round(p_for * 0.22, 3),
-            "set_play_xg_against_pm": round(p_ag * 0.22, 3),
-            "raw_metrics": raw,
-            "scores": normalize_match_vector(raw),
-        }
-
-    mean_npxg = float(valid_m["npxg_for"].mean())
-    mean_npxga = float(valid_m["npxg_against"].mean())
-    sm_npxg = (n * mean_npxg + k * p_for) / (n + k)
-    sm_npxga = (n * mean_npxga + k * p_ag) / (n + k)
-
-    total_npxg = max(float(valid_m["npxg_for"].sum()), 1e-6)
-    op_share = _clamp(float(valid_m["open_play_xg_for"].sum()) / total_npxg, 0.45, 0.95)
-
-    sm_open_play_for = (n * float(valid_m["open_play_xg_for"].mean()) + k * (p_for * op_share)) / (n + k)
-    mean_sp_for = float(valid_m["set_play_xg_for"].mean())
-    mean_sp_ag = float(valid_m["set_play_xg_against"].mean())
-    sm_sp_diff = (n * (mean_sp_for - mean_sp_ag)) / (n + k)
-
-    mean_fin = float((valid_m["xgot_for"] - valid_m["xg_for"]).mean())
-    mean_gk = float((valid_m["xgot_against"] - valid_m["goals_against"]).mean())
-
-    tilts = valid_m["opp_half_passes_for"] / (valid_m["opp_half_passes_for"] + valid_m["opp_half_passes_against"]).clip(lower=1)
-    ppdas = valid_m["own_half_passes_against"] / valid_m["def_actions_for"].clip(lower=1)
-    mean_tilt = float(tilts.mean())
-    mean_ppda = float(ppdas.mean())
-
-    raw = {
-        "open_play_xg_for": round(sm_open_play_for, 3),
-        "set_play_xg_diff": round(sm_sp_diff, 3),
-        "finishing_edge": round(mean_fin, 3),
-        "half_pitch_tilt": round(mean_tilt, 3),
-        "proxy_ppda": round(mean_ppda, 2),
-        "npxg_against": round(sm_npxga, 3),
-        "gk_goals_prevented": round(mean_gk, 3),
-    }
-    return {
-        "sample_matches": int(n),
-        "smoothed_npxg_for": round(sm_npxg, 3),
-        "smoothed_npxg_against": round(sm_npxga, 3),
-        "open_play_share": round(op_share, 3),
-        "set_play_xg_for_pm": round(mean_sp_for, 3),
-        "set_play_xg_against_pm": round(mean_sp_ag, 3),
-        "raw_metrics": raw,
-        "scores": normalize_match_vector(raw),
-    }
+    """Compute Bayesian-smoothed team baseline via Engine Facade and attach 7-axis radar scores."""
+    res = _engine_compute_baseline(valid_m, cfg)
+    res["scores"] = normalize_match_vector(res["raw_metrics"])
+    return res
 
 
 def _compute_fatigue_multipliers(
@@ -90,105 +57,27 @@ def _compute_fatigue_multipliers(
     prev_low_poss: bool,
     ml_bridge: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """
-    Deterministic Engine-2 macro schedule fatigue factors + optional Engine-2.5 orthogonal individual
-    athletic readiness bridge (zero double-counting with V2.1 schedule; GK exempted from outfield drag).
-    """
-    delta = 0.0
-    v21_reasons: List[str] = []
-
-    if rest_hours is not None and rest_hours < 72.0:
-        delta -= 0.06
-        v21_reasons.append(f"休整<72h红区({rest_hours:.1f}h: -6%)")
-    elif rest_hours is not None and rest_hours >= 144.0:
-        delta += 0.02
-        v21_reasons.append(f"充沛休整({rest_hours:.1f}h: +2%)")
-
-    if rest_diff_hours is not None:
-        rd_adj = _clamp(rest_diff_hours / 120.0, -0.05, 0.05)
-        if abs(rd_adj) >= 0.005:
-            delta += rd_adj
-            v21_reasons.append(f"相对休息差({rest_diff_hours:+.1f}h: {rd_adj:+.1%})")
-
-    if travel_km_7d >= 1000.0:
-        delta -= 0.03
-        v21_reasons.append(f"7日远征({travel_km_7d:.0f}km: -3%)")
-    elif travel_km_7d >= 500.0:
-        delta -= 0.015
-        v21_reasons.append(f"7日客场航程({travel_km_7d:.0f}km: -1.5%)")
-
-    if prev_et:
-        delta -= 0.06
-        v21_reasons.append("上场120分钟加时(-6%)")
-    if prev_red_mins >= 20:
-        delta -= 0.04
-        v21_reasons.append(f"上场少打一人{prev_red_mins}分钟(-4%)")
-    if prev_low_poss:
-        delta -= 0.04
-        v21_reasons.append("上场低控球(<38%)折返消耗(-4%)")
-
-    v21_att = round(_clamp(1.0 + delta, 0.80, 1.08), 3)
-    v21_def = round(_clamp(1.0 - delta, 0.92, 1.20), 3)
-    v21_ppda = round(_clamp(1.0 - delta * 1.5, 0.88, 1.25), 3)
-
-    if isinstance(ml_bridge, dict) and ml_bridge.get("available"):
-        od = ml_bridge.get("orthogonal_deltas", {})
-        ml_att = float(od.get("ml_attack_delta", 0.0))
-        ml_def = float(od.get("ml_defense_delta", 0.0))
-        ml_prs = float(od.get("ml_press_delta", 0.0))
-        ml_gk = float(od.get("ml_gk_delta", 0.0))
-        ml_reasons = list(ml_bridge.get("ml_reasons", []))
-
-        att_mult = round(_clamp(1.0 + delta + ml_att, 0.78, 1.08), 3)
-        def_concede_mult = round(_clamp(1.0 - delta - ml_def, 0.92, 1.24), 3)
-        ppda_mult = round(_clamp(1.0 - delta * 1.5 - ml_prs * 1.5, 0.86, 1.28), 3)
-        combined_delta = round(delta + 0.5 * (ml_att + ml_def), 4)
-        all_reasons = (v21_reasons if v21_reasons else ["V2.1赛程负荷平稳"]) + ml_reasons
-        return {
-            "net_delta": combined_delta,
-            "v21_schedule_delta": round(delta, 4),
-            "v21_multipliers": {
-                "attack_multiplier": v21_att,
-                "defense_concede_multiplier": v21_def,
-                "ppda_multiplier": v21_ppda,
-            },
-            "ml_bridge_applied": True,
-            "ml_orthogonal_deltas": {
-                "ml_attack_delta": round(ml_att, 4),
-                "ml_defense_delta": round(ml_def, 4),
-                "ml_press_delta": round(ml_prs, 4),
-                "ml_gk_delta": round(ml_gk, 4),
-            },
-            "attack_multiplier": att_mult,
-            "defense_concede_multiplier": def_concede_mult,
-            "ppda_multiplier": ppda_mult,
-            "v21_reasons": v21_reasons if v21_reasons else ["V2.1赛程负荷平稳"],
-            "ml_reasons": ml_reasons,
-            "reasons": all_reasons,
-        }
-
-    return {
-        "net_delta": round(delta, 4),
-        "v21_schedule_delta": round(delta, 4),
-        "v21_multipliers": {
-            "attack_multiplier": v21_att,
-            "defense_concede_multiplier": v21_def,
-            "ppda_multiplier": v21_ppda,
-        },
-        "ml_bridge_applied": False,
-        "ml_orthogonal_deltas": {
-            "ml_attack_delta": 0.0,
-            "ml_defense_delta": 0.0,
-            "ml_press_delta": 0.0,
-            "ml_gk_delta": 0.0,
-        },
-        "attack_multiplier": v21_att,
-        "defense_concede_multiplier": v21_def,
-        "ppda_multiplier": v21_ppda,
-        "v21_reasons": v21_reasons if v21_reasons else ["体能状态平稳(无额外折损)"],
-        "ml_reasons": [],
-        "reasons": v21_reasons if v21_reasons else ["体能状态平稳(无额外折损)"],
-    }
+    """Delegate numeric fatigue calculation to Engine Facade and attach presentation reasons."""
+    res = _engine_compute_fatigue(
+        rest_hours=rest_hours,
+        rest_diff_hours=rest_diff_hours,
+        travel_km_7d=travel_km_7d,
+        prev_et=prev_et,
+        prev_red_mins=prev_red_mins,
+        prev_low_poss=prev_low_poss,
+        ml_bridge=ml_bridge,
+    )
+    v21_reasons = _format_v21_fatigue_reasons(res.get("v21_reason_codes", []))
+    if res.get("ml_bridge_applied"):
+        ml_reasons = list((ml_bridge or {}).get("ml_reasons", []))
+        res["v21_reasons"] = v21_reasons if v21_reasons else ["V2.1赛程负荷平稳"]
+        res["ml_reasons"] = ml_reasons
+        res["reasons"] = res["v21_reasons"] + ml_reasons
+    else:
+        res["v21_reasons"] = v21_reasons if v21_reasons else ["体能状态平稳(无额外折损)"]
+        res["ml_reasons"] = []
+        res["reasons"] = list(res["v21_reasons"])
+    return res
 
 
 def _compute_match_expectation(
@@ -197,68 +86,21 @@ def _compute_match_expectation(
     is_home: bool,
     fatigue: Dict[str, Any],
     cfg: Dict[str, Any],
+    tactical_deltas: Optional[Dict[str, Any]] = None,
+    env_deltas: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Compute deterministic Pre-Match Expected Values on all 7 MECE radar axes."""
-    p_for = float(cfg["league_prior_npxg"])
-    p_ag = float(cfg["league_prior_npxga"])
-
-    if opp_info:
-        opp_xg_f = float(opp_info["xg_for"])
-        opp_xg_a = float(opp_info["xg_against"])
-        opp_source = f"dim_opponent_baselines (n={opp_info['matches_played']})"
-    else:
-        opp_xg_f, opp_xg_a = p_for, p_ag
-        opp_source = "league_prior_fallback"
-
-    venue_att = 0.08 if is_home else -0.08
-    venue_def = 0.08 if is_home else -0.08
-    venue_tilt = 0.03 if is_home else -0.03
-
-    f_att = fatigue["attack_multiplier"]
-    f_def = fatigue["defense_concede_multiplier"]
-    f_ppda = fatigue["ppda_multiplier"]
-    net_delta = fatigue["net_delta"]
-    ml_gk_delta = float(fatigue.get("ml_orthogonal_deltas", {}).get("ml_gk_delta", 0.0))
-
-    b_raw = baseline["raw_metrics"]
-    op_share = float(baseline["open_play_share"])
-
-    exp_npxg_for = max(0.15, (baseline["smoothed_npxg_for"] + (opp_xg_a - p_ag) + venue_att) * f_att)
-    exp_npxg_against = max(0.15, (baseline["smoothed_npxg_against"] + (opp_xg_f - p_for) - venue_def) * f_def)
-
-    exp_open_play_for = max(0.10, exp_npxg_for * op_share)
-    exp_set_play_diff = _clamp(b_raw["set_play_xg_diff"] + 0.25 * (opp_xg_a - opp_xg_f), -0.6, 0.6)
-    exp_finishing = round(0.5 * b_raw["finishing_edge"], 3)
-    exp_gk_prev = round(_clamp(0.5 * b_raw["gk_goals_prevented"] + ml_gk_delta, -1.0, 1.0), 3)
-    exp_tilt = _clamp(b_raw["half_pitch_tilt"] + 0.08 * (opp_xg_a - opp_xg_f) + venue_tilt + 0.03 * net_delta, 0.25, 0.78)
-    exp_ppda = _clamp(b_raw["proxy_ppda"] * f_ppda, 4.0, 20.0)
-
-    exp_raw = {
-        "open_play_xg_for": round(exp_open_play_for, 3),
-        "set_play_xg_diff": round(exp_set_play_diff, 3),
-        "finishing_edge": exp_finishing,
-        "half_pitch_tilt": round(exp_tilt, 3),
-        "proxy_ppda": round(exp_ppda, 2),
-        "npxg_against": round(exp_npxg_against, 3),
-        "gk_goals_prevented": exp_gk_prev,
-    }
-
-    return {
-        "opponent_baseline": {
-            "opp_smoothed_xg_for": round(opp_xg_f, 3),
-            "opp_smoothed_xg_against": round(opp_xg_a, 3),
-            "source": opp_source,
-        },
-        "venue_effect": {"is_home": is_home, "att_shift": venue_att, "def_shift": venue_def, "tilt_shift": venue_tilt},
-        "fatigue_adjustment": fatigue,
-        "headline": {
-            "expected_npxg_for": round(exp_npxg_for, 2),
-            "expected_npxg_against": round(exp_npxg_against, 2),
-            "expected_net_npxg": round(exp_npxg_for - exp_npxg_against, 2),
-        },
-        "raw_metrics": exp_raw,
-        "scores": normalize_match_vector(exp_raw),
-    }
+    """Delegate numeric Pre-Match Expected Values to Engine Facade and attach 7-axis radar scores."""
+    res = _engine_compute_expectation(
+        baseline=baseline,
+        opp_info=opp_info,
+        is_home=is_home,
+        fatigue=fatigue,
+        cfg=cfg,
+        tactical_deltas=tactical_deltas,
+        env_deltas=env_deltas,
+    )
+    res["scores"] = normalize_match_vector(res["raw_metrics"])
+    return res
 
 
 def build_pre_match_preview(
@@ -270,6 +112,8 @@ def build_pre_match_preview(
     engine2_ml: Optional[Dict[str, Any]] = None,
     preloaded_matches: Optional[pd.DataFrame] = None,
     preloaded_opp_map: Optional[Dict[int, Dict[str, Any]]] = None,
+    tactical_deltas: Optional[Dict[str, Any]] = None,
+    env_deltas: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build Pre-Match Preview radar & MECE detail table showing Season Baseline vs Match Expected Value."""
     tid = cfg["fotmob_team_id"]
@@ -284,7 +128,7 @@ def build_pre_match_preview(
     opp_id: Optional[int] = None
     next_match_id: Optional[int] = None
     opp_name = opponent_name_override
-    competition = "Unknown"
+    competition = ""
     kickoff_utc_str = None
     is_home = True if is_home_override is None else bool(is_home_override)
 
@@ -293,7 +137,7 @@ def build_pre_match_preview(
         next_match_id = int(u["next_match_id"]) if pd.notna(u["next_match_id"]) and int(u["next_match_id"]) > 0 else None
         opp_id = int(u["next_opponent_id"]) if pd.notna(u["next_opponent_id"]) else None
         opp_name = str(u["next_opponent_name"])
-        competition = str(u["next_competition"])
+        competition = str(u["next_competition"] or "").strip()
         kickoff_utc_str = u["next_kickoff_utc"].to_pydatetime().isoformat() if pd.notna(u["next_kickoff_utc"]) else None
         is_home = bool(u["next_is_home"]) if is_home_override is None else bool(is_home_override)
 
@@ -314,6 +158,24 @@ def build_pre_match_preview(
                 if not opp_id:
                     opp_id = int(oid_cand)
                 break
+
+    if not competition or competition.lower() == "unknown":
+        inferred_comp = ""
+        if opp_info is not None:
+            dom_lid = int(cfg.get("fotmob_league_id", 0) or 0)
+            try:
+                st_df = store.environment.get_team_standings(tid)
+                if not st_df.empty and dom_lid > 0:
+                    dom_rows = st_df[st_df["competition_id"].astype(int) == dom_lid]
+                    if not dom_rows.empty:
+                        inferred_comp = str(dom_rows.iloc[0]["competition_name"] or "").strip()
+            except Exception:
+                inferred_comp = ""
+            if not inferred_comp:
+                slug = str(cfg.get("fotmob_league_slug") or "").strip()
+                if slug:
+                    inferred_comp = " ".join(w.capitalize() for w in slug.replace("_", "-").split("-") if w)
+        competition = inferred_comp or "指定对阵推演"
 
     up_sched = engine2.get("upcoming_schedule", {}) if isinstance(engine2, dict) else {}
     drain = engine2.get("prev_match_drain", {}) if isinstance(engine2, dict) else {}
@@ -336,7 +198,15 @@ def build_pre_match_preview(
         prev_low_poss=bool(drain.get("low_possession_exhaustion", False)),
         ml_bridge=ml_bridge,
     )
-    expected = _compute_match_expectation(baseline, opp_info, is_home, fatigue, cfg)
+    expected = _compute_match_expectation(
+        baseline,
+        opp_info,
+        is_home,
+        fatigue,
+        cfg,
+        tactical_deltas=tactical_deltas,
+        env_deltas=env_deltas,
+    )
 
     table_rows = []
     for i, ax in enumerate(MATCH_RADAR_AXES):
@@ -433,7 +303,18 @@ def build_post_match_review(
     prior_baseline = _compute_baseline_from_matches(prior_valid, cfg)
     post_baseline = _compute_baseline_from_matches(post_valid, cfg)
 
-    opp_map = preloaded_opp_map if preloaded_opp_map is not None else store.baselines.get_opponent_map()
+    if preloaded_opp_map is not None:
+        opp_map = preloaded_opp_map
+    else:
+        from src.storage.causal_view import compute_causal_opponent_baselines
+
+        opp_map = compute_causal_opponent_baselines([conn], before_utc=m_ko, cfg=cfg)
+        if opp_id not in opp_map:
+            static_map = store.baselines.get_opponent_map()
+            if opp_id in static_map:
+                fallback_item = dict(static_map[opp_id])
+                fallback_item["source"] = f"static_table_fallback (n={fallback_item.get('matches_played', 0)})"
+                opp_map[opp_id] = fallback_item
     opp_info = opp_map.get(opp_id)
     opp_xg_f = float(opp_info["xg_for"]) if opp_info else p_for
     opp_xg_a = float(opp_info["xg_against"]) if opp_info else p_ag

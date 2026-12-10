@@ -9,6 +9,7 @@ from src.app.rendering.charts_png import (
     save_radar_png,
     save_readiness_quadrant_png,
     save_scoreline_forecast_png,
+    save_tempo_15m_png,
     save_workload_png,
 )
 from src.app.rendering.charts_svg import (
@@ -17,6 +18,7 @@ from src.app.rendering.charts_svg import (
     render_radar_svg,
     render_readiness_quadrant_svg,
     render_scoreline_forecast_svg,
+    render_tempo_15m_svg,
     render_workload_svg,
 )
 
@@ -202,6 +204,31 @@ def generate_preview_charts(
         chart_files["scoreline_svg"] = f"charts/{sc_svg_p.name}"
         chart_files["scoreline_png"] = f"charts/{sc_png_p.name}" if sc_png_ok else None
         chart_files["_scoreline_svg_inline"] = svg_sc
+
+        mc_tl = sf.get("mc_timeline_15m") or ((preview.get("match_simulation") or {}).get("mc_timeline_15m"))
+        if isinstance(mc_tl, dict) and mc_tl.get("segments_15m"):
+            e3 = preview.get("engine3_tactical") or {}
+            our_sub_m = ((e3.get("our_coach_profile") or {}).get("substitution_habits") or {}).get("avg_first_tactical_sub_min")
+            opp_sub_m = ((e3.get("opp_coach_profile") or {}).get("substitution_habits") or {}).get("avg_first_tactical_sub_min")
+            t15_title = f"{team_name} vs {fx['opponent']} — 15 分钟攻防节奏与换人时间窗"
+            t15_sub = (
+                f"我方火力峰值 {mc_tl.get('peak_our_window', '')}' ｜ 对手威胁峰值 {mc_tl.get('peak_opp_window', '')}' ｜ "
+                f"76-90分钟绝杀/进球率 {(mc_tl.get('key_transition_probs_pct') or {}).get('late_goal_76_90m', 0):.0f}%"
+            )
+            svg_t15 = render_tempo_15m_svg(
+                t15_title, t15_sub, team_name, fx["opponent"], mc_tl,
+                our_first_sub_min=our_sub_m, opp_first_sub_min=opp_sub_m,
+            )
+            t15_svg_p = charts_dir / f"{stem}_tempo_15m.svg"
+            t15_png_p = charts_dir / f"{stem}_tempo_15m.png"
+            t15_svg_p.write_text(svg_t15, encoding="utf-8")
+            t15_png_ok = save_tempo_15m_png(
+                t15_png_p, t15_title, t15_sub, team_name, fx["opponent"], mc_tl,
+                our_first_sub_min=our_sub_m, opp_first_sub_min=opp_sub_m,
+            )
+            chart_files["tempo_15m_svg"] = f"charts/{t15_svg_p.name}"
+            chart_files["tempo_15m_png"] = f"charts/{t15_png_p.name}" if t15_png_ok else None
+            chart_files["_tempo_15m_svg_inline"] = svg_t15
 
     if isinstance(engine2_ml, dict) and engine2_ml.get("available") and engine2_ml.get("players"):
         q_title = f"{team_name} 赛前球员体能与竞技状态分布"

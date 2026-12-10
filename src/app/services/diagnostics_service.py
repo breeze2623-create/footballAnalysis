@@ -22,10 +22,7 @@ from src.common.paths import (
     get_reference_dir,
     get_team_db_path,
 )
-from src.engine.ml_readiness.audit import build_causal_match_physical_audit
-from src.engine.ml_readiness.pipeline import run_engine2_ml_readiness
-from src.engine.v21.engine1_talent import run_engine1
-from src.engine.v21.engine2_fatigue import run_engine2
+from src.engine.facade import get_engine_health_contracts
 from src.storage.cache_store import CacheManager
 from src.storage.duckdb_client import DuckDBClient
 from src.storage.raw_store import RawStore
@@ -141,13 +138,10 @@ def run_doctor(
     if not ref_ok:
         issues.append("缺少 L0 参考主数据 database/reference/{stadiums,league_priors}.json")
 
-    contracts_ok = all(
+    eng_health = get_engine_health_contracts()
+    app_contracts_ok = all(
         callable(fn)
         for fn in (
-            run_engine1,
-            run_engine2,
-            run_engine2_ml_readiness,
-            build_causal_match_physical_audit,
             build_all_radar_outputs,
             render_markdown_report,
             render_html_report,
@@ -155,6 +149,7 @@ def run_doctor(
             render_match_review_markdown,
         )
     )
+    contracts_ok = bool(eng_health.get("contracts_callable")) and app_contracts_ok
     if not contracts_ok:
         issues.append("引擎或应用层契约函数缺失")
 
@@ -202,6 +197,7 @@ def run_doctor(
             "team_shots": s_cnt,
             "public_corpus": corp_info,
         },
+        "engine_registry": eng_health.get("registry", {}),
         "engine_app_contracts_ok": contracts_ok,
         "ide_agent_files": ide_status,
         "issues": issues,
