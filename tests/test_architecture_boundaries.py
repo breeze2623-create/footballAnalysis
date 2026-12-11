@@ -282,4 +282,66 @@ def test_engine4_calibration_strict_isolation_and_zero_raw_sql():
     assert not violations, "Engine 4 calibration boundary violations:\n" + "\n".join(violations)
 
 
+def test_engine_context_strict_bottom_layer_dag_zero_sql_zero_cjk():
+    """V6.0 Stage-0 `src/engine/context/` must remain strictly leaf-level (zero upper-engine/app/SQL/CJK imports)."""
+    ctx_dir = SRC_ROOT / "engine" / "context"
+    assert ctx_dir.exists()
+    forbidden = (
+        "src.engine.ml_readiness",
+        "src.engine.tactical",
+        "src.engine.simulation",
+        "src.engine.calibration",
+        "src.engine.v21",
+        "src.engine.coordinator",
+        "src.engine.facade",
+        "src.app",
+        "src.ingestion",
+        "playwright",
+        "httpx",
+        "matplotlib",
+        "subprocess",
+    )
+    violations: list[str] = []
+    for f in _iter_py(ctx_dir):
+        src_text = f.read_text(encoding="utf-8")
+        tree = ast.parse(src_text)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "execute":
+                violations.append(f"{f.relative_to(REPO_ROOT)}:L{node.lineno} calls .execute() directly")
+        if re.search(r"[\u4e00-\u9fff]", src_text):
+            violations.append(f"{f.relative_to(REPO_ROOT)} contains Chinese UI prose")
+        for mod in _collect_imports(f):
+            if any(mod == p or mod.startswith(p + ".") for p in forbidden):
+                violations.append(f"{f.relative_to(REPO_ROOT)} imports forbidden module '{mod}'")
+    assert not violations, "V6.0 context package boundary violations:\n" + "\n".join(violations)
+
+
+def test_engine_internal_package_dag_strictly_acyclic_and_zero_cjk():
+    """Enforce V6.0 acyclic intra-engine DAG (`context -> ml_readiness`, `simulation` never imports `tactical`/`calibration`, `tactical` never imports `calibration`, zero SQL in `simulation`, zero CJK)."""
+    violations: list[str] = []
+    forbidden_by_pkg = {
+        "ml_readiness": ("src.engine.tactical", "src.engine.simulation", "src.engine.calibration"),
+        "tactical": ("src.engine.calibration",),
+        "simulation": ("src.engine.tactical", "src.engine.calibration"),
+    }
+    for sub, forb_list in forbidden_by_pkg.items():
+        for f in _iter_py(SRC_ROOT / "engine" / sub):
+            for mod in _collect_imports(f):
+                if any(mod == p or mod.startswith(p + ".") for p in forb_list):
+                    violations.append(f"{f.relative_to(REPO_ROOT)} imports forbidden module '{mod}' (DAG violation!)")
+    for f in _iter_py(SRC_ROOT / "engine" / "simulation"):
+        src_text = f.read_text(encoding="utf-8")
+        tree = ast.parse(src_text, filename=str(f))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "execute":
+                violations.append(f"{f.relative_to(REPO_ROOT)}:L{node.lineno} calls .execute() directly in simulation layer")
+    for sub_dir in (SRC_ROOT / "engine" / "simulation", SRC_ROOT / "contracts"):
+        for f in _iter_py(sub_dir):
+            src_text = f.read_text(encoding="utf-8")
+            if re.search(r"[\u4e00-\u9fff]", src_text):
+                violations.append(f"{f.relative_to(REPO_ROOT)} contains Chinese UI prose (must stay pure domain codes)")
+    assert not violations, "V6.0 internal engine DAG / zero-SQL / zero-CJK violations:\n" + "\n".join(violations)
+
+
+
 

@@ -11,10 +11,10 @@ from src.contracts.param_protocol import BreakingChangeLevel
 
 
 def test_current_v4_contracts_pass_compatibility_gate():
-    """Frozen V4.0 baseline vs live code must pass with L0_PARAM and zero breaking issues."""
+    """Frozen baseline vs live V6.0 code must pass with zero L2 breaking issues (L0_PARAM or strictly additive L1_ADDITIVE)."""
     rep = run_compatibility_check()
-    assert rep.status == "PASS"
-    assert rep.max_level == BreakingChangeLevel.L0_PARAM
+    assert rep.status in ("PASS", "PASS_WITH_ADDITIONS")
+    assert rep.max_level in (BreakingChangeLevel.L0_PARAM, BreakingChangeLevel.L1_ADDITIVE)
     assert rep.requires_user_confirmation is False
     assert rep.summary["l2_count"] == 0
 

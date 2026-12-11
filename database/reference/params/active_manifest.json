@@ -6,6 +6,9 @@
       "engine2_ml_readiness": "1.0.0",
       "engine3_tactical": "1.0.0",
       "engine_simulation": "1.0.0"
+    },
+    "league:serie_a": {
+      "engine_player_context": "1.0.0"
     }
   },
   "history": [
@@ -44,6 +47,15 @@
       "from_version": null,
       "to_version": "1.0.0",
       "content_hash": "f2ba7aff017c78cb"
+    },
+    {
+      "timestamp_utc": "2026-12-11T09:10:06.140890Z",
+      "action": "activate",
+      "scope": "league:serie_a",
+      "engine_id": "engine_player_context",
+      "from_version": null,
+      "to_version": "1.0.0",
+      "content_hash": "214be0a81492c590"
     }
   ]
 }

@@ -353,11 +353,14 @@ def test_v51_write_time_canonicalize_unifies_readonly_engine2_and_version_fp(see
         assert len(rows_4) == 1
         assert rows_4[0]["mins_14d"] >= 270
 
-    # Verify V5.1 engine versions in registry
+    # Verify V5.1+ engine versions in registry (V6.0 bumps to 2.8.0 / 3.7.0 / 3.4.0)
+    def _ver_t(v: str):
+        return tuple(int(x) for x in str(v).split(".")[:3])
+
     reg = get_engine_registry()
-    assert reg.get("engine2_ml_readiness").manifest.version == "2.7.0"
-    assert reg.get("engine3_tactical").manifest.version == "3.6.0"
-    assert reg.get("engine_simulation").manifest.version == "3.3.0"
+    assert _ver_t(reg.get("engine2_ml_readiness").manifest.version) >= (2, 7, 0)
+    assert _ver_t(reg.get("engine3_tactical").manifest.version) >= (3, 6, 0)
+    assert _ver_t(reg.get("engine_simulation").manifest.version) >= (3, 3, 0)
     assert "simulation.player_budget" in reg.get("engine_simulation").manifest.provides
 
 
