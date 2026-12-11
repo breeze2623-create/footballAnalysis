@@ -292,6 +292,16 @@ def test_v60_ac_milan_match_6112256_golden_regression(tmp_path: Path):
     db_p = get_team_db_path("ac_milan", for_write=False)
     if not db_p.exists():
         pytest.skip("Live ac_milan.duckdb not available in isolated test environment")
+    import duckdb as _duckdb
+    with _duckdb.connect(str(db_p), read_only=True) as _chk_conn:
+        try:
+            _cnt = _chk_conn.execute(
+                "SELECT COUNT(*) FROM fact_matches_all_comps WHERE match_id = 6112256"
+            ).fetchone()[0]
+        except Exception:
+            _cnt = 0
+    if int(_cnt or 0) <= 0:
+        pytest.skip("Live match_id=6112256 not populated in ac_milan.duckdb (isolated CI runner)")
 
     cfg = load_team_config("ac_milan")
     rev = run_match_briefing(
@@ -396,6 +406,12 @@ def test_v60r2_mdp_panel_nonzero_duel_motor_and_causal_effort_mu():
     cfg = load_team_config("ac_milan")
     scope = DatasetScopeSpec(league_id=55, league_slug="serie-a", competition_only=True, season_only=True)
     with DuckDBClient(lake_p) as db:
+        try:
+            _n_lake = db.conn.execute("SELECT COUNT(*) FROM fact_matches_all_comps").fetchone()[0]
+        except Exception:
+            _n_lake = 0
+        if int(_n_lake or 0) < 20:
+            pytest.skip("Historical lake DB not populated in isolated CI environment")
         mdp, _ = build_player_mdp_raw_panel(db.conn, cfg, scope)
     assert not mdp.empty
     assert float(mdp["y_duel_motor"].abs().mean()) > 0.05
