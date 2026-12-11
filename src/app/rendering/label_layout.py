@@ -31,7 +31,11 @@ _SHORT_ROLE_ZH: Dict[str, str] = {
     "CB": "中卫",
     "WB_FB": "边卫",
     "FB_WB": "边卫",
+    "FB_4BACK": "边卫",
+    "WB_3BACK": "翼卫",
     "CM_DM": "中场",
+    "DM_ANCHOR": "后腰",
+    "CM_B2B": "中场",
     "DM": "后腰",
     "B2B_CM": "中场",
     "AM_W": "边前",
@@ -42,6 +46,14 @@ _SHORT_ROLE_ZH: Dict[str, str] = {
 
 
 _NOBILIARY_PREFIXES = {"de", "del", "della", "di", "da", "van", "von", "le", "la", "al", "el", "st", "san", "dos", "das"}
+
+
+def get_quadrant_y_score(p: Dict[str, Any]) -> float:
+    """V6.0 Y-axis: context-aware next-match physical expectation score (fallback athletic_trend_score)."""
+    v = p.get("expected_physical_score")
+    if v is not None and float(v) > 0.0:
+        return float(v)
+    return float(p.get("athletic_trend_score", 65.0))
 
 
 def short_quadrant_label(p: Dict[str, Any]) -> str:
@@ -55,7 +67,7 @@ def short_quadrant_label(p: Dict[str, Any]) -> str:
     role_zh = _SHORT_ROLE_ZH.get(str(p.get("tactical_role", "")), str(p.get("tactical_role", "")))
     is_rebound = (
         float(p.get("physiological_freshness", 100.0)) >= 68.0
-        and float(p.get("athletic_trend_score", 100.0)) < 60.0
+        and get_quadrant_y_score(p) < 60.0
         and str(p.get("quadrant") or "") == "Q1_FRESH_STRONG"
     )
     tag = "↗" if is_rebound else ""
@@ -64,7 +76,7 @@ def short_quadrant_label(p: Dict[str, Any]) -> str:
 
 def compute_quadrant_bounds(shown: List[Dict[str, Any]]) -> Tuple[float, float, float, float]:
     xs = [float(p["physiological_freshness"]) for p in shown] if shown else [68.0]
-    ys = [float(p["athletic_trend_score"]) for p in shown] if shown else [65.0]
+    ys = [get_quadrant_y_score(p) for p in shown] if shown else [65.0]
     x_min = max(15.0, min(40.0, math.floor((min(xs) - 7.0) / 5.0) * 5.0))
     x_max = 100.0
     y_min = max(20.0, min(45.0, math.floor((min(ys) - 7.0) / 5.0) * 5.0))

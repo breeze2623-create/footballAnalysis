@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from src.common.math_utils import CHANNEL_KEYS, CHANNEL_ZH_MAP, compute_five_channels_from_shots
+from src.engine.facade import compute_fixture_importance, compute_schedule_conservation, integrate_team_timeline
 from src.storage.repositories import StorageFacade
 
 
@@ -232,8 +233,10 @@ def build_pre_match_tactical_matchup(
     up = engine2.get("upcoming_schedule", {}) if isinstance(engine2, dict) else {}
     rest_h = up.get("rest_hours_before_next_match", up.get("rest_hours_since_last_match"))
     rest_diff = up.get("rest_diff_vs_opponent_hours")
+    from src.app.rendering.theme import resolve_starting_60m_protection_names
+
     rot = pm_ctx.get("rotation_plan", {}) if isinstance(pm_ctx, dict) else {}
-    q2_list = [x["player_name"] for x in rot.get("sub_cap_60m_q2", [])]
+    q2_list = resolve_starting_60m_protection_names(player_dossier, pm_ctx, limit=3)
     red_list = [x["player_name"] for x in rot.get("rest_or_medical_red", [])]
     opp_unavail = [u["player_name"] for u in opp_profile.get("unavailable_players", [])][:5]
 
@@ -481,8 +484,56 @@ def build_post_match_tactical_review(
             except Exception:
                 continue
 
-    # Match events timeline
+    # Match events timeline & V6.0 game-state / schedule conservation context
     timeline = _extract_match_events_timeline(df_match_shots, df_our_players, tid, our_name, opp_name)
+    tl_df = store.matches.get_match_timeline_events(mid)
+    tl_events = tl_df.to_dict("records") if (tl_df is not None and not tl_df.empty) else []
+    m_gf_ctx = int(our_ctx.get("goals_for") or 0)
+    m_ga_ctx = int(our_ctx.get("goals_against") or 0)
+    m_tot_ctx = int(mi.get("total_mins") or our_ctx.get("total_mins") or 90)
+    tl_team = integrate_team_timeline(
+        tl_events,
+        is_home=bool(our_ctx.get("is_home", True)),
+        total_mins=m_tot_ctx,
+    )
+    lead2_mins = float(tl_team.get("lead2_plus_mins", 0.0))
+    if not tl_events and (m_gf_ctx - m_ga_ctx) >= 2:
+        lead2_mins = max(lead2_mins, 35.0)
+    c_sched_team = 0.0
+    next_opp_brief = ""
+    hours_to_next_brief: Optional[float] = None
+    try:
+        hz_t = store.environment.get_lookahead_fixtures(tid, kickoff_utc, target_match_id=mid, horizon_days=10)
+        if hz_t is not None and not hz_t.empty:
+            r0 = hz_t.iloc[0]
+            f0 = pd.Timestamp(r0["kickoff_utc"]).to_pydatetime().replace(tzinfo=None)
+            hours_to_next_brief = max((f0 - kickoff_utc.replace(tzinfo=None)).total_seconds() / 3600.0, 24.0)
+            next_opp_brief = str(r0.get("opponent_name") or "")
+            u_next_t = compute_fixture_importance(
+                competition_id=int(r0.get("competition_id") or 0),
+                competition_name=str(r0.get("competition_name") or ""),
+                opp_strength_pct=0.60,
+                is_home=bool(r0.get("is_home", True)),
+            )
+            u_curr_t = compute_fixture_importance(
+                competition_id=int(our_ctx.get("competition_id") or 0),
+                competition_name=str(mi.get("competition") or our_ctx.get("competition") or ""),
+                opp_strength_pct=0.50,
+                is_home=bool(our_ctx.get("is_home", True)),
+            )
+            cs_t = compute_schedule_conservation(
+                u_curr=u_curr_t,
+                u_next=u_next_t,
+                hours_to_next=hours_to_next_brief,
+                upcoming_matches_10d=int(len(hz_t)),
+                w_lead2_plus=float(tl_team.get("w_lead2_plus", 0.0)),
+                w_lead1=float(tl_team.get("w_lead1", 0.0)),
+                w_trail=float(tl_team.get("w_trail", 0.0)),
+                player_elasticity=1.0,
+            )
+            c_sched_team = float(cs_t.get("c_sched_team", 0.0))
+    except Exception:
+        c_sched_team = 0.0
 
     # Extract Tactical Deviations, Highlights, and Flaws deterministically from 7-axis table + 5-channel + events
     table_by_key = {r["axis_key"]: r for r in review_core.get("comparison_table", [])}
@@ -497,6 +548,24 @@ def build_post_match_tactical_review(
     ppda_row = table_by_key.get("proxy_ppda")
     def_row = table_by_key.get("npxg_against")
     gk_row = table_by_key.get("gk_goals_prevented")
+
+    def_controlled = bool(
+        def_row is not None
+        and (
+            float(def_row["actual_raw"]) <= float(def_row["expected_raw"]) + 0.15
+            or float(def_row["actual_raw"]) < 0.75
+        )
+    )
+    big_lead_control = bool(
+        (lead2_mins >= 20.0 or (m_gf_ctx - m_ga_ctx) >= 2)
+        and def_controlled
+        and int(mi.get("red_card_mins_for", 0)) == 0
+    )
+    sched_tail = (
+        f"（兼顾 {int(round(hours_to_next_brief))}h 后迎战 {next_opp_brief} 留力节奏）"
+        if (hours_to_next_brief is not None and hours_to_next_brief <= 108.0 and next_opp_brief)
+        else ("（兼顾密集赛程蓄力）" if c_sched_team >= 0.15 else "")
+    )
 
     # 1) Open-play creation
     if op_row:
@@ -526,7 +595,7 @@ def build_post_match_tactical_review(
                 "reason": "破对手中低位组织缺少有效肋部撞墙与纵深冲击。",
             })
 
-    # 2) Territorial control (Tilt)
+    # 2) Territorial control (Tilt — context-aware for big-lead conservation!)
     if tilt_row:
         dt = float(tilt_row["actual_vs_expected_raw"])
         if dt >= 0.05:
@@ -536,20 +605,33 @@ def build_post_match_tactical_review(
                 "evidence": f"实际半场倾斜 {tilt_row['actual_raw']:.1%} vs 期望 {tilt_row['expected_raw']:.1%} ({dt:+.1%})，控球率 {float(our_ctx.get('possession_pct', 50.0)):.1f}%。",
             })
         elif dt <= -0.05:
-            red_note = f"（含我方红牌少打 {mi.get('red_card_mins_for', 0)}m 影响）" if int(mi.get("red_card_mins_for", 0)) > 0 else ""
-            flaws.append({
-                "tag": "阵地失守",
-                "title": f"中场控盘与半场压制失位{red_note}",
-                "evidence": f"实际半场倾斜 {tilt_row['actual_raw']:.1%} vs 期望 {tilt_row['expected_raw']:.1%} ({dt:+.1%})，对手在关键时段反客为主。",
-            })
-            deviations.append({
-                "area": "阵地与控盘",
-                "expected": f"倾斜 {tilt_row['expected_raw']:.1%}",
-                "actual": f"倾斜 {tilt_row['actual_raw']:.1%} (修正 {tilt_row['adjusted_raw']:.1%})",
-                "reason": f"对手中场逼抢/控球强于预期{red_note}，导致我方出球承压。",
-            })
+            if big_lead_control:
+                highlights.append({
+                    "tag": "控场降速",
+                    "title": f"大比分领先后主动回收降速控场{sched_tail}",
+                    "evidence": f"两球以上领先长达 {lead2_mins:.0f} 分钟，半场倾斜主动回落至 {tilt_row['actual_raw']:.1%}（期望 {tilt_row['expected_raw']:.1%}），但仅让对手打出 {def_row['actual_raw']:.2f} NPxGA，防线完全受控。",
+                })
+                deviations.append({
+                    "area": "阵地与控盘",
+                    "expected": f"倾斜 {tilt_row['expected_raw']:.1%}",
+                    "actual": f"倾斜 {tilt_row['actual_raw']:.1%} (修正 {tilt_row['adjusted_raw']:.1%})",
+                    "reason": f"大比分领先后主动回收降速控场{sched_tail}，主动让渡低威胁外围控球以保存体能，防守端零失控。",
+                })
+            else:
+                red_note = f"（含我方红牌少打 {mi.get('red_card_mins_for', 0)}m 影响）" if int(mi.get("red_card_mins_for", 0)) > 0 else ""
+                flaws.append({
+                    "tag": "阵地失守",
+                    "title": f"中场控盘与半场压制失位{red_note}",
+                    "evidence": f"实际半场倾斜 {tilt_row['actual_raw']:.1%} vs 期望 {tilt_row['expected_raw']:.1%} ({dt:+.1%})，对手在关键时段反客为主。",
+                })
+                deviations.append({
+                    "area": "阵地与控盘",
+                    "expected": f"倾斜 {tilt_row['expected_raw']:.1%}",
+                    "actual": f"倾斜 {tilt_row['actual_raw']:.1%} (修正 {tilt_row['adjusted_raw']:.1%})",
+                    "reason": f"对手中场逼抢/控球强于预期{red_note}，导致我方出球承压。",
+                })
 
-    # 3) High press (PPDA: lower is better)
+    # 3) High press (PPDA: lower is better — context-aware for big-lead conservation!)
     if ppda_row:
         dp = float(ppda_row["actual_vs_expected_raw"])
         if dp <= -1.8:
@@ -565,17 +647,25 @@ def build_post_match_tactical_review(
                 "reason": "前场压迫协同性拉满，未出现赛前担心的体能拖累。",
             })
         elif dp >= 2.2:
-            flaws.append({
-                "tag": "压迫脱节",
-                "title": "高位逼抢强度明显偏软，对手后场出球过于从容",
-                "evidence": f"实际 Proxy PPDA {ppda_row['actual_raw']:.2f} vs 期望 {ppda_row['expected_raw']:.2f} ({dp:+.2f})，防线被迫回撤被动挨打。",
-            })
-            deviations.append({
-                "area": "高位压迫",
-                "expected": f"PPDA {ppda_row['expected_raw']:.2f}",
-                "actual": f"PPDA {ppda_row['actual_raw']:.2f}",
-                "reason": "逼抢触发点不统一或体能下降导致中前场第一道防线漏风。",
-            })
+            if big_lead_control:
+                deviations.append({
+                    "area": "高位压迫",
+                    "expected": f"PPDA {ppda_row['expected_raw']:.2f}",
+                    "actual": f"PPDA {ppda_row['actual_raw']:.2f}",
+                    "reason": f"大比分领先后主动回收降速控场{sched_tail}，刻意降低高位盲目上抢频率，防线限制效果依然稳固。",
+                })
+            else:
+                flaws.append({
+                    "tag": "压迫脱节",
+                    "title": "高位逼抢强度明显偏软，对手后场出球过于从容",
+                    "evidence": f"实际 Proxy PPDA {ppda_row['actual_raw']:.2f} vs 期望 {ppda_row['expected_raw']:.2f} ({dp:+.2f})，防线被迫回撤被动挨打。",
+                })
+                deviations.append({
+                    "area": "高位压迫",
+                    "expected": f"PPDA {ppda_row['expected_raw']:.2f}",
+                    "actual": f"PPDA {ppda_row['actual_raw']:.2f}",
+                    "reason": "逼抢触发点不统一或体能下降导致中前场第一道防线漏风。",
+                })
 
     # 4) Defense (NPxGA: lower is better)
     if def_row:
@@ -634,13 +724,13 @@ def build_post_match_tactical_review(
             highlights.append({
                 "tag": "门神救主",
                 "title": "门将超额扑救兜底，直接拯救防线",
-                "evidence": f"门将 Goals Prevented {gk_row['actual_raw']:+.2f} 球（高于期望 {gk_row['expected_raw']:+.2f}）。",
+                "evidence": f"门将超额扑救 {gk_row['actual_raw']:+.2f} 球（高于期望 {gk_row['expected_raw']:+.2f}）。",
             })
         elif float(gk_row["actual_raw"]) <= -0.45:
             flaws.append({
                 "tag": "门将失守",
                 "title": "门将扑救未能提供兜底，失球多于对手射正质量预期",
-                "evidence": f"门将 Goals Prevented {gk_row['actual_raw']:+.2f} 球。",
+                "evidence": f"门将超额扑救 {gk_row['actual_raw']:+.2f} 球。",
             })
 
     # 7) Five-channel match spotlight (strictly gated on positive surprise/concession delta vs season avg!)

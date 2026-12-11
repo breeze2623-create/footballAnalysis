@@ -254,20 +254,30 @@ def allocate_990m_five_sub_minutes(
     if k_sub <= 0:
         return st_mins, bn_mins
 
-    # Score outfield starters by sub-off likelihood (fatigue tier -> high-drain role -> ATL/age -> low p_start)
+    # Score outfield starters by sub-off likelihood (RL governance -> fatigue tier -> high-drain role -> ATL/age -> low p_start)
     def _sub_off_priority(idx: int) -> Tuple[float, int]:
         p = starters[idx]
         role = resolve_budget_role(p.get("ml_tactical_role") or p.get("tactical_role"), p.get("line") or p.get("position_line"))
         risk = str(p.get("ml_risk_tier") or p.get("risk_tier") or "GREEN_READY")
         quad = str(p.get("ml_quadrant") or p.get("quadrant") or "Q1_FRESH_STRONG")
+        rl_act = str(p.get("rl_recommended_action") or p.get("rl_recommended_action_base") or "")
+        prot_rank = p.get("ifab_protection_rank")
         atl = float(p.get("atl_eq") or 0.0)
         age = float(p.get("age") or 26.0)
         p_st = float(p.get("p_start") if p.get("p_start") is not None else 0.85)
         score = 0.0
+        if prot_rank is not None and int(prot_rank) <= 3:
+            score += 36.0 - 4.0 * float(int(prot_rank) - 1)
+        if rl_act in ("A0_REST", "A1_BENCH_SUB"):
+            score += 28.0
+        elif rl_act == "A2_STARTER_TACTICAL_CAP":
+            score += 22.0
         if risk == "RED_HIGH_RISK" or quad == "Q3_FATIGUE_COLLAPSE":
             score += 42.0
         elif quad == "Q2_OVERLOAD_RISK":
             score += 30.0
+        elif quad == "Q4_NON_LOAD_DECLINE":
+            score += 24.0
         if role in ("AM_W", "ST"):
             score += 14.0
         elif role == "WB_FB":
@@ -313,13 +323,16 @@ def allocate_990m_five_sub_minutes(
             break
         s_p = starters[s_idx]
         s_role = resolve_budget_role(s_p.get("ml_tactical_role") or s_p.get("tactical_role"), s_p.get("line") or s_p.get("position_line"))
+        s_rep_name = str(s_p.get("replacement_player_name") or "").strip().lower()
 
         def _pair_score(b_idx: int) -> Tuple[float, int]:
             b = bench[b_idx]
             b_role = resolve_budget_role(b.get("ml_tactical_role") or b.get("tactical_role"), b.get("line") or b.get("position_line"))
             compat = _SUB_ROLE_COMPAT.get((s_role, b_role), -12.0 if (b_role == "CB" and s_role in ("ST", "AM_W")) else 0.5)
+            # Honor Pass-1 designated positional backup when available
+            rep_bonus = 16.0 if (s_rep_name and str(b.get("player_name") or "").strip().lower() == s_rep_name) else 0.0
             base_prio = _bench_impact_priority(b_idx)[0]
-            return (compat * 2.2 + base_prio, -b_idx)
+            return (compat * 2.2 + rep_bonus + base_prio, -b_idx)
 
         best_b = max(remaining_bn, key=_pair_score)
         remaining_bn.remove(best_b)
@@ -331,9 +344,10 @@ def allocate_990m_five_sub_minutes(
         role = resolve_budget_role(p.get("ml_tactical_role") or p.get("tactical_role"), p.get("line") or p.get("position_line"))
         risk = str(p.get("ml_risk_tier") or p.get("risk_tier") or "GREEN_READY")
         quad = str(p.get("ml_quadrant") or p.get("quadrant") or "Q1_FRESH_STRONG")
-        if risk == "RED_HIGH_RISK" or quad == "Q3_FATIGUE_COLLAPSE":
+        rl_act = str(p.get("rl_recommended_action") or p.get("rl_recommended_action_base") or "")
+        if risk == "RED_HIGH_RISK" or quad == "Q3_FATIGUE_COLLAPSE" or rl_act in ("A0_REST", "A1_BENCH_SUB"):
             s_min = 60
-        elif quad == "Q2_OVERLOAD_RISK":
+        elif quad in ("Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE") or rl_act == "A2_STARTER_TACTICAL_CAP":
             s_min = 63
         elif rank_i == 0:
             s_min = 66 if role in ("WB_FB", "AM_W", "ST") else 70

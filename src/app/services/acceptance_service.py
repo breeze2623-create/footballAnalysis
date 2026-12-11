@@ -9,6 +9,8 @@ import time
 import tracemalloc
 from typing import Any, Dict, List, Optional, Tuple
 
+import pandas as pd
+
 from src.app.services.analysis_service import run_match_briefing
 from src.app.services.compatibility_service import run_compatibility_check
 from src.common.logging_setup import get_logger
@@ -20,9 +22,16 @@ from src.contracts.param_protocol import (
     AcceptanceScorecard,
     BreakingChangeLevel,
 )
+from src.contracts.radar_protocol import SINGLE_MATCH_GK_AXES, SINGLE_MATCH_OUTFIELD_AXES
 from src.engine.facade import (
     QuantEngineFacade,
+    compute_context_expected_rating,
+    compute_context_multipliers,
+    compute_player_multidim_radar,
     compute_rest_diff_adjustment,
+    compute_schedule_conservation,
+    compute_single_match_effort_audit_row,
+    evaluate_banister_mdp_q_base,
     get_engine_registry,
     get_param_registry,
     resolve_engine_params,
@@ -38,6 +47,178 @@ logger = get_logger("app.services.acceptance")
 _DIRTY_TOKEN_RE = re.compile(r"(?:\bNaN\b|\bnan%|\bInf\b|\b-Inf\b|\bundefined\b)")
 _EXT_ASSET_RE = re.compile(r"<(?:script|link)\b[^>]+(?:src|href)=['\"]https?://", re.IGNORECASE)
 _FATIGUE_BLAME_RE = re.compile(r"(?:体能疲劳|体能消耗|体能下滑|隐性疲劳|赛前累积的体能负荷|体能/状态低谷)")
+_V60_JARGON_RE = re.compile(
+    r"(?:CQL-FQI|PEVI|DR-OPE|\bFQE\b|\bPOMDP\b|Kalman|CUSUM|effort_deficit_z|"
+    r"EVENT_LOCOMOTOR_PROXY|OPTICAL_DIRECT|CROSS_ROLE_BOOST|PRIMARY_SOLID|"
+    r"LOW_SUB_SHRUNK|PROXY_WATCH_SOFT|SEVERE_DEPTH_DROP_WARNING|"
+    r"POST_FIFA_WINDOW_UNOBSERVED_LOAD|OFFLINE_RL_|CONSERVATIVE_RULE_FALLBACK|"
+    r"UNRATED_CAMEO|CORE_ESTABLISHED|PROSPECT_SMALL_SAMPLE|GK_AVAILABLE_90M|"
+    r"GK_MEDICAL_GATE10_CHECK|Banister-MDP|\bVORP\b|\bPAdj\b|A[0-3]_[A-Z_]+|C_sched|"
+    r"fotmob_squad|fotmob_last_lineup|match_injured_sub_out|latest_match_unavailable|transfermarkt_injury|"
+    r"(?<![0-9])-0\.0+(?![0-9])|\(-0\))"
+)
+_FAKE_OPTICAL_RE = re.compile(r"(?:实测跑动|实测极速|km/h|公里)")
+_SCRIPT_STYLE_RE = re.compile(r"<(script|style)\b[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _strip_markup_visible_text(markup: str) -> str:
+    """Strip <script>, <style>, and HTML/SVG tag attributes so Gate 20/21 inspect user-visible text only."""
+    cleaned = _SCRIPT_STYLE_RE.sub(" ", markup or "")
+    cleaned = _HTML_TAG_RE.sub(" ", cleaned)
+    return cleaned
+
+
+def _extract_player_physical_radar_text(md_text: str) -> str:
+    """
+    Extract player/radar/physical sections from Markdown while excluding Engine 2 team
+    7-day away-travel distance lines (so Gate 21 never false-positives on legitimate travel km).
+    """
+    keep_lines: List[str] = []
+    in_scope = False
+    for raw_line in (md_text or "").splitlines():
+        s = raw_line.strip()
+        if s.startswith("## "):
+            in_scope = any(k in s for k in ("球员", "体能", "跑动", "雷达", "轮换"))
+        if in_scope:
+            if any(trv in s for trv in ("旅途", "航程", "客场奔波", "客场飞行", "距离")):
+                continue
+            keep_lines.append(raw_line)
+    return "\n".join(keep_lines)
+
+
+def _run_gate19_synthetic_probes(ctx_params: Optional[Dict[str, Any]] = None) -> Tuple[bool, List[str]]:
+    """
+    Gate 19a: 100% club/league/match-agnostic pure-engine monotonicity & bidirectional C_sched probes.
+    """
+    errs: List[str] = []
+    # 1. Bidirectional C_sched invariants
+    cs_cup_before_big = compute_schedule_conservation(
+        u_curr=0.72, u_next=0.95, hours_to_next=72.0, upcoming_matches_10d=3,
+        w_lead2_plus=1.0, w_lead1=0.0, w_trail=0.0, is_dead_rubber=False,
+        player_elasticity=1.0, params=ctx_params,
+    )["c_sched_player"]
+    cs_big_before_cup = compute_schedule_conservation(
+        u_curr=0.98, u_next=0.45, hours_to_next=72.0, upcoming_matches_10d=2,
+        w_lead2_plus=0.0, w_lead1=0.0, w_trail=0.0, is_dead_rubber=False,
+        player_elasticity=1.0, params=ctx_params,
+    )["c_sched_player"]
+    cs_trailing = compute_schedule_conservation(
+        u_curr=0.72, u_next=0.95, hours_to_next=72.0, upcoming_matches_10d=3,
+        w_lead2_plus=0.0, w_lead1=0.0, w_trail=1.0, is_dead_rubber=False,
+        player_elasticity=1.0, params=ctx_params,
+    )["c_sched_player"]
+    cs_dead_rubber = compute_schedule_conservation(
+        u_curr=0.30, u_next=0.70, hours_to_next=168.0, upcoming_matches_10d=1,
+        w_lead2_plus=0.0, w_lead1=0.0, w_trail=0.0, is_dead_rubber=True,
+        player_elasticity=1.0, params=ctx_params,
+    )["c_sched_player"]
+
+    if not (cs_cup_before_big > 0.15):
+        errs.append(f"c_sched_cup_before_big too low: {cs_cup_before_big:.4f}")
+    if not (cs_big_before_cup <= 0.05):
+        errs.append(f"c_sched_6pointer_before_weak_cup not near zero: {cs_big_before_cup:.4f}")
+    if not (abs(cs_trailing) <= 1e-6):
+        errs.append(f"c_sched_trailing non-zero: {cs_trailing:.4f}")
+    if not (cs_dead_rubber > 0.05):
+        errs.append(f"c_sched_dead_rubber not positive: {cs_dead_rubber:.4f}")
+
+    # 2. Sub (<30m, entry_gd=+3, w_lead2+=1.0, 72h strong next opp) vs neutral 90m starter
+    tl_neutral = {
+        "w_lead2_plus": 0.0, "w_lead1_late": 0.0, "w_trail1": 0.0, "w_trail2_plus": 0.0,
+        "w_man_down": 0.0, "w_man_up": 0.0, "entry_gd": 0.0,
+    }
+    tl_sub_lead3 = {
+        "w_lead2_plus": 1.0, "w_lead1_late": 0.0, "w_trail1": 0.0, "w_trail2_plus": 0.0,
+        "w_man_down": 0.0, "w_man_up": 0.0, "entry_gd": 3.0,
+    }
+    r_neutral = compute_context_expected_rating(
+        base_rating=7.4, minutes=90.0, is_starter=True, entry_gd=0.0,
+        team_net_edge_no_env=0.2, c_sched_player=0.0, ctx_params=ctx_params,
+    )
+    r_sub = compute_context_expected_rating(
+        base_rating=7.4, minutes=20.0, is_starter=False, entry_gd=3.0,
+        team_net_edge_no_env=0.2, c_sched_player=cs_cup_before_big, ctx_params=ctx_params,
+    )
+    m_neutral = compute_context_multipliers(
+        tl_ctx=tl_neutral, c_sched_player=0.0, is_starter=True, role="CM_DM", ctx_params=ctx_params
+    )
+    m_sub = compute_context_multipliers(
+        tl_ctx=tl_sub_lead3, c_sched_player=cs_cup_before_big, is_starter=False, role="CM_DM", ctx_params=ctx_params
+    )
+    if not (r_sub < r_neutral - 0.30):
+        errs.append(f"exp_rating monotonicity failed: neutral={r_neutral:.3f}, sub_lead3={r_sub:.3f}")
+    if not (m_sub["m_att"] < m_neutral["m_att"]):
+        errs.append(f"m_att monotonicity failed: neutral={m_neutral['m_att']:.3f}, sub={m_sub['m_att']:.3f}")
+    if not (m_sub["m_prog"] <= m_neutral["m_prog"] + 1e-9):
+        errs.append(f"m_prog monotonicity failed: neutral={m_neutral['m_prog']:.3f}, sub={m_sub['m_prog']:.3f}")
+    if not (m_sub["delta_eff_tact"] < m_neutral["delta_eff_tact"]):
+        errs.append(f"delta_eff_tact monotonicity failed: neutral={m_neutral['delta_eff_tact']:.3f}, sub={m_sub['delta_eff_tact']:.3f}")
+    return (len(errs) == 0), errs
+
+
+def _run_gate20_ball_security_probe() -> Tuple[bool, str]:
+    """Gate 20 probe: verify `ball_security` radar score has ZERO FotMob `rating` injection."""
+    hist = pd.DataFrame(
+        [
+            {
+                "minutes_played": 90, "xg": 0.12, "xgot": 0.14, "xa": 0.15, "chances_created": 2,
+                "passes_accurate": 54, "passes_total": 60, "passes_into_final_third": 8,
+                "long_balls_accurate": 3, "line_breaking_passes": 4, "dribbles_succeeded": 2,
+                "dribbles_attempted": 3, "fouls_drawn": 1, "tackles_won": 2, "interceptions": 1,
+                "clearances": 1, "blocks": 0, "recoveries": 6, "duels_won": 6, "duels_total": 10,
+                "ground_duels_won": 5, "ground_duels_total": 8, "aerials_won": 1, "aerials_total": 2,
+                "dribbled_past": 1, "possession_lost": 8, "errors_led_to_shot": 0, "fouls_committed": 1,
+                "dispossessed": 1, "touches": 72, "touches_in_opp_box": 2, "shots_in_box": 1,
+                "crosses_accurate": 1, "crosses_total": 3, "distance_km": None, "top_speed_kmh": None,
+                "rating": 7.1,
+            }
+            for _ in range(5)
+        ]
+    )
+    tl = {"w_lead2_plus": 0.0, "w_lead1_late": 0.0, "w_trail1": 0.0, "w_trail2_plus": 0.0, "w_man_down": 0.0, "w_man_up": 0.0}
+    mults = compute_context_multipliers(tl_ctx=tl, c_sched_player=0.0, is_starter=True, role="CM_DM")
+    row_lo = dict(hist.iloc[0].to_dict())
+    row_lo["rating"] = 5.0
+    row_hi = dict(hist.iloc[0].to_dict())
+    row_hi["rating"] = 9.5
+    rad_lo = compute_player_multidim_radar(
+        player_id=999001, player_name="Probe", coarse_role="CM_DM", season_history_df=hist,
+        context_multipliers=mults, tl_ctx=tl, actual_match_row=row_lo, minutes_for_shrink=90.0,
+    )
+    rad_hi = compute_player_multidim_radar(
+        player_id=999001, player_name="Probe", coarse_role="CM_DM", season_history_df=hist,
+        context_multipliers=mults, tl_ctx=tl, actual_match_row=row_hi, minutes_for_shrink=90.0,
+    )
+    s_lo = float((rad_lo.get("actual_scores") or {}).get("ball_security", -1.0))
+    s_hi = float((rad_hi.get("actual_scores") or {}).get("ball_security", -2.0))
+    if abs(s_lo - s_hi) > 1e-9:
+        return False, f"ball_security leaked rating: rating=5.0 -> {s_lo}, rating=9.5 -> {s_hi}"
+    return True, ""
+
+
+def _run_gate21_etact_atl_independence_probe(ctx_params: Optional[Dict[str, Any]] = None) -> Tuple[bool, str]:
+    """Gate 21 probe: verify tactical effort expectation E_tact[o_t] does NOT depend on ATL/ACWR."""
+    tl = {"w_lead2_plus": 0.2, "w_lead1_late": 0.0, "w_trail1": 0.0, "w_trail2_plus": 0.0, "w_man_down": 0.0, "w_man_up": 0.0}
+    row_fresh = {
+        "minutes_played": 90, "is_starter": True, "tactical_role": "CM_DM", "atl_eq": 15.0, "acwr": 0.65,
+        "recoveries": 5, "tackles_won": 2, "interceptions": 1, "clearances": 1, "dribbles_attempted": 2,
+        "touches": 65, "ground_duels_total": 7, "aerials_total": 2, "distance_km": None, "top_speed_kmh": None,
+    }
+    row_fatigued = dict(row_fresh)
+    row_fatigued["atl_eq"] = 185.0
+    row_fatigued["acwr"] = 1.65
+    a1 = compute_single_match_effort_audit_row(
+        row_fresh, base_effort_z=0.1, tl_ctx=tl, c_sched_player=0.05, z_duels_density_lpo=0.0, poss_pct=52.0, ctx_params=ctx_params
+    )
+    a2 = compute_single_match_effort_audit_row(
+        row_fatigued, base_effort_z=0.1, tl_ctx=tl, c_sched_player=0.05, z_duels_density_lpo=0.0, poss_pct=52.0, ctx_params=ctx_params
+    )
+    e1 = float(a1.get("effort_tact_expected_index", -1.0))
+    e2 = float(a2.get("effort_tact_expected_index", -2.0))
+    if abs(e1 - e2) > 1e-9:
+        return False, f"E_tact depends on ATL/ACWR: fresh={e1}, fatigued={e2}"
+    return True, ""
 
 
 def _resolve_execution_mode(
@@ -72,16 +253,18 @@ def evaluate_accuracy_pillar(
     corpus_db_path: Optional[Path] = None,
     calibration_result: Optional[Dict[str, Any]] = None,
     candidate_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
+    execution_mode: Optional[ExecutionMode | str] = None,
 ) -> AcceptancePillarResult:
     """
     Pillar 1 (Accuracy): Independent out-of-fold accuracy, strict nested CV protocol check,
     calibration, monotonicity, and slice non-degradation verification.
     """
+    eff_mode = _resolve_execution_mode(execution_mode, db_path)
     checks_passed = 0
     checks_total = 0
     failures: List[str] = []
     warnings: List[str] = []
-    metrics: Dict[str, Any] = {}
+    metrics: Dict[str, Any] = {"execution_mode": eff_mode.value}
 
     def _check(cond: bool, fail_msg: str) -> None:
         nonlocal checks_passed, checks_total
@@ -209,6 +392,85 @@ def evaluate_accuracy_pillar(
             else:
                 _check(True, "")
                 warnings.append("Engine 2.5 skipped due to small sample")
+
+    # Gate 22: ENGINE4_DUAL_RL_NESTED_CV_AND_OPE_GATE (governance lock + Stage D/E CV & OPE + fallback check)
+    preg = get_param_registry()
+    rl_sp = preg.get("engine2_physical_rl")
+    ctx_sp = preg.get("engine_player_context")
+    _check(
+        rl_sp is not None and ctx_sp is not None,
+        "Gate 22 FAILED: engine_player_context or engine2_physical_rl missing from ParamRegistry",
+    )
+    if rl_sp is not None:
+        smap = rl_sp.spec_map()
+        locked_keys = ("fqi_gamma", "rl_reward_collapse_pen", "rl_reward_injury_pen", "vorp_replacement_baseline")
+        unlocked = [k for k in locked_keys if k not in smap or bool(smap[k].tunable)]
+        _check(
+            len(unlocked) == 0,
+            f"Gate 22 FAILED: RL utility governance constants must have tunable=False: {unlocked}",
+        )
+        # Verify Banister-MDP DP Q-values are finite & bounded on high-ATL state
+        rl_defs = rl_sp.defaults()
+        q_probe = evaluate_banister_mdp_q_base(
+            atl_eq=155.0, ctl_eq=80.0, acwr=1.45, rest_hours=68.0, age=31.0,
+            effort_mu=-0.8, hours_to_next=72.0, u_curr=0.70, u_next=0.95,
+            hazard_weights=[-3.8, 0.85, 0.45, 0.25, 0.25, 0.65], rl_params=rl_defs, role_metabolic=1.15,
+        )
+        q_finite = bool(q_probe) and all(isinstance(v, (int, float)) and abs(float(v)) < 1e4 for v in q_probe.values())
+        _check(q_finite, f"Gate 22 FAILED: Banister-MDP Q_base probe non-finite: {q_probe}")
+
+    if isinstance(calibration_result, dict) and calibration_result.get("available"):
+        ev_v6 = calibration_result.get("evaluation") or {}
+        ctx_dom = ev_v6.get("player_context_domain") or {}
+        rl_dom = ev_v6.get("physical_rl_domain") or {}
+        promoted_set = set(calibration_result.get("promoted_engines") or [])
+
+        if ctx_dom.get("available"):
+            metrics["player_context_domain"] = ctx_dom
+            _check(
+                str(ctx_dom.get("evaluation_protocol") or "") == "strict_nested_purged_walk_forward",
+                f"Gate 22 FAILED: Stage D protocol not strict_nested_purged_walk_forward: {ctx_dom.get('evaluation_protocol')}",
+            )
+            if "engine_player_context" in promoted_set:
+                c_b = ctx_dom.get("champion") or {}
+                c_c = ctx_dom.get("candidate") or {}
+                c_sl = ctx_dom.get("slice_non_degradation") or {}
+                _check(
+                    bool(c_sl.get("passed", False))
+                    and float(c_c.get("mean_composite_loss", 1e9)) < float(c_b.get("mean_composite_loss", -1e9)),
+                    f"Gate 22 FAILED: promoted Stage D failed composite loss or slice gate: base={c_b.get('mean_composite_loss')}, cand={c_c.get('mean_composite_loss')}, slices={c_sl}",
+                )
+
+        if rl_dom.get("available"):
+            metrics["physical_rl_domain"] = rl_dom
+            rl_proto = str(rl_dom.get("evaluation_protocol") or "")
+            pol_mode = str(rl_dom.get("policy_mode") or "")
+            sup_d = rl_dom.get("support_diagnostics") or {}
+            ope_d = rl_dom.get("ope_summary") or {}
+            dom_pass = bool(rl_dom.get("domain_gate_passed", False))
+            _check(
+                rl_proto
+                in (
+                    "strict_nested_purged_walk_forward",
+                    "strict_purged_mdp_nested_walk_forward_fqe_sndr",
+                    "strict_purged_mdp_true_2level_nested_walk_forward_fqe_sndr",
+                )
+                and ("terminal_injury_rows_done1" in sup_d),
+                f"Gate 22 FAILED: Stage E strict nested CV or terminal done=1 injury retention missing: proto={rl_proto}, sup_keys={list(sup_d.keys())}",
+            )
+            valid_modes = ("OFFLINE_RL_MBDP_ACTIVE", "OFFLINE_RL_PEVI_ACTIVE", "CONSERVATIVE_RULE_FALLBACK")
+            mode_ok = pol_mode in valid_modes
+            if pol_mode == "OFFLINE_RL_MBDP_ACTIVE":
+                ess_ok = dom_pass and float(ope_d.get("mb_ess_total") or 0.0) >= 40.0
+            elif pol_mode == "OFFLINE_RL_PEVI_ACTIVE":
+                ess_ok = dom_pass and float(ope_d.get("pevi_ess_total") or 0.0) >= 40.0
+            else:
+                ess_ok = True
+            fallback_ok = True if dom_pass else (pol_mode == "CONSERVATIVE_RULE_FALLBACK")
+            _check(
+                mode_ok and ess_ok and fallback_ok,
+                f"Gate 22 FAILED: Stage E policy/ESS/fallback invariant violated: mode={pol_mode}, dom_pass={dom_pass}, ope={ope_d}",
+            )
 
     score = 100.0 * (checks_passed / max(checks_total, 1))
     return AcceptancePillarResult(
@@ -467,6 +729,7 @@ def evaluate_report_quality_pillar(
                 team_m_df = st_aud.matches.get_team_matches(tid)
                 ingested_mids = set(int(x) for x in team_m_df["match_id"].dropna().unique()) if not team_m_df.empty else set()
                 split_db_names = st_aud.players.find_split_player_names()
+                invalid_opt_rows = st_aud.players.find_invalid_optical_distance_rows(max_km=22.0)
 
             hard_excl_ids = {int(pid) for pid, info in avail_truth.items() if info.get("is_hard_excluded")}
             hard_excl_names = {
@@ -794,6 +1057,111 @@ def evaluate_report_quality_pillar(
                 f"CROSS_SECTION_COHERENCE (pre-match) FAILED: headline_1v1_ok={headline_1v1_ok} (core={p_core.get('player_name')}, b0={battles_prev[0].get('matchup') if battles_prev else None}), top_scorer_cells={top_scorer_cell_cnt}, invalid_opp_top_scorer={bad_opp_top_scorer}, gk_ssot_ok={gk_ssot_ok}",
             )
 
+            # --- V6.0 CLUB-AGNOSTIC GATES 19, 20, 21 (PRE-MATCH + DB) ---
+            cand_bundle = resolve_engine_params(cfg, overrides=candidate_overrides)
+            ctx_params_chk = cand_bundle.for_engine("engine_player_context")
+
+            # Gate 19a: Pure-engine schedule & game-state monotonicity probes
+            g19a_ok, g19a_errs = _run_gate19_synthetic_probes(ctx_params_chk)
+            _check(
+                g19a_ok,
+                f"Gate 19a (GAME_STATE_SCHEDULE_MONOTONICITY) FAILED: {g19a_errs}",
+            )
+
+            # Gate 20 (pre-match): Multi-dim radar integrity, 2x3 chart presence, zero jargon leak
+            g20_prev_bad: List[str] = []
+            for p in pd_all:
+                if p.get("is_injured_or_unavail") or int(p.get("expected_mins") or 0) < 15:
+                    continue
+                rad = p.get("player_radar")
+                is_gk_r = str(p.get("line") or "").upper() == "GK"
+                req_axes = SINGLE_MATCH_GK_AXES if is_gk_r else SINGLE_MATCH_OUTFIELD_AXES
+                if not isinstance(rad, dict):
+                    g20_prev_bad.append(f"{p.get('player_name')}:missing_radar")
+                    continue
+                b_sc = rad.get("season_baseline_scores") or {}
+                e_sc = rad.get("context_expected_scores") or {}
+                for ax_k in req_axes:
+                    bv = b_sc.get(ax_k)
+                    ev_s = e_sc.get(ax_k)
+                    if bv is None or ev_s is None or not (0.0 <= float(bv) <= 100.0) or not (0.0 <= float(ev_s) <= 100.0):
+                        g20_prev_bad.append(f"{p.get('player_name')}:{ax_k}({bv},{ev_s})")
+            prev_rad_svgs = list((cand_out / "charts").glob(f"{team_key}_match_preview_player_radars.svg"))
+            prev_rad_pngs = list((cand_out / "charts").glob(f"{team_key}_match_preview_player_radars.png"))
+            prev_radar_chart_ok = (len(pd_all) == 0) or (len(prev_rad_svgs) >= 1 and prev_rad_svgs[0].stat().st_size > 200 and len(prev_rad_pngs) >= 1)
+            prev_jargon_hits: List[str] = []
+            for lbl_j, txt_j in (
+                ("preview_md", md_text),
+                ("preview_html", _strip_markup_visible_text(html_text)),
+            ):
+                ms = _V60_JARGON_RE.findall(txt_j)
+                if ms:
+                    prev_jargon_hits.append(f"{lbl_j}:{sorted(set(ms))[:5]}")
+            for svg_p in c_charts:
+                ms_s = _V60_JARGON_RE.findall(_strip_markup_visible_text(svg_p.read_text(encoding="utf-8")))
+                if ms_s:
+                    prev_jargon_hits.append(f"{svg_p.name}:{sorted(set(ms_s))[:5]}")
+            g20_bs_ok, g20_bs_err = _run_gate20_ball_security_probe()
+            _check(
+                len(g20_prev_bad) == 0 and prev_radar_chart_ok and len(prev_jargon_hits) == 0 and g20_bs_ok,
+                f"Gate 20 (PLAYER_MULTIDIM_RADAR_AND_EDITORIAL_INTEGRITY pre-match) FAILED: bad_radars={g20_prev_bad[:6]}, chart_ok={prev_radar_chart_ok}, jargon={prev_jargon_hits}, ball_sec={g20_bs_err}",
+            )
+
+            # Gate 21 (DB + pre-match): optical distance bounds, GK exemption, UNAVAILABLE_OUT isolation, IFAB A2<=5 + Pass-1 governance
+            g21_prev_bad: List[str] = []
+            if invalid_opt_rows:
+                g21_prev_bad.append(f"invalid_db_distance_km={invalid_opt_rows[:4]}")
+            for mp in ml_players:
+                role_m = str(mp.get("tactical_role") or mp.get("line") or "").upper()
+                act_m = str(mp.get("rl_recommended_action_base") or "")
+                tier_m = str(mp.get("risk_tier") or "")
+                quad_m = str(mp.get("quadrant") or "")
+                fresh_m = float(mp.get("physiological_freshness") or 0.0)
+                exp_p_m = float(mp.get("expected_physical_score") or 0.0)
+                is_av_m = bool(mp.get("is_available_for_selection", True)) and tier_m != "UNAVAILABLE_OUT"
+                if role_m == "GK" and is_av_m and act_m in ("A0_REST", "A1_BENCH_SUB", "A2_STARTER_TACTICAL_CAP"):
+                    g21_prev_bad.append(f"gk_not_exempt:{mp.get('player_name')}({act_m})")
+                if (not is_av_m) and (quad_m == "Q3_FATIGUE_COLLAPSE" or act_m == "A1_BENCH_SUB"):
+                    g21_prev_bad.append(f"unavail_in_q3_or_a1:{mp.get('player_name')}({quad_m},{act_m})")
+                if is_av_m and role_m != "GK" and quad_m == "Q1_FRESH_STRONG" and fresh_m >= 72.0 and exp_p_m >= 65.0 and act_m == "A0_REST":
+                    g21_prev_bad.append(f"healthy_q1_got_rest:{mp.get('player_name')}(fr={fresh_m},exp={exp_p_m})")
+            if "'minutes_today':" in md_text or "'next_freshness':" in md_text or "'minutes_today':" in html_text:
+                g21_prev_bad.append("raw_cf_dict_leaked_in_preview")
+            if "-0.0%" in md_text or "-0.0%" in html_text:
+                g21_prev_bad.append("negative_zero_pct_in_preview")
+            rl_gov_p = pd_block.get("rl_rotation_governance") or {}
+            if isinstance(rl_gov_p, dict) and rl_gov_p.get("available"):
+                top3_g = rl_gov_p.get("ifab_top3_protection_slots") or []
+                a2_cnt = sum(
+                    1 for gp in (rl_gov_p.get("players") or [])
+                    if str(gp.get("rl_recommended_action") or "") == "A2_STARTER_TACTICAL_CAP"
+                )
+                if len(top3_g) > 3 or a2_cnt > 5:
+                    g21_prev_bad.append(f"ifab_cap_exceeded(top3={len(top3_g)},a2={a2_cnt})")
+                for sl_g in top3_g:
+                    if ("replacement_player_name" not in sl_g) or (sl_g.get("estimated_replacement_drop_pct") is None):
+                        g21_prev_bad.append(f"missing_backup_meta:{sl_g.get('player_name')}")
+            # NO_BENCH_PLAYER_IN_60M_SUB_OFF_TIPS: bench players must NEVER be named for 60' sub-off or starter-rest What-If
+            xi_names_l_g21 = {str(p.get("player_name") or "").strip().lower() for p in cand_xi if p.get("player_name")}
+            bench_names_g21 = [
+                str(p.get("player_name") or "").strip()
+                for p in (pd_block.get("projected_bench") or [])
+                if p.get("player_name") and str(p.get("player_name") or "").strip().lower() not in xi_names_l_g21
+            ]
+            if xi_names_l_g21 and bench_names_g21:
+                for bnm in bench_names_g21:
+                    if re.search(rf"(?:60[至–-]65\s*分钟|保护换下|保护性换人时机)[^，,；;。\n|]*{re.escape(bnm)}|{re.escape(bnm)}[^，,；;。\n|]*的保护性换人时机", md_text):
+                        g21_prev_bad.append(f"bench_player_in_60m_sub_off:{bnm}")
+                for wi_sc in (cand_prev.get("what_if_scenarios") or []):
+                    if str(wi_sc.get("scenario_code") or "") == "PROTECTIVE_ROTATION_3_STARTERS":
+                        for rc in ((wi_sc.get("meta") or {}).get("rested_candidates") or []):
+                            if str(rc or "").strip().lower() not in xi_names_l_g21:
+                                g21_prev_bad.append(f"bench_player_in_whatif_rest:{rc}")
+            _check(
+                len(g21_prev_bad) == 0,
+                f"Gate 21 (DUAL_CHANNEL_EFFORT_UNIT_GK_EXEMPT_AND_IFAB_GATE pre-match) FAILED: {g21_prev_bad}",
+            )
+
             metrics["integrity_audit"] = {
                 "effective_unavailable_count": len(hard_excl_ids),
                 "injured_in_projected_xi": injured_in_xi,
@@ -807,6 +1175,7 @@ def evaluate_report_quality_pillar(
                 "missing_official_team_matches": len(missing_official_mids),
                 "whatif_rest_targets": real_rest_targets,
                 "db_split_player_names_count": len(split_db_names),
+                "db_invalid_optical_distance_count": len(invalid_opt_rows),
                 "rotated_out_healthy_starters": [x.get("player_name") for x in (pl_prev.get("rotated_out_healthy_starters") or [])],
             }
 
@@ -976,6 +1345,122 @@ def evaluate_report_quality_pillar(
             _check(
                 len(bad_overperf) == 0 and len(bad_ch_flags) == 0,
                 f"CROSS_SECTION_COHERENCE (post-match) FAILED: invalid_overperformers={bad_overperf}, invalid_channel_flags={bad_ch_flags}",
+            )
+
+            # --- V6.0 CLUB-AGNOSTIC GATES 19b, 20, 21 (POST-MATCH) ---
+            cand_bundle_r = resolve_engine_params(cfg, overrides=candidate_overrides)
+            ctx_params_r = cand_bundle_r.for_engine("engine_player_context")
+
+            # Gate 19b (post-match general fairness): late big-lead sub compression + no whitewashing of severe starter errors
+            g19b_bad: List[str] = []
+            for p in pe_all_r:
+                mp_r = int(p.get("minutes_played") or 0)
+                egd_r = p.get("entry_gd")
+                rc_r = int(p.get("red_cards") or 0)
+                err_r = int(p.get("errors_led_shot") or 0)
+                sr_r = p.get("season_base_rating")
+                er_r = float(p.get("exp_rating") or 6.5)
+                ar_r = float(p.get("actual_rating") or 0.0)
+                st_r = str(p.get("status") or "")
+                if (
+                    (not p.get("is_starter"))
+                    and 0 < mp_r < 30
+                    and egd_r is not None
+                    and float(egd_r) >= 2.0
+                    and rc_r == 0
+                ):
+                    if sr_r is not None and float(sr_r) >= 6.5 and not (er_r < float(sr_r) - 0.15):
+                        g19b_bad.append(f"sub_not_compressed:{p.get('player_name')}(sr={sr_r},er={er_r})")
+                    if ar_r > 0.0 and ar_r >= er_r - 0.15 and err_r == 0 and st_r == "UNDERPERFORMED":
+                        g19b_bad.append(f"fair_sub_flagged_under:{p.get('player_name')}(ar={ar_r},er={er_r})")
+                if (
+                    bool(p.get("is_starter"))
+                    and mp_r >= 45
+                    and int(p.get("goals") or 0) == 0
+                    and int(p.get("assists") or 0) == 0
+                    and (err_r >= 1 or (ar_r > 0.0 and ar_r <= er_r - 0.85))
+                    and st_r == "OVERPERFORMED"
+                ):
+                    g19b_bad.append(f"whitewashed_starter:{p.get('player_name')}(err={err_r},ar={ar_r},er={er_r})")
+            _check(
+                len(g19b_bad) == 0,
+                f"Gate 19b (GAME_STATE_SCHEDULE_MONOTONICITY_AND_FAIRNESS post-match) FAILED: {g19b_bad}",
+            )
+
+            # Gate 20 (post-match): 8/5-dim radar vectors, divergence neg_reasons, 2x3 chart, zero jargon leak
+            g20_rev_bad: List[str] = []
+            has_eval_rad_r = False
+            for p in pe_all_r:
+                mp_r = int(p.get("minutes_played") or 0)
+                if mp_r < 15:
+                    continue
+                has_eval_rad_r = True
+                rad = p.get("player_radar")
+                is_gk_r = str(p.get("line") or "").upper() == "GK"
+                req_axes = SINGLE_MATCH_GK_AXES if is_gk_r else SINGLE_MATCH_OUTFIELD_AXES
+                if not isinstance(rad, dict):
+                    g20_rev_bad.append(f"{p.get('player_name')}:missing_radar")
+                    continue
+                for fld in ("primary_role_delta", "cross_role_delta", "role_divergence_code", "baseline_maturity_tier"):
+                    if rad.get(fld) is None:
+                        g20_rev_bad.append(f"{p.get('player_name')}:missing_{fld}")
+                b_sc = rad.get("season_baseline_scores") or {}
+                e_sc = rad.get("context_expected_scores") or {}
+                a_sc = rad.get("actual_scores") or {}
+                for ax_k in req_axes:
+                    for tag_s, mp_s in (("b", b_sc), ("e", e_sc), ("a", a_sc)):
+                        val_s = mp_s.get(ax_k)
+                        if val_s is None or not (0.0 <= float(val_s) <= 100.0):
+                            g20_rev_bad.append(f"{p.get('player_name')}:{tag_s}.{ax_k}={val_s}")
+                if str(rad.get("role_divergence_code") or "") == "CROSS_ROLE_BOOST_PRIMARY_SLIP":
+                    causes_s = " ".join(str(c) for c in (p.get("causes") or []))
+                    has_neg_ev = bool(p.get("neg_reasons")) or any(
+                        tok in causes_s for tok in ("吃紧", "低于", "吃亏", "失位", "失误", "隐患", "偏低", "防守")
+                    )
+                    if not has_neg_ev:
+                        g20_rev_bad.append(f"divergence_missing_neg_reason:{p.get('player_name')}")
+            rev_rad_svgs = list((cand_out / "charts").glob(f"{team_key}_match_review_{r_mid}_player_radars.svg"))
+            rev_rad_pngs = list((cand_out / "charts").glob(f"{team_key}_match_review_{r_mid}_player_radars.png"))
+            rev_radar_chart_ok = (not has_eval_rad_r) or (len(rev_rad_svgs) >= 1 and rev_rad_svgs[0].stat().st_size > 200 and len(rev_rad_pngs) >= 1)
+            rev_jargon_hits: List[str] = []
+            for lbl_j, txt_j in (
+                ("review_md", rmd),
+                ("review_html", _strip_markup_visible_text(rhtml)),
+            ):
+                ms = _V60_JARGON_RE.findall(txt_j)
+                if ms:
+                    rev_jargon_hits.append(f"{lbl_j}:{sorted(set(ms))[:5]}")
+            for svg_p in r_charts:
+                ms_s = _V60_JARGON_RE.findall(_strip_markup_visible_text(svg_p.read_text(encoding="utf-8")))
+                if ms_s:
+                    rev_jargon_hits.append(f"{svg_p.name}:{sorted(set(ms_s))[:5]}")
+            _check(
+                len(g20_rev_bad) == 0 and rev_radar_chart_ok and len(rev_jargon_hits) == 0,
+                f"Gate 20 (PLAYER_MULTIDIM_RADAR_AND_EDITORIAL_INTEGRITY post-match) FAILED: bad_radars={g20_rev_bad[:6]}, chart_ok={rev_radar_chart_ok}, jargon={rev_jargon_hits}",
+            )
+
+            # Gate 21 (post-match): E_tact ATL independence + scoped anti-fake-optical check on non-optical matches
+            g21_et_ok, g21_et_err = _run_gate21_etact_atl_independence_probe(ctx_params_r)
+            has_any_optical = any(
+                str(ar.get("effort_channel") or "") == "OPTICAL_DIRECT"
+                for ar in pa_rows
+            )
+            fake_opt_hits: List[str] = []
+            if pa_rows and not has_any_optical:
+                scoped_rmd = _extract_player_physical_radar_text(rmd)
+                m_md_opt = _FAKE_OPTICAL_RE.findall(scoped_rmd)
+                if m_md_opt:
+                    fake_opt_hits.append(f"review_md:{sorted(set(m_md_opt))}")
+                # Check rendered audit section visible text in HTML (after §4 header)
+                vis_rhtml = _strip_markup_visible_text(rhtml)
+                s4_pos = vis_rhtml.find("4. 赛后体能")
+                scoped_rhtml = vis_rhtml[s4_pos:] if s4_pos >= 0 else ""
+                m_ht_opt = _FAKE_OPTICAL_RE.findall(scoped_rhtml)
+                if m_ht_opt:
+                    fake_opt_hits.append(f"review_html:{sorted(set(m_ht_opt))}")
+            _check(
+                g21_et_ok and len(fake_opt_hits) == 0,
+                f"Gate 21 (DUAL_CHANNEL_EFFORT_UNIT_GK_EXEMPT_AND_IFAB_GATE post-match) FAILED: e_tact_ok={g21_et_ok}({g21_et_err}), fake_optical={fake_opt_hits}",
             )
 
             b_rhl = base_rev.get("headline") or {}
@@ -1204,10 +1689,16 @@ def evaluate_architecture_stability_pillar(
                 immut_ok = False
             except TypeError:
                 immut_ok = True
+            if immut_ok and getattr(snap, "param_lineage", None) is not None:
+                try:
+                    snap.param_lineage["tamper"] = "bad"  # type: ignore[index]
+                    immut_ok = False
+                except TypeError:
+                    immut_ok = True
         finally:
             if c_client is not None:
                 c_client.close()
-    _check(immut_ok, "EngineRunSnapshot is NOT deeply immutable")
+    _check(immut_ok, "EngineRunSnapshot (engine1 / param_lineage) is NOT deeply immutable")
 
     metrics = {
         "compatibility_status": compat.status,
@@ -1253,7 +1744,12 @@ def run_four_pillar_acceptance(
 
     if "accuracy" in selected:
         results["accuracy"] = evaluate_accuracy_pillar(
-            cfg, db_path=db_path, corpus_db_path=corpus_db_path, calibration_result=calibration_result, candidate_overrides=candidate_overrides
+            cfg,
+            db_path=db_path,
+            corpus_db_path=corpus_db_path,
+            calibration_result=calibration_result,
+            candidate_overrides=candidate_overrides,
+            execution_mode=execution_mode,
         )
     if "report_quality" in selected:
         rq_res, golden_diffs = evaluate_report_quality_pillar(

@@ -305,20 +305,31 @@ def summarize_squad_readiness_for_match(
             "player_name": p["player_name"],
             "role": p["tactical_role"],
             "readiness": p["readiness_score"],
+            "expected_physical_score": p.get("expected_physical_score", p["readiness_score"]),
             "freshness": p["physiological_freshness"],
             "atl_eq": p["atl_eq"],
             "action": p["recommended_minutes_cap"],
+            "rl_action": p.get("rl_recommended_action_base", ""),
         }
         for p in players
-        if p.get("quadrant") == "Q2_OVERLOAD_RISK"
+        if (
+            p.get("quadrant") == "Q2_OVERLOAD_RISK"
+            or (
+                p.get("rl_recommended_action_base") == "A2_STARTER_TACTICAL_CAP"
+                and p.get("tactical_role") != "GK"
+                and p.get("risk_tier") not in ("UNAVAILABLE_OUT", "RED_HIGH_RISK")
+                and p.get("quadrant") not in ("Q3_FATIGUE_COLLAPSE", "Q4_NON_LOAD_DECLINE")
+            )
+        )
     ]
     gate10_q4 = [
         {
             "player_name": p["player_name"],
             "role": p["tactical_role"],
             "readiness": p["readiness_score"],
+            "expected_physical_score": p.get("expected_physical_score", p["readiness_score"]),
             "trend_score": p["athletic_trend_score"],
-            "reason": p["top_drivers"][0] if p.get("top_drivers") else "低负荷机能下滑",
+            "reason": p["top_drivers"][0] if p.get("top_drivers") else "Q4_NON_LOAD_DECLINE",
         }
         for p in players
         if p.get("quadrant") == "Q4_NON_LOAD_DECLINE"
@@ -345,7 +356,7 @@ def summarize_squad_readiness_for_match(
         ml_reasons.append(f"引擎2.5健康池红危({names})")
     if cap_60m_q2:
         names = "/".join(f"{x['player_name']}(充沛{x['freshness']:.0f})" for x in cap_60m_q2[:3])
-        ml_reasons.append(f"引擎2.5 Q2负荷过载({names})")
+        ml_reasons.append(f"引擎2.5 60m保护预警({names})")
     if gate10_q4:
         names = "/".join(f"{x['player_name']}(趋势{x['trend_score']:.0f})" for x in gate10_q4[:3])
         ml_reasons.append(f"引擎2.5 Q4非赛程滑坡({names})")

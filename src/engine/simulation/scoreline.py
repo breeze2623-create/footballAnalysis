@@ -282,7 +282,15 @@ def compute_mc_timeline_15m(
     late_goal_76_90 = float(((gf[:, 5] + ga[:, 5]) > 0).mean())
 
     segment_profile: List[Dict[str, Any]] = []
+    zeros_sim = np.zeros(int(n_sims), dtype=int)
     for idx, bucket in enumerate(TEMPO_BUCKETS_15M):
+        gd_start = zeros_sim if idx == 0 else (cum_f[:, idx - 1] - cum_a[:, idx - 1])
+        gd_end = cum_f[:, idx] - cum_a[:, idx]
+        p_l2 = 0.5 * (float((gd_start >= 2).mean()) + float((gd_end >= 2).mean()))
+        p_l1 = 0.5 * (float((gd_start == 1).mean()) + float((gd_end == 1).mean()))
+        p_dr = 0.5 * (float((gd_start == 0).mean()) + float((gd_end == 0).mean()))
+        p_t1 = 0.5 * (float((gd_start == -1).mean()) + float((gd_end == -1).mean()))
+        p_t2 = 0.5 * (float((gd_start <= -2).mean()) + float((gd_end <= -2).mean()))
         segment_profile.append(
             {
                 "bucket": bucket,
@@ -292,6 +300,12 @@ def compute_mc_timeline_15m(
                 "our_share_pct": round(float(w_for[idx] * 100.0), 1),
                 "opp_share_pct": round(float(w_ag[idx] * 100.0), 1),
                 "goal_prob_pct": round(float(((gf[:, idx] + ga[:, idx]) > 0).mean() * 100.0), 1),
+                "p_lead2_plus": round(p_l2, 4),
+                "p_lead1": round(p_l1, 4),
+                "p_draw": round(p_dr, 4),
+                "p_trail1": round(p_t1, 4),
+                "p_trail2_plus": round(p_t2, 4),
+                "entry_gd_mean": round(float(gd_start.mean()), 4),
             }
         )
 
@@ -302,6 +316,7 @@ def compute_mc_timeline_15m(
         "n_sims": int(n_sims),
         "seed": int(seed),
         "segments_15m": segment_profile,
+        "bins": segment_profile,
         "peak_our_window": TEMPO_BUCKETS_15M[peak_our_idx],
         "peak_opp_window": TEMPO_BUCKETS_15M[peak_opp_idx],
         "halftime_state_pct": {

@@ -124,12 +124,12 @@ def render_optimization_markdown_report(result: Dict[str, Any]) -> str:
         opt_gap = round(float(m_c["mean_rps"]) - float(m_ff["mean_rps"]), 5)
 
     lines = [
-        f"# V5.0 机器学习参数优化、特征消融与四维独立验收报告（`{result.get('run_id')}`）",
+        f"# V6.0 机器学习/强化学习参数优化、特征消融与四维独立验收报告（`{result.get('run_id')}`）",
         "",
         f"- **最终决策**：`{decision}`",
         f"- **评估协议**：`{eval_proto}`（嵌套外层严格样本外验证，防超参泄漏）",
         f"- **是否发起 PR**：`{'是 (' + str(pr_info.get('pr_url')) + ')' if pr_info.get('pr_created') else '否（维持当前 Champion，仅落盘诊断报告）'}`",
-        f"- **优化指令**：{result.get('instruction') or '全引擎分层 Optuna 参数校准 + 特征/策略评估'}",
+        f"- **优化指令**：{result.get('instruction') or '全引擎分层 Optuna 参数校准 + 双范式离线 RL + 特征/策略评估'}",
         f"- **参数生效域**：`{result.get('param_scope')}`（4 级继承：联赛级优先 + 全局兜底）",
         f"- **晋级引擎列表**：`{', '.join(cal.get('promoted_engines') or []) or '无（未达显著性门槛或未通过验收）'}`",
         "",
@@ -141,7 +141,7 @@ def render_optimization_markdown_report(result: Dict[str, Any]) -> str:
         f"| 联赛 / 覆盖口径 | `{sync_info.get('league_slug')}` (ID={sync_info.get('league_id')}, competition_only={sync_info.get('competition_only')}, season_only={sync_info.get('season_only')}) |",
         f"| 覆盖球队数 / 目标完赛场次 | `{sync_info.get('teams_found', 0)}` 队 / `{sync_info.get('target_matches', 0)}` 场 |",
         f"| 长期库直接复用 / L1 离线解析 / 本次增量爬取 | `{sync_info.get('reused_from_lake', 0)}` / `{sync_info.get('hydrated_from_raw', 0)}` / `{sync_info.get('fetched_new_network', 0)}` |",
-        f"| 长期库沉淀实体（球员 / 教练 / 执教履历 / 射门 / 半场势头 / 赔率基线） | `{(sync_info.get('lake_summary') or {}).get('players_master', 0)}` / `{(sync_info.get('lake_summary') or {}).get('coaches_master', 0)}` / `{(sync_info.get('lake_summary') or {}).get('coach_tenures', 0)}` / `{(sync_info.get('lake_summary') or {}).get('shot_events', 0)}` / `{(sync_info.get('lake_summary') or {}).get('half_stats_rows', 0)}` / `{(sync_info.get('lake_summary') or {}).get('pre_odds_rows', 0)}` |",
+        f"| 长期库沉淀实体（球员 / 教练 / 执教履历 / 射门 / 半场势头 / 时间线事件 / 光学追踪 / 赔率基线） | `{(sync_info.get('lake_summary') or {}).get('players_master', 0)}` / `{(sync_info.get('lake_summary') or {}).get('coaches_master', 0)}` / `{(sync_info.get('lake_summary') or {}).get('coach_tenures', 0)}` / `{(sync_info.get('lake_summary') or {}).get('shot_events', 0)}` / `{(sync_info.get('lake_summary') or {}).get('half_stats_rows', 0)}` / `{(sync_info.get('lake_summary') or {}).get('timeline_event_rows', 0)}` / `{(sync_info.get('lake_summary') or {}).get('optical_tracking_rows', 0)}` / `{(sync_info.get('lake_summary') or {}).get('pre_odds_rows', 0)}` |",
         f"| 语料内容指纹 | `{cal.get('corpus_fingerprint', 'N/A')}` |",
         "",
         "## 2. Optuna 嵌套 Walk-Forward 精度、特征消融与模型策略对比",
@@ -227,6 +227,56 @@ def render_optimization_markdown_report(result: Dict[str, Any]) -> str:
     else:
         lines.append(f"- 暂无历史已完赛盘口重合样本（reason=`{mkt_bench.get('reason', 'N/A')}`），赔率字段仅作独立校准基准、绝不进入模型训练特征。")
     lines.append("")
+
+    # Section 2.6: Stage D Player Context & Multi-Dim Radar Calibration Domain
+    ctx_dom = ev.get("player_context_domain") or {}
+    if ctx_dom.get("available"):
+        c_b = ctx_dom.get("champion") or {}
+        c_c = ctx_dom.get("candidate") or {}
+        c_boot = ctx_dom.get("bootstrap_composite") or {}
+        c_sl = ctx_dom.get("slice_non_degradation") or {}
+        c_meta = ctx_dom.get("stage_meta") or ((cal.get("stages") or {}).get("stage_d") or {}).get("stage_meta") or {}
+        lines.extend(
+            [
+                "### 2.6 Stage D 球员场景化上下文期望与多维雷达校准域（`engine_player_context`）",
+                "",
+                "| 指标 | Champion（当前基线） | Challenger（嵌套 OOS） | 统计显著性与门禁说明 |",
+                "| :--- | ---: | ---: | :--- |",
+                f"| 评估球员出场样本 N | {c_b.get('rows', 0)} | {c_c.get('rows', 0)} | `{ctx_dom.get('evaluation_protocol')}` |",
+                f"| 多任务综合损失 Composite Loss (↓) | {c_b.get('mean_composite_loss')} | {c_c.get('mean_composite_loss')} | Δ={c_boot.get('mean_delta')}, 90%CI=[{c_boot.get('ci90_low')}, {c_boot.get('ci90_high')}], P(改善)={c_boot.get('prob_improved')} |",
+                f"| 评分期望 MAE (↓) | {c_b.get('rating_mae')} | {c_c.get('rating_mae')} | 全场评分校准精度（红牌豁免压缩） |",
+                f"| 领先2+球短时替补(<30m) 评分 MAE (↓) | {c_b.get('sub_under30_lead2_rating_mae')} (N={c_b.get('sub_under30_lead2_n', 0)}) | {c_c.get('sub_under30_lead2_rating_mae')} (N={c_c.get('sub_under30_lead2_n', 0)}) | 关键场景保真切片 |",
+                f"| 进攻 / 推进 / 防守 泊松偏差 (↓) | {c_b.get('mean_att_dev')} / {c_b.get('mean_prog_dev')} / {c_b.get('mean_def_dev')} | {c_c.get('mean_att_dev')} / {c_c.get('mean_prog_dev')} / {c_c.get('mean_def_dev')} | 多维雷达上下文乘数 |",
+                f"| 跑动强度战术基线损失 Effort Loss (↓) | {c_b.get('mean_effort_loss')} | {c_c.get('mean_effort_loss')} | 纯战术跑动期望（零 ATL/ACWR） |",
+                f"| 密赛样本占比 / 留力先验锁 / 切片非退化 | - | - | congested={c_meta.get('congested_share')}, locked={c_meta.get('conservation_locked_to_prior')}, 切片=`{'PASS' if c_sl.get('passed') else 'FAIL'}`, 域门禁=`{'PASS' if ctx_dom.get('domain_gate_passed') else 'NO_PROMOTE'}` |",
+                "",
+            ]
+        )
+
+    # Section 2.7: Stage E Dual-Paradigm Offline RL Physical Policy Domain
+    rl_dom = ev.get("physical_rl_domain") or {}
+    if rl_dom.get("available"):
+        ope = rl_dom.get("ope_summary") or {}
+        sup = rl_dom.get("support_diagnostics") or {}
+        b_mb = rl_dom.get("bootstrap_mbdp_vs_full") or {}
+        b_pv = rl_dom.get("bootstrap_pevi_vs_full") or {}
+        mb_vg = b_mb.get("mean_value_gain", (round(-float(b_mb["mean_delta"]), 5) if b_mb.get("mean_delta") is not None else None))
+        pv_vg = b_pv.get("mean_value_gain", (round(-float(b_pv["mean_delta"]), 5) if b_pv.get("mean_delta") is not None else None))
+        lines.extend(
+            [
+                "### 2.7 Stage E 双范式离线强化学习体能策略域（`engine2_physical_rl`）",
+                "",
+                "| 维度 / 策略 | 评估数值 | 门禁与诊断说明 |",
+                "| :--- | :--- | :--- |",
+                f"| 投产策略模式 (`policy_mode`) | `{rl_dom.get('policy_mode')}` | 域门禁=`{'PASS' if rl_dom.get('domain_gate_passed') else 'FALLBACK_OR_HOLD'}` |",
+                f"| 主范式 Banister-MDP FQE-SN-DR (↑) | `{ope.get('mb_v_sndr')}` (ESS=`{ope.get('mb_ess_total')}`) | vs 全勤基线 `{ope.get('always_full_v_sndr')}`: ΔV={mb_vg}, P(胜出)={b_mb.get('prob_improved')}, 显著={b_mb.get('statistically_significant')} |",
+                f"| 挑战范式 PEVI-FQI FQE-SN-DR (↑) | `{ope.get('pevi_v_sndr')}` (ESS=`{ope.get('pevi_ess_total')}`) | vs 全勤基线 `{ope.get('always_full_v_sndr')}`: ΔV={pv_vg}, P(胜出)={b_pv.get('prob_improved')}, 显著={b_pv.get('statistically_significant')} |",
+                f"| 无奖励预测验证：跑动期望 OOS MAE (↓) | `{ope.get('effort_oos_mae')}` vs 基线 `{ope.get('effort_baseline_mae')}` | 严格因果赛前特征（不含终场比分/节奏），独立于奖励权重 |",
+                f"| 无奖励预测验证：伤停/崩盘风险 AUROC (↑) | 全量 `{ope.get('collapse_or_injury_auroc')}` ｜ 出场≥30m `{ope.get('played_30m_collapse_or_injury_auroc')}` ｜ 纯新伤 `{ope.get('new_injury_only_auroc')}` | 单调逻辑回归风险模型（含出场曝光控制校验） |",
+                f"| MDP 状态转移支持度与终态伤停 | 有效转移 `{sup.get('total_rows', 0)}` / 全量 `{sup.get('raw_total_rows', sup.get('total_rows', 0))}` 条 ｜ 新发伤停：全量 `{sup.get('raw_new_injury_onsets', sup.get('new_injury_onsets', 0))}` 例 / 有效转移 `{sup.get('new_injury_onsets', 0)}` 例（终态 `done=1`: `{sup.get('terminal_injury_rows_done1', 0)}`） | 高疲劳(`ATL≥90`)样本 `{sup.get('high_atl_90_plus_rows', 0)}` 条: `{sup.get('high_atl_action_counts')}` |",
+                "",
+            ]
+        )
 
     lines.extend(["## 3. 逐引擎参数 Diff 明细", ""])
 
@@ -461,10 +511,16 @@ def run_autonomous_optimization_workflow(
     lg_id, lg_slug = resolve_league_spec(league, cfg, lake_db_path=target_lake)
     eff_scope = param_scope or f"league:{lg_slug.replace('-', '_')}"
     preg = get_param_registry()
-    if not target_engines or "all" in [t.lower() for t in target_engines]:
+    raw_targets = [
+        tok.strip()
+        for item in (target_engines or [])
+        for tok in str(item).split(",")
+        if tok.strip()
+    ]
+    if not raw_targets or "all" in [t.lower() for t in raw_targets]:
         targets = tuple(preg.engine_ids())
     else:
-        targets = tuple(target_engines)
+        targets = tuple(raw_targets)
 
     if isinstance(execution_mode, ExecutionMode):
         eff_mode = execution_mode
@@ -1031,6 +1087,7 @@ def run_declarative_intent(
             "spec": rspec.to_dict(),
             "data_gap_report": gap_report.to_dict() if gap_report else None,
             "available": bool(rep_out.get("available", True)),
+            "output_paths": rep_out.get("output_paths") or rep_out.get("files") or {},
         }
 
     raise ValueError(f"Unsupported declarative intent: {intent}")

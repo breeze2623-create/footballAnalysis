@@ -43,7 +43,7 @@
 <line x1="347.1" y1="262.7" x2="253.9" y2="151.6" stroke="#E2E8F0" stroke-width="1"/>
 <text x="238.5" y="129.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">稳定影响</text>
 <text x="238.5" y="143.2" text-anchor="end" font-size="10" fill="#64748B">Stability</text>
-<polygon points="360.0,206.5 420.0,206.5 522.5,249.3 429.6,318.2 395.3,375.0 334.8,347.3 288.1,319.5 212.5,252.0 268.1,168.5" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
+<polygon points="360.0,206.5 420.0,206.5 522.5,249.3 429.6,318.2 395.3,375.0 334.8,347.3 288.1,319.5 218.9,253.1 271.3,172.3" fill="#C8102E" fill-opacity="0.14" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
 <circle cx="360.0" cy="206.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="420.0" cy="206.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
@@ -51,9 +51,9 @@
 <circle cx="395.3" cy="375.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="334.8" cy="347.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="288.1" cy="319.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="212.5" cy="252.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<circle cx="268.1" cy="168.5" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
-<polygon points="360.0,229.4 446.0,175.5 486.5,255.7 445.5,327.4 388.3,355.7 341.7,328.3 296.2,314.8 272.6,262.6 262.3,161.6" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="218.9" cy="253.1" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<circle cx="271.3" cy="172.3" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+<polygon points="360.0,229.4 446.0,175.5 486.5,255.7 445.5,327.4 388.3,355.7 341.7,328.3 296.2,314.8 276.0,263.2 264.6,164.3" fill="#2563EB" fill-opacity="0.12" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/>
 <circle cx="360.0" cy="229.4" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="446.0" cy="175.5" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="486.5" cy="255.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
@@ -61,38 +61,38 @@
 <circle cx="388.3" cy="355.7" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="341.7" cy="328.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
 <circle cx="296.2" cy="314.8" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="272.6" cy="262.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<circle cx="262.3" cy="161.6" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
-<polygon points="360.0,256.4 415.0,212.5 522.5,249.3 424.8,315.4 385.4,347.8 349.9,305.8 292.7,316.9 212.5,252.0 267.5,167.8" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="276.0" cy="263.2" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<circle cx="264.6" cy="164.3" r="3.6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<polygon points="360.0,256.4 414.6,212.9 522.5,249.3 424.5,315.3 386.0,349.4 349.9,305.8 291.4,317.6 211.8,251.9 269.4,170.0" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="360.0,251.9 364.5,256.4 360.0,260.9 355.5,256.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="415.0,208.0 419.5,212.5 415.0,217.0 410.5,212.5" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="414.6,208.4 419.1,212.9 414.6,217.4 410.1,212.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="522.5,244.8 527.0,249.3 522.5,253.8 518.0,249.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="424.8,310.9 429.3,315.4 424.8,319.9 420.3,315.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="385.4,343.3 389.9,347.8 385.4,352.3 380.9,347.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="424.5,310.8 429.0,315.3 424.5,319.8 420.0,315.3" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="386.0,344.9 390.5,349.4 386.0,353.9 381.5,349.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
 <polygon points="349.9,301.3 354.4,305.8 349.9,310.3 345.4,305.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="292.7,312.4 297.2,316.9 292.7,321.4 288.2,316.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="212.5,247.5 217.0,252.0 212.5,256.5 208.0,252.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="267.5,163.3 272.0,167.8 267.5,172.3 263.0,167.8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
-<polygon points="360.0,113.0 395.8,235.4 476.4,257.5 479.2,346.8 373.2,314.4 334.8,347.3 288.9,319.0 197.5,249.3 304.2,211.5" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
-<circle cx="360.0" cy="113.0" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="395.8" cy="235.4" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="476.4" cy="257.5" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="479.2" cy="346.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="373.2" cy="314.4" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="334.8" cy="347.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="288.9" cy="319.0" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<polygon points="291.4,313.1 295.9,317.6 291.4,322.1 286.9,317.6" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="211.8,247.4 216.3,251.9 211.8,256.4 207.3,251.9" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="269.4,165.5 273.9,170.0 269.4,174.5 264.9,170.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+<polygon points="360.0,217.1 398.5,232.1 522.5,249.3 416.9,310.8 389.7,359.5 341.4,329.1 305.0,309.8 197.5,249.3 272.2,173.4" fill="#D97706" fill-opacity="0.1" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="5,3"/>
+<circle cx="360.0" cy="217.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="398.5" cy="232.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="416.9" cy="310.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="389.7" cy="359.5" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="341.4" cy="329.1" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<circle cx="305.0" cy="309.8" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
 <circle cx="197.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<circle cx="304.2" cy="211.5" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-<polygon points="360.0,229.9 397.3,233.6 522.5,249.3 416.1,310.4 389.6,359.2 341.6,328.7 306.4,309.0 197.5,249.3 274.7,176.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
-<circle cx="360.0" cy="229.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="397.3" cy="233.6" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="522.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="416.1" cy="310.4" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="389.6" cy="359.2" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="341.6" cy="328.7" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="306.4" cy="309.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="272.2" cy="173.4" r="3.6" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<polygon points="360.0,113.0 399.6,230.8 473.1,258.1 479.4,346.9 374.6,318.2 335.9,344.3 282.0,323.0 197.5,249.3 297.4,203.4" fill="#7C3AED" fill-opacity="0.1" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3,3"/>
+<circle cx="360.0" cy="113.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="399.6" cy="230.8" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="473.1" cy="258.1" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="479.4" cy="346.9" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="374.6" cy="318.2" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="335.9" cy="344.3" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="282.0" cy="323.0" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <circle cx="197.5" cy="249.3" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
-<circle cx="274.7" cy="176.4" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<circle cx="297.4" cy="203.4" r="3.6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
 <line x1="46.0" y1="488.0" x2="68.0" y2="488.0" stroke="#C8102E" stroke-width="2.4"/>
 <circle cx="57.0" cy="488.0" r="3.2" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.8"/>
 <text x="75.0" y="492.0" font-size="11.5" fill="#1E293B">Adrien Rabiot (984m)</text>
@@ -101,11 +101,11 @@
 <text x="395.0" y="492.0" font-size="11.5" fill="#1E293B">Samuel Chukwueze (614m)</text>
 <line x1="46.0" y1="512.0" x2="68.0" y2="512.0" stroke="#0D9488" stroke-width="2.2"/>
 <polygon points="57.0,508.2 60.8,512.0 57.0,515.8 53.2,512.0" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8"/>
-<text x="75.0" y="516.0" font-size="11.5" fill="#1E293B">Luka Modrić (948m)</text>
+<text x="75.0" y="516.0" font-size="11.5" fill="#1E293B">Luka Modrić (971m)</text>
 <line x1="366.0" y1="512.0" x2="388.0" y2="512.0" stroke="#D97706" stroke-width="2.0" stroke-dasharray="5,3"/>
 <circle cx="377.0" cy="512.0" r="3.2" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
-<text x="395.0" y="516.0" font-size="11.5" fill="#1E293B">Alphadjo Cissè (835m)</text>
+<text x="395.0" y="516.0" font-size="11.5" fill="#1E293B">Ardon Jashari (953m)</text>
 <line x1="46.0" y1="536.0" x2="68.0" y2="536.0" stroke="#7C3AED" stroke-width="2.0" stroke-dasharray="3,3"/>
 <circle cx="57.0" cy="536.0" r="3.2" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8"/>
-<text x="75.0" y="540.0" font-size="11.5" fill="#1E293B">Ardon Jashari (869m)</text>
+<text x="75.0" y="540.0" font-size="11.5" fill="#1E293B">Alphadjo Cissè (925m)</text>
 </svg>

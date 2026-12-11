@@ -2,15 +2,26 @@ from __future__ import annotations
 
 from html import escape
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from src.app.rendering.label_layout import (
     compute_quadrant_bounds,
+    get_quadrant_y_score,
     place_non_overlapping_labels,
     select_quadrant_players,
     short_quadrant_label,
 )
-from src.app.rendering.theme import FONT_STACK, LIGHT_COLORS, STYLE_MAP, TIER_COLORS
+from src.app.rendering.theme import (
+    FONT_STACK,
+    LIGHT_COLORS,
+    STYLE_MAP,
+    TIER_COLORS,
+    fmt_divergence_code_zh,
+    fmt_effort_channel_zh,
+    fmt_radar_axis_zh,
+    fmt_role_zh,
+)
+from src.contracts.radar_protocol import ROLE_PRIMARY_WEIGHTS
 
 
 def _polar_xy(cx: float, cy: float, radius: float, idx: int, total: int) -> Tuple[float, float]:
@@ -213,10 +224,10 @@ def render_readiness_quadrant_svg(
         f'<line x1="{x_cut:.1f}" y1="{pad_t}" x2="{x_cut:.1f}" y2="{pad_t + plot_h}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
         f'<line x1="{pad_l}" y1="{y_cut_l:.1f}" x2="{x_cut:.1f}" y2="{y_cut_l:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
         f'<line x1="{x_cut:.1f}" y1="{y_cut_r:.1f}" x2="{pad_l + plot_w}" y2="{y_cut_r:.1f}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>',
-        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + 16}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#15803D">充沛稳健（正常首发｜↗为反弹豁免）</text>',
-        f'<text x="{pad_l + 8}" y="{pad_t + 16}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B45309">负荷偏高（建议60分钟保护）</text>',
-        f'<text x="{pad_l + 8}" y="{pad_t + plot_h - 8}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B91C1C">疲劳高危（建议轮休）</text>',
-        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + plot_h - 8}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#C2410C">状态异常下滑（赛前重点核实）</text>',
+        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + 16}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#15803D">体能预期充沛（可打满90m｜↗为反弹豁免）</text>',
+        f'<text x="{pad_l + 8}" y="{pad_t + 16}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B45309">负荷逼近上限（建议60-65m保护）</text>',
+        f'<text x="{pad_l + 8}" y="{pad_t + plot_h - 8}" text-anchor="start" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#B91C1C">体能预期下调·透支高危（建议轮休）</text>',
+        f'<text x="{pad_l + plot_w - 8}" y="{pad_t + plot_h - 8}" text-anchor="end" font-family={FONT_STACK} font-size="10.5" font-weight="600" fill="#C2410C">负荷充沛但跑动预期偏低（赛前核实）</text>',
     ]
 
     x_ticks = sorted({int(x_min), 68, 100} | {v for v in range(20, 101, 10) if x_min <= v <= x_max and abs(v - 68) >= 5})
@@ -226,10 +237,10 @@ def render_readiness_quadrant_svg(
     for yv in y_ticks:
         parts.append(f'<text x="{pad_l - 8}" y="{sy(yv) + 3.5:.1f}" text-anchor="end" font-family={FONT_STACK} font-size="10" fill="#64748B">{yv}</text>')
 
-    parts.append(f'<text x="{pad_l + plot_w / 2:.1f}" y="{height - 14}" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" font-weight="600" fill="#334155">生理负荷充沛度（0-100，越靠右体能越充沛 →）</text>')
-    parts.append(f'<text x="18" y="{pad_t + plot_h / 2:.1f}" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 18 {pad_t + plot_h / 2:.1f})">近期竞技与跑动状态（0-100，越靠上越活跃 →）</text>')
+    parts.append(f'<text x="{pad_l + plot_w / 2:.1f}" y="{height - 14}" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" font-weight="600" fill="#334155">当前生理负荷充沛度 / 余量（0–100，越靠右储备越充沛 →）</text>')
+    parts.append(f'<text x="18" y="{pad_t + plot_h / 2:.1f}" text-anchor="middle" font-family={FONT_STACK} font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 18 {pad_t + plot_h / 2:.1f})">下轮场景化体能预期（0–100，越靠上预期越稳健 →）</text>')
 
-    pts = [(sx(p["physiological_freshness"]), sy(p["athletic_trend_score"]), short_quadrant_label(p)) for p in shown]
+    pts = [(sx(p["physiological_freshness"]), sy(get_quadrant_y_score(p)), short_quadrant_label(p)) for p in shown]
     placements = place_non_overlapping_labels(pts, pad_l, pad_t, pad_l + plot_w, pad_t + plot_h, char_w=5.8, lbl_h=12.5)
 
     for p, (px, py, lbl), (lx, ly, anchor, needs_leader) in zip(shown, pts, placements):
@@ -407,14 +418,17 @@ def render_player_delta_svg(
     parts.append(f'<line x1="{zero_x:.1f}" y1="{top_pad - 12}" x2="{zero_x:.1f}" y2="{height - bot_pad + 4}" stroke="#334155" stroke-width="1.3"/>')
     parts.append(f'<line x1="{x_pos_thr:.1f}" y1="{top_pad - 8}" x2="{x_pos_thr:.1f}" y2="{height - bot_pad + 4}" stroke="#16A34A" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.65"/>')
     parts.append(f'<line x1="{x_neg_thr:.1f}" y1="{top_pad - 8}" x2="{x_neg_thr:.1f}" y2="{height - bot_pad + 4}" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.65"/>')
-    parts.append(f'<text x="{zero_x + half_w * 0.55:.1f}" y="{top_pad - 14}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803D">▲ 超出赛前预期</text>')
-    parts.append(f'<text x="{zero_x - half_w * 0.55:.1f}" y="{top_pad - 14}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B91C1C">▼ 低于赛前预期</text>')
+    parts.append(f'<text x="{zero_x + half_w * 0.55:.1f}" y="{top_pad - 14}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803D">▲ 超出情境预期</text>')
+    parts.append(f'<text x="{zero_x - half_w * 0.55:.1f}" y="{top_pad - 14}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B91C1C">▼ 低于情境预期</text>')
 
     for idx, item in enumerate(items):
         y = top_pad + idx * row_h
         sc = float(item.get("perf_vs_exp_score", 0.0))
+        if abs(sc) < 0.005:
+            sc = 0.0
         st = item.get("status", "ON_EXPECTATION")
-        col = "#16A34A" if st == "OVERPERFORMED" else ("#DC2626" if st == "UNDERPERFORMED" else "#64748B")
+        is_cross_slip = str(item.get("role_divergence_code") or "") == "CROSS_ROLE_BOOST_PRIMARY_SLIP"
+        col = "#D97706" if is_cross_slip else ("#16A34A" if st == "OVERPERFORMED" else ("#DC2626" if st == "UNDERPERFORMED" else "#64748B"))
         lbl = f"[{item.get('line', '')}] {item.get('player_name', '')} ({item.get('minutes_played', 0)}m)"
         parts.append(f'<text x="{left_label_w - 10:.1f}" y="{y + 16:.1f}" text-anchor="end" font-size="11" fill="#1E293B">{escape(lbl)}</text>')
         parts.append(f'<line x1="{left_label_w:.1f}" y1="{y + 24:.1f}" x2="{width - right_pad:.1f}" y2="{y + 24:.1f}" stroke="#F1F5F9" stroke-width="0.8"/>')
@@ -442,7 +456,7 @@ def render_player_delta_svg(
     if not items:
         parts.append(f'<text x="{width/2:.1f}" y="{height/2:.1f}" text-anchor="middle" font-size="13" fill="#94A3B8">暂无可评估出场球员数据</text>')
 
-    parts.append(f'<text x="{zero_x:.1f}" y="{height - 14:.1f}" text-anchor="middle" font-size="10" fill="#64748B">0.0 为赛前常态预期线（综合场上评分、攻防产出、对抗表现与失误核算）</text>')
+    parts.append(f'<text x="{zero_x:.1f}" y="{height - 14:.1f}" text-anchor="middle" font-size="10" fill="#64748B">0.0 为本场情境预期线（已结合出场时段、场上比分差与赛程留力动态校正）</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -674,5 +688,351 @@ def render_tempo_15m_svg(
 
     parts.append("</svg>")
     return "\n".join(parts)
+
+
+def select_focus_radar_players(
+    players: List[Dict[str, Any]],
+    *,
+    mode: str = "review",
+    mvp_id: Optional[int] = None,
+    max_n: int = 6,
+) -> List[Dict[str, Any]]:
+    """
+    Deterministic deduplicated 6-slot focus player selector for the 2x3 multi-dim radar matrix:
+      - Post-match (`review`): strictly `evaluated & minutes_played >= 15 & sample_reliability != UNRATED_CAMEO`:
+        1) MVP -> 2) Strongest role divergence (CROSS_ROLE_BOOST_PRIMARY_SLIP first) -> 3) Top primary_role_delta ->
+        4) Worst primary_role_delta -> 5) Context-conserved / sub representative -> 6) Goalkeeper.
+      - Pre-match (`preview`): strictly non-injured healthy players (Gate 1):
+        1) Attacking core -> 2) Finisher/creator -> 3) Defensive anchor -> 4) Goalkeeper ->
+        5) Load / conservation focus -> 6) Top impact sub.
+    """
+    chosen: List[Dict[str, Any]] = []
+    seen_ids: set[int] = set()
+
+    def _pid(p: Dict[str, Any]) -> int:
+        return int(p.get("player_id") or 0)
+
+    def _add(cand: Optional[Dict[str, Any]]) -> None:
+        if cand is None or len(chosen) >= max_n:
+            return
+        pid = _pid(cand)
+        key = pid if pid > 0 else hash(str(cand.get("player_name") or ""))
+        if key in seen_ids:
+            return
+        seen_ids.add(key)
+        chosen.append(cand)
+
+    if mode == "review":
+        elig = [
+            p for p in players
+            if p.get("evaluated")
+            and int(p.get("minutes_played") or 0) >= 15
+            and isinstance(p.get("player_radar"), dict)
+            and str((p.get("player_radar") or {}).get("sample_reliability") or "") != "UNRATED_CAMEO"
+            and bool((p.get("player_radar") or {}).get("axes"))
+        ]
+        if not elig:
+            return []
+        outfield = [p for p in elig if str(p.get("line") or "") != "GK" and not (p.get("player_radar") or {}).get("is_gk")]
+        gks = [p for p in elig if str(p.get("line") or "") == "GK" or (p.get("player_radar") or {}).get("is_gk")]
+
+        # 1) MVP
+        mvp_cand = next((p for p in elig if mvp_id is not None and _pid(p) == int(mvp_id)), None)
+        if mvp_cand is None:
+            mvp_cand = max(elig, key=lambda x: (float(x.get("actual_rating") or 0.0) + 0.35 * float(x.get("perf_vs_exp_score") or 0.0)))
+        _add(mvp_cand)
+
+        # 2) Strongest role divergence (CROSS_ROLE_BOOST_PRIMARY_SLIP prioritized!)
+        div_slip = [p for p in outfield if str(p.get("role_divergence_code") or "") == "CROSS_ROLE_BOOST_PRIMARY_SLIP"]
+        if div_slip:
+            _add(max(div_slip, key=lambda x: abs(float(x.get("cross_role_delta") or 0.0) - float(x.get("primary_role_delta") or 0.0))))
+        else:
+            div_any = [p for p in outfield if str(p.get("role_divergence_code") or "") in ("CROSS_ROLE_BOOST_PRIMARY_SOLID",)]
+            if div_any:
+                _add(max(div_any, key=lambda x: abs(float(x.get("cross_role_delta") or 0.0))))
+
+        # 3) Top primary-role overperformer
+        if outfield:
+            rem_hi = [p for p in outfield if _pid(p) not in seen_ids]
+            if rem_hi:
+                _add(max(rem_hi, key=lambda x: (float(x.get("primary_role_delta") or 0.0), float(x.get("perf_vs_exp_score") or 0.0))))
+
+        # 4) Worst primary-role underperformer / slip
+        if outfield:
+            rem_lo = [p for p in outfield if _pid(p) not in seen_ids]
+            if rem_lo:
+                _add(min(rem_lo, key=lambda x: (float(x.get("primary_role_delta") or 0.0), float(x.get("perf_vs_exp_score") or 0.0))))
+
+        # 5) Conserved / sub representative
+        cons_cands = [
+            p for p in outfield
+            if _pid(p) not in seen_ids and (bool(p.get("context_conserved_flag")) or not bool(p.get("is_starter", True)))
+        ]
+        if cons_cands:
+            _add(max(cons_cands, key=lambda x: (float(x.get("c_sched_player") or 0.0), int(not bool(x.get("is_starter", True))), int(x.get("minutes_played") or 0))))
+
+        # 6) Goalkeeper
+        if gks:
+            _add(max(gks, key=lambda x: int(x.get("minutes_played") or 0)))
+
+        # Backfill up to max_n by impact & minutes
+        for p in sorted(elig, key=lambda x: (-abs(float(x.get("perf_vs_exp_score") or 0.0)), -int(x.get("minutes_played") or 0))):
+            if len(chosen) >= max_n:
+                break
+            _add(p)
+        return chosen
+
+    # Pre-match mode: strictly non-injured healthy pool
+    elig_pre = [
+        p for p in players
+        if not bool(p.get("is_injured_or_unavail"))
+        and isinstance(p.get("player_radar"), dict)
+        and bool((p.get("player_radar") or {}).get("axes"))
+    ]
+    if not elig_pre:
+        return []
+    active_pre = [p for p in elig_pre if int(p.get("expected_mins") or 0) > 0] or elig_pre
+    xi_out = [p for p in active_pre if bool(p.get("is_projected_xi")) and str(p.get("line") or "") != "GK"]
+    xi_gk = [p for p in active_pre if bool(p.get("is_projected_xi")) and str(p.get("line") or "") == "GK"]
+    subs_out = [p for p in active_pre if (not bool(p.get("is_projected_xi"))) and str(p.get("line") or "") != "GK"]
+
+    # 1) Attacking core
+    if xi_out:
+        _add(max(xi_out, key=lambda x: (float(x.get("exp_goal_involvement") or 0.0) + 0.15 * float(x.get("eb_rating") or 6.7))))
+    # 2) Finisher / creator
+    rem2 = [p for p in xi_out if _pid(p) not in seen_ids]
+    if rem2:
+        _add(max(rem2, key=lambda x: (float(x.get("exp_xg") or 0.0) + 1.2 * float(x.get("exp_xa") or 0.0) + 0.08 * float(x.get("exp_chances_created") or 0.0))))
+    # 3) Defensive anchor
+    def_xi = [p for p in xi_out if _pid(p) not in seen_ids and str(p.get("line") or "") == "DEF"]
+    if def_xi:
+        _add(max(def_xi, key=lambda x: (float(x.get("def_actions_p90") or 0.0) + 0.5 * float(x.get("aerials_won_p90") or 0.0))))
+    # 4) Goalkeeper
+    if xi_gk:
+        _add(xi_gk[0])
+    # 5) Load / conservation focus
+    load_cands = [p for p in active_pre if _pid(p) not in seen_ids and str(p.get("line") or "") != "GK"]
+    if load_cands:
+        _add(max(
+            load_cands,
+            key=lambda x: (
+                int(str(x.get("ml_quadrant") or "") in ("Q2_OVERLOAD_RISK", "Q3_FATIGUE_COLLAPSE", "Q4_NON_LOAD_DECLINE")),
+                float(x.get("c_sched_player") or 0.0),
+                -(float(x.get("expected_physical_score") or x.get("ml_readiness_score") or 75.0) / 100.0),
+            ),
+        ))
+    # 6) Top active non-CB impact sub (aligned with Spotlight Card!)
+    rem_sub = [p for p in subs_out if _pid(p) not in seen_ids]
+    rem_sub_att = [
+        p for p in rem_sub
+        if str(p.get("ml_tactical_role") or "") != "CB" and str(p.get("line") or "") != "DEF"
+    ] or [p for p in rem_sub if str(p.get("ml_tactical_role") or "") != "CB"] or rem_sub
+    if rem_sub_att:
+        _add(max(rem_sub_att, key=lambda x: (int(bool(x.get("is_strategic_rotated_starter"))), float(x.get("exp_goal_involvement") or 0.0), int(x.get("expected_mins") or 0))))
+
+    for p in sorted(active_pre, key=lambda x: (-int(bool(x.get("is_projected_xi"))), -int(x.get("expected_mins") or 0), -float(x.get("eb_rating") or 6.5))):
+        if len(chosen) >= max_n:
+            break
+        _add(p)
+    return chosen
+
+
+def render_player_radar_matrix_svg(
+    title: str,
+    subtitle: str,
+    players: List[Dict[str, Any]],
+    *,
+    mode: str = "review",
+    mvp_id: Optional[int] = None,
+    width: int = 1260,
+    height: int = 880,
+) -> str:
+    """
+    Pure-SVG 2x3 Focus Player Multi-Dimensional Radar Matrix (8-dim outfield / 5-dim GK).
+    Color-blind-friendly 3-layer overlay:
+      - Season baseline: dotted slate gray
+      - Context-conditional expected: dashed blue with light translucent fill
+      - Actual (post-match): solid crimson (or solid amber for CROSS_ROLE_BOOST_PRIMARY_SLIP)
+    """
+    selected = select_focus_radar_players(players, mode=mode, mvp_id=mvp_id, max_n=6)
+    n_cards = len(selected)
+    n_rows = 1 if n_cards <= 3 else 2
+    eff_h = 490 if n_rows == 1 else height
+
+    parts: List[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {eff_h}" width="{width}" height="{eff_h}" role="img" aria-label="{escape(title)}">',
+        f'<defs><style>text {{ font-family: {FONT_STACK}; }}</style></defs>',
+        f'<rect x="0" y="0" width="{width}" height="{eff_h}" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>',
+        f'<text x="{width/2:.1f}" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">{escape(title)}</text>',
+        f'<text x="{width/2:.1f}" y="50" text-anchor="middle" font-size="11.5" fill="#475569">{escape(subtitle)}</text>',
+    ]
+
+    # Shared top legend (color-blind-friendly line styles)
+    leg_y = 74.0
+    if mode == "review":
+        leg_items = [
+            (250.0, "#94A3B8", "2,3", 1.8, "赛季常态基线（点线）"),
+            (465.0, "#2563EB", "6,3", 2.1, "本场情境期望（虚线）"),
+            (680.0, "#C8102E", "", 2.4, "本场实测（红实线）"),
+            (885.0, "#D97706", "", 2.4, "功过并存·攻强守漏（琥珀实线）"),
+        ]
+    else:
+        leg_items = [
+            (370.0, "#94A3B8", "2,3", 1.8, "赛季常态基线（点线）"),
+            (610.0, "#2563EB", "6,3", 2.2, "本场赛程×对位情境期望（虚线）"),
+        ]
+    for lx0, col, dash, sw, lbl in leg_items:
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<line x1="{lx0:.1f}" y1="{leg_y:.1f}" x2="{lx0 + 26:.1f}" y2="{leg_y:.1f}" stroke="{col}" stroke-width="{sw}"{da}/>')
+        parts.append(f'<text x="{lx0 + 32:.1f}" y="{leg_y + 4:.1f}" font-size="11" font-weight="600" fill="#1E293B">{escape(lbl)}</text>')
+
+    if not selected:
+        parts.append(f'<text x="{width/2:.1f}" y="{eff_h/2:.1f}" text-anchor="middle" font-size="14" fill="#94A3B8">暂无可绘制的焦点球员多维雷达数据</text>')
+        parts.append("</svg>")
+        return "\n".join(parts)
+
+    pad_x, pad_top, gap_x, gap_y = 20.0, 92.0, 16.0, 16.0
+    cell_w = (width - 2 * pad_x - 2 * gap_x) / 3.0
+    cell_h = (eff_h - pad_top - 22.0 - (gap_y if n_rows == 2 else 0.0)) / n_rows
+
+    for idx, p in enumerate(selected):
+        r_i, c_i = idx // 3, idx % 3
+        x0 = pad_x + c_i * (cell_w + gap_x)
+        y0 = pad_top + r_i * (cell_h + gap_y)
+        rad = p.get("player_radar") or {}
+        axes = list(rad.get("axes") or [])
+        n_ax = len(axes)
+        if n_ax < 3:
+            continue
+
+        fine_role = str(rad.get("fine_role") or p.get("fine_tactical_role") or p.get("tactical_role") or "")
+        is_gk = bool(rad.get("is_gk")) or (fine_role == "GK")
+        pri_axes = set((ROLE_PRIMARY_WEIGHTS.get(fine_role) or {}).keys())
+        div_code = str(rad.get("role_divergence_code") or p.get("role_divergence_code") or "")
+        is_contrast = (mode == "review" and div_code == "CROSS_ROLE_BOOST_PRIMARY_SLIP")
+        card_border = "#F59E0B" if is_contrast else "#E2E8F0"
+        card_bg = "#FFFDF7" if is_contrast else "#FAFCFF"
+        parts.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="10" fill="{card_bg}" stroke="{card_border}" stroke-width="{"1.6" if is_contrast else "1"}"/>')
+
+        if is_gk:
+            badge_txt, b_bg, b_fg = "门将专项5维", "#EFF6FF", "#1D4ED8"
+        elif mode == "review":
+            if div_code == "CROSS_ROLE_BOOST_PRIMARY_SLIP":
+                badge_txt, b_bg, b_fg = "攻强守漏", "#FEF3C7", "#B45309"
+            elif div_code == "CROSS_ROLE_BOOST_PRIMARY_SOLID":
+                badge_txt, b_bg, b_fg = "兼顾跨责", "#DCFCE7", "#15803D"
+            elif div_code == "PRIMARY_OVERPERFORM":
+                badge_txt, b_bg, b_fg = "主责超预期", "#DCFCE7", "#15803D"
+            elif div_code == "PRIMARY_UNDERPERFORM":
+                badge_txt, b_bg, b_fg = "主责吃紧", "#FEE2E2", "#B91C1C"
+            elif div_code == "PRIMARY_TIGHT_PRESSURE":
+                badge_txt, b_bg, b_fg = "局部承压", "#FEF3C7", "#92400E"
+            elif div_code == "CONTEXT_CONSERVED_ON_PLAN":
+                badge_txt, b_bg, b_fg = "留力控场达标", "#E0F2FE", "#0369A1"
+            else:
+                badge_txt, b_bg, b_fg = "主责稳健", "#F1F5F9", "#334155"
+        else:
+            cs_val = float(p.get("c_sched_player") or 0.0)
+            if cs_val >= 0.22:
+                badge_txt, b_bg, b_fg = "赛程留力控速", "#E0F2FE", "#0369A1"
+            elif not bool(p.get("is_projected_xi")):
+                badge_txt, b_bg, b_fg = "替补冲击牌", "#F3E8FF", "#7E22CE"
+            else:
+                badge_txt, b_bg, b_fg = "预计首发核心", "#ECFDF5", "#047857"
+
+        bw = max(64.0, sum(10.0 if ord(ch) > 127 else 6.0 for ch in badge_txt) + 14.0)
+        bx = x0 + cell_w - bw - 10.0
+
+        # Card header: Player Name + Fine Role (auto-trim if very long so never collides with badge)
+        pname = str(p.get("player_name") or "")
+        role_zh = fmt_role_zh(fine_role)
+        max_name_chars = 18 if bw <= 90 else 15
+        if len(pname) > max_name_chars:
+            pname = pname[: max_name_chars - 1] + "…"
+        parts.append(f'<text x="{x0 + 12:.1f}" y="{y0 + 22:.1f}" font-size="13.0" font-weight="700" fill="#0F172A">{escape(pname)} <tspan font-size="10.2" font-weight="600" fill="#475569">({escape(role_zh)})</tspan></text>')
+        parts.append(f'<rect x="{bx:.1f}" y="{y0 + 8:.1f}" width="{bw:.1f}" height="19" rx="9" fill="{b_bg}"/>')
+        parts.append(f'<text x="{bx + bw/2:.1f}" y="{y0 + 21:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="{b_fg}">{escape(badge_txt)}</text>')
+
+        # Card subtitle line (compact, strictly localized Chinese, zero jargon!)
+        ch_short = "门将豁免" if is_gk else ("光学实测" if str(rad.get("effort_channel") or "") == "OPTICAL_DIRECT" else "动作估算")
+        rel_note = "·短时收缩" if str(rad.get("sample_reliability") or "") == "LOW_SUB_SHRUNK" else ""
+        ctx_tag = str(p.get("context_tag_zh") or "")
+        if len(ctx_tag) > 18:
+            ctx_tag = ctx_tag[:17] + "…"
+        if mode == "review":
+            mins_v = int(p.get("minutes_played") or 0)
+            pri_d = float(rad.get("primary_role_delta") or 0.0)
+            crs_d = float(rad.get("cross_role_delta") or 0.0)
+            if abs(pri_d) < 0.05:
+                pri_d = 0.0
+            if abs(crs_d) < 0.05:
+                crs_d = 0.0
+            sub_line = f"{mins_v}m｜主责 {pri_d:+.1f} · 跨责 {crs_d:+.1f}｜{ch_short}{rel_note}"
+        else:
+            emins = int(p.get("expected_mins") or 0)
+            er = p.get("exp_rating")
+            er_s = f"期评{float(er):.2f}" if er is not None else "待命"
+            sub_line = f"预计{emins}m｜{er_s}｜{ctx_tag or '常规节奏'}｜{ch_short}"
+        parts.append(f'<text x="{x0 + 12:.1f}" y="{y0 + 40:.1f}" font-size="9.8" fill="#475569">{escape(sub_line)}</text>')
+
+        # Polar radar inside card
+        cx = x0 + cell_w / 2.0
+        cy = y0 + 54.0 + (cell_h - 68.0) / 2.0
+        max_r = min(cell_w, cell_h - 68.0) * 0.355
+        inner_r = 11.0
+
+        def _sr(v: float) -> float:
+            return inner_r + (max(0.0, min(100.0, float(v))) / 100.0) * (max_r - inner_r)
+
+        for ring in (20, 40, 60, 80, 100):
+            rr = _sr(ring)
+            rpts = " ".join(f"{_polar_xy(cx, cy, rr, i, n_ax)[0]:.1f},{_polar_xy(cx, cy, rr, i, n_ax)[1]:.1f}" for i in range(n_ax))
+            parts.append(f'<polygon points="{rpts}" fill="none" stroke="{"#CBD5E1" if ring == 100 else "#E2E8F0"}" stroke-width="{"1.0" if ring == 100 else "0.7"}"/>')
+
+        for i, ax_k in enumerate(axes):
+            xs, ys = _polar_xy(cx, cy, inner_r, i, n_ax)
+            xe, ye = _polar_xy(cx, cy, max_r, i, n_ax)
+            parts.append(f'<line x1="{xs:.1f}" y1="{ys:.1f}" x2="{xe:.1f}" y2="{ye:.1f}" stroke="#E2E8F0" stroke-width="0.8"/>')
+            lx, ly = _polar_xy(cx, cy, max_r + 16.5, i, n_ax)
+            cos_a = (xe - cx) / max(max_r, 1.0)
+            sin_a = (ye - cy) / max(max_r, 1.0)
+            anch = "middle" if abs(cos_a) < 0.22 else ("start" if cos_a > 0 else "end")
+            dy = -2.0 if sin_a < -0.55 else (6.0 if sin_a > 0.55 else 3.0)
+            is_pri = ax_k in pri_axes
+            lbl_2c = fmt_radar_axis_zh(ax_k, is_gk=is_gk, compact=True)
+            if is_pri:
+                lbl_2c = f"{lbl_2c}★"
+            parts.append(
+                f'<text x="{lx:.1f}" y="{ly + dy:.1f}" text-anchor="{anch}" font-size="10.2" '
+                f'font-weight="{"700" if is_pri else "500"}" fill="{"#0F172A" if is_pri else "#64748B"}">{escape(lbl_2c)}</text>'
+            )
+
+        base_sc = rad.get("season_baseline_scores") or {}
+        exp_sc = rad.get("context_expected_scores") or {}
+        act_sc = rad.get("actual_scores") or {}
+
+        # Layer 1: Season baseline (dotted gray)
+        b_pts = " ".join(f"{_polar_xy(cx, cy, _sr(float(base_sc.get(ax_k, 50.0))), i, n_ax)[0]:.1f},{_polar_xy(cx, cy, _sr(float(base_sc.get(ax_k, 50.0))), i, n_ax)[1]:.1f}" for i, ax_k in enumerate(axes))
+        parts.append(f'<polygon points="{b_pts}" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>')
+
+        # Layer 2: Context-expected (dashed blue + soft fill)
+        e_pts = " ".join(f"{_polar_xy(cx, cy, _sr(float(exp_sc.get(ax_k, 50.0))), i, n_ax)[0]:.1f},{_polar_xy(cx, cy, _sr(float(exp_sc.get(ax_k, 50.0))), i, n_ax)[1]:.1f}" for i, ax_k in enumerate(axes))
+        parts.append(f'<polygon points="{e_pts}" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>')
+
+        # Layer 3: Actual (post-match solid crimson or amber)
+        if mode == "review" and act_sc:
+            a_col = "#D97706" if is_contrast else "#C8102E"
+            a_coords = [_polar_xy(cx, cy, _sr(float(act_sc.get(ax_k, 50.0))), i, n_ax) for i, ax_k in enumerate(axes)]
+            a_pts = " ".join(f"{ax_x:.1f},{ax_y:.1f}" for ax_x, ax_y in a_coords)
+            parts.append(f'<polygon points="{a_pts}" fill="{a_col}" fill-opacity="0.18" stroke="{a_col}" stroke-width="2.2"/>')
+            for ax_x, ax_y in a_coords:
+                parts.append(f'<circle cx="{ax_x:.1f}" cy="{ax_y:.1f}" r="2.6" fill="#FFFFFF" stroke="{a_col}" stroke-width="1.6"/>')
+
+        # Bottom subtle legend note inside card
+        parts.append(f'<text x="{x0 + cell_w / 2:.1f}" y="{y0 + cell_h - 8:.1f}" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
 
 

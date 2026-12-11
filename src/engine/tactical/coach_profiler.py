@@ -195,7 +195,7 @@ def _compute_role_deployments(
         avg_x = round(float(grp["pos_x"].mean()), 3)
         avg_y = round(float(grp["pos_y"].mean()), 3)
         avg_touches_box = round(float(grp["touches_opp_box"].mean()), 1)
-        avg_prog = round(float((grp["passes_final3rd"] + grp["line_breaking_passes"]).mean()), 1)
+        avg_prog = round(float((grp["passes_final3rd"].fillna(0) + grp["line_breaking_passes"].fillna(0)).mean()), 1)
 
         # Detect genuine cross-line / special tactical deployment
         adaptation_code = "STANDARD_ROLE"

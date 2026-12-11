@@ -109,6 +109,82 @@ def build_default_param_spaces() -> Dict[str, ParamSpace]:
                 ParamSpec("prob_temperature", "engine_simulation", OptimizationStage.STAGE_C_PROJECTION, "float", 1.0, 0.75, 1.35, 1.0, 0.12, description="Post-Poisson probability calibration temperature (1.0 = identity)"),
             ),
         ),
+        ParamSpace(
+            engine_id="engine_player_context",
+            schema_version="6.0.0",
+            specs=(
+                # Outer nonlinear shape hyperparameters (Stage D Optuna TPE)
+                ParamSpec("rating_anchor", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 6.35, 6.05, 6.65, 6.35, 0.12, unit="rating", description="Short-minute FotMob rating compression anchor r_0"),
+                ParamSpec("rating_min_gamma", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.62, 0.30, 1.10, 0.62, 0.18, monotonic_sign=+1, description="Minute exposure compression exponent gamma_m"),
+                ParamSpec("sched_window_hours", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 120.0, 84.0, 168.0, 120.0, 20.0, monotonic_sign=+1, unit="hours", description="Lookahead congestion window for schedule conservation u_time"),
+                ParamSpec("sched_alpha_curr", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.55, 0.20, 0.90, 0.55, 0.16, monotonic_sign=+1, description="Current match importance offset in g_rel = clip(u_next - alpha*u_curr, 0, 1)"),
+                ParamSpec("sched_base_conserv", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.32, 0.10, 0.50, 0.32, 0.10, monotonic_sign=+1, description="Unconditional schedule conservation share theta_base (theta_safe = 1 - theta_base)"),
+                # Inner L-BFGS-B linear slopes for rating head
+                ParamSpec("rating_sub_offset", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.08, -0.35, 0.15, -0.08, 0.10, unit="rating", description="Substitute baseline rating intercept shift"),
+                ParamSpec("rating_net_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.18, 0.0, 0.50, 0.18, 0.10, monotonic_sign=+1, description="Team pre-match net edge contribution to expected rating"),
+                ParamSpec("rating_egd_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.04, -0.10, 0.20, 0.04, 0.06, description="Exogenous entry goal-differential slope for substitutes"),
+                ParamSpec("rating_cons_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.18, -0.55, 0.0, -0.18, 0.12, monotonic_sign=-1, description="Schedule conservation rating reduction slope (<= 0)"),
+                # Inner L-BFGS-B linear slopes for attacking output multiplier M_att
+                ParamSpec("att_lead2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.28, -0.75, 0.0, -0.28, 0.15, monotonic_sign=-1, description="Attacking output log-multiplier when leading by 2+ goals"),
+                ParamSpec("att_lead1_late_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.18, -0.55, 0.0, -0.18, 0.12, monotonic_sign=-1, description="Attacking output log-multiplier when protecting +1 lead after 65'"),
+                ParamSpec("att_trail1_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.16, 0.0, 0.50, 0.16, 0.12, monotonic_sign=+1, description="Attacking output log-multiplier when chasing -1 goal"),
+                ParamSpec("att_trail2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.08, -0.25, 0.45, 0.08, 0.15, description="Attacking output log-multiplier when trailing by 2+ goals"),
+                ParamSpec("att_man_down_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.35, -0.85, 0.0, -0.35, 0.18, monotonic_sign=-1, description="Attacking output log-multiplier when playing down a man"),
+                ParamSpec("att_man_up_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.25, 0.0, 0.70, 0.25, 0.15, monotonic_sign=+1, description="Attacking output log-multiplier when playing up a man"),
+                ParamSpec("att_cons_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.22, -0.60, 0.0, -0.22, 0.14, monotonic_sign=-1, description="Attacking output log-multiplier under schedule conservation"),
+                ParamSpec("att_sub_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.10, -0.20, 0.40, 0.10, 0.12, description="Fresh substitute attacking burst outside 2+ goal lead"),
+                # Inner L-BFGS-B linear slopes for progression multiplier M_prog
+                ParamSpec("prog_lead2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.20, -0.60, 0.0, -0.20, 0.12, monotonic_sign=-1, description="Vertical progression log-multiplier when leading by 2+"),
+                ParamSpec("prog_cons_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.16, -0.50, 0.0, -0.16, 0.10, monotonic_sign=-1, description="Vertical progression log-multiplier under schedule conservation"),
+                ParamSpec("prog_trail1_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.14, 0.0, 0.45, 0.14, 0.10, monotonic_sign=+1, description="Vertical progression log-multiplier when trailing by 1"),
+                ParamSpec("prog_man_down_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.30, -0.75, 0.0, -0.30, 0.15, monotonic_sign=-1, description="Vertical progression log-multiplier when playing down a man"),
+                ParamSpec("prog_man_up_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.20, 0.0, 0.60, 0.20, 0.14, monotonic_sign=+1, description="Vertical progression log-multiplier when playing up a man"),
+                ParamSpec("prog_poss_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.35, 0.0, 0.90, 0.35, 0.18, monotonic_sign=+1, description="Possession share slope for vertical progression"),
+                # Inner L-BFGS-B linear slopes for defensive volume multiplier M_def_vol
+                ParamSpec("def_lead2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.06, -0.40, 0.35, -0.06, 0.14, description="Defensive volume log-multiplier when leading by 2+ (unconstrained sign)"),
+                ParamSpec("def_lead1_late_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.14, 0.0, 0.45, 0.14, 0.10, monotonic_sign=+1, description="Defensive volume log-multiplier when protecting +1 lead late"),
+                ParamSpec("def_man_down_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.25, 0.0, 0.65, 0.25, 0.15, monotonic_sign=+1, description="Defensive volume log-multiplier for non-ST when playing down a man"),
+                ParamSpec("def_man_up_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.22, -0.60, 0.0, -0.22, 0.14, monotonic_sign=-1, description="Defensive volume log-multiplier when playing up a man"),
+                ParamSpec("def_poss_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.40, 0.0, 1.00, 0.40, 0.20, monotonic_sign=+1, description="Out-of-possession slope (50 - poss)/50 for defensive action volume"),
+                # Ball security multiplier M_sec
+                ParamSpec("sec_lead2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.08, 0.0, 0.30, 0.08, 0.08, monotonic_sign=+1, description="Ball-security & low-risk control shift when leading 2+ or conserving"),
+                # Shared SSoT effort tactical-expectation slopes E_tact[o_t] (used by Pillar 2 physical radar & Pillar 3 effort_model)
+                ParamSpec("eff_lead2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.35, -0.95, 0.0, -0.35, 0.18, monotonic_sign=-1, description="Tactical physical effort reduction when leading by 2+"),
+                ParamSpec("eff_trail1_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.20, 0.0, 0.65, 0.20, 0.14, monotonic_sign=+1, description="Tactical physical effort lift when chasing -1"),
+                ParamSpec("eff_trail2_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.05, -0.45, 0.50, 0.05, 0.18, description="Tactical physical effort shift when trailing by 2+"),
+                ParamSpec("eff_man_down_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.30, 0.0, 0.85, 0.30, 0.18, monotonic_sign=+1, description="Tactical physical effort lift when playing down a man"),
+                ParamSpec("eff_man_up_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.20, -0.65, 0.0, -0.20, 0.14, monotonic_sign=-1, description="Tactical physical effort drop when playing up a man"),
+                ParamSpec("eff_cons_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", -0.30, -0.85, 0.0, -0.30, 0.16, monotonic_sign=-1, description="Tactical physical effort reduction under schedule conservation C_sched"),
+                ParamSpec("eff_sub_burst_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.22, 0.0, 0.70, 0.22, 0.15, monotonic_sign=+1, description="Fresh substitute locomotor burst outside comfortable 2+ lead"),
+                ParamSpec("eff_tempo_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.22, -0.20, 0.75, 0.22, 0.15, description="Match tempo (leave-player-out duels density) effort slope"),
+                ParamSpec("eff_poss_beta", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.18, -0.50, 0.75, 0.18, 0.18, description="Out-of-possession chasing slope for locomotor effort"),
+                # Fixed governance / closed-form constants (tunable=False)
+                ParamSpec("radar_shrink_k_mins", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 30.0, 18.0, 48.0, 30.0, 6.0, monotonic_sign=+1, tunable=False, unit="minutes", description="Fallback Empirical-Bayes radar shrinkage denominator (estimated causally per fold)"),
+                ParamSpec("sched_dead_rubber_conserv", "engine_player_context", OptimizationStage.STAGE_D_PLAYER_CONTEXT, "float", 0.45, 0.0, 0.80, 0.45, 0.10, monotonic_sign=+1, tunable=False, description="Fixed dead-rubber fixture conservation weight"),
+            ),
+        ),
+        ParamSpace(
+            engine_id="engine2_physical_rl",
+            schema_version="6.0.0",
+            specs=(
+                ParamSpec("effort_kalman_q", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.14, 0.02, 0.50, 0.14, 0.10, monotonic_sign=+1, description="Process noise variance Q for latent effort-deficit Kalman filter"),
+                ParamSpec("effort_kalman_r_optical", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.45, 0.15, 1.20, 0.45, 0.20, monotonic_sign=+1, description="Observation noise R for Channel A optical tracking effort"),
+                ParamSpec("effort_kalman_r_proxy", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 1.15, 0.45, 2.50, 1.15, 0.40, monotonic_sign=+1, description="Observation noise R for Channel B event locomotor proxy"),
+                ParamSpec("effort_deficit_trigger_z", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", -1.15, -2.00, -0.55, -1.15, 0.28, monotonic_sign=-1, description="Context-adjusted effort deficit z threshold triggering physical downgrade"),
+                ParamSpec("effort_drain_scale_min", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.82, 0.70, 0.95, 0.82, 0.05, monotonic_sign=+1, description="Lower bound for optical relative physiological load scaling"),
+                ParamSpec("effort_drain_scale_max", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 1.30, 1.05, 1.45, 1.30, 0.08, monotonic_sign=+1, description="Upper bound for optical relative physiological load scaling"),
+                ParamSpec("hazard_l2_reg", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 8.0, 1.0, 40.0, 8.0, 6.0, monotonic_sign=+1, description="MAP L2 regularization for monotone Banister-MDP injury hazard model"),
+                ParamSpec("pevi_ridge_l2", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 12.0, 1.0, 60.0, 12.0, 10.0, monotonic_sign=+1, description="Ridge L2 regularization for Joint-Incremental Linear PEVI-FQI"),
+                ParamSpec("pevi_beta_pess", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.25, 0.02, 1.20, 0.25, 0.20, monotonic_sign=+1, description="Mahalanobis pessimism multiplier beta_pess for Linear PEVI-FQI"),
+                ParamSpec("fqi_iters", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "int", 12, 4, 24, 12.0, 5.0, step=2, monotonic_sign=+1, description="Fitted Q-Iteration Bellman backup rounds"),
+                ParamSpec("rl_phys_exp_weight", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.22, 0.05, 0.45, 0.22, 0.10, monotonic_sign=+1, description="Blend weight of latent effort Kalman state into next-match physical expectation"),
+                # Fixed utility / risk-governance constants (tunable=False — prevents Optuna reward hacking!)
+                ParamSpec("fqi_gamma", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.72, 0.50, 0.90, 0.72, 0.05, monotonic_sign=+1, tunable=False, description="Fixed Semi-MDP base discount factor per 5-day match cycle"),
+                ParamSpec("rl_reward_collapse_pen", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.35, 0.10, 1.00, 0.35, 0.10, monotonic_sign=+1, tunable=False, description="Fixed governance penalty for mid-match physical collapse (delta_effort <= -1.35)"),
+                ParamSpec("rl_reward_injury_pen", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 1.20, 0.50, 3.00, 1.20, 0.25, monotonic_sign=+1, tunable=False, description="Fixed club risk-governance penalty for new injury onset"),
+                ParamSpec("vorp_replacement_baseline", "engine2_physical_rl", OptimizationStage.STAGE_E_PHYSICAL_RL, "float", 0.85, 0.70, 0.95, 0.85, 0.05, monotonic_sign=+1, tunable=False, description="Fixed neutral Pass-0 replacement value r_rep (Pass-1 adjusts closed-form by VORP_i)"),
+            ),
+        ),
     ]
     return {sp.engine_id: sp for sp in spaces}
 

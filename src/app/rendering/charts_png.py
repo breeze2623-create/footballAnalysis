@@ -2,33 +2,47 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+import re
+from typing import Any, Dict, List, Optional, Tuple
 
+from src.app.rendering.charts_svg import select_focus_radar_players
 from src.app.rendering.label_layout import (
     compute_quadrant_bounds,
+    get_quadrant_y_score,
     place_non_overlapping_labels,
     select_quadrant_players,
     short_quadrant_label,
 )
-from src.app.rendering.theme import LIGHT_COLORS, STYLE_MAP, TIER_COLORS
+from src.app.rendering.theme import (
+    LIGHT_COLORS,
+    STYLE_MAP,
+    TIER_COLORS,
+    clean_signed_zero,
+    fmt_divergence_code_zh,
+    fmt_radar_axis_zh,
+    fmt_role_zh,
+)
+from src.contracts.radar_protocol import ROLE_PRIMARY_WEIGHTS
 
 
 @lru_cache(maxsize=1)
 def _configure_matplotlib_cjk():
-    """Process-cached Matplotlib CJK font discovery (avoids rescanning ttflist on every PNG)."""
+    """Process-cached Matplotlib CJK + Latin diacritic font discovery."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib import font_manager
 
+    # Put Noto Sans CJK SC first for crisp CJK rendering (zero missing-CJK-glyph warnings),
+    # with DejaVu Sans immediately next for Latin Extended-A diacritic fallback (Modrić, Pavlović).
     preferred = [
         "Noto Sans CJK SC",
+        "DejaVu Sans",
         "WenQuanYi Zen Hei",
         "PingFang SC",
         "Hiragino Sans GB",
         "Microsoft YaHei",
         "SimHei",
-        "DejaVu Sans",
     ]
     available = {f.name for f in font_manager.fontManager.ttflist}
     chosen = [f for f in preferred if f in available]
@@ -193,10 +207,10 @@ def save_readiness_quadrant_png(
     ax.plot([x_min, 68], [65.0, 65.0], color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
     ax.plot([68, x_max], [60.0, 60.0], color="#94A3B8", linestyle="--", linewidth=1.1, zorder=1)
 
-    ax.text(x_max - 0.8, y_max - 1.0, "充沛稳健（↗为反弹豁免）", ha="right", va="top", fontsize=9, fontweight="bold", color="#15803D")
-    ax.text(x_min + 0.8, y_max - 1.0, "负荷偏高（60分钟保护）", ha="left", va="top", fontsize=9, fontweight="bold", color="#B45309")
-    ax.text(x_min + 0.8, y_min + 1.0, "疲劳高危（建议轮休）", ha="left", va="bottom", fontsize=9, fontweight="bold", color="#B91C1C")
-    ax.text(x_max - 0.8, y_min + 1.0, "状态异常下滑（赛前核实）", ha="right", va="bottom", fontsize=9, fontweight="bold", color="#C2410C")
+    ax.text(x_max - 0.8, y_max - 1.0, "体能预期充沛（↗为反弹豁免）", ha="right", va="top", fontsize=9, fontweight="bold", color="#15803D")
+    ax.text(x_min + 0.8, y_max - 1.0, "负荷逼近上限（60-65m保护）", ha="left", va="top", fontsize=9, fontweight="bold", color="#B45309")
+    ax.text(x_min + 0.8, y_min + 1.0, "体能预期下调·透支高危", ha="left", va="bottom", fontsize=9, fontweight="bold", color="#B91C1C")
+    ax.text(x_max - 0.8, y_min + 1.0, "负荷充沛但跑动预期偏低", ha="right", va="bottom", fontsize=9, fontweight="bold", color="#C2410C")
 
     vw, vh = 700.0, 400.0
 
@@ -210,7 +224,7 @@ def save_readiness_quadrant_png(
     coords_data = []
     for p in shown:
         x = max(x_min + 0.5, min(x_max - 0.5, float(p["physiological_freshness"])))
-        y = max(y_min + 0.5, min(y_max - 0.5, float(p["athletic_trend_score"])))
+        y = max(y_min + 0.5, min(y_max - 0.5, float(get_quadrant_y_score(p))))
         lbl = short_quadrant_label(p)
         pts_px.append((*_to_px(x, y), lbl))
         coords_data.append((x, y, lbl))
@@ -236,8 +250,8 @@ def save_readiness_quadrant_png(
             bbox={"boxstyle": "round,pad=0.12", "facecolor": "#FFFFFF", "edgecolor": "none", "alpha": 0.65},
         )
 
-    ax.set_xlabel("生理负荷充沛度（0-100，越靠右体能越充沛）", fontsize=9.5, color="#334155")
-    ax.set_ylabel("近期竞技与跑动状态（0-100，越靠上越活跃）", fontsize=9.5, color="#334155")
+    ax.set_xlabel("当前生理负荷余量（0–100，越靠右储备越充沛）", fontsize=9.5, color="#334155")
+    ax.set_ylabel("下轮场景化体能预期（0–100，越靠上预期越稳健）", fontsize=9.5, color="#334155")
     for side in ("top", "right", "left", "bottom"):
         ax.spines[side].set_color("#CBD5E1")
     ax.tick_params(labelsize=8.5, colors="#475569")
@@ -366,10 +380,12 @@ def save_player_delta_png(
         return False
 
     labels = [f"[{x.get('line', '')}] {x.get('player_name', '')} ({x.get('minutes_played', 0)}m)" for x in items][::-1]
-    vals = [float(x.get("perf_vs_exp_score", 0.0)) for x in items][::-1]
+    vals = [clean_signed_zero(x.get("perf_vs_exp_score", 0.0), tol=0.005) for x in items][::-1]
     notes = [str(x.get("short_note") or "") for x in items][::-1]
     colors = [
-        "#16A34A" if x.get("status") == "OVERPERFORMED" else ("#DC2626" if x.get("status") == "UNDERPERFORMED" else "#64748B")
+        "#D97706"
+        if str(x.get("role_divergence_code") or "") == "CROSS_ROLE_BOOST_PRIMARY_SLIP"
+        else ("#16A34A" if x.get("status") == "OVERPERFORMED" else ("#DC2626" if x.get("status") == "UNDERPERFORMED" else "#64748B"))
         for x in items
     ][::-1]
 
@@ -383,7 +399,8 @@ def save_player_delta_png(
     ax.axvline(0.45, color="#16A34A", linestyle="--", linewidth=0.9, alpha=0.6)
     ax.axvline(-0.45, color="#DC2626", linestyle="--", linewidth=0.9, alpha=0.6)
 
-    lim = max([2.2] + [abs(v) * 1.78 for v in vals])
+    max_abs = max([1.2] + [abs(v) for v in vals])
+    lim = max(2.0, max_abs + 0.85)
     ax.set_xlim(-lim, lim)
 
     for bar, v, note, c in zip(bars, vals, notes, colors):
@@ -393,7 +410,7 @@ def save_player_delta_png(
         else:
             ax.text(v - lim * 0.02, bar.get_y() + bar.get_height() / 2, tag, va="center", ha="right", fontsize=7.8, fontweight="bold", color=c)
 
-    ax.set_xlabel("综合表现与赛前预期偏差（向右 = 超出预期 ｜ 向左 = 低于预期）", fontsize=9, color="#334155")
+    ax.set_xlabel("综合表现与本场情境预期偏差（向右 = 超出情境预期 ｜ 向左 = 低于情境预期）", fontsize=9, color="#334155")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color("#CBD5E1")
@@ -605,5 +622,149 @@ def save_tempo_15m_png(
     fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
     return True
+
+
+def save_player_radar_matrix_png(
+    out_path: Path,
+    title: str,
+    subtitle: str,
+    players: List[Dict[str, Any]],
+    *,
+    mode: str = "review",
+    mvp_id: Optional[int] = None,
+) -> bool:
+    """Render 160-DPI PNG twin of the 2x3 Focus Player Multi-Dimensional Expected vs Actual Radar Matrix."""
+    selected = select_focus_radar_players(players, mode=mode, mvp_id=mvp_id, max_n=6)
+    if not selected:
+        return False
+    try:
+        plt = _configure_matplotlib_cjk()
+        import numpy as np
+    except Exception:
+        return False
+
+    n_cards = len(selected)
+    n_rows = 1 if n_cards <= 3 else 2
+    fig_h = 5.8 if n_rows == 1 else 10.8
+    fig, axes_grid = plt.subplots(
+        n_rows,
+        3,
+        figsize=(14.4, fig_h),
+        subplot_kw={"polar": True},
+        dpi=160,
+    )
+    fig.patch.set_facecolor("#FFFFFF")
+    flat_axes = list(np.ravel(axes_grid))
+
+    for idx, ax in enumerate(flat_axes):
+        if idx >= n_cards:
+            ax.set_visible(False)
+            continue
+        p = selected[idx]
+        rad = p.get("player_radar") or {}
+        ax_keys = list(rad.get("axes") or [])
+        n_ax = len(ax_keys)
+        if n_ax < 3:
+            ax.set_visible(False)
+            continue
+
+        fine_role = str(rad.get("fine_role") or p.get("fine_tactical_role") or p.get("tactical_role") or "")
+        is_gk = bool(rad.get("is_gk")) or (fine_role == "GK")
+        pri_axes = set((ROLE_PRIMARY_WEIGHTS.get(fine_role) or {}).keys())
+        div_code = str(rad.get("role_divergence_code") or p.get("role_divergence_code") or "")
+        is_contrast = (mode == "review" and div_code == "CROSS_ROLE_BOOST_PRIMARY_SLIP")
+
+        angles = np.linspace(0, 2 * np.pi, n_ax, endpoint=False).tolist()
+        angles_c = angles + [angles[0]]
+
+        ax.set_facecolor("#FFFDF7" if is_contrast else "#FAFCFF")
+        ax.set_theta_offset(np.pi / 2)
+        ax.set_theta_direction(-1)
+        ax.set_ylim(0, 100)
+        ax.set_rorigin(-12)
+        ax.set_yticks([20, 40, 60, 80, 100])
+        ax.set_yticklabels(["", "40", "", "80", ""], fontsize=6.5, color="#94A3B8")
+        ax.grid(color="#E2E8F0", linewidth=0.75)
+        ax.spines["polar"].set_color("#F59E0B" if is_contrast else "#CBD5E1")
+
+        lbls = [
+            f"{fmt_radar_axis_zh(k, is_gk=is_gk, compact=True)}★" if k in pri_axes else fmt_radar_axis_zh(k, is_gk=is_gk, compact=True)
+            for k in ax_keys
+        ]
+        ax.set_xticks(angles)
+        ax.set_xticklabels(lbls, fontsize=8.4, color="#1E293B")
+        ax.tick_params(axis="x", pad=8)
+
+        base_sc = rad.get("season_baseline_scores") or {}
+        exp_sc = rad.get("context_expected_scores") or {}
+        act_sc = rad.get("actual_scores") or {}
+
+        b_vals = [float(base_sc.get(k, 50.0)) for k in ax_keys] + [float(base_sc.get(ax_keys[0], 50.0))]
+        e_vals = [float(exp_sc.get(k, 50.0)) for k in ax_keys] + [float(exp_sc.get(ax_keys[0], 50.0))]
+        ax.plot(angles_c, b_vals, color="#94A3B8", linewidth=1.35, linestyle=":", label="赛季常态基线")
+        ax.plot(angles_c, e_vals, color="#2563EB", linewidth=1.75, linestyle="--", label="本场情境期望")
+        ax.fill(angles_c, e_vals, color="#2563EB", alpha=0.10)
+
+        if mode == "review" and act_sc:
+            a_col = "#D97706" if is_contrast else "#C8102E"
+            a_vals = [float(act_sc.get(k, 50.0)) for k in ax_keys] + [float(act_sc.get(ax_keys[0], 50.0))]
+            ax.plot(angles_c, a_vals, color=a_col, linewidth=2.0, linestyle="-", marker="o", markersize=3.2, markerfacecolor="#FFFFFF", label="本场实测")
+            ax.fill(angles_c, a_vals, color=a_col, alpha=0.17)
+
+        role_zh = fmt_role_zh(fine_role)
+        gk_tag = " · 门将5维" if is_gk else ""
+        if mode == "review":
+            pri_d = clean_signed_zero(rad.get("primary_role_delta") or 0.0, tol=0.05)
+            crs_d = clean_signed_zero(rad.get("cross_role_delta") or 0.0, tol=0.05)
+            div_txt = re.sub(r"[^\u4e00-\u9fffA-Za-z0-9·（）()+-/ ]+", "", fmt_divergence_code_zh(div_code)).strip()
+            sub_t = f"{int(p.get('minutes_played') or 0)}m | 主责{pri_d:+.1f} 跨责{crs_d:+.1f} | {div_txt}"
+        else:
+            er = p.get("exp_rating")
+            er_s = f"期评{float(er):.2f}" if er is not None else "待命"
+            ctx_tag = str(p.get("context_tag_zh") or "常规竞争局面")
+            if len(ctx_tag) > 16:
+                ctx_tag = ctx_tag[:15] + "…"
+            sub_t = f"预计{int(p.get('expected_mins') or 0)}m | {er_s} | {ctx_tag}"
+        ax.set_title(
+            f"{p.get('player_name', '')}（{role_zh}{gk_tag}）\n{sub_t}",
+            fontsize=9.2,
+            fontweight="bold",
+            color="#B45309" if is_contrast else "#0F172A",
+            pad=11,
+        )
+
+    from matplotlib.lines import Line2D
+
+    if mode == "review":
+        legend_handles = [
+            Line2D([0], [0], color="#94A3B8", lw=1.6, ls=":", label="赛季常态基线（点线）"),
+            Line2D([0], [0], color="#2563EB", lw=1.9, ls="--", label="本场情境期望（虚线）"),
+            Line2D([0], [0], color="#C8102E", lw=2.2, ls="-", marker="o", ms=3.5, mfc="#FFF", label="本场实测（红实线）"),
+            Line2D([0], [0], color="#D97706", lw=2.2, ls="-", marker="o", ms=3.5, mfc="#FFF", label="功过并存·攻强守漏（琥珀实线）"),
+        ]
+    else:
+        legend_handles = [
+            Line2D([0], [0], color="#94A3B8", lw=1.6, ls=":", label="赛季常态基线（点线）"),
+            Line2D([0], [0], color="#2563EB", lw=2.0, ls="--", label="本场赛程×对位情境期望（虚线）"),
+        ]
+
+    fig.suptitle(title, fontsize=14.0, fontweight="bold", color="#0F172A", y=0.978)
+    fig.text(0.5, 0.942 if n_rows == 2 else 0.915, subtitle, ha="center", fontsize=9.2, color="#475569")
+    fig.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.918 if n_rows == 2 else 0.878),
+        ncol=len(legend_handles),
+        frameon=False,
+        fontsize=8.6,
+        handlelength=2.4,
+        columnspacing=1.6,
+    )
+    fig.subplots_adjust(left=0.04, right=0.96, top=0.79 if n_rows == 2 else 0.72, bottom=0.04, wspace=0.36, hspace=0.50)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return True
+
 
 

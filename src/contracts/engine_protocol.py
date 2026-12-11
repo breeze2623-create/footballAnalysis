@@ -192,6 +192,11 @@ class EngineRunSnapshot:
     engine3_tactical: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}))
     match_simulation: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}))
     what_if_scenarios: Tuple[Mapping[str, Any], ...] = ()
+    param_lineage: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}))
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.param_lineage, MappingProxyType):
+            object.__setattr__(self, "param_lineage", freeze_payload(dict(self.param_lineage or {})))
 
     def has_capability(self, cap: str) -> bool:
         return cap in self.capabilities
@@ -215,4 +220,5 @@ class EngineRunSnapshot:
             "engine3_tactical": unfreeze_payload(self.engine3_tactical),
             "match_simulation": unfreeze_payload(self.match_simulation),
             "what_if_scenarios": [unfreeze_payload(w) for w in self.what_if_scenarios],
+            "param_lineage": unfreeze_payload(self.param_lineage),
         }

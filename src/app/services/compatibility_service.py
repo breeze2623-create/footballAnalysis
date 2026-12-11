@@ -517,6 +517,15 @@ def run_compatibility_check(
                     detail=f"New parameter spec '{peid}.{pk}' added to ParamSpace.",
                 )
             )
+    for new_peid in sorted(set(cand_ps.keys()) - set(base_ps.keys())):
+        issues.append(
+            CompatibilityIssue(
+                level=BreakingChangeLevel.L1_ADDITIVE,
+                code="PARAM_SPACE_ADDED",
+                component=new_peid,
+                detail=f"New additive parameter domain '{new_peid}' registered in ParamRegistry.",
+            )
+        )
 
     # 5. Candidate ParamPack validation against ParamSpace bounds & monotonicity signs
     if candidate_param_overrides:

@@ -487,6 +487,48 @@ def run_engine3_tactical(
             w_td["personnel_def_mod"] = round(_clamp(base_pers_def * 1.035, 0.85, 1.15), 4)
             w_ed["our_residual_intensity_mod"] = round(_clamp(our_res_int - 0.025, 0.95, 1.03), 4)
             w_ed["intensity_mod"] = round(_clamp(w_ed["our_residual_intensity_mod"] / max(opp_res_int, 0.90), 0.95, 1.05), 4)
+            # Restrict rested_candidates strictly to projected outfield starters (never bench players!)
+            xi_out_recs = [
+                r for r in (our_lineup.get("projected_xi") or [])
+                if str(r.get("slot_code") or "").upper() != "GK"
+                and str(r.get("expected_role") or "").upper() != "GK"
+                and r.get("player_name")
+            ]
+            xi_out_l = {str(r["player_name"]).strip().lower(): str(r["player_name"]) for r in xi_out_recs}
+            if xi_out_l:
+                ml_by_nm = {
+                    str(p.get("player_name") or "").strip().lower(): p
+                    for p in ((engine2_ml or {}).get("players") or [])
+                    if p.get("player_name")
+                }
+                filtered_cands: List[str] = []
+                seen_c: set[str] = set()
+                for nm in (w_meta.get("rested_candidates") or []):
+                    nl = str(nm or "").strip().lower()
+                    if nl in xi_out_l and nl not in seen_c:
+                        filtered_cands.append(xi_out_l[nl])
+                        seen_c.add(nl)
+                # Supplement with Q2/Q4/A2/highest-14d-load projected outfield starters
+                def _starter_prot_key(r: Dict[str, Any]) -> Tuple[int, float, float]:
+                    mp = ml_by_nm.get(str(r["player_name"]).strip().lower()) or {}
+                    q = str(mp.get("quadrant") or "")
+                    act = str(mp.get("rl_recommended_action_base") or "")
+                    prio = 0 if q in ("Q3_FATIGUE_COLLAPSE", "Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE") or act in ("A0_REST", "A1_BENCH_SUB", "A2_STARTER_TACTICAL_CAP") else 1
+                    exp_p = float(mp.get("expected_physical_score") if mp.get("expected_physical_score") is not None else mp.get("readiness_score", 75.0))
+                    m14 = float(mp.get("raw_mins_14d") or 0.0)
+                    return (prio, exp_p, -m14)
+                for r in sorted(xi_out_recs, key=_starter_prot_key):
+                    nl = str(r["player_name"]).strip().lower()
+                    mp = ml_by_nm.get(nl) or {}
+                    q = str(mp.get("quadrant") or "")
+                    act = str(mp.get("rl_recommended_action_base") or "")
+                    is_flagged = q in ("Q3_FATIGUE_COLLAPSE", "Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE") or act in ("A0_REST", "A1_BENCH_SUB", "A2_STARTER_TACTICAL_CAP")
+                    if nl not in seen_c and (is_flagged or len(filtered_cands) < 2):
+                        filtered_cands.append(xi_out_l[nl])
+                        seen_c.add(nl)
+                    if len(filtered_cands) >= 3:
+                        break
+                w_meta["rested_candidates"] = filtered_cands[:3]
         else:
             # ALT_COACH_SECONDARY_FORMATION and any other tactical What-If inherit full baseline personnel & residual env
             w_td["personnel_att_mod"] = base_pers_att

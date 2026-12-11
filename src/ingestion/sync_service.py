@@ -744,8 +744,9 @@ def sync_league_season_to_lake(
                     if mid > 0:
                         unique_fixtures[mid] = fx
 
-            # Step 2: Load/fetch team overviews so schedule horizon, standings & primary upcoming fixture are populated
+            # Step 2: Load/fetch team overviews so schedule horizon, standings & primary upcoming fixture cover ALL league teams
             primary_tid_opt = int(cfg["fotmob_team_id"]) if cfg.get("fotmob_team_id") else None
+            existing_horizon_tids = StorageFacade(lake_db.conn).environment.get_schedule_horizon_team_ids()
             need_all_team_overviews = (
                 (not unique_fixtures)
                 or (not competition_only)
@@ -757,7 +758,12 @@ def sync_league_season_to_lake(
                 for idx, tinfo in enumerate(selected_teams, 1):
                     t_id = int(tinfo["team_id"])
                     t_raw = rstore.load_team(t_id, ttl_seconds=21600 if net_ok else None)
-                    should_fetch_team = need_all_team_overviews or (primary_tid_opt is not None and t_id == primary_tid_opt)
+                    missing_horizon = t_id not in existing_horizon_tids
+                    should_fetch_team = (
+                        need_all_team_overviews
+                        or missing_horizon
+                        or (primary_tid_opt is not None and t_id == primary_tid_opt)
+                    )
                     if t_raw is None and net_ok and should_fetch_team:
                         if fetcher_ctx is None:
                             fetcher_ctx = FotMobFetcher(headless=not headed, raw_store=rstore)
@@ -766,6 +772,9 @@ def sync_league_season_to_lake(
                             t_raw = fetcher_ctx.fetch_team_overview(t_id, tinfo["slug"])
                         except Exception as e:
                             logger.warning("Lake sync skipped team overview %s (%s): %s", tinfo["name"], t_id, e)
+                    # Always fall back to existing local raw JSON rather than discarding valid schedule_horizon on TTL expiry
+                    if t_raw is None:
+                        t_raw = rstore.load_team(t_id, ttl_seconds=None)
                     if t_raw is None:
                         continue
                     team_raws[t_id] = t_raw

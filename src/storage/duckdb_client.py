@@ -148,7 +148,9 @@ def compute_db_fingerprint(
                COALESCE(SUM(p.duels_won + p.duels_total + p.recoveries + p.touches + p.dribbled_past + p.possession_lost), 0),
                COALESCE(SUM(CAST(p.injured_sub_out AS INT)), 0),
                ROUND(COALESCE(SUM(p.rating + p.goals_prevented), 0), 4),
-               COALESCE(SUM(p.usual_pos_id + p.match_pos_id), 0)
+               COALESCE(SUM(p.usual_pos_id + p.match_pos_id), 0),
+               ROUND(COALESCE(SUM(COALESCE(p.distance_km, 0.0) + COALESCE(p.top_speed_kmh, 0.0) + COALESCE(p.npxg, 0.0)), 0), 4),
+               COALESCE(SUM(COALESCE(p.shots_in_box, 0) + CAST(COALESCE(p.tracking_available, FALSE) AS INT) + CAST(COALESCE(p.has_line_breaking_passes, TRUE) AS INT)), 0)
         FROM fact_player_match p
         JOIN {ctx_table} m ON p.match_id = m.match_id AND p.team_id = m.team_id
         {where_m.replace('kickoff_utc', 'm.kickoff_utc')}
@@ -288,6 +290,15 @@ def compute_db_fingerprint(
             """
         )
 
+    tl_stats = _safe_q(
+        f"""
+        SELECT COUNT(*), COALESCE(SUM(t.event_seq), 0), COALESCE(SUM(t.minute + COALESCE(t.overload_minute, 0)), 0)
+        FROM fact_match_timeline_events t
+        WHERE t.match_id IN (SELECT match_id FROM {ctx_table} {where_m})
+        """,
+        params,
+    )
+
     payload = {
         "schema_version": DB_SCHEMA_VERSION,
         "ctx_table": ctx_table,
@@ -309,6 +320,7 @@ def compute_db_fingerprint(
         "sq_avail": sq_avail_stats,
         "tm_inj": tm_inj_stats,
         "tr": tr_stats,
+        "tl": tl_stats,
     }
     raw = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:20]

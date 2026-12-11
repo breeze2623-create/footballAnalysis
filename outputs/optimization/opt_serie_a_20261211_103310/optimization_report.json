@@ -1,0 +1,2435 @@
+{
+  "run_id": "opt_serie_a_20261211_103310",
+  "generated_utc": "2026-12-11T10:36:25.287667Z",
+  "decision": "NO_PR_NO_SIGNIFICANT_IMPROVEMENT",
+  "execution_mode": "LIVE_STRICT",
+  "instruction": "",
+  "param_scope": "league:serie_a",
+  "data_sync": {
+    "lake_db": "/home/antigravity/breeze2623-create/footballAnalysis/database/duckdb/master/historical_lake.duckdb",
+    "corpus_db": "/home/antigravity/breeze2623-create/footballAnalysis/database/duckdb/corpus/serie_a.duckdb",
+    "league_id": 55,
+    "league_slug": "serie-a",
+    "competition_only": true,
+    "season_only": true,
+    "teams_found": 20,
+    "target_matches": 140,
+    "reused_from_lake": 140,
+    "hydrated_from_raw": 0,
+    "fetched_new_network": 0,
+    "failed_matches": 0,
+    "lake_fingerprint": "445d9bb66e63b1826f96",
+    "lake_summary": {
+      "unique_matches": 160,
+      "unique_teams": 39,
+      "min_kickoff_utc": "2026-08-22T16:30:00",
+      "max_kickoff_utc": "2026-12-10T20:00:00",
+      "players_master": 1133,
+      "coaches_master": 51,
+      "coach_tenures": 250,
+      "player_match_rows": 5054,
+      "shot_events": 4672,
+      "tactical_meta_rows": 320,
+      "standings_history_rows": 380,
+      "ingested_registry_rows": 160,
+      "squad_availability_rows": 172,
+      "half_stats_rows": 320,
+      "referee_venue_rows": 160,
+      "league_splits_rows": 592,
+      "transfers_summary_rows": 21,
+      "pre_odds_rows": 13,
+      "timeline_event_rows": 2051,
+      "optical_tracking_rows": 358
+    },
+    "primary_all_comps_sync": {
+      "team_id": 8564,
+      "official_finished_expected": 20,
+      "matches_in_team_db": 20,
+      "hydrated_from_raw": 0,
+      "fetched_from_network": 0,
+      "tm_injuries_stored": 0,
+      "effective_unavailable_count": 7
+    }
+  },
+  "data_verify": {
+    "STATUS": "PASS",
+    "valid_unique_matches": 140,
+    "lake_summary": {
+      "unique_matches": 160,
+      "unique_teams": 39,
+      "min_kickoff_utc": "2026-08-22T16:30:00",
+      "max_kickoff_utc": "2026-12-10T20:00:00",
+      "players_master": 1133,
+      "coaches_master": 51,
+      "coach_tenures": 250,
+      "player_match_rows": 5054,
+      "shot_events": 4672,
+      "tactical_meta_rows": 320,
+      "standings_history_rows": 380,
+      "ingested_registry_rows": 160,
+      "squad_availability_rows": 172,
+      "half_stats_rows": 320,
+      "referee_venue_rows": 160,
+      "league_splits_rows": 592,
+      "transfers_summary_rows": 21,
+      "pre_odds_rows": 13,
+      "timeline_event_rows": 2051,
+      "optical_tracking_rows": 358
+    },
+    "issues": []
+  },
+  "calibration": {
+    "available": true,
+    "status": "NO_SIGNIFICANT_IMPROVEMENT",
+    "iteration_mode": "full_evolution",
+    "any_promoted": false,
+    "promoted_engines": [],
+    "request": {
+      "request_id": "opt_serie_a_20261211_103310",
+      "dataset_scope": {
+        "league_id": 55,
+        "league_slug": "serie-a",
+        "competition_only": true,
+        "season_only": true,
+        "teams_limit": 20,
+        "matches_per_team": null,
+        "season_start_utc": null,
+        "min_valid_matches": 12
+      },
+      "target_engines": [
+        "engine_player_context",
+        "engine2_physical_rl"
+      ],
+      "param_scope": "league:serie_a",
+      "n_trials_per_stage": 16,
+      "n_outer_folds": 4,
+      "embargo_days": 3,
+      "prior_anchor_strength": 0.08,
+      "random_seed": 42,
+      "min_rps_improvement": 0.002,
+      "min_ml_mae_improvement": 0.005,
+      "max_slice_degradation_rps": 0.015,
+      "max_slice_degradation_mae": 0.025,
+      "bootstrap_samples": 800,
+      "instruction_summary": "Optuna calibration on serie-a (comp_only=True, season_only=True)"
+    },
+    "corpus_fingerprint": "b8406601dc52931f6acd",
+    "param_schema_fingerprint": "8e5206827154",
+    "champion_bundle_fingerprint": "258fb5be7e89",
+    "candidate_bundle_fingerprint": "258fb5be7e89",
+    "dataset_meta": {
+      "match_panel": {
+        "cache_hit": true,
+        "db_fingerprint": "b8406601dc52931f6acd",
+        "rows": 120,
+        "unique_matches": 120,
+        "unique_teams": 20
+      },
+      "player_panel": {
+        "rows": 2741,
+        "unique_matches": 138,
+        "unique_players": 418
+      },
+      "player_context_panel": {
+        "cache_hit": true,
+        "db_fingerprint": "b8406601dc52931f6acd",
+        "rows": 4440,
+        "unique_matches": 140,
+        "unique_players": 513
+      },
+      "player_mdp_panel": {
+        "cache_hit": true,
+        "db_fingerprint": "b8406601dc52931f6acd",
+        "rows": 3560,
+        "unique_matches": 120,
+        "unique_players": 388,
+        "action_counts": {
+          "A3_STARTER_FULL": 1770,
+          "A0_REST": 707,
+          "A1_BENCH_SUB": 683,
+          "A2_STARTER_TACTICAL_CAP": 400
+        }
+      },
+      "n_match_folds": 4,
+      "n_eval_matches": 82
+    },
+    "stage_reports": {
+      "stage_d_player_context": {
+        "study_name": "v60_a3fb9a_league_serie_a_b8406601dc_8e5206_s42_stageD_ctx_full",
+        "storage_persistent": true,
+        "existing_complete_trials": 16,
+        "newly_executed_trials": 0,
+        "total_complete_trials": 16,
+        "champion_objective": 0.302842,
+        "best_objective": 0.302842,
+        "slsqp_polished": false,
+        "congested_share": 0.3185,
+        "conservation_locked_to_prior": false,
+        "causal_k_radar_by_axis": {
+          "finishing": 48.0,
+          "creation": 48.0,
+          "progression": 24.3,
+          "def_duel": 34.04,
+          "aerial_pivot": 48.0,
+          "physical": 48.0
+        }
+      },
+      "stage_e_physical_rl": {
+        "study_name": "v60_a3fb9a_league_serie_a_b8406601dc_8e5206_s42_stageE_rl_rl",
+        "storage_persistent": true,
+        "existing_complete_trials": 16,
+        "newly_executed_trials": 0,
+        "total_complete_trials": 16,
+        "champion_objective": 0.514305,
+        "best_objective": 0.464542,
+        "slsqp_polished": false
+      }
+    },
+    "evaluation": {
+      "evaluation_protocol": "strict_nested_purged_walk_forward",
+      "player_evaluation_protocol": "not_run",
+      "match_domain": {
+        "champion": {
+          "n": 82,
+          "mean_rps": 0.20681,
+          "mean_logloss": 0.94637,
+          "mean_brier": 0.18581,
+          "ece_home_win": 0.09806,
+          "npxg_mae": 0.6231,
+          "total_goals_bias": -0.0602
+        },
+        "candidate": {
+          "n": 82,
+          "mean_rps": 0.20681,
+          "mean_logloss": 0.94637,
+          "mean_brier": 0.18581,
+          "ece_home_win": 0.09806,
+          "npxg_mae": 0.6231,
+          "total_goals_bias": -0.0602
+        },
+        "full_fit_diagnostic": {
+          "n": 82,
+          "mean_rps": 0.20681,
+          "mean_logloss": 0.94637,
+          "mean_brier": 0.18581,
+          "ece_home_win": 0.09806,
+          "npxg_mae": 0.6231,
+          "total_goals_bias": -0.0602
+        },
+        "nested_fold_diagnostics": [
+          {
+            "fold_idx": 0,
+            "train_n": 30,
+            "val_n": 17,
+            "base_rps": 0.23963,
+            "cand_rps": 0.23963,
+            "base_npxg_mae": 0.67343,
+            "cand_npxg_mae": 0.67343
+          },
+          {
+            "fold_idx": 1,
+            "train_n": 50,
+            "val_n": 25,
+            "base_rps": 0.21479,
+            "cand_rps": 0.21479,
+            "base_npxg_mae": 0.6195,
+            "cand_npxg_mae": 0.6195
+          },
+          {
+            "fold_idx": 2,
+            "train_n": 80,
+            "val_n": 21,
+            "base_rps": 0.17247,
+            "cand_rps": 0.17247,
+            "base_npxg_mae": 0.64165,
+            "cand_npxg_mae": 0.64165
+          },
+          {
+            "fold_idx": 3,
+            "train_n": 100,
+            "val_n": 19,
+            "base_rps": 0.20492,
+            "cand_rps": 0.20492,
+            "base_npxg_mae": 0.56239,
+            "cand_npxg_mae": 0.56239
+          }
+        ],
+        "bootstrap_rps": {
+          "available": true,
+          "n_samples": 82,
+          "n_blocks": 28,
+          "mean_base": 0.20681,
+          "mean_cand": 0.20681,
+          "mean_delta": 0.0,
+          "ci90_low": 0.0,
+          "ci90_high": 0.0,
+          "prob_improved": 0.0,
+          "min_improvement_threshold": 0.002,
+          "meets_effect_size": false,
+          "statistically_significant": false
+        },
+        "bootstrap_npxg_mae": {
+          "available": true,
+          "n_samples": 82,
+          "n_blocks": 28,
+          "mean_base": 0.62312,
+          "mean_cand": 0.62312,
+          "mean_delta": 0.0,
+          "ci90_low": 0.0,
+          "ci90_high": 0.0,
+          "prob_improved": 0.0,
+          "min_improvement_threshold": 0.005,
+          "meets_effect_size": false,
+          "statistically_significant": false
+        },
+        "slice_non_degradation": {
+          "passed": true,
+          "max_degradation_allowed": 0.015,
+          "failed_slices": [],
+          "slices": {
+            "home_favorite": {
+              "n": 34,
+              "base_loss": 0.17706,
+              "cand_loss": 0.17706,
+              "delta": 0.0,
+              "passed": true
+            },
+            "underdog_or_even": {
+              "n": 48,
+              "base_loss": 0.22789,
+              "cand_loss": 0.22789,
+              "delta": 0.0,
+              "passed": true
+            },
+            "short_rest_under_96h": {
+              "n": 11,
+              "base_loss": 0.24899,
+              "cand_loss": 0.24899,
+              "delta": 0.0,
+              "passed": true
+            },
+            "normal_rest_96h_plus": {
+              "n": 71,
+              "base_loss": 0.20028,
+              "cand_loss": 0.20028,
+              "delta": 0.0,
+              "passed": true
+            }
+          }
+        },
+        "domain_gate_passed": false
+      },
+      "player_domain": {
+        "evaluation_protocol": "not_run",
+        "champion": {
+          "n": 0
+        },
+        "candidate": {
+          "n": 0
+        },
+        "full_fit_diagnostic": {},
+        "nested_fold_diagnostics": [],
+        "bootstrap_mae": {
+          "available": false,
+          "statistically_significant": false
+        },
+        "slice_non_degradation": {
+          "passed": true,
+          "slices": {}
+        },
+        "physiological_monotone_ok": true,
+        "domain_gate_passed": false
+      },
+      "player_context_domain": {
+        "available": true,
+        "evaluation_protocol": "strict_nested_purged_walk_forward",
+        "champion": {
+          "rows": 2850,
+          "mean_composite_loss": 0.30322,
+          "rating_mae": 0.5509,
+          "sub_under30_lead2_rating_mae": 0.319,
+          "sub_under30_lead2_n": 105,
+          "mean_att_dev": 0.2329,
+          "mean_prog_dev": 0.61488,
+          "mean_def_dev": 0.45556,
+          "mean_effort_loss": 0.44266
+        },
+        "candidate": {
+          "rows": 2850,
+          "mean_composite_loss": 0.30473,
+          "rating_mae": 0.5517,
+          "sub_under30_lead2_rating_mae": 0.3202,
+          "sub_under30_lead2_n": 105,
+          "mean_att_dev": 0.23352,
+          "mean_prog_dev": 0.62049,
+          "mean_def_dev": 0.45748,
+          "mean_effort_loss": 0.44524
+        },
+        "bootstrap_composite": {
+          "available": true,
+          "n_samples": 2850,
+          "n_blocks": 30,
+          "mean_base": 0.30322,
+          "mean_cand": 0.30473,
+          "mean_delta": 0.00151,
+          "ci90_low": 0.00095,
+          "ci90_high": 0.00216,
+          "prob_improved": 0.0,
+          "min_improvement_threshold": 0.005,
+          "meets_effect_size": false,
+          "statistically_significant": false
+        },
+        "slice_non_degradation": {
+          "passed": true,
+          "max_degradation_allowed": 0.015,
+          "failed_slices": [],
+          "slices": {
+            "sub_under30_lead2": {
+              "n": 165,
+              "base_loss": 0.21254,
+              "cand_loss": 0.21383,
+              "delta": 0.0013,
+              "passed": true
+            },
+            "starter_60plus": {
+              "n": 1757,
+              "base_loss": 0.32786,
+              "cand_loss": 0.32931,
+              "delta": 0.00145,
+              "passed": true
+            },
+            "sub_any": {
+              "n": 870,
+              "base_loss": 0.25477,
+              "cand_loss": 0.25632,
+              "delta": 0.00155,
+              "passed": true
+            }
+          }
+        },
+        "nested_fold_diagnostics": [
+          {
+            "fold": 0,
+            "n_train": 1590,
+            "n_val": 668,
+            "base_loss": 0.31961,
+            "cand_loss": 0.32021,
+            "congested_share": 0.1409
+          },
+          {
+            "fold": 1,
+            "n_train": 2226,
+            "n_val": 920,
+            "base_loss": 0.31021,
+            "cand_loss": 0.31133,
+            "congested_share": 0.2156
+          },
+          {
+            "fold": 2,
+            "n_train": 3178,
+            "n_val": 759,
+            "base_loss": 0.28562,
+            "cand_loss": 0.28703,
+            "congested_share": 0.3499
+          },
+          {
+            "fold": 3,
+            "n_train": 3810,
+            "n_val": 503,
+            "base_loss": 0.29522,
+            "cand_loss": 0.29884,
+            "congested_share": 0.3213
+          }
+        ],
+        "stage_meta": {
+          "study_name": "v60_a3fb9a_league_serie_a_b8406601dc_8e5206_s42_stageD_ctx_full",
+          "storage_persistent": true,
+          "existing_complete_trials": 16,
+          "newly_executed_trials": 0,
+          "total_complete_trials": 16,
+          "champion_objective": 0.302842,
+          "best_objective": 0.302842,
+          "slsqp_polished": false,
+          "congested_share": 0.3185,
+          "conservation_locked_to_prior": false,
+          "causal_k_radar_by_axis": {
+            "finishing": 48.0,
+            "creation": 48.0,
+            "progression": 24.3,
+            "def_duel": 34.04,
+            "aerial_pivot": 48.0,
+            "physical": 48.0
+          }
+        },
+        "domain_gate_passed": false
+      },
+      "physical_rl_domain": {
+        "available": true,
+        "policy_mode": "CONSERVATIVE_RULE_FALLBACK",
+        "evaluation_protocol": "strict_purged_mdp_true_2level_nested_walk_forward_fqe_sndr",
+        "support_diagnostics": {
+          "total_rows": 2503,
+          "raw_total_rows": 3560,
+          "all_action_counts": {
+            "A0_REST": 470,
+            "A1_BENCH_SUB": 465,
+            "A2_STARTER_TACTICAL_CAP": 281,
+            "A3_STARTER_FULL": 1287
+          },
+          "high_atl_90_plus_rows": 101,
+          "high_atl_action_counts": {
+            "A0_REST": 5,
+            "A1_BENCH_SUB": 17,
+            "A2_STARTER_TACTICAL_CAP": 13,
+            "A3_STARTER_FULL": 66
+          },
+          "raw_new_injury_onsets": 80,
+          "new_injury_onsets": 77,
+          "terminal_injury_rows_done1": 77
+        },
+        "ope_summary": {
+          "mb_v_sndr": 0.051,
+          "pevi_v_sndr": 0.06888,
+          "always_full_v_sndr": 0.06681,
+          "mb_ess_total": 314.37,
+          "pevi_ess_total": 493.3,
+          "effort_oos_mae": 1.0369,
+          "effort_baseline_mae": 1.0297,
+          "collapse_or_injury_auroc": 0.5883,
+          "played_30m_collapse_or_injury_auroc": 0.4248,
+          "new_injury_only_auroc": 0.5087
+        },
+        "bootstrap_mbdp_vs_full": {
+          "available": true,
+          "n_samples": 1465,
+          "n_blocks": 18,
+          "mean_base": -0.06681,
+          "mean_cand": -0.051,
+          "mean_delta": 0.01582,
+          "ci90_low": 0.00115,
+          "ci90_high": 0.03385,
+          "prob_improved": 0.0312,
+          "min_improvement_threshold": 0.005,
+          "meets_effect_size": false,
+          "statistically_significant": false,
+          "mean_value_gain": -0.01582
+        },
+        "bootstrap_pevi_vs_full": {
+          "available": true,
+          "n_samples": 1465,
+          "n_blocks": 18,
+          "mean_base": -0.06681,
+          "mean_cand": -0.06888,
+          "mean_delta": -0.00207,
+          "ci90_low": -0.01517,
+          "ci90_high": 0.00997,
+          "prob_improved": 0.6538,
+          "min_improvement_threshold": 0.005,
+          "meets_effect_size": false,
+          "statistically_significant": false,
+          "mean_value_gain": 0.00207
+        },
+        "nested_fold_diagnostics": [
+          {
+            "fold": 0,
+            "n_train_purged": 773,
+            "n_val": 618,
+            "mbdp_v_sndr": 0.06278,
+            "mbdp_ess": 97.47,
+            "pevi_v_sndr": 0.08246,
+            "pevi_ess": 212.77,
+            "always_full_v_sndr": 0.08299,
+            "effort_oos_mae": 1.0066,
+            "auroc": 0.5355,
+            "played_30m_auroc": 0.386,
+            "injury_only_auroc": 0.4153
+          },
+          {
+            "fold": 1,
+            "n_train_purged": 1045,
+            "n_val": 581,
+            "mbdp_v_sndr": 0.04596,
+            "mbdp_ess": 105.88,
+            "pevi_v_sndr": 0.06743,
+            "pevi_ess": 167.57,
+            "always_full_v_sndr": 0.06153,
+            "effort_oos_mae": 1.1447,
+            "auroc": 0.6413,
+            "played_30m_auroc": 0.4979,
+            "injury_only_auroc": 0.6187
+          },
+          {
+            "fold": 2,
+            "n_train_purged": 1892,
+            "n_val": 266,
+            "mbdp_v_sndr": 0.03464,
+            "mbdp_ess": 111.02,
+            "pevi_v_sndr": 0.0405,
+            "pevi_ess": 112.96,
+            "always_full_v_sndr": 0.04077,
+            "effort_oos_mae": 0.9594,
+            "auroc": 0.5882,
+            "played_30m_auroc": 0.3904,
+            "injury_only_auroc": 0.4922
+          }
+        ],
+        "domain_gate_passed": false
+      },
+      "feature_ablation": {
+        "available": true,
+        "feature_registry_count": 10,
+        "allowed_tiers": [
+          1,
+          2,
+          3
+        ],
+        "tier_comparison": {
+          "tier_1_hard_causal": {
+            "tiers": [
+              1
+            ],
+            "active_feature_count": 17,
+            "mean_rps": 0.20731,
+            "mean_logloss": 0.94577,
+            "npxg_mae": 0.6269,
+            "n_oof_matches": 82
+          },
+          "tier_1_2_structural": {
+            "tiers": [
+              1,
+              2
+            ],
+            "active_feature_count": 38,
+            "mean_rps": 0.20792,
+            "mean_logloss": 0.95354,
+            "npxg_mae": 0.6186,
+            "n_oof_matches": 82,
+            "delta_npxg_mae_vs_tier1": -0.0083,
+            "delta_rps_vs_tier1": 0.00061
+          },
+          "tier_1_2_3_full": {
+            "tiers": [
+              1,
+              2,
+              3
+            ],
+            "active_feature_count": 41,
+            "mean_rps": 0.20795,
+            "mean_logloss": 0.95479,
+            "npxg_mae": 0.6203,
+            "n_oof_matches": 82,
+            "delta_npxg_mae_vs_tier1": -0.0066,
+            "delta_rps_vs_tier1": 0.00064
+          }
+        },
+        "best_tier_config": "tier_1_hard_causal",
+        "group_audits": [
+          {
+            "group_id": "baseline_eb",
+            "tier": 1,
+            "present_cols": [
+              "home_prior_npxg_for",
+              "home_prior_npxg_ag",
+              "away_prior_npxg_for",
+              "away_prior_npxg_ag"
+            ],
+            "verdict": "RETAIN_CORE_TIER1",
+            "delta_npxg_mae": 0.0,
+            "delta_rps": 0.0
+          },
+          {
+            "group_id": "schedule_fatigue",
+            "tier": 1,
+            "present_cols": [
+              "home_rest_hours",
+              "away_rest_hours",
+              "rest_diff_hours",
+              "home_prev_et_num",
+              "home_prev_red_mins",
+              "home_prev_low_poss_num"
+            ],
+            "verdict": "RETAIN_CORE_TIER1",
+            "delta_npxg_mae": 0.0,
+            "delta_rps": 0.0
+          },
+          {
+            "group_id": "availability_personnel_gap",
+            "tier": 1,
+            "present_cols": [
+              "home_unavail_count",
+              "away_unavail_count",
+              "unavail_diff"
+            ],
+            "verdict": "RETAIN_CORE_TIER1",
+            "delta_npxg_mae": 0.0,
+            "delta_rps": 0.0
+          },
+          {
+            "group_id": "home_away_venue_splits",
+            "tier": 1,
+            "present_cols": [
+              "home_venue_npxg_for_delta",
+              "home_venue_npxg_ag_delta",
+              "away_venue_npxg_for_delta",
+              "away_venue_npxg_ag_delta"
+            ],
+            "verdict": "RETAIN_CORE_TIER1",
+            "delta_npxg_mae": 0.0,
+            "delta_rps": 0.0
+          },
+          {
+            "group_id": "tactical_1d_residual",
+            "tier": 2,
+            "present_cols": [
+              "tact_fam_raw_att",
+              "tact_fam_raw_def"
+            ],
+            "verdict": "PRUNE",
+            "delta_npxg_mae": -0.0078,
+            "delta_rps": 0.00368
+          },
+          {
+            "group_id": "half_momentum_quality",
+            "tier": 2,
+            "present_cols": [
+              "home_prior_big_chances_pm",
+              "away_prior_big_chances_pm",
+              "home_prior_big_chances_against_pm",
+              "away_prior_big_chances_against_pm",
+              "home_prior_box_shot_share",
+              "away_prior_box_shot_share",
+              "home_prior_h2_xg_shift",
+              "away_prior_h2_xg_shift",
+              "home_prior_h2_xg_against_shift",
+              "away_prior_h2_xg_against_shift",
+              "home_prior_late_momentum",
+              "away_prior_late_momentum"
+            ],
+            "verdict": "RETAIN",
+            "delta_npxg_mae": -0.0006,
+            "delta_rps": -0.00258
+          },
+          {
+            "group_id": "referee_penalty_strictness",
+            "tier": 2,
+            "present_cols": [
+              "ref_avg_penalties",
+              "ref_avg_yellows"
+            ],
+            "verdict": "PRUNE",
+            "delta_npxg_mae": -0.0064,
+            "delta_rps": 0.00321
+          },
+          {
+            "group_id": "squad_market_value_gap",
+            "tier": 2,
+            "present_cols": [
+              "prior_starter_mv_log_ratio"
+            ],
+            "verdict": "PRUNE",
+            "delta_npxg_mae": 0.0042,
+            "delta_rps": -0.00466
+          },
+          {
+            "group_id": "gk_and_finishing_quality",
+            "tier": 2,
+            "present_cols": [
+              "home_finishing_edge",
+              "away_finishing_edge",
+              "home_gk_team_prev",
+              "away_gk_team_prev"
+            ],
+            "verdict": "PRUNE",
+            "delta_npxg_mae": 0.009,
+            "delta_rps": -0.00015
+          },
+          {
+            "group_id": "weather_climate",
+            "tier": 3,
+            "present_cols": [
+              "match_temperature",
+              "match_precipitation",
+              "match_wind_speed"
+            ],
+            "verdict": "RETAIN",
+            "delta_npxg_mae": -0.0022,
+            "delta_rps": 0.00162
+          }
+        ],
+        "retained_groups": [
+          "baseline_eb",
+          "schedule_fatigue",
+          "availability_personnel_gap",
+          "home_away_venue_splits",
+          "half_momentum_quality",
+          "weather_climate"
+        ],
+        "pruned_groups": [
+          "tactical_1d_residual",
+          "referee_penalty_strictness",
+          "squad_market_value_gap",
+          "gk_and_finishing_quality"
+        ]
+      },
+      "strategy_comparison": {
+        "available": true,
+        "selection_protocol": "strict_nested_inner_fold_selection",
+        "fold_selected_groups": [
+          {
+            "fold_idx": 0,
+            "selected_groups": [
+              "baseline_eb",
+              "schedule_fatigue",
+              "availability_personnel_gap",
+              "home_away_venue_splits",
+              "tactical_1d_residual",
+              "squad_market_value_gap"
+            ],
+            "n_cols": 20
+          },
+          {
+            "fold_idx": 1,
+            "selected_groups": [
+              "baseline_eb",
+              "schedule_fatigue",
+              "availability_personnel_gap",
+              "home_away_venue_splits",
+              "tactical_1d_residual",
+              "referee_penalty_strictness"
+            ],
+            "n_cols": 21
+          },
+          {
+            "fold_idx": 2,
+            "selected_groups": [
+              "baseline_eb",
+              "schedule_fatigue",
+              "availability_personnel_gap",
+              "home_away_venue_splits",
+              "tactical_1d_residual",
+              "half_momentum_quality",
+              "squad_market_value_gap",
+              "weather_climate"
+            ],
+            "n_cols": 35
+          },
+          {
+            "fold_idx": 3,
+            "selected_groups": [
+              "baseline_eb",
+              "schedule_fatigue",
+              "availability_personnel_gap",
+              "home_away_venue_splits",
+              "tactical_1d_residual",
+              "half_momentum_quality",
+              "squad_market_value_gap",
+              "weather_climate"
+            ],
+            "n_cols": 35
+          }
+        ],
+        "strategies": {
+          "S0_v32_static_venue": {
+            "n": 82,
+            "mean_rps": 0.20681,
+            "mean_logloss": 0.94637,
+            "mean_brier": 0.18581,
+            "ece_home_win": 0.09806,
+            "npxg_mae": 0.6231,
+            "total_goals_bias": -0.0602
+          },
+          "S1_v5_dynamic_splits_rich_residual": {
+            "n": 82,
+            "mean_rps": 0.20908,
+            "mean_logloss": 0.95265,
+            "mean_brier": 0.18733,
+            "ece_home_win": 0.12846,
+            "npxg_mae": 0.6188,
+            "total_goals_bias": -0.0843
+          },
+          "S2_v5_ewma_recency_weighted": {
+            "n": 82,
+            "mean_rps": 0.20889,
+            "mean_logloss": 0.95278,
+            "mean_brier": 0.18745,
+            "ece_home_win": 0.129,
+            "npxg_mae": 0.6161,
+            "total_goals_bias": -0.0935
+          }
+        },
+        "best_oos_strategy": "S0_v32_static_venue",
+        "recommended_strategy": "S0_v32_static_venue",
+        "bootstrap_best_vs_s0": {
+          "available": false,
+          "statistically_significant": false
+        }
+      },
+      "market_odds_benchmark": {
+        "available": false,
+        "matched_odds_matches": 0,
+        "reason": "no_populated_historical_pre_odds"
+      }
+    },
+    "param_diffs": {
+      "engine_player_context": {
+        "rating_sub_offset": {
+          "champion": -0.18609,
+          "candidate": -0.18597
+        },
+        "rating_net_beta": {
+          "champion": 0.21886,
+          "candidate": 0.22071
+        },
+        "rating_egd_beta": {
+          "champion": 0.00231,
+          "candidate": 0.00214
+        },
+        "rating_cons_beta": {
+          "champion": -0.12968,
+          "candidate": -0.12927
+        },
+        "att_lead2_beta": {
+          "champion": -0.18582,
+          "candidate": -0.18585
+        },
+        "att_lead1_late_beta": {
+          "champion": -0.28894,
+          "candidate": -0.28884
+        },
+        "att_trail2_beta": {
+          "champion": -0.17633,
+          "candidate": -0.1764
+        },
+        "att_man_up_beta": {
+          "champion": 0.36601,
+          "candidate": 0.36596
+        },
+        "att_cons_beta": {
+          "champion": -0.20946,
+          "candidate": -0.20894
+        },
+        "att_sub_beta": {
+          "champion": 0.21721,
+          "candidate": 0.21742
+        },
+        "prog_man_up_beta": {
+          "champion": 0.13169,
+          "candidate": 0.13171
+        },
+        "prog_poss_beta": {
+          "champion": 0.83378,
+          "candidate": 0.83371
+        },
+        "def_lead2_beta": {
+          "champion": 0.07761,
+          "candidate": 0.07756
+        },
+        "def_lead1_late_beta": {
+          "champion": 0.30673,
+          "candidate": 0.30722
+        },
+        "def_man_down_beta": {
+          "champion": 0.08843,
+          "candidate": 0.08839
+        },
+        "def_man_up_beta": {
+          "champion": -0.25817,
+          "candidate": -0.25815
+        },
+        "def_poss_beta": {
+          "champion": 0.29501,
+          "candidate": 0.29517
+        },
+        "eff_lead2_beta": {
+          "champion": -0.32976,
+          "candidate": -0.3297
+        },
+        "eff_trail2_beta": {
+          "champion": -0.26575,
+          "candidate": -0.26585
+        },
+        "eff_man_down_beta": {
+          "champion": 0.22462,
+          "candidate": 0.22448
+        },
+        "eff_man_up_beta": {
+          "champion": -0.21515,
+          "candidate": -0.21476
+        },
+        "eff_cons_beta": {
+          "champion": -0.31253,
+          "candidate": -0.31274
+        },
+        "eff_sub_burst_beta": {
+          "champion": 0.19323,
+          "candidate": 0.19239
+        },
+        "eff_tempo_beta": {
+          "champion": 0.2095,
+          "candidate": 0.21009
+        },
+        "eff_poss_beta": {
+          "champion": -0.05023,
+          "candidate": -0.04697
+        }
+      }
+    },
+    "candidate_packs": {
+      "engine2_physical_rl": {
+        "protocol_version": "4.0.0",
+        "engine_id": "engine2_physical_rl",
+        "scope": "league:serie_a",
+        "version": "1.0.0",
+        "schema_version": "6.0.0",
+        "content_hash": "9e5123139163846f",
+        "created_utc": "2026-12-11T10:33:41.147219Z",
+        "parent_version": null,
+        "corpus_fingerprint": "b8406601dc52931f6acd",
+        "instruction_summary": "Optuna calibration on serie-a (comp_only=True, season_only=True)",
+        "values": {
+          "effort_kalman_q": 0.14,
+          "effort_kalman_r_optical": 0.45,
+          "effort_kalman_r_proxy": 1.15,
+          "effort_deficit_trigger_z": -1.15,
+          "effort_drain_scale_min": 0.82,
+          "effort_drain_scale_max": 1.3,
+          "hazard_l2_reg": 8.0,
+          "pevi_ridge_l2": 12.0,
+          "pevi_beta_pess": 0.25,
+          "fqi_iters": 12,
+          "rl_phys_exp_weight": 0.22,
+          "fqi_gamma": 0.72,
+          "rl_reward_collapse_pen": 0.35,
+          "rl_reward_injury_pen": 1.2,
+          "vorp_replacement_baseline": 0.85
+        },
+        "dataset_summary": {
+          "league_slug": "serie-a",
+          "league_id": 55,
+          "competition_only": true,
+          "season_only": true,
+          "match_rows": 120,
+          "eval_match_rows": 82,
+          "player_rows": 2741,
+          "player_context_rows": 4440,
+          "player_mdp_rows": 3560
+        },
+        "validation_metrics": {
+          "policy_mode": "CONSERVATIVE_RULE_FALLBACK",
+          "ope_summary": {
+            "mb_v_sndr": 0.051,
+            "pevi_v_sndr": 0.06888,
+            "always_full_v_sndr": 0.06681,
+            "mb_ess_total": 314.37,
+            "pevi_ess_total": 493.3,
+            "effort_oos_mae": 1.0369,
+            "effort_baseline_mae": 1.0297,
+            "collapse_or_injury_auroc": 0.5883,
+            "played_30m_collapse_or_injury_auroc": 0.4248,
+            "new_injury_only_auroc": 0.5087
+          },
+          "bootstrap_mbdp_vs_full": {
+            "available": true,
+            "n_samples": 1465,
+            "n_blocks": 18,
+            "mean_base": -0.06681,
+            "mean_cand": -0.051,
+            "mean_delta": 0.01582,
+            "ci90_low": 0.00115,
+            "ci90_high": 0.03385,
+            "prob_improved": 0.0312,
+            "min_improvement_threshold": 0.005,
+            "meets_effect_size": false,
+            "statistically_significant": false,
+            "mean_value_gain": -0.01582
+          }
+        }
+      },
+      "engine_player_context": {
+        "protocol_version": "4.0.0",
+        "engine_id": "engine_player_context",
+        "scope": "league:serie_a",
+        "version": "1.1.0",
+        "schema_version": "6.0.0",
+        "content_hash": "1f143e65aa417fb0",
+        "created_utc": "2026-12-11T10:33:41.147219Z",
+        "parent_version": "1.0.0",
+        "corpus_fingerprint": "b8406601dc52931f6acd",
+        "instruction_summary": "Optuna calibration on serie-a (comp_only=True, season_only=True)",
+        "values": {
+          "rating_anchor": 6.35,
+          "rating_min_gamma": 0.62,
+          "sched_window_hours": 120.0,
+          "sched_alpha_curr": 0.55,
+          "sched_base_conserv": 0.32,
+          "rating_sub_offset": -0.18597,
+          "rating_net_beta": 0.220707,
+          "rating_egd_beta": 0.002137,
+          "rating_cons_beta": -0.129274,
+          "att_lead2_beta": -0.185852,
+          "att_lead1_late_beta": -0.288838,
+          "att_trail1_beta": 0.0,
+          "att_trail2_beta": -0.1764,
+          "att_man_down_beta": -0.63579,
+          "att_man_up_beta": 0.365959,
+          "att_cons_beta": -0.208944,
+          "att_sub_beta": 0.217423,
+          "prog_lead2_beta": 0.0,
+          "prog_cons_beta": 0.0,
+          "prog_trail1_beta": 0.45,
+          "prog_man_down_beta": -0.037286,
+          "prog_man_up_beta": 0.131711,
+          "prog_poss_beta": 0.833705,
+          "def_lead2_beta": 0.077563,
+          "def_lead1_late_beta": 0.307224,
+          "def_man_down_beta": 0.088386,
+          "def_man_up_beta": -0.258148,
+          "def_poss_beta": 0.295166,
+          "sec_lead2_beta": 0.08,
+          "eff_lead2_beta": -0.329695,
+          "eff_trail1_beta": 0.0,
+          "eff_trail2_beta": -0.26585,
+          "eff_man_down_beta": 0.224475,
+          "eff_man_up_beta": -0.214757,
+          "eff_cons_beta": -0.312739,
+          "eff_sub_burst_beta": 0.192387,
+          "eff_tempo_beta": 0.210091,
+          "eff_poss_beta": -0.046971,
+          "radar_shrink_k_mins": 48.0,
+          "sched_dead_rubber_conserv": 0.45
+        },
+        "dataset_summary": {
+          "league_slug": "serie-a",
+          "league_id": 55,
+          "competition_only": true,
+          "season_only": true,
+          "match_rows": 120,
+          "eval_match_rows": 82,
+          "player_rows": 2741,
+          "player_context_rows": 4440,
+          "player_mdp_rows": 3560
+        },
+        "validation_metrics": {
+          "champion": {
+            "rows": 2850,
+            "mean_composite_loss": 0.30322,
+            "rating_mae": 0.5509,
+            "sub_under30_lead2_rating_mae": 0.319,
+            "sub_under30_lead2_n": 105,
+            "mean_att_dev": 0.2329,
+            "mean_prog_dev": 0.61488,
+            "mean_def_dev": 0.45556,
+            "mean_effort_loss": 0.44266
+          },
+          "candidate": {
+            "rows": 2850,
+            "mean_composite_loss": 0.30473,
+            "rating_mae": 0.5517,
+            "sub_under30_lead2_rating_mae": 0.3202,
+            "sub_under30_lead2_n": 105,
+            "mean_att_dev": 0.23352,
+            "mean_prog_dev": 0.62049,
+            "mean_def_dev": 0.45748,
+            "mean_effort_loss": 0.44524
+          },
+          "bootstrap_composite": {
+            "available": true,
+            "n_samples": 2850,
+            "n_blocks": 30,
+            "mean_base": 0.30322,
+            "mean_cand": 0.30473,
+            "mean_delta": 0.00151,
+            "ci90_low": 0.00095,
+            "ci90_high": 0.00216,
+            "prob_improved": 0.0,
+            "min_improvement_threshold": 0.005,
+            "meets_effect_size": false,
+            "statistically_significant": false
+          }
+        }
+      }
+    },
+    "champion_params": {
+      "engine1_prior": {
+        "bayesian_k": 5,
+        "league_prior_npxg": 1.32,
+        "league_prior_npxga": 1.32,
+        "sliding_window_minutes": 900
+      },
+      "engine2_ml_readiness": {
+        "ridge_alpha_outfield": 30.0,
+        "ridge_alpha_gk": 20.0,
+        "eb_intercept_k": 20.0,
+        "eb_slope_k": 16.0,
+        "gbm_max_depth": 3,
+        "gbm_min_samples_leaf": 30,
+        "gbm_l2_reg": 6.0,
+        "gbm_max_iter": 80,
+        "gbm_learning_rate": 0.04,
+        "m3_ridge_weight": 0.5,
+        "readiness_ml_weight": 0.4,
+        "readiness_freshness_weight": 0.25,
+        "bridge_trend_divisor": 300.0,
+        "bridge_red_coef": -0.18,
+        "bridge_overload_coef": -0.025
+      },
+      "engine2_physical_rl": {
+        "effort_kalman_q": 0.14,
+        "effort_kalman_r_optical": 0.45,
+        "effort_kalman_r_proxy": 1.15,
+        "effort_deficit_trigger_z": -1.15,
+        "effort_drain_scale_min": 0.82,
+        "effort_drain_scale_max": 1.3,
+        "hazard_l2_reg": 8.0,
+        "pevi_ridge_l2": 12.0,
+        "pevi_beta_pess": 0.25,
+        "fqi_iters": 12,
+        "rl_phys_exp_weight": 0.22,
+        "fqi_gamma": 0.72,
+        "rl_reward_collapse_pen": 0.35,
+        "rl_reward_injury_pen": 1.2,
+        "vorp_replacement_baseline": 0.85
+      },
+      "engine2_schedule_mod": {
+        "short_rest_72h_delta": -0.06,
+        "ample_rest_144h_delta": 0.02,
+        "rest_diff_divisor": 120.0,
+        "rest_diff_cap": 0.05,
+        "travel_1000km_delta": -0.03,
+        "travel_500km_delta": -0.015,
+        "prev_et_delta": -0.06,
+        "prev_red_delta": -0.04,
+        "prev_low_poss_delta": -0.04,
+        "ppda_fatigue_scale": 1.5
+      },
+      "engine3_tactical": {
+        "eb_k_shrink": 8.0,
+        "style_second_dim_weight": 0.5,
+        "venue_residual_att": 0.08,
+        "venue_residual_def": 0.08,
+        "venue_residual_tilt": 0.03,
+        "sandwich_cup_intensity_delta": -0.03,
+        "sandwich_priority_intensity_delta": -0.025,
+        "high_stakes_intensity_boost": 0.015,
+        "lineup_recency_decay": 0.78,
+        "personnel_impact_scale": 1.0
+      },
+      "engine_player_context": {
+        "rating_anchor": 6.35,
+        "rating_min_gamma": 0.62,
+        "sched_window_hours": 120.0,
+        "sched_alpha_curr": 0.55,
+        "sched_base_conserv": 0.32,
+        "rating_sub_offset": -0.186089,
+        "rating_net_beta": 0.218864,
+        "rating_egd_beta": 0.002312,
+        "rating_cons_beta": -0.12968,
+        "att_lead2_beta": -0.185816,
+        "att_lead1_late_beta": -0.288938,
+        "att_trail1_beta": 0.0,
+        "att_trail2_beta": -0.176332,
+        "att_man_down_beta": -0.635783,
+        "att_man_up_beta": 0.366015,
+        "att_cons_beta": -0.209459,
+        "att_sub_beta": 0.21721,
+        "prog_lead2_beta": 0.0,
+        "prog_cons_beta": 0.0,
+        "prog_trail1_beta": 0.45,
+        "prog_man_down_beta": -0.037291,
+        "prog_man_up_beta": 0.131688,
+        "prog_poss_beta": 0.83378,
+        "def_lead2_beta": 0.077606,
+        "def_lead1_late_beta": 0.30673,
+        "def_man_down_beta": 0.08843,
+        "def_man_up_beta": -0.258175,
+        "def_poss_beta": 0.295009,
+        "sec_lead2_beta": 0.08,
+        "eff_lead2_beta": -0.329757,
+        "eff_trail1_beta": 0.0,
+        "eff_trail2_beta": -0.265748,
+        "eff_man_down_beta": 0.224616,
+        "eff_man_up_beta": -0.215153,
+        "eff_cons_beta": -0.312532,
+        "eff_sub_burst_beta": 0.193235,
+        "eff_tempo_beta": 0.209502,
+        "eff_poss_beta": -0.050233,
+        "radar_shrink_k_mins": 48.0,
+        "sched_dead_rubber_conserv": 0.45
+      },
+      "engine_simulation": {
+        "venue_att_shift": 0.08,
+        "venue_def_shift": 0.08,
+        "venue_tilt_shift": 0.03,
+        "dixon_coles_rho": -0.06,
+        "finishing_shrink": 0.35,
+        "gk_shot_stopping_shrink": 0.25,
+        "penalty_rate_for": 0.11,
+        "penalty_rate_against": 0.11,
+        "prob_temperature": 1.0
+      }
+    },
+    "candidate_params": {
+      "engine1_prior": {
+        "bayesian_k": 5,
+        "league_prior_npxg": 1.32,
+        "league_prior_npxga": 1.32,
+        "sliding_window_minutes": 900
+      },
+      "engine2_ml_readiness": {
+        "ridge_alpha_outfield": 30.0,
+        "ridge_alpha_gk": 20.0,
+        "eb_intercept_k": 20.0,
+        "eb_slope_k": 16.0,
+        "gbm_max_depth": 3,
+        "gbm_min_samples_leaf": 30,
+        "gbm_l2_reg": 6.0,
+        "gbm_max_iter": 80,
+        "gbm_learning_rate": 0.04,
+        "m3_ridge_weight": 0.5,
+        "readiness_ml_weight": 0.4,
+        "readiness_freshness_weight": 0.25,
+        "bridge_trend_divisor": 300.0,
+        "bridge_red_coef": -0.18,
+        "bridge_overload_coef": -0.025
+      },
+      "engine2_physical_rl": {
+        "effort_kalman_q": 0.14,
+        "effort_kalman_r_optical": 0.45,
+        "effort_kalman_r_proxy": 1.15,
+        "effort_deficit_trigger_z": -1.15,
+        "effort_drain_scale_min": 0.82,
+        "effort_drain_scale_max": 1.3,
+        "hazard_l2_reg": 8.0,
+        "pevi_ridge_l2": 12.0,
+        "pevi_beta_pess": 0.25,
+        "fqi_iters": 12,
+        "rl_phys_exp_weight": 0.22,
+        "fqi_gamma": 0.72,
+        "rl_reward_collapse_pen": 0.35,
+        "rl_reward_injury_pen": 1.2,
+        "vorp_replacement_baseline": 0.85
+      },
+      "engine2_schedule_mod": {
+        "short_rest_72h_delta": -0.06,
+        "ample_rest_144h_delta": 0.02,
+        "rest_diff_divisor": 120.0,
+        "rest_diff_cap": 0.05,
+        "travel_1000km_delta": -0.03,
+        "travel_500km_delta": -0.015,
+        "prev_et_delta": -0.06,
+        "prev_red_delta": -0.04,
+        "prev_low_poss_delta": -0.04,
+        "ppda_fatigue_scale": 1.5
+      },
+      "engine3_tactical": {
+        "eb_k_shrink": 8.0,
+        "style_second_dim_weight": 0.5,
+        "venue_residual_att": 0.08,
+        "venue_residual_def": 0.08,
+        "venue_residual_tilt": 0.03,
+        "sandwich_cup_intensity_delta": -0.03,
+        "sandwich_priority_intensity_delta": -0.025,
+        "high_stakes_intensity_boost": 0.015,
+        "lineup_recency_decay": 0.78,
+        "personnel_impact_scale": 1.0
+      },
+      "engine_player_context": {
+        "rating_anchor": 6.35,
+        "rating_min_gamma": 0.62,
+        "sched_window_hours": 120.0,
+        "sched_alpha_curr": 0.55,
+        "sched_base_conserv": 0.32,
+        "rating_sub_offset": -0.18597,
+        "rating_net_beta": 0.220707,
+        "rating_egd_beta": 0.002137,
+        "rating_cons_beta": -0.129274,
+        "att_lead2_beta": -0.185852,
+        "att_lead1_late_beta": -0.288838,
+        "att_trail1_beta": 0.0,
+        "att_trail2_beta": -0.1764,
+        "att_man_down_beta": -0.63579,
+        "att_man_up_beta": 0.365959,
+        "att_cons_beta": -0.208944,
+        "att_sub_beta": 0.217423,
+        "prog_lead2_beta": 0.0,
+        "prog_cons_beta": 0.0,
+        "prog_trail1_beta": 0.45,
+        "prog_man_down_beta": -0.037286,
+        "prog_man_up_beta": 0.131711,
+        "prog_poss_beta": 0.833705,
+        "def_lead2_beta": 0.077563,
+        "def_lead1_late_beta": 0.307224,
+        "def_man_down_beta": 0.088386,
+        "def_man_up_beta": -0.258148,
+        "def_poss_beta": 0.295166,
+        "sec_lead2_beta": 0.08,
+        "eff_lead2_beta": -0.329695,
+        "eff_trail1_beta": 0.0,
+        "eff_trail2_beta": -0.26585,
+        "eff_man_down_beta": 0.224475,
+        "eff_man_up_beta": -0.214757,
+        "eff_cons_beta": -0.312739,
+        "eff_sub_burst_beta": 0.192387,
+        "eff_tempo_beta": 0.210091,
+        "eff_poss_beta": -0.046971,
+        "radar_shrink_k_mins": 48.0,
+        "sched_dead_rubber_conserv": 0.45
+      },
+      "engine_simulation": {
+        "venue_att_shift": 0.08,
+        "venue_def_shift": 0.08,
+        "venue_tilt_shift": 0.03,
+        "dixon_coles_rho": -0.06,
+        "finishing_shrink": 0.35,
+        "gk_shot_stopping_shrink": 0.25,
+        "penalty_rate_for": 0.11,
+        "penalty_rate_against": 0.11,
+        "prob_temperature": 1.0
+      }
+    },
+    "promoted_overrides": {
+      "engine1_prior": {
+        "bayesian_k": 5,
+        "league_prior_npxg": 1.32,
+        "league_prior_npxga": 1.32,
+        "sliding_window_minutes": 900
+      },
+      "engine2_ml_readiness": {
+        "ridge_alpha_outfield": 30.0,
+        "ridge_alpha_gk": 20.0,
+        "eb_intercept_k": 20.0,
+        "eb_slope_k": 16.0,
+        "gbm_max_depth": 3,
+        "gbm_min_samples_leaf": 30,
+        "gbm_l2_reg": 6.0,
+        "gbm_max_iter": 80,
+        "gbm_learning_rate": 0.04,
+        "m3_ridge_weight": 0.5,
+        "readiness_ml_weight": 0.4,
+        "readiness_freshness_weight": 0.25,
+        "bridge_trend_divisor": 300.0,
+        "bridge_red_coef": -0.18,
+        "bridge_overload_coef": -0.025
+      },
+      "engine2_physical_rl": {
+        "effort_kalman_q": 0.14,
+        "effort_kalman_r_optical": 0.45,
+        "effort_kalman_r_proxy": 1.15,
+        "effort_deficit_trigger_z": -1.15,
+        "effort_drain_scale_min": 0.82,
+        "effort_drain_scale_max": 1.3,
+        "hazard_l2_reg": 8.0,
+        "pevi_ridge_l2": 12.0,
+        "pevi_beta_pess": 0.25,
+        "fqi_iters": 12,
+        "rl_phys_exp_weight": 0.22,
+        "fqi_gamma": 0.72,
+        "rl_reward_collapse_pen": 0.35,
+        "rl_reward_injury_pen": 1.2,
+        "vorp_replacement_baseline": 0.85
+      },
+      "engine2_schedule_mod": {
+        "short_rest_72h_delta": -0.06,
+        "ample_rest_144h_delta": 0.02,
+        "rest_diff_divisor": 120.0,
+        "rest_diff_cap": 0.05,
+        "travel_1000km_delta": -0.03,
+        "travel_500km_delta": -0.015,
+        "prev_et_delta": -0.06,
+        "prev_red_delta": -0.04,
+        "prev_low_poss_delta": -0.04,
+        "ppda_fatigue_scale": 1.5
+      },
+      "engine3_tactical": {
+        "eb_k_shrink": 8.0,
+        "style_second_dim_weight": 0.5,
+        "venue_residual_att": 0.08,
+        "venue_residual_def": 0.08,
+        "venue_residual_tilt": 0.03,
+        "sandwich_cup_intensity_delta": -0.03,
+        "sandwich_priority_intensity_delta": -0.025,
+        "high_stakes_intensity_boost": 0.015,
+        "lineup_recency_decay": 0.78,
+        "personnel_impact_scale": 1.0
+      },
+      "engine_player_context": {
+        "rating_anchor": 6.35,
+        "rating_min_gamma": 0.62,
+        "sched_window_hours": 120.0,
+        "sched_alpha_curr": 0.55,
+        "sched_base_conserv": 0.32,
+        "rating_sub_offset": -0.186089,
+        "rating_net_beta": 0.218864,
+        "rating_egd_beta": 0.002312,
+        "rating_cons_beta": -0.12968,
+        "att_lead2_beta": -0.185816,
+        "att_lead1_late_beta": -0.288938,
+        "att_trail1_beta": 0.0,
+        "att_trail2_beta": -0.176332,
+        "att_man_down_beta": -0.635783,
+        "att_man_up_beta": 0.366015,
+        "att_cons_beta": -0.209459,
+        "att_sub_beta": 0.21721,
+        "prog_lead2_beta": 0.0,
+        "prog_cons_beta": 0.0,
+        "prog_trail1_beta": 0.45,
+        "prog_man_down_beta": -0.037291,
+        "prog_man_up_beta": 0.131688,
+        "prog_poss_beta": 0.83378,
+        "def_lead2_beta": 0.077606,
+        "def_lead1_late_beta": 0.30673,
+        "def_man_down_beta": 0.08843,
+        "def_man_up_beta": -0.258175,
+        "def_poss_beta": 0.295009,
+        "sec_lead2_beta": 0.08,
+        "eff_lead2_beta": -0.329757,
+        "eff_trail1_beta": 0.0,
+        "eff_trail2_beta": -0.265748,
+        "eff_man_down_beta": 0.224616,
+        "eff_man_up_beta": -0.215153,
+        "eff_cons_beta": -0.312532,
+        "eff_sub_burst_beta": 0.193235,
+        "eff_tempo_beta": 0.209502,
+        "eff_poss_beta": -0.050233,
+        "radar_shrink_k_mins": 48.0,
+        "sched_dead_rubber_conserv": 0.45
+      },
+      "engine_simulation": {
+        "venue_att_shift": 0.08,
+        "venue_def_shift": 0.08,
+        "venue_tilt_shift": 0.03,
+        "dixon_coles_rho": -0.06,
+        "finishing_shrink": 0.35,
+        "gk_shot_stopping_shrink": 0.25,
+        "penalty_rate_for": 0.11,
+        "penalty_rate_against": 0.11,
+        "prob_temperature": 1.0
+      }
+    }
+  },
+  "compatibility": {
+    "status": "PASS_WITH_ADDITIONS",
+    "max_level": "L1_ADDITIVE",
+    "requires_user_confirmation": false,
+    "baseline_version": "5.0.0",
+    "candidate_fingerprint": "21d4d562d01e",
+    "issues": [
+      {
+        "level": "L1_ADDITIVE",
+        "code": "CONTRACT_FIELD_ADDED",
+        "component": "EngineRunSnapshot.param_lineage",
+        "detail": "Optional contract field 'param_lineage' added to EngineRunSnapshot.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine2_ml_readiness:players.counterfactual_freshness",
+        "detail": "Engine 'engine2_ml_readiness' added capability 'players.counterfactual_freshness'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine2_ml_readiness:players.effort_model",
+        "detail": "Engine 'engine2_ml_readiness' added capability 'players.effort_model'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine2_ml_readiness:players.physical_rl_qbase",
+        "detail": "Engine 'engine2_ml_readiness' added capability 'players.physical_rl_qbase'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine3_tactical:tactical.rl_rotation_governance",
+        "detail": "Engine 'engine3_tactical' added capability 'tactical.rl_rotation_governance'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine_simulation:simulation.player_context_expectation",
+        "detail": "Engine 'engine_simulation' added capability 'simulation.player_context_expectation'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine_simulation:simulation.player_multidim_radar",
+        "detail": "Engine 'engine_simulation' added capability 'simulation.player_multidim_radar'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine4_calibration:calibration.four_domain_router",
+        "detail": "Engine 'engine4_calibration' added capability 'calibration.four_domain_router'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine4_calibration:calibration.stage_d_player_context",
+        "detail": "Engine 'engine4_calibration' added capability 'calibration.stage_d_player_context'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "ENGINE_CAPABILITY_ADDED",
+        "component": "engine4_calibration:calibration.stage_e_physical_rl",
+        "detail": "Engine 'engine4_calibration' added capability 'calibration.stage_e_physical_rl'.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "PARAM_SPACE_ADDED",
+        "component": "engine2_physical_rl",
+        "detail": "New additive parameter domain 'engine2_physical_rl' registered in ParamRegistry.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      },
+      {
+        "level": "L1_ADDITIVE",
+        "code": "PARAM_SPACE_ADDED",
+        "component": "engine_player_context",
+        "detail": "New additive parameter domain 'engine_player_context' registered in ParamRegistry.",
+        "affected_app_modules": [],
+        "mitigation_hint": ""
+      }
+    ],
+    "summary": {
+      "l0_count": 0,
+      "l1_count": 12,
+      "l2_count": 0,
+      "total_issues": 12
+    }
+  },
+  "acceptance": {
+    "overall_passed": true,
+    "generated_utc": "2026-12-11T10:36:25.286891Z",
+    "team_key": "ac_milan",
+    "baseline_fingerprint": "258fb5be7e89",
+    "candidate_fingerprint": "1a06d0d570d6",
+    "pillars": {
+      "accuracy": {
+        "pillar": "accuracy",
+        "passed": true,
+        "score": 100.0,
+        "checks_passed": 11,
+        "checks_total": 11,
+        "metrics": {
+          "execution_mode": "LIVE_STRICT",
+          "evaluation_protocol": "strict_nested_purged_walk_forward",
+          "match_domain": {
+            "champion": {
+              "n": 82,
+              "mean_rps": 0.20681,
+              "mean_logloss": 0.94637,
+              "mean_brier": 0.18581,
+              "ece_home_win": 0.09806,
+              "npxg_mae": 0.6231,
+              "total_goals_bias": -0.0602
+            },
+            "candidate": {
+              "n": 82,
+              "mean_rps": 0.20681,
+              "mean_logloss": 0.94637,
+              "mean_brier": 0.18581,
+              "ece_home_win": 0.09806,
+              "npxg_mae": 0.6231,
+              "total_goals_bias": -0.0602
+            },
+            "full_fit_diagnostic": {
+              "n": 82,
+              "mean_rps": 0.20681,
+              "mean_logloss": 0.94637,
+              "mean_brier": 0.18581,
+              "ece_home_win": 0.09806,
+              "npxg_mae": 0.6231,
+              "total_goals_bias": -0.0602
+            },
+            "bootstrap_rps": {
+              "available": true,
+              "n_samples": 82,
+              "n_blocks": 28,
+              "mean_base": 0.20681,
+              "mean_cand": 0.20681,
+              "mean_delta": 0.0,
+              "ci90_low": 0.0,
+              "ci90_high": 0.0,
+              "prob_improved": 0.0,
+              "min_improvement_threshold": 0.002,
+              "meets_effect_size": false,
+              "statistically_significant": false
+            },
+            "slice_non_degradation": {
+              "passed": true,
+              "max_degradation_allowed": 0.015,
+              "failed_slices": [],
+              "slices": {
+                "home_favorite": {
+                  "n": 34,
+                  "base_loss": 0.17706,
+                  "cand_loss": 0.17706,
+                  "delta": 0.0,
+                  "passed": true
+                },
+                "underdog_or_even": {
+                  "n": 48,
+                  "base_loss": 0.22789,
+                  "cand_loss": 0.22789,
+                  "delta": 0.0,
+                  "passed": true
+                },
+                "short_rest_under_96h": {
+                  "n": 11,
+                  "base_loss": 0.24899,
+                  "cand_loss": 0.24899,
+                  "delta": 0.0,
+                  "passed": true
+                },
+                "normal_rest_96h_plus": {
+                  "n": 71,
+                  "base_loss": 0.20028,
+                  "cand_loss": 0.20028,
+                  "delta": 0.0,
+                  "passed": true
+                }
+              }
+            }
+          },
+          "player_domain": {
+            "champion": {
+              "n": 0
+            },
+            "candidate": {
+              "n": 0
+            },
+            "bootstrap_mae": {
+              "available": false,
+              "statistically_significant": false
+            },
+            "physiological_monotone_ok": true
+          },
+          "feature_ablation": {
+            "available": true,
+            "feature_registry_count": 10,
+            "allowed_tiers": [
+              1,
+              2,
+              3
+            ],
+            "tier_comparison": {
+              "tier_1_hard_causal": {
+                "tiers": [
+                  1
+                ],
+                "active_feature_count": 17,
+                "mean_rps": 0.20731,
+                "mean_logloss": 0.94577,
+                "npxg_mae": 0.6269,
+                "n_oof_matches": 82
+              },
+              "tier_1_2_structural": {
+                "tiers": [
+                  1,
+                  2
+                ],
+                "active_feature_count": 38,
+                "mean_rps": 0.20792,
+                "mean_logloss": 0.95354,
+                "npxg_mae": 0.6186,
+                "n_oof_matches": 82,
+                "delta_npxg_mae_vs_tier1": -0.0083,
+                "delta_rps_vs_tier1": 0.00061
+              },
+              "tier_1_2_3_full": {
+                "tiers": [
+                  1,
+                  2,
+                  3
+                ],
+                "active_feature_count": 41,
+                "mean_rps": 0.20795,
+                "mean_logloss": 0.95479,
+                "npxg_mae": 0.6203,
+                "n_oof_matches": 82,
+                "delta_npxg_mae_vs_tier1": -0.0066,
+                "delta_rps_vs_tier1": 0.00064
+              }
+            },
+            "best_tier_config": "tier_1_hard_causal",
+            "group_audits": [
+              {
+                "group_id": "baseline_eb",
+                "tier": 1,
+                "present_cols": [
+                  "home_prior_npxg_for",
+                  "home_prior_npxg_ag",
+                  "away_prior_npxg_for",
+                  "away_prior_npxg_ag"
+                ],
+                "verdict": "RETAIN_CORE_TIER1",
+                "delta_npxg_mae": 0.0,
+                "delta_rps": 0.0
+              },
+              {
+                "group_id": "schedule_fatigue",
+                "tier": 1,
+                "present_cols": [
+                  "home_rest_hours",
+                  "away_rest_hours",
+                  "rest_diff_hours",
+                  "home_prev_et_num",
+                  "home_prev_red_mins",
+                  "home_prev_low_poss_num"
+                ],
+                "verdict": "RETAIN_CORE_TIER1",
+                "delta_npxg_mae": 0.0,
+                "delta_rps": 0.0
+              },
+              {
+                "group_id": "availability_personnel_gap",
+                "tier": 1,
+                "present_cols": [
+                  "home_unavail_count",
+                  "away_unavail_count",
+                  "unavail_diff"
+                ],
+                "verdict": "RETAIN_CORE_TIER1",
+                "delta_npxg_mae": 0.0,
+                "delta_rps": 0.0
+              },
+              {
+                "group_id": "home_away_venue_splits",
+                "tier": 1,
+                "present_cols": [
+                  "home_venue_npxg_for_delta",
+                  "home_venue_npxg_ag_delta",
+                  "away_venue_npxg_for_delta",
+                  "away_venue_npxg_ag_delta"
+                ],
+                "verdict": "RETAIN_CORE_TIER1",
+                "delta_npxg_mae": 0.0,
+                "delta_rps": 0.0
+              },
+              {
+                "group_id": "tactical_1d_residual",
+                "tier": 2,
+                "present_cols": [
+                  "tact_fam_raw_att",
+                  "tact_fam_raw_def"
+                ],
+                "verdict": "PRUNE",
+                "delta_npxg_mae": -0.0078,
+                "delta_rps": 0.00368
+              },
+              {
+                "group_id": "half_momentum_quality",
+                "tier": 2,
+                "present_cols": [
+                  "home_prior_big_chances_pm",
+                  "away_prior_big_chances_pm",
+                  "home_prior_big_chances_against_pm",
+                  "away_prior_big_chances_against_pm",
+                  "home_prior_box_shot_share",
+                  "away_prior_box_shot_share",
+                  "home_prior_h2_xg_shift",
+                  "away_prior_h2_xg_shift",
+                  "home_prior_h2_xg_against_shift",
+                  "away_prior_h2_xg_against_shift",
+                  "home_prior_late_momentum",
+                  "away_prior_late_momentum"
+                ],
+                "verdict": "RETAIN",
+                "delta_npxg_mae": -0.0006,
+                "delta_rps": -0.00258
+              },
+              {
+                "group_id": "referee_penalty_strictness",
+                "tier": 2,
+                "present_cols": [
+                  "ref_avg_penalties",
+                  "ref_avg_yellows"
+                ],
+                "verdict": "PRUNE",
+                "delta_npxg_mae": -0.0064,
+                "delta_rps": 0.00321
+              },
+              {
+                "group_id": "squad_market_value_gap",
+                "tier": 2,
+                "present_cols": [
+                  "prior_starter_mv_log_ratio"
+                ],
+                "verdict": "PRUNE",
+                "delta_npxg_mae": 0.0042,
+                "delta_rps": -0.00466
+              },
+              {
+                "group_id": "gk_and_finishing_quality",
+                "tier": 2,
+                "present_cols": [
+                  "home_finishing_edge",
+                  "away_finishing_edge",
+                  "home_gk_team_prev",
+                  "away_gk_team_prev"
+                ],
+                "verdict": "PRUNE",
+                "delta_npxg_mae": 0.009,
+                "delta_rps": -0.00015
+              },
+              {
+                "group_id": "weather_climate",
+                "tier": 3,
+                "present_cols": [
+                  "match_temperature",
+                  "match_precipitation",
+                  "match_wind_speed"
+                ],
+                "verdict": "RETAIN",
+                "delta_npxg_mae": -0.0022,
+                "delta_rps": 0.00162
+              }
+            ],
+            "retained_groups": [
+              "baseline_eb",
+              "schedule_fatigue",
+              "availability_personnel_gap",
+              "home_away_venue_splits",
+              "half_momentum_quality",
+              "weather_climate"
+            ],
+            "pruned_groups": [
+              "tactical_1d_residual",
+              "referee_penalty_strictness",
+              "squad_market_value_gap",
+              "gk_and_finishing_quality"
+            ]
+          },
+          "strategy_comparison": {
+            "available": true,
+            "selection_protocol": "strict_nested_inner_fold_selection",
+            "fold_selected_groups": [
+              {
+                "fold_idx": 0,
+                "selected_groups": [
+                  "baseline_eb",
+                  "schedule_fatigue",
+                  "availability_personnel_gap",
+                  "home_away_venue_splits",
+                  "tactical_1d_residual",
+                  "squad_market_value_gap"
+                ],
+                "n_cols": 20
+              },
+              {
+                "fold_idx": 1,
+                "selected_groups": [
+                  "baseline_eb",
+                  "schedule_fatigue",
+                  "availability_personnel_gap",
+                  "home_away_venue_splits",
+                  "tactical_1d_residual",
+                  "referee_penalty_strictness"
+                ],
+                "n_cols": 21
+              },
+              {
+                "fold_idx": 2,
+                "selected_groups": [
+                  "baseline_eb",
+                  "schedule_fatigue",
+                  "availability_personnel_gap",
+                  "home_away_venue_splits",
+                  "tactical_1d_residual",
+                  "half_momentum_quality",
+                  "squad_market_value_gap",
+                  "weather_climate"
+                ],
+                "n_cols": 35
+              },
+              {
+                "fold_idx": 3,
+                "selected_groups": [
+                  "baseline_eb",
+                  "schedule_fatigue",
+                  "availability_personnel_gap",
+                  "home_away_venue_splits",
+                  "tactical_1d_residual",
+                  "half_momentum_quality",
+                  "squad_market_value_gap",
+                  "weather_climate"
+                ],
+                "n_cols": 35
+              }
+            ],
+            "strategies": {
+              "S0_v32_static_venue": {
+                "n": 82,
+                "mean_rps": 0.20681,
+                "mean_logloss": 0.94637,
+                "mean_brier": 0.18581,
+                "ece_home_win": 0.09806,
+                "npxg_mae": 0.6231,
+                "total_goals_bias": -0.0602
+              },
+              "S1_v5_dynamic_splits_rich_residual": {
+                "n": 82,
+                "mean_rps": 0.20908,
+                "mean_logloss": 0.95265,
+                "mean_brier": 0.18733,
+                "ece_home_win": 0.12846,
+                "npxg_mae": 0.6188,
+                "total_goals_bias": -0.0843
+              },
+              "S2_v5_ewma_recency_weighted": {
+                "n": 82,
+                "mean_rps": 0.20889,
+                "mean_logloss": 0.95278,
+                "mean_brier": 0.18745,
+                "ece_home_win": 0.129,
+                "npxg_mae": 0.6161,
+                "total_goals_bias": -0.0935
+              }
+            },
+            "best_oos_strategy": "S0_v32_static_venue",
+            "recommended_strategy": "S0_v32_static_venue",
+            "bootstrap_best_vs_s0": {
+              "available": false,
+              "statistically_significant": false
+            }
+          },
+          "market_odds_benchmark": {
+            "available": false,
+            "matched_odds_matches": 0,
+            "reason": "no_populated_historical_pre_odds"
+          },
+          "player_context_domain": {
+            "available": true,
+            "evaluation_protocol": "strict_nested_purged_walk_forward",
+            "champion": {
+              "rows": 2850,
+              "mean_composite_loss": 0.30322,
+              "rating_mae": 0.5509,
+              "sub_under30_lead2_rating_mae": 0.319,
+              "sub_under30_lead2_n": 105,
+              "mean_att_dev": 0.2329,
+              "mean_prog_dev": 0.61488,
+              "mean_def_dev": 0.45556,
+              "mean_effort_loss": 0.44266
+            },
+            "candidate": {
+              "rows": 2850,
+              "mean_composite_loss": 0.30473,
+              "rating_mae": 0.5517,
+              "sub_under30_lead2_rating_mae": 0.3202,
+              "sub_under30_lead2_n": 105,
+              "mean_att_dev": 0.23352,
+              "mean_prog_dev": 0.62049,
+              "mean_def_dev": 0.45748,
+              "mean_effort_loss": 0.44524
+            },
+            "bootstrap_composite": {
+              "available": true,
+              "n_samples": 2850,
+              "n_blocks": 30,
+              "mean_base": 0.30322,
+              "mean_cand": 0.30473,
+              "mean_delta": 0.00151,
+              "ci90_low": 0.00095,
+              "ci90_high": 0.00216,
+              "prob_improved": 0.0,
+              "min_improvement_threshold": 0.005,
+              "meets_effect_size": false,
+              "statistically_significant": false
+            },
+            "slice_non_degradation": {
+              "passed": true,
+              "max_degradation_allowed": 0.015,
+              "failed_slices": [],
+              "slices": {
+                "sub_under30_lead2": {
+                  "n": 165,
+                  "base_loss": 0.21254,
+                  "cand_loss": 0.21383,
+                  "delta": 0.0013,
+                  "passed": true
+                },
+                "starter_60plus": {
+                  "n": 1757,
+                  "base_loss": 0.32786,
+                  "cand_loss": 0.32931,
+                  "delta": 0.00145,
+                  "passed": true
+                },
+                "sub_any": {
+                  "n": 870,
+                  "base_loss": 0.25477,
+                  "cand_loss": 0.25632,
+                  "delta": 0.00155,
+                  "passed": true
+                }
+              }
+            },
+            "nested_fold_diagnostics": [
+              {
+                "fold": 0,
+                "n_train": 1590,
+                "n_val": 668,
+                "base_loss": 0.31961,
+                "cand_loss": 0.32021,
+                "congested_share": 0.1409
+              },
+              {
+                "fold": 1,
+                "n_train": 2226,
+                "n_val": 920,
+                "base_loss": 0.31021,
+                "cand_loss": 0.31133,
+                "congested_share": 0.2156
+              },
+              {
+                "fold": 2,
+                "n_train": 3178,
+                "n_val": 759,
+                "base_loss": 0.28562,
+                "cand_loss": 0.28703,
+                "congested_share": 0.3499
+              },
+              {
+                "fold": 3,
+                "n_train": 3810,
+                "n_val": 503,
+                "base_loss": 0.29522,
+                "cand_loss": 0.29884,
+                "congested_share": 0.3213
+              }
+            ],
+            "stage_meta": {
+              "study_name": "v60_a3fb9a_league_serie_a_b8406601dc_8e5206_s42_stageD_ctx_full",
+              "storage_persistent": true,
+              "existing_complete_trials": 16,
+              "newly_executed_trials": 0,
+              "total_complete_trials": 16,
+              "champion_objective": 0.302842,
+              "best_objective": 0.302842,
+              "slsqp_polished": false,
+              "congested_share": 0.3185,
+              "conservation_locked_to_prior": false,
+              "causal_k_radar_by_axis": {
+                "finishing": 48.0,
+                "creation": 48.0,
+                "progression": 24.3,
+                "def_duel": 34.04,
+                "aerial_pivot": 48.0,
+                "physical": 48.0
+              }
+            },
+            "domain_gate_passed": false
+          },
+          "physical_rl_domain": {
+            "available": true,
+            "policy_mode": "CONSERVATIVE_RULE_FALLBACK",
+            "evaluation_protocol": "strict_purged_mdp_true_2level_nested_walk_forward_fqe_sndr",
+            "support_diagnostics": {
+              "total_rows": 2503,
+              "raw_total_rows": 3560,
+              "all_action_counts": {
+                "A0_REST": 470,
+                "A1_BENCH_SUB": 465,
+                "A2_STARTER_TACTICAL_CAP": 281,
+                "A3_STARTER_FULL": 1287
+              },
+              "high_atl_90_plus_rows": 101,
+              "high_atl_action_counts": {
+                "A0_REST": 5,
+                "A1_BENCH_SUB": 17,
+                "A2_STARTER_TACTICAL_CAP": 13,
+                "A3_STARTER_FULL": 66
+              },
+              "raw_new_injury_onsets": 80,
+              "new_injury_onsets": 77,
+              "terminal_injury_rows_done1": 77
+            },
+            "ope_summary": {
+              "mb_v_sndr": 0.051,
+              "pevi_v_sndr": 0.06888,
+              "always_full_v_sndr": 0.06681,
+              "mb_ess_total": 314.37,
+              "pevi_ess_total": 493.3,
+              "effort_oos_mae": 1.0369,
+              "effort_baseline_mae": 1.0297,
+              "collapse_or_injury_auroc": 0.5883,
+              "played_30m_collapse_or_injury_auroc": 0.4248,
+              "new_injury_only_auroc": 0.5087
+            },
+            "bootstrap_mbdp_vs_full": {
+              "available": true,
+              "n_samples": 1465,
+              "n_blocks": 18,
+              "mean_base": -0.06681,
+              "mean_cand": -0.051,
+              "mean_delta": 0.01582,
+              "ci90_low": 0.00115,
+              "ci90_high": 0.03385,
+              "prob_improved": 0.0312,
+              "min_improvement_threshold": 0.005,
+              "meets_effect_size": false,
+              "statistically_significant": false,
+              "mean_value_gain": -0.01582
+            },
+            "bootstrap_pevi_vs_full": {
+              "available": true,
+              "n_samples": 1465,
+              "n_blocks": 18,
+              "mean_base": -0.06681,
+              "mean_cand": -0.06888,
+              "mean_delta": -0.00207,
+              "ci90_low": -0.01517,
+              "ci90_high": 0.00997,
+              "prob_improved": 0.6538,
+              "min_improvement_threshold": 0.005,
+              "meets_effect_size": false,
+              "statistically_significant": false,
+              "mean_value_gain": 0.00207
+            },
+            "nested_fold_diagnostics": [
+              {
+                "fold": 0,
+                "n_train_purged": 773,
+                "n_val": 618,
+                "mbdp_v_sndr": 0.06278,
+                "mbdp_ess": 97.47,
+                "pevi_v_sndr": 0.08246,
+                "pevi_ess": 212.77,
+                "always_full_v_sndr": 0.08299,
+                "effort_oos_mae": 1.0066,
+                "auroc": 0.5355,
+                "played_30m_auroc": 0.386,
+                "injury_only_auroc": 0.4153
+              },
+              {
+                "fold": 1,
+                "n_train_purged": 1045,
+                "n_val": 581,
+                "mbdp_v_sndr": 0.04596,
+                "mbdp_ess": 105.88,
+                "pevi_v_sndr": 0.06743,
+                "pevi_ess": 167.57,
+                "always_full_v_sndr": 0.06153,
+                "effort_oos_mae": 1.1447,
+                "auroc": 0.6413,
+                "played_30m_auroc": 0.4979,
+                "injury_only_auroc": 0.6187
+              },
+              {
+                "fold": 2,
+                "n_train_purged": 1892,
+                "n_val": 266,
+                "mbdp_v_sndr": 0.03464,
+                "mbdp_ess": 111.02,
+                "pevi_v_sndr": 0.0405,
+                "pevi_ess": 112.96,
+                "always_full_v_sndr": 0.04077,
+                "effort_oos_mae": 0.9594,
+                "auroc": 0.5882,
+                "played_30m_auroc": 0.3904,
+                "injury_only_auroc": 0.4922
+              }
+            ],
+            "domain_gate_passed": false
+          }
+        },
+        "failures": [],
+        "warnings": []
+      },
+      "report_quality": {
+        "pillar": "report_quality",
+        "passed": true,
+        "score": 100.0,
+        "checks_passed": 45,
+        "checks_total": 45,
+        "metrics": {
+          "execution_mode": "LIVE_STRICT",
+          "data_gap_report": {
+            "satisfied": true,
+            "execution_mode": "LIVE_STRICT",
+            "requirements_checked": [
+              {
+                "requirement": {
+                  "requirement_id": "primary_team_all_comps",
+                  "entity_type": "team_all_comps",
+                  "entity_id": 8564,
+                  "entity_name": "AC Milan",
+                  "slug": "",
+                  "min_matches": 5,
+                  "include_all_comps": true,
+                  "include_availability": true,
+                  "include_league_table": false,
+                  "seasons": [],
+                  "mandatory": true
+                },
+                "result": {
+                  "team_id": 8564,
+                  "official_finished_expected": 20,
+                  "matches_in_team_db": 20,
+                  "hydrated_from_raw": 0,
+                  "fetched_from_network": 0,
+                  "tm_injuries_stored": 0,
+                  "effective_unavailable_count": 7
+                },
+                "satisfied": true
+              },
+              {
+                "requirement": {
+                  "requirement_id": "preview_opponent_complete",
+                  "entity_type": "opponent",
+                  "entity_id": 9875,
+                  "entity_name": "Napoli",
+                  "slug": "",
+                  "min_matches": 5,
+                  "include_all_comps": false,
+                  "include_availability": true,
+                  "include_league_table": true,
+                  "seasons": [],
+                  "mandatory": true
+                },
+                "result": {
+                  "status": "ready",
+                  "opponent_id": 9875,
+                  "opponent_name": "Napoli",
+                  "opponent_league_id": 55,
+                  "opponent_league_name": "Serie A",
+                  "db_path": "/home/antigravity/breeze2623-create/footballAnalysis/database/duckdb/opponents/opp_9875.duckdb",
+                  "matches_available": 8,
+                  "tactical_meta_rows": 8,
+                  "league_splits_rows": 8,
+                  "hydrated_from_raw": 0,
+                  "fetched_new": 0
+                },
+                "satisfied": true
+              }
+            ],
+            "auto_acquired": [],
+            "unresolved_blockers": [],
+            "warnings": []
+          },
+          "integrity_audit": {
+            "effective_unavailable_count": 7,
+            "injured_in_projected_xi": [],
+            "injured_marked_green": [],
+            "projected_xi_count": 11,
+            "projected_xi_gk_count": 1,
+            "opponent_name": "Napoli",
+            "opponent_matches_analyzed": 8,
+            "opponent_unavailable_count": 7,
+            "opponent_coach_available": true,
+            "missing_official_team_matches": 0,
+            "whatif_rest_targets": [
+              "Christian Pulisic",
+              "Diego Moreira"
+            ],
+            "db_split_player_names_count": 0,
+            "db_invalid_optical_distance_count": 0,
+            "rotated_out_healthy_starters": []
+          },
+          "preview_available": true,
+          "review_available": true,
+          "golden_diffs_count": 2
+        },
+        "failures": [],
+        "warnings": []
+      },
+      "performance": {
+        "pillar": "performance",
+        "passed": true,
+        "score": 100.0,
+        "checks_passed": 5,
+        "checks_total": 5,
+        "metrics": {
+          "champion_cold_preview_s": 15.097,
+          "candidate_cold_preview_s": 13.985,
+          "candidate_warm_preview_s": 3.081,
+          "candidate_review_s": 15.76,
+          "peak_traced_memory_mb": 8.94,
+          "cold_warm_lambda_diff": 0.0
+        },
+        "failures": [],
+        "warnings": []
+      },
+      "architecture_stability": {
+        "pillar": "architecture_stability",
+        "passed": true,
+        "score": 100.0,
+        "checks_passed": 3,
+        "checks_total": 3,
+        "metrics": {
+          "compatibility_status": "PASS_WITH_ADDITIONS",
+          "compatibility_max_level": "L1_ADDITIVE",
+          "compatibility_summary": {
+            "l0_count": 0,
+            "l1_count": 12,
+            "l2_count": 0,
+            "total_issues": 12
+          },
+          "dag_execution_order": [
+            "engine1_talent",
+            "engine2_fatigue",
+            "engine2_ml_readiness",
+            "engine3_tactical",
+            "engine_simulation",
+            "engine4_calibration"
+          ],
+          "snapshot_immutable": true
+        },
+        "failures": [],
+        "warnings": []
+      }
+    },
+    "golden_report_diffs": [
+      {
+        "report_type": "pre_match_preview",
+        "opponent": "Napoli",
+        "champion_win_pct": 25.3,
+        "candidate_win_pct": 25.3,
+        "delta_win_pct": 0.0,
+        "champion_exp_npxg_for": 1.3,
+        "candidate_exp_npxg_for": 1.3,
+        "champion_exp_npxg_against": 1.98,
+        "candidate_exp_npxg_against": 1.98,
+        "champion_top_score": "1-1",
+        "candidate_top_score": "1-1"
+      },
+      {
+        "report_type": "post_match_review",
+        "match_id": 6112256,
+        "opponent": "Sunderland",
+        "score": "3-0",
+        "champion_adjusted_net_npxg": 1.14,
+        "candidate_adjusted_net_npxg": 1.14,
+        "champion_actual_npxg": "2.54-0.42",
+        "candidate_actual_npxg": "2.54-0.42"
+      }
+    ]
+  },
+  "pr_delivery": {
+    "pr_created": false,
+    "reason": "NO_PR_NO_SIGNIFICANT_IMPROVEMENT"
+  },
+  "report_dir": "/home/antigravity/breeze2623-create/footballAnalysis/outputs/optimization/opt_serie_a_20261211_103310"
+}

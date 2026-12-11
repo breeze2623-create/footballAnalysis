@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 from src.app.rendering.theme import (
+    clean_signed_zero,
     fmt_adaptation_role_zh,
     fmt_adherence_zh,
     fmt_avail_status_zh,
@@ -10,20 +11,32 @@ from src.app.rendering.theme import (
     fmt_axis_raw,
     fmt_baseline_source_zh,
     fmt_cap_zh,
+    fmt_cf_freshness_zh,
     fmt_clash_code_zh,
     fmt_corridor_zh,
+    fmt_depth_warning_zh,
+    fmt_divergence_code_zh,
     fmt_driver_zh,
+    fmt_effort_alert_zh,
+    fmt_effort_channel_zh,
     fmt_environment_posture_zh,
     fmt_expected_return_zh,
     fmt_factor_contribution_zh,
+    fmt_fifa_window_alert_zh,
     fmt_gate10_prompt_zh,
     fmt_injury_label_zh,
     fmt_kickoff_zh,
     fmt_load_light_zh,
+    fmt_maturity_tier_zh,
     fmt_quadrant_shift_zh,
+    fmt_quadrant_short_zh,
     fmt_quadrant_zh,
+    fmt_radar_axis_zh,
+    fmt_rl_action_zh,
+    fmt_rl_policy_mode_zh,
     fmt_role_zh,
     fmt_rotation_reasons_zh,
+    fmt_sample_reliability_zh,
     fmt_sandwich_zh,
     fmt_stakes_zh,
     fmt_status_zh,
@@ -31,6 +44,12 @@ from src.app.rendering.theme import (
     fmt_tactical_role_zh,
     fmt_val,
     fmt_what_if_title_zh,
+    is_sandwich_rotation,
+)
+from src.contracts.radar_protocol import (
+    ROLE_PRIMARY_WEIGHTS,
+    SINGLE_MATCH_GK_AXES,
+    SINGLE_MATCH_OUTFIELD_AXES,
 )
 
 
@@ -49,15 +68,15 @@ def _fmt_ml_badge_md(p: Dict[str, Any], human: bool = False) -> str:
     tier = p.get("ml_risk_tier", "GREEN_READY")
     if tier == "UNAVAILABLE_OUT" or p.get("is_injured_or_unavail"):
         return "🏥 伤停缺阵"
-    sc = p.get("ml_readiness_score")
+    sc = p.get("expected_physical_score") if p.get("expected_physical_score") is not None else p.get("ml_readiness_score")
     if sc is None:
         return "—"
     quad = p.get("ml_quadrant", "")
     icon = "🔴" if tier == "RED_HIGH_RISK" else ("🟡" if tier == "AMBER_WATCH" else "🟢")
     if human:
-        return f"{sc:.1f} {icon}{fmt_quadrant_zh(quad)}"
+        return f"{float(sc):.1f} {icon}{fmt_quadrant_short_zh(quad)}"
     qtag = quad.split("_")[0] if quad else ""
-    return f"{sc:.1f} {icon}{qtag}"
+    return f"{float(sc):.1f} {icon}{qtag}"
 
 
 def _fmt_ath_activity_zh(y_ath: float) -> str:
@@ -70,12 +89,162 @@ def _fmt_ath_activity_zh(y_ath: float) -> str:
     return f"平稳 ({y_ath:+.2f})"
 
 
+def _build_player_radar_tables_md(players: List[Dict[str, Any]], mode: str = "review") -> List[str]:
+    """
+    Build complete MECE multi-dimensional player radar Markdown tables:
+      - Full 8-dim outfield table (all 8 dimensions, zero dropped columns, primary axes bolded with `[主]`)
+      - Independent 5-dim GK sub-table
+      - Strictly localized Chinese (zero English enum codes, zero fabricated optical km/km/h)
+    """
+    with_rad = [
+        p for p in players
+        if isinstance(p.get("player_radar"), dict)
+        and bool((p.get("player_radar") or {}).get("axes"))
+        and not bool(p.get("is_injured_or_unavail"))
+    ]
+    if not with_rad:
+        return []
+
+    outfield = [p for p in with_rad if not (p["player_radar"].get("is_gk") or str(p.get("line") or "") == "GK")]
+    gks = [p for p in with_rad if (p["player_radar"].get("is_gk") or str(p.get("line") or "") == "GK")]
+
+    if mode == "preview":
+        outfield = [p for p in outfield if int(p.get("expected_mins") or 0) > 0]
+        gks = [p for p in gks if int(p.get("expected_mins") or 0) > 0]
+
+    lines: List[str] = []
+    if mode == "review":
+        lines.append("> *多维雷达口径说明：分值统一按同位置分层标化至 `0–100`；单元格展示「实测分（较情境期望差）」；带 `[主]` 为该位置核心主责维；`▲/▼` 标示偏离 ≥ 6 分；出场不足 15 分钟仅记录客观数据，不展开多维雷达多边形。*")
+    else:
+        lines.append("> *多维期望雷达口径说明：分值按同位置分层标化至 `0–100`；单元格展示「本场情境期望分（较赛季常态变化）」；带 `[主]` 为该位置核心主责维。*")
+    lines.append("")
+
+    def _fmt_ax_cell(rad: Dict[str, Any], ax_k: str, is_pri: bool) -> str:
+        exp_sc = float((rad.get("context_expected_scores") or {}).get(ax_k, 50.0))
+        if mode == "review":
+            act_map = rad.get("actual_scores") or {}
+            dlt_map = rad.get("delta_scores") or {}
+            if ax_k not in act_map:
+                return "—"
+            av = float(act_map[ax_k])
+            dv = clean_signed_zero(float(dlt_map.get(ax_k, 0.0)), digits=0)
+            arr = "▲" if dv >= 6.0 else ("▼" if dv <= -6.0 else "")
+            core = f"{av:.0f}({arr}{dv:+.0f})"
+        else:
+            bs = float((rad.get("season_baseline_scores") or {}).get(ax_k, 50.0))
+            dv = clean_signed_zero(exp_sc - bs, digits=0)
+            core = f"{exp_sc:.0f}({dv:+.0f})"
+        return f"**{core}[主]**" if is_pri else core
+
+    if outfield:
+        ax_hdrs = " | ".join(fmt_radar_axis_zh(ax, compact=True) for ax in SINGLE_MATCH_OUTFIELD_AXES)
+        if mode == "review":
+            lines.extend([
+                f"| 球员 | 细分位置 | 时长与情境 | 样本（时长·基线） | 通道 | {ax_hdrs} | 主责/跨责Δ | 职责研判 |",
+                "|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+            ])
+        else:
+            lines.extend([
+                f"| 球员 | 细分位置 | 预计与情境 | 样本 | 通道 | {ax_hdrs} |",
+                "|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ])
+        cameos: List[str] = []
+        for p in outfield:
+            rad = p["player_radar"]
+            fine_role = str(rad.get("fine_role") or p.get("fine_tactical_role") or "")
+            pri_set = set((ROLE_PRIMARY_WEIGHTS.get(fine_role) or {}).keys())
+            rel_code = str(rad.get("sample_reliability") or "")
+            if mode == "review" and rel_code == "UNRATED_CAMEO":
+                cameos.append(f"{p['player_name']}({int(p.get('minutes_played') or 0)}m)")
+                continue
+            mat_zh = fmt_maturity_tier_zh(rad.get("baseline_maturity_tier"))
+            rel_zh = fmt_sample_reliability_zh(rel_code)
+            rel_short = rel_zh.replace("完整样本", "完整").replace("短时替补", "短时")
+            mat_short = mat_zh.replace("成熟样本", "成熟").replace("常规样本", "常规").replace("新秀小样本", "小样本")
+            sample_disp = f"{rel_short}·{mat_short}" if mode == "review" else mat_zh
+            ch_zh = "📡光学" if str(rad.get("effort_channel") or "") == "OPTICAL_DIRECT" else "📊动作"
+            ctx_zh = str(p.get("context_tag_zh") or "常规节奏")
+            mins_v = int(p.get("minutes_played") or 0) if mode == "review" else int(p.get("expected_mins") or 0)
+            cells = " | ".join(_fmt_ax_cell(rad, ax, ax in pri_set) for ax in SINGLE_MATCH_OUTFIELD_AXES)
+            if mode == "review":
+                pri_d = clean_signed_zero(float(rad.get("primary_role_delta") or 0.0), digits=1)
+                crs_d = clean_signed_zero(float(rad.get("cross_role_delta") or 0.0), digits=1)
+                div_zh = fmt_divergence_code_zh(rad.get("role_divergence_code"))
+                lines.append(
+                    f"| **{p['player_name']}** | {fmt_role_zh(fine_role)} | {mins_v}m · {ctx_zh} | {sample_disp} | {ch_zh} | "
+                    f"{cells} | {pri_d:+.1f} / {crs_d:+.1f} | {div_zh} |"
+                )
+            else:
+                lines.append(
+                    f"| **{p['player_name']}** | {fmt_role_zh(fine_role)} | {mins_v}m · {ctx_zh} | {mat_zh} | {ch_zh} | {cells} |"
+                )
+        if cameos:
+            lines.append(f"> 短时替补未满 15 分钟（仅记基础数据，不展开多维雷达）：{'、'.join(cameos)}")
+        lines.append("")
+
+    if gks:
+        gk_hdrs = " | ".join(fmt_radar_axis_zh(ax, is_gk=True, compact=True) for ax in SINGLE_MATCH_GK_AXES)
+        if mode == "review":
+            lines.extend([
+                f"| 门将（专项5维） | 时长与情境 | {gk_hdrs} | 主责偏离 | 职责研判 |",
+                "|---|---|---:|---:|---:|---:|---:|---:|---|",
+            ])
+        else:
+            lines.extend([
+                f"| 门将（专项5维） | 预计出场与情境 | {gk_hdrs} |",
+                "|---|---|---:|---:|---:|---:|---:|",
+            ])
+        gk_pri = set((ROLE_PRIMARY_WEIGHTS.get("GK") or {}).keys())
+        for p in gks:
+            rad = p["player_radar"]
+            mins_v = int(p.get("minutes_played") or 0) if mode == "review" else int(p.get("expected_mins") or 0)
+            ctx_zh = str(p.get("context_tag_zh") or "门将90m")
+            cells = " | ".join(_fmt_ax_cell(rad, ax, ax in gk_pri) for ax in SINGLE_MATCH_GK_AXES)
+            if mode == "review":
+                pri_d = clean_signed_zero(float(rad.get("primary_role_delta") or 0.0), digits=1)
+                div_zh = fmt_divergence_code_zh(rad.get("role_divergence_code"))
+                lines.append(f"| **{p['player_name']}** | {mins_v}m · {ctx_zh} | {cells} | {pri_d:+.1f} | {div_zh} |")
+            else:
+                lines.append(f"| **{p['player_name']}** | {mins_v}m · {ctx_zh} | {cells} |")
+        lines.append("")
+
+    return lines
+
+
 def _build_audit_table_md(pa: Dict[str, Any], human: bool = False) -> List[str]:
     pas = pa.get("summary", {})
     inj_list = "、".join(pas.get("injured_sub_outs", [])) or "无"
     down_list = "、".join(pas.get("quadrant_downgrades", [])) or "无"
-    rec_h_hdr = pas.get("next_match_recovery_hours")
-    rec_hdr = f"下轮赛前预计（经{float(rec_h_hdr):.0f}h恢复）" if rec_h_hdr is not None else "下轮赛前预计（恢复后）"
+    rec_h_hdr = pa.get("next_match_recovery_hours") if pa.get("next_match_recovery_hours") is not None else pas.get("next_match_recovery_hours")
+    next_opp = str(pa.get("next_opponent_name") or "").strip()
+    if rec_h_hdr is not None and next_opp:
+        rec_hdr = f"下轮体能预期（经{float(rec_h_hdr):.0f}h恢复·战{next_opp}）"
+    elif rec_h_hdr is not None:
+        rec_hdr = f"下轮体能预期（经{float(rec_h_hdr):.0f}h恢复）"
+    else:
+        rec_hdr = "下轮体能预期（恢复后）"
+
+    def _fmt_effort_cell(ar: Dict[str, Any]) -> str:
+        ch = str(ar.get("effort_channel") or "EVENT_LOCOMOTOR_PROXY")
+        if ch == "GK_EXEMPT":
+            return "🟢 门将低代谢豁免（不计外场跑动）"
+        if ch == "UNRATED_CAMEO":
+            return "⏱️ 短时登场（<15m 样本不足，仅记基础数据）"
+        obs = ar.get("effort_obs_index")
+        exp = ar.get("effort_tact_expected_index")
+        alert_code = ar.get("effort_surprise_code") or ar.get("effort_alert_code")
+        alert = fmt_effort_alert_zh(alert_code)
+        alert_tail = f" · {alert}" if alert else ""
+        if ch == "OPTICAL_DIRECT" and ar.get("optical_distance_km") is not None:
+            dkm = float(ar["optical_distance_km"])
+            spd = ar.get("optical_top_speed_kmh")
+            spd_s = f"/{float(spd):.1f}km/h" if spd is not None else ""
+            if obs is not None and exp is not None:
+                return f"📡 光学追踪实测 {dkm:.1f}km{spd_s}（指数 {float(obs):.0f} vs 预期 {float(exp):.0f}）{alert_tail}"
+            return f"📡 光学追踪实测 {dkm:.1f}km{spd_s}{alert_tail}"
+        if obs is not None and exp is not None:
+            return f"📊 赛事动作估算 指数 {float(obs):.0f} vs 预期 {float(exp):.0f}{alert_tail}"
+        return f"📊 赛事动作估算 {_fmt_ath_activity_zh(float(ar.get('observed_y_ath', 0.0)))}{alert_tail}"
 
     def _fmt_row_cells(ar: Dict[str, Any]) -> tuple[str, str, str, str]:
         pf = ar.get("pre_freshness")
@@ -90,48 +259,46 @@ def _build_audit_table_md(pa: Dict[str, Any], human: bool = False) -> List[str]:
             imm_s = f"{pre_s} → **{post_s}**"
 
         nf = ar.get("next_match_freshness")
-        rh = ar.get("next_match_recovery_hours")
+        nexp = ar.get("next_expected_physical_score")
+        rl_act = ar.get("rl_recommended_action_base")
         if nf is not None:
-            rh_s = f" (+{float(rh):.0f}h)" if rh is not None else ""
-            next_s = f"{float(nf):.1f}{rh_s}"
+            exp_tail = f" · 预期 **{float(nexp):.1f}**" if nexp is not None else ""
+            act_tail = f"（{fmt_rl_action_zh(rl_act)}）" if rl_act else ""
+            next_s = f"余量 {float(nf):.1f}{exp_tail}{act_tail}"
         else:
             next_s = "—"
 
-        dt_tr = ar.get("delta_trend")
-        tr_tail = f" / 趋势{float(dt_tr):+.1f}" if dt_tr is not None else ""
-        ath_s = f"{_fmt_ath_activity_zh(float(ar['observed_y_ath']))}{tr_tail}"
+        eff_s = _fmt_effort_cell(ar)
         inj_s = "🚑 伤退入伤停池" if ar.get("injured_sub_out") else "正常"
-        return imm_s, next_s, ath_s, inj_s
+        return imm_s, eff_s, next_s, inj_s
 
     if human:
         rows = [
-            f"- 本场共出场 **{pas.get('players_appeared', 0)}** 人；伤退：**{inj_list}**；综合状态象限降档：**{down_list}**。",
-            "- *说明：终场即时体能为赛前滚动窗口冻结下的纯单场急性物理消耗（出场必消耗 `Δ < 0`）；下轮赛前预计已计入赛间自然恢复小时数；伤退状态与新鲜度物理独立显示。*",
+            f"- 本场共出场 **{pas.get('players_appeared', 0)}** 人；伤退：**{inj_list}**；下轮体能预期降档：**{down_list}**。",
+            "- *说明：终场即时余量为赛前冻结窗口下的纯单场急性物理消耗（出场必消耗 `Δ < 0`）；本场跑动指数已扣除领先控场与赛程留力情境；无光学追踪赛事统一使用「📊 赛事动作估算」指数，绝不编造虚构的跑动距离或极速数值。*",
             "",
-            f"| 球员 | 位置 | 出场 | 赛前→终场即时体能（本场消耗） | {rec_hdr} | 本场竞技活力（Kalman变动） | 下轮状态象限 | 伤退状态 |",
-            "|---|---|---:|---:|---:|---|---|---|",
+            f"| 球员 | 位置 | 出场 | 终场即时余量（物理消耗） | 本场跑动 vs 场景预期 | {rec_hdr} | 下轮体能预期象限 | 伤退状态 |",
+            "|---|---|---:|---:|---|---|---|---:|",
         ]
         for ar in pa["player_audit_rows"]:
-            imm_s, next_s, ath_s, inj_s = _fmt_row_cells(ar)
+            imm_s, eff_s, next_s, inj_s = _fmt_row_cells(ar)
             rows.append(
                 f"| **{ar['player_name']}** | {fmt_tactical_role_zh(ar.get('tactical_role'))} | {ar['minutes_played']}m | "
-                f"{imm_s} | {next_s} | {ath_s} | {fmt_quadrant_shift_zh(ar['quadrant_shift'])} | {inj_s} |"
+                f"{imm_s} | {eff_s} | {next_s} | {fmt_quadrant_shift_zh(ar['quadrant_shift'])} | {inj_s} |"
             )
         return rows
 
     rows = [
-        f"- **审计摘要**：本场出场 `{pas.get('players_appeared', 0)}` 人 ｜ 伤退事件：`{inj_list}` ｜ 象限降级：`{down_list}` ｜ 外场≥30m 均态 `y_ath = {pas.get('avg_outfield_y_ath_30m', 0):+.3f}`",
+        f"- **审计摘要**：本场出场 `{pas.get('players_appeared', 0)}` 人 ｜ 伤退事件：`{inj_list}` ｜ 体能预期降档：`{down_list}`",
         "",
-        f"| 球员 | 角色 | 分钟 | 等效负荷 | 赛前→终场即时体能（本场消耗） | {rec_hdr} | 当场 y_ath (Kalman) | 象限迁移 | 伤退 |",
-        "|---|---|---:|---:|---:|---:|---:|---|---|",
+        f"| 球员 | 角色 | 分钟 | 等效负荷 | 终场即时余量（物理消耗） | 本场跑动 vs 场景预期 | {rec_hdr} | 体能预期象限迁移 | 伤退 |",
+        "|---|---|---:|---:|---:|---|---|---|---|",
     ]
     for ar in pa["player_audit_rows"]:
-        imm_s, next_s, _ath_s, inj_s = _fmt_row_cells(ar)
-        dt_tr = ar.get("delta_trend")
-        y_col = f"{ar['observed_y_ath']:+.2f}" + (f" ({float(dt_tr):+.1f})" if dt_tr is not None else "")
+        imm_s, eff_s, next_s, inj_s = _fmt_row_cells(ar)
         rows.append(
             f"| **{ar['player_name']}** | {fmt_tactical_role_zh(ar.get('tactical_role'))} | {ar['minutes_played']}m | {ar['eq_load_this_match']:.1f}m | "
-            f"{imm_s} | {next_s} | {y_col} | {fmt_quadrant_shift_zh(ar['quadrant_shift'])} | {inj_s} |"
+            f"{imm_s} | {eff_s} | {next_s} | {fmt_quadrant_shift_zh(ar['quadrant_shift'])} | {inj_s} |"
         )
     return rows
 
@@ -256,6 +423,13 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
                 f"- **赛前比分与赛况推演**：胜/平/负 `{op_p['win_pct']:.1f}% / {op_p['draw_pct']:.1f}% / {op_p['loss_pct']:.1f}%` ｜ "
                 f"Top-3 比分 `{t3_s}` ｜ 比赛定调 `{(preview.get('tactical_matchup') or {}).get('match_tone_label', '—')}`"
             )
+        pdos_a = preview.get("player_dossier") or {}
+        if artifacts.get("match_preview_player_radars") or pdos_a.get("all_players"):
+            lines.extend(["", "#### 3.1.1 赛前焦点球员多维情境期望雷达（8 维外场 / 5 维门将）", ""])
+            if artifacts.get("match_preview_player_radars"):
+                lines.append(_chart_md_block(artifacts.get("match_preview_player_radars")))
+            if pdos_a.get("all_players"):
+                lines.extend(_build_player_radar_tables_md(pdos_a["all_players"], mode="preview"))
     else:
         lines.append(f"> {preview.get('reason', '暂无下轮赛程数据。')}")
 
@@ -291,9 +465,17 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
             lines.extend(["", "#### 3.2.1 本场球员实测 vs 期望偏差（Overperformers ↑ & Underperformers ↓）", ""])
             lines.append(_chart_md_block(artifacts.get("match_review_player_delta")))
 
+        pe_a = review.get("player_evaluation") or {}
+        if artifacts.get("match_review_player_radars") or pe_a.get("all_players"):
+            lines.extend(["", "#### 3.2.2 焦点球员多维期望 vs 实测雷达（8 维外场 / 5 维门将）", ""])
+            if artifacts.get("match_review_player_radars"):
+                lines.append(_chart_md_block(artifacts.get("match_review_player_radars")))
+            if pe_a.get("all_players"):
+                lines.extend(_build_player_radar_tables_md(pe_a["all_players"], mode="review"))
+
         pa = review.get("post_match_physical_audit")
         if isinstance(pa, dict) and pa.get("available") and pa.get("player_audit_rows"):
-            lines.extend(["", "#### 3.2.2 引擎 2.5 单场球员体能与运动机能迁移审计（赛前无泄露 → 场内消耗/实测 → 赛后更新）", ""])
+            lines.extend(["", "#### 3.2.3 引擎 2.5 单场球员体能消耗与场景化体能预期审计（赛前无泄露 → 终场物理消耗 → 下轮预期）", ""])
             lines.extend(_build_audit_table_md(pa))
     else:
         lines.append(f"> {review.get('reason', '暂无完赛复盘数据。')}")
@@ -418,12 +600,14 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
             advice = f"官方伤停/缺阵池排除，不可出战（{_ml_unavail_map[kn_w]}）"
         else:
             badge, advice = light_cn.get(w["load_light"], ("🟢 绿灯", "正常使用"))
+            if str(w.get("line") or "") == "GK" and w.get("load_light") != "GREEN_OK":
+                advice = "门将低代谢豁免，体能储备充沛可打满90分钟"
         lines.append(f"| **{w['player_name']}** | {w['line']} | {w['mins_14d']} | {w['games_14d']} | {badge} | {advice} |")
 
     ml2 = report.get("engine2_ml_readiness", {})
     gate10_triggers: List[str] = []
     if isinstance(ml2, dict) and ml2.get("available") and ml2.get("players"):
-        lines.extend(["", "### 5.3 引擎 2.5：个体体能就绪度与运动机能衰减 ML 评估（100% 公开连贯数据）", ""])
+        lines.extend(["", "### 5.3 引擎 2.5：场景化体能预期与跑动衰减评估（100% 公开连贯数据）", ""])
         lines.append(_chart_md_block(artifacts.get("ml_readiness_quadrant")))
         bt = ml2.get("walk_forward_backtest", {})
         bt_line = ""
@@ -435,11 +619,13 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
             )
             if cm.get("top20_injury_lift") is not None:
                 bt_line += f"、`公开伤退Top20%风险Lift={cm.get('top20_injury_lift')}×`"
+        rl_sum = ml2.get("effort_rl_summary") or {}
+        rl_mode_zh = fmt_rl_policy_mode_zh(rl_sum.get("policy_mode")) if rl_sum else ""
+        rl_tail = f" ｜ 轮换治理策略：{rl_mode_zh}" if rl_mode_zh else ""
         lines.extend([
-            f"> **模型摘要**：训练语料 `{ml2.get('train_source', '—')}` ｜ 冠军模型 `{ml2.get('champion_model', '—')}` ｜ "
-            f"80% 保形区间半宽 `{ml2.get('conformal_q80_sigma', 0):.2f}σ`{bt_line}",
+            f"> **模型摘要**：训练语料 `{ml2.get('train_source', '—')}` ｜ 80% 保形区间半宽 `{ml2.get('conformal_q80_sigma', 0):.2f}σ`{bt_line}{rl_tail}",
             "",
-            "| 球员 | 战术角色(系数) | 年龄(τ) | 原始/等效14d | ATL / ACWR | 生理充沛 | 机能趋势 | ML就绪分 (80% CI) | 状态 / 象限 | 核心量化归因 | 出场建议 |",
+            "| 球员 | 战术角色(系数) | 年龄(τ) | 原始/等效14d | ATL / ACWR | 生理余量 | 下轮体能预期 | 就绪分 (80% CI) | 状态 / 象限 | 核心归因 | 轮换与保护建议 |",
             "|---|---|---:|---:|---:|---:|---:|---:|---|---|---|",
         ])
         tier_zh = {
@@ -449,20 +635,21 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
             "UNAVAILABLE_OUT": "🏥 伤停缺阵",
         }
         quad_zh = {
-            "Q1_FRESH_STRONG": "Q1充沛稳健",
-            "Q2_OVERLOAD_RISK": "Q2负荷过载",
-            "Q3_FATIGUE_COLLAPSE": "Q3疲劳崩盘",
-            "Q4_NON_LOAD_DECLINE": "Q4非赛程滑坡",
+            "Q1_FRESH_STRONG": "Q1体能预期充沛",
+            "Q2_OVERLOAD_RISK": "Q2负荷逼近上限",
+            "Q3_FATIGUE_COLLAPSE": "Q3体能预期下调·透支高危",
+            "Q4_NON_LOAD_DECLINE": "Q4负荷充沛但跑动预期偏低",
             "UNAVAILABLE_OUT": "伤停池(不计入健康均值)",
         }
         for p in ml2["players"]:
             ci = p.get("readiness_ci80", [0, 100])
-            drv = "；".join(fmt_injury_label_zh(d) for d in p.get("top_drivers", [])[:2])
-            cap_disp = fmt_injury_label_zh(p.get("recommended_minutes_cap", ""))
+            drv = "；".join(fmt_driver_zh(fmt_injury_label_zh(d)) for d in p.get("top_drivers", [])[:2])
+            cap_disp = fmt_rl_action_zh(p.get("rl_recommended_action_base")) if p.get("rl_recommended_action_base") else fmt_injury_label_zh(p.get("recommended_minutes_cap", ""))
+            exp_phys = p.get("expected_physical_score") if p.get("expected_physical_score") is not None else p.get("athletic_trend_score", 0.0)
             lines.append(
-                f"| **{p['player_name']}** | {p['tactical_role']} (`{p['role_metabolic_weight']:.2f}×`) | "
+                f"| **{p['player_name']}** | {fmt_role_zh(p['tactical_role'])} (`{p['role_metabolic_weight']:.2f}×`) | "
                 f"{p['age']} (`{p['recovery_tau_days']:.1f}d`) | {p['raw_mins_14d']}m / {p['eq_mins_14d']:.0f}m | "
-                f"{p['atl_eq']:.0f} / {p['acwr']:.2f} | {p['physiological_freshness']:.1f} | {p['athletic_trend_score']:.1f} | "
+                f"{p['atl_eq']:.0f} / {p['acwr']:.2f} | {p['physiological_freshness']:.1f} | **{float(exp_phys):.1f}** | "
                 f"**{p['readiness_score']:.1f}** (`[{ci[0]:.0f},{ci[1]:.0f}]`) | "
                 f"{tier_zh.get(p['risk_tier'], p['risk_tier'])} · {quad_zh.get(p['quadrant'], p['quadrant'])} | "
                 f"{drv} | {cap_disp} |"
@@ -471,10 +658,10 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
         bridge = ml2.get("squad_readiness_bridge", {})
         rot = bridge.get("rotation_plan", {}) if isinstance(bridge, dict) else {}
         if isinstance(rot, dict) and rot:
-            red_str = "；".join(f"**{x['player_name']}**({x['role']}, `{x['readiness']:.1f}`, {x['reason']})" for x in rot.get("rest_or_medical_red", [])) or "无"
-            q2_str = "；".join(f"**{x['player_name']}**({x['role']}, 充沛`{x['freshness']:.0f}`, ATL=`{x['atl_eq']:.0f}`)" for x in rot.get("sub_cap_60m_q2", [])) or "无"
-            q4_str = "；".join(f"**{x['player_name']}**({x['role']}, 趋势`{x['trend_score']:.1f}`, {x['reason']})" for x in rot.get("manual_gate_10_q4", [])) or "无"
-            gk_str = "；".join(f"**{x['player_name']}**(14d `{x['raw_mins_14d']}m` → 等效 `{x['eq_mins_14d']:.0f}m`, 充沛 `{x['freshness']:.0f}`, 就绪 `{x['readiness']:.1f}`)" for x in rot.get("gk_low_drain_exempt", [])) or "无"
+            red_str = "；".join(f"**{x['player_name']}**({fmt_role_zh(x['role'])}, `{x['readiness']:.1f}`, {fmt_driver_zh(x['reason'])})" for x in rot.get("rest_or_medical_red", [])) or "无"
+            q2_str = "；".join(f"**{x['player_name']}**({fmt_role_zh(x['role'])}, 余量`{x['freshness']:.0f}`, 负荷`{x['atl_eq']:.0f}`)" for x in rot.get("sub_cap_60m_q2", [])) or "无"
+            q4_str = "；".join(f"**{x['player_name']}**({fmt_role_zh(x['role'])}, 预期`{float(x.get('expected_physical_score', x['trend_score'])):.1f}`, {fmt_driver_zh(x['reason'])})" for x in rot.get("manual_gate_10_q4", [])) or "无"
+            gk_str = "；".join(f"**{x['player_name']}**(14d `{x['raw_mins_14d']}m` → 等效 `{x['eq_mins_14d']:.0f}m`, 余量 `{x['freshness']:.0f}`, 预期 `{x['readiness']:.1f}`)" for x in rot.get("gk_low_drain_exempt", [])) or "无"
             lines.extend([
                 "",
                 "### 5.4 引擎 2.5 确定性轮换与 60 分钟保护预案",
@@ -482,7 +669,7 @@ def render_markdown_report(report: Dict[str, Any], artifacts: Dict[str, Dict[str
                 "| 决策层级 | 触发名单与确定性依据 | 执行动作建议 |",
                 "|---|---|---|",
                 f"| 🔴 优先轮休 / 队医红线 (RED / Q3) | {red_str} | 先过第 10 项队医评估，优先轮休或仅限替补 20–30m |",
-                f"| 🟠 60–65m 保护性换人预警 (Q2 过载) | {q2_str} | 可首发但锁定第 60–65 分钟保护性换下，防肌纤维过载拉伤 |",
+                f"| 🟠 60–65m 保护性换人预警 (Q2 过载 / A2 限钟) | {q2_str} | 可首发但锁定第 60–65 分钟保护性换下，防肌纤维过载拉伤 |",
                 f"| 🟡 触发第 10 项线下核查 (Q4 非赛程滑坡) | {q4_str} | 赛程负荷不高却机能下滑，线下核查轻伤/心态/战术角色 |",
                 f"| 🟢 门将低代谢豁免确认 (GK 0.25×) | {gk_str} | 门将代谢消耗远低于外场，无需按外场分钟门槛强制轮休 |",
             ])
@@ -690,11 +877,13 @@ def render_match_preview_markdown(
                             break
             o_trust = "、".join(_o_trust_pool[:3]) or "替补席边路与中场生力军"
             a_trust = "、".join(_a_trust_pool[:3]) or "对手常规轮换替补"
-            rplan = (pm_ctx or {}).get("rotation_plan") or {} if isinstance(pm_ctx, dict) else {}
-            rot_q2 = list(rplan.get("rest_or_medical_red", [])) + list(rplan.get("sub_cap_60m_q2", []))
-            q2_names_md = [x["player_name"] for x in rot_q2[:3]]
-            rot_out_md = [str(x.get("player_name") or "") for x in (pdos.get("rotated_out_healthy_starters") or [])[:3] if x.get("player_name")]
-            rot_tail_md = f"（替补席保留有战略轮休主力：{'、'.join(rot_out_md)}）" if rot_out_md else ""
+            from src.app.rendering.theme import resolve_starting_60m_protection_names
+
+            q2_names_md = resolve_starting_60m_protection_names(pdos, pm_ctx, limit=3)
+            rot_list_md = pdos.get("rotated_out_healthy_starters") or []
+            rot_out_md = [str(x.get("player_name") or "") for x in rot_list_md[:3] if x.get("player_name")]
+            rot_lbl_md = "战略轮休主力" if is_sandwich_rotation(rot_list_md) else "高负荷保护轮换主力"
+            rot_tail_md = f"（替补席保留有{rot_lbl_md}：{'、'.join(rot_out_md)}）" if rot_out_md else ""
             q2_clause = f"优先在 60–65 分钟保护换下 {'、'.join(q2_names_md)}，" if q2_names_md else "在 60–65 分钟视场上消耗情况及时启动对位换人，"
             o_first = o_subs.get("avg_first_tactical_sub_min")
             a_first = a_subs.get("avg_first_tactical_sub_min")
@@ -933,7 +1122,12 @@ def render_match_preview_markdown(
                     nf = se.get("next_fixture_7d")
                     if nf:
                         vn = "主场" if nf.get("is_home") else "客场"
-                        parts.append(f"赛后仅隔 **{nf['hours_after_target']:.0f} 小时**将{vn}迎战 **{nf['opponent_name']}**（{nf['competition_name']}，{fmt_sandwich_zh(se.get('sandwich_code'))}）")
+                        h_after = float(nf.get("hours_after_target") or 0.0)
+                        if h_after < 96.0:
+                            gap_txt = f"赛后仅隔 **{h_after:.0f} 小时**"
+                        else:
+                            gap_txt = f"赛后间隔 **{h_after:.0f} 小时**（约 {h_after / 24.0:.1f} 天）"
+                        parts.append(f"{gap_txt}将{vn}迎战 **{nf['opponent_name']}**（{nf['competition_name']}，{fmt_sandwich_zh(se.get('sandwich_code'))}）")
                     hr = se.get("historical_cup_rotation") or {}
                     if hr.get("available") and hr.get("cup_matches", 0) >= 2:
                         parts.append(f"该主帅历史杯赛较联赛额外轮换幅度约 **{float(hr.get('cup_rotation_delta', 0))*100:+.0f}%**")
@@ -996,10 +1190,10 @@ def render_match_preview_markdown(
             "",
             f"> {pdos.get('projection_disclaimer', '')}{bc_line}",
             "",
-            "### 4.1 预计首发 11 人与本场预期表现",
+            "### 4.1 预计首发 11 人与本场情境预期表现",
             "",
-            "| 位置 | 球员 | 预计出场 | 近期评分 → **预期评分** | EB场均npxG → **预期xG** | EB场均xA → **预期xA** | 射术转化 | 场均推进 | 场均防守 → **预期防守** | 场均争顶 | 门将预期 | 体能状态 | 角色与看点 |",
-            "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|",
+            "| 位置 | 球员 | 预计出场与情境 | 赛季常态 → 赛前基准 → **情境预期评分** | EB场均npxG → **预期xG** | EB场均xA → **预期xA** | 射术转化 | 场均推进 | 场均防守 → **预期防守** | 门将预期 | 体能预期 | 角色与看点 |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---|---|---|",
         ])
         for p in pdos.get("projected_xi", []):
             gk_col = (
@@ -1012,18 +1206,23 @@ def render_match_preview_markdown(
             xg_col = "—" if p["line"] == "GK" else f"{eb_xg90:.2f} → **{p['exp_xg']:.2f}**"
             xa_col = "—" if p["line"] == "GK" else f"{eb_xa90:.2f} → **{p['exp_xa']:.2f}**"
             def_col = "—" if p["line"] == "GK" else f"{p['def_actions_p90']:.1f} → **{p['exp_def_actions']:.1f}**"
-            r_cur = f"{p['rating_avg_15m']:.2f}" if float(p.get("rating_avg_15m") or 0.0) > 0.1 else "—"
+            sr_val = p.get("season_base_rating") or p.get("eb_rating") or p.get("rating_avg_15m")
+            pr_val = p.get("pre_rating")
+            sr_s = f"{float(sr_val):.2f}" if sr_val and float(sr_val) > 0.1 else "—"
+            pr_s = f"{float(pr_val):.2f}" if pr_val is not None else sr_s
+            short_sub_note = "（短时替补口径）" if p.get("is_short_sub_exposure") else ""
+            ctx_lbl = f" · {p['context_tag_zh']}" if p.get("context_tag_zh") else ""
             lines.append(
-                f"| {fmt_tactical_role_zh(p.get('ml_tactical_role'), p['line'])} | **{p['player_name']}** | {p['projected_role_status']}（{p['expected_mins']}m） | "
-                f"{r_cur} → **{fmt_val(p['exp_rating'])}** | {xg_col} | {xa_col} | "
+                f"| {fmt_tactical_role_zh(p.get('fine_tactical_role') or p.get('ml_tactical_role'), p['line'])} | **{p['player_name']}** | {p['projected_role_status']}（{p['expected_mins']}m{ctx_lbl}） | "
+                f"{sr_s} → {pr_s} → **{fmt_val(p['exp_rating'])}**{short_sub_note} | {xg_col} | {xa_col} | "
                 f"{p['finishing_xgot_minus_xg']:+.2f} | {p['progression_passes_p90']:.1f} | {def_col} | "
-                f"{p['aerials_won_p90']:.1f} | {gk_col} | {_fmt_ml_badge_md(p, human=True)} | {p['projection_note']} |"
+                f"{gk_col} | {_fmt_ml_badge_md(p, human=True)} | {p['projection_note']} |"
             )
 
         if pdos.get("projected_bench") or pdos.get("unavailable_watch"):
             lines.extend([
                 "",
-                "### 4.2 关键替补后手、战略轮休主力与官方伤停名单",
+                "### 4.2 关键替补后手、轮换主力与官方伤停名单",
                 "",
             ])
             missing_st = pdos.get("missing_first_choice_starters") or []
@@ -1034,23 +1233,27 @@ def render_match_preview_markdown(
                 )
                 lines.extend([f"> **主力伤缺与对位顶替影响**：{ms_txt}", ""])
             rot_st = pdos.get("rotated_out_healthy_starters") or []
+            rot_is_sand = is_sandwich_rotation(rot_st)
             if rot_st:
                 rs_txt = "；".join(
                     f"**[{r.get('slot_code', '—')}] {r['player_name']}**（{fmt_rotation_reasons_zh(r.get('reason_codes'))}，由 **{r.get('replacement_name') or r.get('replaced_by') or '轮换球员'}** 首发）"
                     for r in rot_st
                 )
-                lines.extend([f"> **多线夹心赛战略轮休主力**：{rs_txt}", ""])
+                rot_hdr_md = "多线夹心赛战略轮休主力" if rot_is_sand else "高负荷保护轮换主力"
+                lines.extend([f"> **{rot_hdr_md}**：{rs_txt}", ""])
             lines.extend([
-                "| 状态 | 球员 | 位置 | 近期出场 | 评分 | EB场均npxG | EB场均xA | 场均过人 | 替补预期参与进球 | 体能状态 | 备注 |",
+                "| 状态 | 球员 | 位置 | 近期出场 | 赛季常态 → 预期评分 | EB场均npxG | EB场均xA | 场均过人 | 替补预期参与进球 | 体能预期 | 备注 |",
                 "|---|---|---|---:|---:|---:|---:|---:|---:|---|---|",
             ])
             for p in pdos.get("projected_bench", []):
-                st_badge = "🛡️ 战略轮休主力" if p.get("is_strategic_rotated_starter") else ("替补后手" if int(p.get("expected_mins", 0)) > 0 else "替补待命")
-                r_b = f"{p['rating_avg_15m']:.2f}" if float(p.get("rating_avg_15m") or 0.0) > 0.1 else "—"
+                rot_badge_lbl = "🛡️ 战略轮休主力" if rot_is_sand else "🛡️ 负荷保护轮换"
+                st_badge = rot_badge_lbl if p.get("is_strategic_rotated_starter") else ("替补后手" if int(p.get("expected_mins", 0)) > 0 else "替补待命")
+                r_b = f"{float(p.get('season_base_rating') or p.get('rating_avg_15m') or 0.0):.2f}" if float(p.get("season_base_rating") or p.get("rating_avg_15m") or 0.0) > 0.1 else "—"
+                exp_r_b = f" → **{fmt_val(p['exp_rating'])}**（短时替补口径）" if (p.get("exp_rating") is not None and p.get("is_short_sub_exposure")) else (f" → **{fmt_val(p['exp_rating'])}**" if p.get("exp_rating") is not None else "")
                 eb_xg90 = float(p.get("eb_npxg_p90", p.get("gs_weighted_xg_p90", 0.0)))
                 eb_xa90 = float(p.get("eb_xa_p90", p.get("gs_weighted_xa_p90", 0.0)))
                 lines.append(
-                    f"| {st_badge} | **{p['player_name']}** | {fmt_tactical_role_zh(p.get('ml_tactical_role'), p['line'])} | {p['window_mins']}m | {r_b} | "
+                    f"| {st_badge} | **{p['player_name']}** | {fmt_tactical_role_zh(p.get('fine_tactical_role') or p.get('ml_tactical_role'), p['line'])} | {p['window_mins']}m | {r_b}{exp_r_b} | "
                     f"{eb_xg90:.2f} | {eb_xa90:.2f} | {p['dribbles_succ_p90']:.1f} | "
                     f"**{p['exp_goal_involvement']:.2f}**（{p['expected_mins']}m） | {_fmt_ml_badge_md(p, human=True)} | {p['projection_note']} |"
                 )
@@ -1066,11 +1269,17 @@ def render_match_preview_markdown(
                     f"缺阵 | {_fmt_ml_badge_md(p, human=True)} | {fmt_injury_label_zh(p.get('injury_status_label', '伤停缺阵'))} |"
                 )
 
+        if cf.get("player_radars_png") or cf.get("player_radars_svg") or pdos.get("all_players"):
+            lines.extend(["", "### 4.3 焦点球员多维情境期望雷达（8 维外场 / 5 维门将）", ""])
+            if cf.get("player_radars_png") or cf.get("player_radars_svg"):
+                lines.extend([f"![{team_name} 赛前焦点球员多维情境期望雷达]({cf.get('player_radars_png') or cf.get('player_radars_svg')})", ""])
+            lines.extend(_build_player_radar_tables_md(pdos.get("all_players") or [], mode="preview"))
+
     triggers: List[str] = []
     if isinstance(engine2_ml, dict) and engine2_ml.get("available") and engine2_ml.get("players"):
-        lines.extend(["", "## 5. 赛前球员体能状态与轮换预案", ""])
+        lines.extend(["", "## 5. 赛前球员体能状态与轮换预案（场景化体能预期与俱乐部可执行治理）", ""])
         if cf.get("readiness_png") or cf.get("readiness_svg"):
-            lines.extend([f"![{team_name} 赛前体能状态分布]({cf.get('readiness_png') or cf.get('readiness_svg')})", ""])
+            lines.extend([f"![{team_name} 赛前球员体能余量与场景化体能预期四象限]({cf.get('readiness_png') or cf.get('readiness_svg')})", ""])
         if isinstance(pm_ctx, dict) and pm_ctx.get("available"):
             lr = pm_ctx.get("line_readiness", {})
             line_str = " ｜ ".join(
@@ -1078,21 +1287,97 @@ def render_match_preview_markdown(
                 for ln in ("GK", "DEF", "MID", "FWD")
                 if ln in lr and lr[ln].get("count", 0) > 0
             )
-            lines.append(f"- **四线平均体能分**：{line_str}（外场主力均值 **{pm_ctx['core_outfield_readiness']:.1f}**）")
+            rl_sum = engine2_ml.get("effort_rl_summary") or {}
+            pol_zh = fmt_rl_policy_mode_zh(rl_sum.get("policy_mode")) if rl_sum else ""
+            pol_tail = f" ｜ 轮换治理策略：**{pol_zh}**" if pol_zh else ""
+            lines.append(f"- **四线平均体能预期分**：{line_str}（外场主力均值 **{pm_ctx['core_outfield_readiness']:.1f}**{pol_tail}）")
             lines.append("")
         avail_ml = [p for p in engine2_ml["players"] if p.get("is_available_for_selection", True) and p.get("risk_tier") != "UNAVAILABLE_OUT"]
         unavail_led = list(engine2_ml.get("unavailable_ledger") or [])
+        fifa_players = [p["player_name"] for p in avail_ml if p.get("post_fifa_window_alert")]
+        if fifa_players:
+            lines.append(f"> ⚠️ **长间歇期核实提示**：{fmt_fifa_window_alert_zh(True)}（涉及：{'、'.join(fifa_players[:6])}）")
+            lines.append("")
         lines.extend([
-            "| 球员 | 位置 | 年龄 | 近14天出场 | 体能储备 | 竞技活跃度 | 综合体能分 | 当前状态 | 主要表现特征 | 轮换建议 |",
-            "|---|---|---:|---:|---:|---:|---:|---|---|---|",
+            "| 球员 | 位置 | 年龄 | 近14天出场 | 当前生理余量 | 下轮场景体能预期 | 跑动数据通道 | 当前体能预期象限 | 主要特征 | 建议出场上限 |",
+            "|---|---|---:|---:|---:|---:|---|---|---|---|",
         ])
+        rl_gov = pdos.get("rl_rotation_governance") if isinstance(pdos, dict) else None
+        gov_by_pid_s5 = (
+            {int(x["player_id"]): x for x in (rl_gov.get("players") or []) if x.get("player_id") is not None}
+            if isinstance(rl_gov, dict) and rl_gov.get("available")
+            else {}
+        )
         for p in avail_ml[:18]:
             drv = "；".join(fmt_driver_zh(d) for d in p.get("top_drivers", [])[:2])
+            exp_phys = p.get("expected_physical_score") if p.get("expected_physical_score") is not None else p.get("readiness_score", 70.0)
+            ch_zh = fmt_effort_channel_zh(p.get("effort_channel"))
+            base_act = p.get("rl_recommended_action_base")
+            gov_p = gov_by_pid_s5.get(int(p.get("player_id") or 0))
+            gov_act = gov_p.get("rl_recommended_action") if gov_p else None
+            if gov_act and base_act and gov_act != base_act:
+                act_zh = f"{fmt_rl_action_zh(gov_act)}（单人基线：{fmt_rl_action_zh(base_act)}，因位置深度约束调整）"
+            elif gov_act:
+                act_zh = fmt_rl_action_zh(gov_act)
+            elif base_act:
+                act_zh = fmt_rl_action_zh(base_act)
+            else:
+                act_zh = fmt_cap_zh(p.get("recommended_minutes_cap"))
             lines.append(
                 f"| **{p['player_name']}** | {fmt_role_zh(p['tactical_role'])} | {p['age']}岁 | {p['raw_mins_14d']}分钟 | "
-                f"{p['physiological_freshness']:.1f} | {p['athletic_trend_score']:.1f} | "
-                f"**{p['readiness_score']:.1f}** | {fmt_quadrant_zh(p['quadrant'])} | {drv} | {fmt_cap_zh(p['recommended_minutes_cap'])} |"
+                f"{p['physiological_freshness']:.1f} | **{float(exp_phys):.1f}** | {ch_zh} | "
+                f"{fmt_quadrant_zh(p['quadrant'])} | {drv} | {act_zh} |"
             )
+
+        # Pass-1 Squad-Depth-Aware IFAB Top-3 Protection Governance Table
+        if isinstance(rl_gov, dict) and rl_gov.get("available"):
+            top3_prot = rl_gov.get("ifab_top3_protection_slots") or []
+            gov_players = {int(x["player_id"]): x for x in (rl_gov.get("players") or []) if x.get("player_id") is not None}
+            if top3_prot:
+                rec_h_cf = (
+                    (engine2_ml.get("effort_rl_summary") or {}).get("next_after_target_hours")
+                    if isinstance(engine2_ml, dict)
+                    else None
+                )
+                if rec_h_cf is None:
+                    for _sl in top3_prot:
+                        _gp = gov_players.get(int(_sl["player_id"])) or {}
+                        if _gp.get("next_after_target_hours") is not None:
+                            rec_h_cf = float(_gp["next_after_target_hours"])
+                            break
+                if rec_h_cf is None:
+                    _nf_our = ((e3.get("environment") or {}).get("our_environment") or {}).get("next_fixture_7d") or {}
+                    rec_h_cf = float(_nf_our.get("hours_after_target") or 96.0)
+                rec_h_cf = float(rec_h_cf)
+                cf_hdr = f"跨场余量推演（经{rec_h_cf:.0f}h恢复·0/30/60/90m）"
+                lines.extend([
+                    "",
+                    "### 5.1 阵容深度感知·IFAB Top-3 优先保护换人治理表（预留 2 个临场机动换人席位）",
+                    "",
+                    f"| 优先级 | 预计首发球员 | 战术槽位 | 建议保护策略 | 净保护收益 | 对位健康替补 | 替补战力跌幅 | {cf_hdr} | 深度预警 |",
+                    "|---:|---|---|---|---:|---|---:|---|---|",
+                ])
+                for sl in top3_prot:
+                    gp = gov_players.get(int(sl["player_id"])) or {}
+                    cf_s = fmt_cf_freshness_zh(gp.get("counterfactual_freshness_next"))
+                    dw_s = fmt_depth_warning_zh(sl.get("depth_warning_code")) or "深度可承接"
+                    dp_v = clean_signed_zero(float(sl.get("estimated_replacement_drop_pct", 0.0)), digits=1)
+                    gain_v = clean_signed_zero(float(sl.get("rl_protection_gain", 0.0)), digits=3)
+                    lines.append(
+                        f"| #{sl['rank']} | **{sl['player_name']}** | {sl.get('slot_code', '—')} | {fmt_rl_action_zh(sl.get('rl_recommended_action'))} | "
+                        f"{gain_v:+.3f} | {sl.get('replacement_player_name') or '无适龄正选替补'} | "
+                        f"{dp_v:.1f}% | {cf_s} | {dw_s} |"
+                    )
+                lines.append("")
+                lines.append(f"> *口径联动说明：上述 Top-3 限钟保护建议已直接联动至 §4.1 预计出场时长（锁定 60–63 分钟保护性换下并由对应健康替补对位承接，全队守恒 990 分钟 / 5 换人）；跨场余量按赛后 {rec_h_cf:.0f} 小时自然恢复折算至下轮开球节点。*")
+            else:
+                lines.extend([
+                    "",
+                    "### 5.1 阵容深度感知·IFAB 保护换人治理评估",
+                    "",
+                    "- ✅ **当前预计首发全员体能预期充沛**，赛前无需锁定强制保护换人名额，全部 5 个 IFAB 换人席位均可留作战术机动调整。",
+                ])
+
         if unavail_led:
             u_str = "；".join(
                 f"**{u['player_name']}**（{fmt_avail_status_zh(u.get('status', 'UNAVAILABLE_INJURED'))}"
@@ -1236,22 +1521,36 @@ def render_match_review_markdown(
             lines.append(f"- **`{ev['minute']}'`** {ev['text']}")
 
     if pe.get("available"):
-        lines.extend(["", "## 2. 球员实测表现 vs 预期偏差与归因", ""])
+        lines.extend(["", "## 2. 球员实测表现 vs 情境预期偏差与多维雷达归因", ""])
         if cf.get("player_delta_png") or cf.get("player_delta_svg"):
-            lines.extend([f"![{team_name} 球员实测 vs 预期表现]({cf.get('player_delta_png') or cf.get('player_delta_svg')})", ""])
+            lines.extend([f"![{team_name} 球员实测 vs 情境预期表现]({cf.get('player_delta_png') or cf.get('player_delta_svg')})", ""])
+
+        def _fmt_rating_bridge(p_row: Dict[str, Any]) -> str:
+            sr = p_row.get("season_base_rating")
+            er = float(p_row.get("exp_rating", 6.5))
+            ar = float(p_row.get("actual_rating", 0.0))
+            dr = clean_signed_zero(float(p_row.get("delta_rating", 0.0)), digits=1)
+            short_tag = "（短时替补口径）" if p_row.get("is_short_sub_exposure") else ""
+            if sr is not None and abs(float(sr) - er) >= 0.08:
+                return f"{float(sr):.1f}→{er:.1f} → **{ar:.1f}**（{dr:+.1f}）{short_tag}"
+            return f"{er:.1f} → **{ar:.1f}**（{dr:+.1f}）{short_tag}"
 
         lines.extend(["### 2.1 📈 超出预期球员与原因归因", ""])
         if pe.get("overperformers"):
             lines.extend([
-                "| 球员 | 位置 | 出场 | 评分（预期→实测） | xG / xA（预期→实测） | 进/助 | 偏差分 | 表现归因 |",
-                "|---|---|---:|---:|---:|---|---:|---|",
+                "| 球员 | 细分位置 | 出场与情境 | 评分（常态→情境期→实测） | xG / xA（期→实） | 进/助 | 偏差分 | 职责研判与表现归因 |",
+                "|---|---|---|---:|---:|---|---:|---|",
             ])
             for p in pe["overperformers"]:
-                xga_s = f"超额扑救 {p['actual_goals_prevented']:+.2f}球" if p["line"] == "GK" else f"{p['exp_xg']:.2f}/{p['exp_xa']:.2f} → **{p['actual_xg']:.2f}/{p['actual_xa']:.2f}**"
+                gp_v = clean_signed_zero(float(p.get("actual_goals_prevented") or 0.0), digits=2)
+                pve_v = clean_signed_zero(float(p.get("perf_vs_exp_score") or 0.0), digits=2)
+                xga_s = f"超额扑救 {gp_v:+.2f}球" if p["line"] == "GK" else f"{p['exp_xg']:.2f}/{p['exp_xa']:.2f} → **{p['actual_xg']:.2f}/{p['actual_xa']:.2f}**"
+                ctx_s = f" · {p['context_tag_zh']}" if p.get("context_tag_zh") else ""
+                div_prefix = "⚖️ 功过并存·攻强守漏｜" if p.get("role_divergence_code") == "CROSS_ROLE_BOOST_PRIMARY_SLIP" else ""
                 lines.append(
-                    f"| **{p['player_name']}** | {fmt_tactical_role_zh(p.get('tactical_role'), p['line'])} | {p['minutes_played']}m | "
-                    f"{p['exp_rating']:.1f} → **{p['actual_rating']:.1f}**（{p['delta_rating']:+.1f}） | {xga_s} | "
-                    f"{p['goals']}球{p['assists']}助 | **{p['perf_vs_exp_score']:+.2f}** | {'；'.join(p['causes'])} |"
+                    f"| **{p['player_name']}** | {fmt_tactical_role_zh(p.get('fine_tactical_role') or p.get('tactical_role'), p['line'])} | {p['minutes_played']}m{ctx_s} | "
+                    f"{_fmt_rating_bridge(p)} | {xga_s} | "
+                    f"{p['goals']}球{p['assists']}助 | **{pve_v:+.2f}** | {div_prefix}{'；'.join(p['causes'])} |"
                 )
         else:
             lines.append("> 本场无显著超出预期的球员。")
@@ -1259,40 +1558,79 @@ def render_match_review_markdown(
         lines.extend(["", "### 2.2 📉 低于预期球员与原因归因", ""])
         if pe.get("underperformers"):
             lines.extend([
-                "| 球员 | 位置 | 出场 | 评分（预期→实测） | xG / xA（预期→实测） | 失误/错失/被过 | 赛前体能储备 | 偏差分 | 表现归因 |",
-                "|---|---|---:|---:|---:|---|---:|---:|---|",
+                "| 球员 | 细分位置 | 出场与情境 | 评分（常态→情境期→实测） | xG / xA（期→实） | 失误/错失/被过 | 赛前体能余量 | 偏差分 | 表现归因 |",
+                "|---|---|---|---:|---:|---|---:|---:|---|",
             ])
             for p in pe["underperformers"]:
-                xga_s = f"超额扑救 {p['actual_goals_prevented']:+.2f}球" if p["line"] == "GK" else f"{p['exp_xg']:.2f}/{p['exp_xa']:.2f} → **{p['actual_xg']:.2f}/{p['actual_xa']:.2f}**"
+                gp_v = clean_signed_zero(float(p.get("actual_goals_prevented") or 0.0), digits=2)
+                pve_v = clean_signed_zero(float(p.get("perf_vs_exp_score") or 0.0), digits=2)
+                xga_s = f"超额扑救 {gp_v:+.2f}球" if p["line"] == "GK" else f"{p['exp_xg']:.2f}/{p['exp_xa']:.2f} → **{p['actual_xg']:.2f}/{p['actual_xa']:.2f}**"
                 pre_fr_val = p.get("pre_freshness") if p.get("pre_freshness") is not None else p.get("pre_readiness")
                 pre_s = f"{float(pre_fr_val):.1f}" if pre_fr_val is not None else "—"
+                ctx_s = f" · {p['context_tag_zh']}" if p.get("context_tag_zh") else ""
                 lines.append(
-                    f"| **{p['player_name']}** | {fmt_tactical_role_zh(p.get('tactical_role'), p['line'])} | {p['minutes_played']}m | "
-                    f"{p['exp_rating']:.1f} → **{p['actual_rating']:.1f}**（{p['delta_rating']:+.1f}） | {xga_s} | "
+                    f"| **{p['player_name']}** | {fmt_tactical_role_zh(p.get('fine_tactical_role') or p.get('tactical_role'), p['line'])} | {p['minutes_played']}m{ctx_s} | "
+                    f"{_fmt_rating_bridge(p)} | {xga_s} | "
                     f"{p['errors_led_shot']}/{p['big_chances_missed']}/{p['dribbled_past']} | {pre_s} | "
-                    f"**{p['perf_vs_exp_score']:+.2f}** | {'；'.join(p['causes'])} |"
+                    f"**{pve_v:+.2f}** | {'；'.join(p['causes'])} |"
                 )
         else:
             lines.append("> 本场无显著低于预期的球员。")
 
+        # Hoist shared match-level schedule suffix if repeated across >= 6 players so §2.3 stays crisp
+        all_pe_rows = pe.get("all_players") or []
+        sched_parts_cnt: Dict[str, int] = {}
+        for _pr in all_pe_rows:
+            for _tok in str(_pr.get("context_tag_zh") or "").split("·"):
+                _tk = _tok.strip()
+                if _tk.startswith("赛后") or "留力" in _tk:
+                    sched_parts_cnt[_tk] = sched_parts_cnt.get(_tk, 0) + 1
+        shared_sched_tok = max(sched_parts_cnt, key=sched_parts_cnt.get) if sched_parts_cnt and max(sched_parts_cnt.values()) >= 6 else ""
+
         lines.extend([
             "",
-            "### 2.3 全员出场数据对照",
+            "### 2.3 全员出场数据对照（含三段评分期望桥梁与赛程留力情境）",
             "",
-            "| 球员 | 身份 | 出场 | 评分（实/期） | 进/助 | 预期进球（实/期） | 预期助攻（实/期） | 防守（实/期） | 对抗胜率（实/常） | 传球% | 偏差分 | 评价 | 参考样本 |",
+        ])
+        if shared_sched_tok:
+            lines.extend([f"> *全队共享赛程背景：**{shared_sched_tok}**（下表身份列仅保留个人比赛局势差异标签）。*", ""])
+        lines.extend([
+            "| 球员 | 身份与情境 | 出场 | 评分（常态→情境期→实测） | 进/助 | 预期进球（实/期） | 预期助攻（实/期） | 防守（实/期） | 对抗胜率（实/常） | 传球% | 偏差分 | 评价与职责 | 参考样本 |",
             "|---|---|---:|---|---:|---|---|---|---|---:|---:|---|---|",
         ])
-        for p in pe.get("all_players", []):
+        for p in all_pe_rows:
             du_s = f"{p['actual_duel_pct']:.0f}% / {p['base_duel_pct']:.0f}%" if p["actual_duel_pct"] is not None else "—"
             pa_s = f"{p['actual_pass_acc']:.0f}%" if p["actual_pass_acc"] is not None else "—"
             act_r_s = f"**{p['actual_rating']:.1f}**" if float(p.get("actual_rating") or 0.0) > 0.0 else "—"
+            sr_v = p.get("season_base_rating")
+            short_t = "（短时替补口径）" if p.get("is_short_sub_exposure") else ""
+            rt_col = f"{float(sr_v):.1f}→{p['exp_rating']:.1f}→{act_r_s}{short_t}" if sr_v is not None else f"{act_r_s} / {p['exp_rating']:.1f}{short_t}"
+            raw_ctx = str(p.get("context_tag_zh") or "")
+            if shared_sched_tok and shared_sched_tok in raw_ctx:
+                kept = [t.strip() for t in raw_ctx.split("·") if t.strip() and t.strip() != shared_sched_tok]
+                disp_ctx = "·".join(kept)
+            else:
+                disp_ctx = raw_ctx
+            ctx_col = f"{'首发' if p['is_starter'] else '替补'}" + (f"·{disp_ctx}" if disp_ctx else "")
+            st_lbl = fmt_status_zh("CONTEXT_CONSERVED" if p.get("attribution_source") == "CONTEXT_CONSERVED" else p["status"])
+            if p.get("role_divergence_code") == "CROSS_ROLE_BOOST_PRIMARY_SLIP":
+                st_lbl = f"{st_lbl}｜⚖️ 功过并存"
+            pve_v = clean_signed_zero(float(p.get("perf_vs_exp_score") or 0.0), digits=2)
             lines.append(
-                f"| **{p['player_name']}** | {'首发' if p['is_starter'] else '替补'} | {p['minutes_played']}m | "
-                f"{act_r_s} / {p['exp_rating']:.1f} | {p['goals']}球{p['assists']}助 | "
+                f"| **{p['player_name']}** | {ctx_col} | {p['minutes_played']}m | "
+                f"{rt_col} | {p['goals']}球{p['assists']}助 | "
                 f"{p['actual_xg']:.2f} / {p['exp_xg']:.2f} | {p['actual_xa']:.2f} / {p['exp_xa']:.2f} | "
                 f"{p['actual_def_actions']} / {p['exp_def_actions']:.1f} | {du_s} | {pa_s} | "
-                f"{p['perf_vs_exp_score']:+.2f} | {fmt_status_zh(p['status'])} | {fmt_baseline_source_zh(p['baseline_source'])} |"
+                f"{pve_v:+.2f} | {st_lbl} | {fmt_baseline_source_zh(p['baseline_source'])} |"
             )
+        lines.append("")
+        lines.append("> *说明：标注「短时替补口径」表示出场不足 45 分钟，期望评分已按客观时长自然向替补常态基准收敛，绝非主观低估替补实力。*")
+
+        if cf.get("player_radars_png") or cf.get("player_radars_svg") or pe.get("all_players"):
+            lines.extend(["", "### 2.4 焦点球员多维期望 vs 实测雷达（8 维外场 / 5 维门将）", ""])
+            if cf.get("player_radars_png") or cf.get("player_radars_svg"):
+                lines.extend([f"![{team_name} 赛后焦点球员多维期望 vs 实测雷达]({cf.get('player_radars_png') or cf.get('player_radars_svg')})", ""])
+            lines.extend(_build_player_radar_tables_md(pe.get("all_players") or [], mode="review"))
 
     if tr:
         bm = tr.get("both_teams_mirror") or {}
@@ -1319,10 +1657,13 @@ def render_match_review_markdown(
             "|---|---:|---:|---:|---:|---:|---:|---:|",
         ])
         for ch in tr.get("channel_comparison", []):
+            da_v = clean_signed_zero(float(ch.get("delta_attack_vs_avg") or 0.0), digits=2)
+            dd_v = clean_signed_zero(float(ch.get("delta_defense_vs_avg") or 0.0), digits=2)
+            mn_v = clean_signed_zero(float(ch.get("match_net_npxg") or 0.0), digits=2)
             lines.append(
                 f"| **{ch['channel_zh']}** | {ch['match_npxg_for']:.2f}（{ch['match_shots_for']}射） | {ch['season_avg_npxg_for']:.2f} | "
-                f"{ch['delta_attack_vs_avg']:+.2f} | {ch['match_npxg_against']:.2f}（{ch['match_shots_against']}射） | "
-                f"{ch['season_avg_npxg_against']:.2f} | {ch['delta_defense_vs_avg']:+.2f} | **{ch['match_net_npxg']:+.2f}** |"
+                f"{da_v:+.2f} | {ch['match_npxg_against']:.2f}（{ch['match_shots_against']}射） | "
+                f"{ch['season_avg_npxg_against']:.2f} | {dd_v:+.2f} | **{mn_v:+.2f}** |"
             )
 
         # 3.3 Both Coaches' Halftime Pivot & Substitution Execution Audit (Engine 3 Capability Fusion)
@@ -1378,12 +1719,20 @@ def render_match_review_markdown(
                     f"- **通道落点一致性**：本场五通道进攻分布与赛季常态相似度 **{ch_dr['cosine_similarity']*100:.0f}%**（整体偏移度 {ch_dr['l1_share_drift']*100:.0f}%）。"
                 )
 
-    # Section 4: Post-Match Physical State & Immediate Depletion Chart + Table
+    # Section 4: Post-Match Physical State & Immediate Depletion Chart + 3-Col Table
     triggers: List[str] = []
     pa = review.get("post_match_physical_audit")
     if isinstance(pa, dict) and pa.get("available") and pa.get("player_audit_rows"):
         triggers = pa.get("summary", {}).get("manual_gate_10_triggers", [])
-        lines.extend(["", "## 4. 赛后体能状态与本场消耗变化（终场即时消耗与下轮恢复审计）", ""])
+        pa_rec_h = pa.get("next_match_recovery_hours")
+        pa_next_opp = str(pa.get("next_opponent_name") or "").strip()
+        if pa_rec_h is not None and pa_next_opp:
+            s4_tail = f"（终场物理消耗 ｜ 经{float(pa_rec_h):.0f}h恢复·战{pa_next_opp}）"
+        elif pa_rec_h is not None:
+            s4_tail = f"（终场物理消耗 ｜ 经{float(pa_rec_h):.0f}h恢复）"
+        else:
+            s4_tail = "（终场即时消耗与下轮体能预期审计）"
+        lines.extend(["", f"## 4. 赛后体能状态与本场消耗变化、跑动对照与下轮体能预期{s4_tail}", ""])
         if cf.get("physical_shift_png") or cf.get("physical_shift_svg"):
             lines.extend([f"![{team_name} 赛前→终场即时生理体能消耗]({cf.get('physical_shift_png') or cf.get('physical_shift_svg')})", ""])
         lines.extend(_build_audit_table_md(pa, human=True))
@@ -1406,12 +1755,12 @@ def render_match_review_markdown(
         )
 
     if updates.get("quadrant_migrations"):
-        lines.extend(["", "### 5.2 象限迁移与伤退异动摘要（完整全员三时刻体能消耗见第 4 节）", ""])
+        lines.extend(["", "### 5.2 体能预期象限迁移与伤退异动摘要（完整全员三时刻体能消耗见第 4 节）", ""])
         for qm in updates["quadrant_migrations"]:
             inj_tag = " ｜ 🚑 **比赛中伤退入伤停池**" if qm["injured_sub_out"] else ""
             lines.append(
                 f"- **{qm['player_name']}**（{fmt_tactical_role_zh(qm.get('tactical_role'))}）："
-                f"象限迁移 `{fmt_quadrant_shift_zh(qm['quadrant_shift'])}`{inj_tag}"
+                f"体能预期迁移 `{fmt_quadrant_shift_zh(qm['quadrant_shift'])}`{inj_tag}"
             )
 
     if updates.get("core_threshold_crossings"):
@@ -1420,8 +1769,13 @@ def render_match_review_markdown(
             lines.append(f"- **{tc['player_name']}**（{fmt_role_zh(tc['line'])}）：{tc['prior_mins']}分钟 → {tc['new_mins']}分钟（{tc['note']}）")
 
     if updates.get("workload_alerts_14d"):
-        w_s = "；".join(f"**{w['player_name']}**（{fmt_role_zh(w['line'])}，近14天 {w['mins_14d']}分钟/{w['games_14d']}场，{fmt_load_light_zh(w['load_light'])}）" for w in updates["workload_alerts_14d"])
-        lines.extend(["", f"- **近 14 天高负荷预警**：{w_s}"])
+        w_parts = []
+        for w in updates["workload_alerts_14d"]:
+            gk_ex = "（门将低代谢豁免）" if str(w.get("line") or "") == "GK" else ""
+            w_parts.append(
+                f"**{w['player_name']}**（{fmt_role_zh(w['line'])}，近14天 {w['mins_14d']}分钟/{w['games_14d']}场，{fmt_load_light_zh(w['load_light'])}{gk_ex}）"
+            )
+        lines.extend(["", f"- **近 14 天高负荷预警**：{'；'.join(w_parts)}"])
 
     gate_note = f"赛后重点跟进名单：**{'、'.join(triggers)}**。" if triggers else "赛后按常规恢复流程跟进即可。"
     lines.extend([
@@ -1435,15 +1789,21 @@ def render_match_review_markdown(
 
 
 def render_fatigue_backtest_markdown(team_name: str, payload: Dict[str, Any]) -> str:
-    """Render Engine 2.5 Walk-Forward Backtest & Player Trajectory Replay Markdown (moved out of CLI)."""
+    """Render Engine 2.5 Walk-Forward Backtest & Dual-Channel Effort / RL Summary Markdown."""
     bt = payload.get("walk_forward_backtest") or {}
+    rl_sum = payload.get("effort_rl_summary") or {}
     md_lines = [
-        f"# {team_name} 引擎 2.5 ML 个体体能模型 Walk-Forward 回测报告",
+        f"# {team_name} 引擎 2.5 场景化体能预期与强化学习轮换回测报告",
         "",
         f"- **训练语料**：`{payload.get('train_source')}`（外场 `{payload.get('train_outfield_rows')}` / 门将 `{payload.get('train_gk_rows')}` 条有效出场）",
-        f"- **自动胜出冠军模型**：`{payload.get('champion_model')}` ｜ 80% 保形区间半宽 `{payload.get('conformal_q80_sigma')}σ`",
-        "",
+        f"- **80% 保形区间半宽**：`{payload.get('conformal_q80_sigma')}σ`",
     ]
+    if isinstance(rl_sum, dict) and rl_sum:
+        md_lines.append(
+            f"- **双通道跑动与强化学习治理模式**：**{fmt_rl_policy_mode_zh(rl_sum.get('policy_mode'))}** ｜ "
+            f"光学追踪覆盖样本 `{rl_sum.get('optical_rows_total', 0)}` 条 ｜ 赛事动作估算覆盖 `{rl_sum.get('proxy_rows_total', 0)}` 条"
+        )
+    md_lines.append("")
     if bt.get("available") and bt.get("models"):
         md_lines.extend([
             f"## 1. 严格时间前向滚动基准对比（OOF `n={bt['oof_samples']}`，`{bt['oof_folds']}` 折，机能下滑事件 `{bt['drop_events_count']}` 次，公开伤退/伤缺事件 `{bt['public_injury_events_count']}` 次）",
@@ -1473,15 +1833,15 @@ def render_fatigue_backtest_markdown(team_name: str, payload: Dict[str, Any]) ->
             continue
         md_lines.extend([
             f"### {pname}",
-            "| 日期 | 对手 | 角色 | 分钟 | 原始/等效14d | ATL / ACWR | 充沛度 | 机能趋势 | 赛前就绪分 | 象限 | 当场实测 y_ath | 伤退 |",
+            "| 日期 | 对手 | 角色 | 分钟 | 原始/等效14d | ATL / ACWR | 充沛度 | 机能趋势 | 赛前体能预期 | 象限 | 当场实测 y_ath | 伤退 |",
             "|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---|",
         ])
         for x in rows:
             md_lines.append(
-                f"| {x['date']} | {x['opponent']} | {x['role']} | {x['mins']}m | "
+                f"| {x['date']} | {x['opponent']} | {fmt_role_zh(x['role'])} | {x['mins']}m | "
                 f"{x['raw_mins_14d']}m / {x['eq_mins_14d']:.0f}m | {x['atl_eq']:.0f} / {x['acwr']:.2f} | "
                 f"{x['freshness']:.1f} | {x['trend_score']:.1f} | **{x['pre_match_readiness']:.1f}** | "
-                f"{x['quadrant']} | {x['observed_y_ath']:+.2f} | {'⚠️ 是' if x['injured_sub_out_in_match'] else '否'} |"
+                f"{fmt_quadrant_short_zh(x['quadrant'])} | {x['observed_y_ath']:+.2f} | {'⚠️ 是' if x['injured_sub_out_in_match'] else '否'} |"
             )
         md_lines.append("")
 

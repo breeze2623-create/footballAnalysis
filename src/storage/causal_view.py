@@ -207,6 +207,7 @@ def create_causal_point_in_time_conn(
             "fact_match_half_stats",
             "fact_match_referee_venue",
             "fact_match_pre_odds",
+            "fact_match_timeline_events",
         ):
             try:
                 sub = source_conn.execute(

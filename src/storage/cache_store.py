@@ -15,8 +15,8 @@ from src.common.paths import get_features_dir, get_models_dir
 
 logger = get_logger("storage.cache_store")
 
-FEATURE_PANEL_VERSION = "2.5.2"
-MODEL_CACHE_VERSION = "2.5.2"
+FEATURE_PANEL_VERSION = "6.0.0"
+MODEL_CACHE_VERSION = "6.0.0"
 
 
 def _safe_key(text: str) -> str:
@@ -286,7 +286,7 @@ class TrainingSetCacheStore:
     so Engine 4 Optuna experiments & re-runs reuse precomputed causal features across runs.
     """
 
-    TRAINING_SET_VERSION = "4.0.0"
+    TRAINING_SET_VERSION = "6.0.0"
 
     def __init__(self, training_sets_dir: Optional[Path] = None):
         from src.common.paths import get_training_sets_dir

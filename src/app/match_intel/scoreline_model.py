@@ -36,6 +36,7 @@ def compute_scoreline_forecast(
     our_tempo_weights_15m: Optional[Sequence[float]] = None,
     opp_tempo_weights_15m: Optional[Sequence[float]] = None,
     sim_params: Optional[Dict[str, Any]] = None,
+    player_dossier: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Broadcaster scoreline & match-script wrapper.
@@ -82,6 +83,7 @@ def compute_scoreline_forecast(
         opp_profile=opp_profile,
         strongest_channel_zh=strongest_channel_zh,
         weakest_channel_zh=weakest_channel_zh,
+        player_dossier=player_dossier,
     )
     mc_15m = compute_mc_timeline_15m(
         lam_for=lam_for,
@@ -116,12 +118,14 @@ def _build_scenario_playbooks(
     win_pct_disp: Optional[float] = None,
     draw_pct_disp: Optional[float] = None,
     loss_pct_disp: Optional[float] = None,
+    player_dossier: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
+    from src.app.rendering.theme import resolve_starting_60m_protection_names
+
     venue_zh = "主场" if is_home else "客场"
     att_ch = strongest_channel_zh or "优势进攻通道"
     def_ch = weakest_channel_zh or "防线薄弱侧"
-    rot = (pre_readiness_ctx or {}).get("rotation_plan", {}) if isinstance(pre_readiness_ctx, dict) else {}
-    q2_names = [x["player_name"] for x in rot.get("sub_cap_60m_q2", [])][:3]
+    q2_names = resolve_starting_60m_protection_names(player_dossier, pre_readiness_ctx, limit=3)
     q2_str = "、".join(q2_names) if q2_names else ""
     opp_form = (opp_profile or {}).get("primary_formation") or "既定阵型"
     opp_tags = "、".join(((opp_profile or {}).get("style_tags") or [])[:2]) or "常规攻防节奏"
@@ -199,6 +203,28 @@ def _build_scenario_playbooks(
         else "若60分钟后仍维持原阵型消耗而不及时换上边路/中场生力军，逼抢掉速会放大被对手反击偷袭的风险。"
     )
 
+    is_underdog_or_counter = (loss_p >= 0.42) or (expected_tilt < 0.48)
+    base_cue = (
+        f"观赛锚点：开场25分钟观察 {our_team_name} 的低位防线紧凑度与反击出球质量（客场/承压预期前场占比 {expected_tilt:.1%}），能否扛住对手首轮施压并抓「{att_ch}」打身后。"
+        if is_underdog_or_counter
+        else f"观赛锚点：开场25分钟观察 {our_team_name} 能否把控盘优势（预期前场压制 {expected_tilt:.1%}）转化为实质禁区射门。"
+    )
+    adv_title = (
+        f"逆风隐患：防线退守过深失去反击支点，或「{def_ch}」连续承压率先失守"
+        if is_underdog_or_counter
+        else f"逆风隐患：久攻不下脚风偏凉，或「{def_ch}」漏防遭对手偷袭"
+    )
+    adv_summary = (
+        f"如果退守过深导致中前场脱节、反击拿不住球，或者「{def_ch}」在 {opp_team_name} 的持续强攻下率先失守，比赛将陷入被动挨打的消耗战。"
+        if is_underdog_or_counter
+        else f"如果围攻迟迟无法破门、门前浪费机会，或者被 {opp_team_name} 抓反击打穿「{def_ch}」率先丢球，比赛会滑入焦躁的阵地攻坚战。"
+    )
+    adv_phase1 = (
+        f"风险触发：对手在「{def_ch}」形成持续局部人数优势并率先破门，迫使我方阵型前提暴露更大身后空当。"
+        if is_underdog_or_counter
+        else f"风险触发：对手抓住我方「{def_ch}」退防空当先拔头筹，随后全员退守禁区前沿压缩空间。"
+    )
+
     scenarios = [
         {
             "code": "A_BASE",
@@ -212,7 +238,7 @@ def _build_scenario_playbooks(
                 f"30至60分钟：中场缠斗与身体对抗升温；{sp_edge}。",
                 f"60分钟后：{fat_note} {base_sub_txt}",
             ],
-            "broadcast_cue": f"观赛锚点：开场25分钟观察 {our_team_name} 能否把控盘优势（预期前场压制 {expected_tilt:.1%}）转化为实质禁区射门。",
+            "broadcast_cue": base_cue,
         },
         {
             "code": "B_FAST_START",
@@ -230,13 +256,13 @@ def _build_scenario_playbooks(
         },
         {
             "code": "C_ADVERSE_GRIND",
-            "title": f"逆风隐患：久攻不下脚风偏凉，或「{def_ch}」漏防遭对手偷袭",
+            "title": adv_title,
             "probability_band": f"风险走势 · 约 {adv_pct}%",
             "probability_pct": adv_pct,
             "likely_scores": best_adv,
-            "summary": f"如果围攻迟迟无法破门、门前浪费机会，或者被 {opp_team_name} 抓反击打穿「{def_ch}」率先丢球，比赛会滑入焦躁的阵地攻坚战。",
+            "summary": adv_summary,
             "phases": [
-                f"风险触发：对手抓住我方「{def_ch}」退防空当先拔头筹，随后全员退守禁区前沿压缩空间。",
+                adv_phase1,
                 f"中段隐忧：{adv_sub_txt}",
                 "破局变招：需尽早派上替补边路爆点或高中锋改变进攻层次，同时多利用角球、前场任意球和远射破局。",
             ],

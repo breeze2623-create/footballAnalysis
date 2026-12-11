@@ -19,6 +19,8 @@ from src.engine.calibration.cv_splitter import build_purged_expanding_folds
 from src.engine.calibration.dataset_builder import (
     build_causal_match_training_panel,
     build_causal_player_training_panel,
+    build_player_context_raw_panel,
+    build_player_mdp_raw_panel,
 )
 from src.engine.calibration.optimizer import (
     _huber,
@@ -30,6 +32,8 @@ from src.engine.calibration.optimizer import (
     summarize_match_eval,
     summarize_player_eval,
 )
+from src.engine.calibration.physical_rl_trainer import run_stage_e_physical_rl_calibration
+from src.engine.calibration.player_context_trainer import run_stage_d_player_context_calibration
 from src.engine.calibration.significance import (
     evaluate_slice_non_degradation,
     expected_calibration_error,
@@ -37,7 +41,7 @@ from src.engine.calibration.significance import (
 )
 from src.engine.params import ParamStore, get_default_param_registry
 from src.engine.registry import get_default_engine_registry
-from src.storage.cache_store import FeatureCacheStore, TrainingSetCacheStore
+from src.storage.cache_store import FeatureCacheStore, ModelCacheStore, TrainingSetCacheStore
 from src.storage.repositories import StorageFacade
 
 logger = get_logger("engine.calibration.pipeline")
@@ -126,7 +130,7 @@ def run_engine4_calibration(
     db_fp = str(match_meta.get("db_fingerprint") or StorageFacade(lake_conn).fingerprint())
     schema_fp = reg.schema_fingerprint()
     ver_fp = get_default_engine_registry().version_fingerprint()[:6]
-    study_prefix = f"v51_{ver_fp}_{request.param_scope.replace(':', '_')}_{db_fp[:10]}_{schema_fp[:6]}_s{request.random_seed}"
+    study_prefix = f"v60_{ver_fp}_{request.param_scope.replace(':', '_')}_{db_fp[:10]}_{schema_fp[:6]}_s{request.random_seed}"
 
     match_folds = build_purged_expanding_folds(
         match_df["kickoff_utc"],
@@ -698,7 +702,95 @@ def run_engine4_calibration(
         min_slice_n=6,
     )
 
-    # Independent promotion decisions per domain (strictly governed by Nested Outer-OOS!)
+    # =========================================================================
+    # STAGE D: Player Context Expectations (Schedule + Game-State Multi-Task GLM/Huber)
+    # =========================================================================
+    ctx_panel_meta: Dict[str, Any] = {"rows": 0}
+    stage_d_res: Dict[str, Any] = {"available": False, "domain_gate_passed": False}
+    if run_tuning and "engine_player_context" in target_set:
+        ctx_df, ctx_panel_meta = build_player_context_raw_panel(
+            lake_conn,
+            cfg,
+            scope=request.dataset_scope,
+            training_cache=training_cache,
+        )
+        ctx_space = reg.get("engine_player_context")
+        if ctx_space is not None and not ctx_df.empty:
+            stage_d_res = run_stage_d_player_context_calibration(
+                ctx_df,
+                ctx_space,
+                champ_params["engine_player_context"],
+                n_outer_folds=min(request.n_outer_folds, 4),
+                n_trials=max(6, min(int(request.n_trials_per_stage), 20)),
+                embargo_days=request.embargo_days,
+                prior_strength=request.prior_anchor_strength,
+                bootstrap_samples=request.bootstrap_samples,
+                min_improvement=max(0.002, float(request.min_ml_mae_improvement)),
+                seed=request.random_seed + 601,
+                study_prefix=f"{study_prefix}_stageD_ctx",
+                storage_url=request.study_storage_url,
+                enable_nested_cv=enable_nested_cv,
+            )
+            if stage_d_res.get("available") and stage_d_res.get("candidate_params"):
+                cand_params["engine_player_context"].update(stage_d_res["candidate_params"])
+            stage_reports["stage_d_player_context"] = stage_d_res.get("stage_meta", {})
+
+    # =========================================================================
+    # STAGE E: Dual-Paradigm Offline RL & Physical Expectation (Banister-MDP DP + PEVI-FQI)
+    # =========================================================================
+    mdp_panel_meta: Dict[str, Any] = {"rows": 0}
+    stage_e_res: Dict[str, Any] = {
+        "available": False,
+        "domain_gate_passed": False,
+        "policy_mode": "CONSERVATIVE_RULE_FALLBACK",
+    }
+    if run_tuning and "engine2_physical_rl" in target_set:
+        mdp_df, mdp_panel_meta = build_player_mdp_raw_panel(
+            lake_conn,
+            cfg,
+            scope=request.dataset_scope,
+            feature_cache=feature_cache,
+            training_cache=training_cache,
+        )
+        rl_space = reg.get("engine2_physical_rl")
+        if rl_space is not None and not mdp_df.empty:
+            eff_ctx_for_e = (
+                cand_params["engine_player_context"]
+                if stage_d_res.get("domain_gate_passed")
+                else champ_params["engine_player_context"]
+            )
+            stage_e_res = run_stage_e_physical_rl_calibration(
+                mdp_df,
+                rl_space,
+                champ_params["engine2_physical_rl"],
+                eff_ctx_for_e,
+                n_outer_folds=min(request.n_outer_folds, 4),
+                n_trials=max(6, min(int(request.n_trials_per_stage), 16)),
+                bootstrap_samples=request.bootstrap_samples,
+                min_improvement=max(0.002, float(request.min_ml_mae_improvement)),
+                seed=request.random_seed + 701,
+                study_prefix=f"{study_prefix}_stageE_rl",
+                storage_url=request.study_storage_url,
+            )
+            if stage_e_res.get("available") and stage_e_res.get("candidate_params"):
+                cand_params["engine2_physical_rl"].update(stage_e_res["candidate_params"])
+            stage_reports["stage_e_physical_rl"] = stage_e_res.get("stage_meta", {})
+            # Persist fitted L4 RL artifact in ModelCacheStore for <5ms Pass-0 inference
+            fitted_art = stage_e_res.get("fitted_artifact")
+            if isinstance(fitted_art, dict) and fitted_art:
+                try:
+                    mstore = ModelCacheStore()
+                    rl_param_hash = compute_param_values_hash(cand_params["engine2_physical_rl"])[:8]
+                    mstore.save_json_artifact(
+                        scope=f"physical_rl_{request.dataset_scope.league_slug}_{ver_fp}_{rl_param_hash}",
+                        fingerprint=db_fp,
+                        payload=fitted_art,
+                    )
+                except Exception as exc:
+                    logger.warning("Failed to cache Stage-E RL fitted artifact: %s", exc)
+
+    # 4-Domain Independent Promotion Router (Match | Readiness | PlayerContext | PhysicalRL)
+    # Strictly governed by Nested Outer-OOS: Stage E failure NEVER blocks Stage D!
     match_domain_engines = ("engine1_prior", "engine2_schedule_mod", "engine3_tactical", "engine_simulation")
     match_improved_stat = bool(
         run_tuning
@@ -712,6 +804,8 @@ def run_engine4_calibration(
         and player_slices.get("passed", False)
         and player_monotone_ok
     )
+    player_ctx_improved_stat = bool(run_tuning and stage_d_res.get("domain_gate_passed", False))
+    physical_rl_improved_stat = bool(run_tuning and stage_e_res.get("domain_gate_passed", False))
 
     promoted_engines: List[str] = []
     candidate_packs: Dict[str, Dict[str, Any]] = {}
@@ -721,8 +815,37 @@ def run_engine4_calibration(
     for eid in reg.engine_ids():
         if eid not in target_set:
             continue
-        is_match_dom = eid in match_domain_engines
-        dom_pass = match_improved_stat if is_match_dom else player_improved_stat
+        if eid in match_domain_engines:
+            dom_pass = match_improved_stat
+            val_metrics_pack = {
+                "champion": match_base_summary,
+                "candidate": match_cand_summary,
+                "bootstrap_rps": match_bootstrap_rps,
+            }
+        elif eid == "engine2_ml_readiness":
+            dom_pass = player_improved_stat
+            val_metrics_pack = {
+                "champion": summarize_player_eval(player_eval_base),
+                "candidate": summarize_player_eval(player_eval_cand),
+                "bootstrap_mae": player_bootstrap,
+            }
+        elif eid == "engine_player_context":
+            dom_pass = player_ctx_improved_stat
+            val_metrics_pack = {
+                "champion": stage_d_res.get("champion", {}),
+                "candidate": stage_d_res.get("candidate", {}),
+                "bootstrap_composite": stage_d_res.get("bootstrap_composite", {}),
+            }
+        elif eid == "engine2_physical_rl":
+            dom_pass = physical_rl_improved_stat
+            val_metrics_pack = {
+                "policy_mode": stage_e_res.get("policy_mode", "CONSERVATIVE_RULE_FALLBACK"),
+                "ope_summary": stage_e_res.get("ope_summary", {}),
+                "bootstrap_mbdp_vs_full": stage_e_res.get("bootstrap_mbdp_vs_full", {}),
+            }
+        else:
+            dom_pass = False
+            val_metrics_pack = {}
 
         ediff: Dict[str, Dict[str, Any]] = {}
         for k, cv in cand_params[eid].items():
@@ -756,12 +879,10 @@ def run_engine4_calibration(
                 "match_rows": int(len(match_df)),
                 "eval_match_rows": int(len(eval_match_df)),
                 "player_rows": int(len(player_df)),
+                "player_context_rows": int(ctx_panel_meta.get("rows", 0)),
+                "player_mdp_rows": int(mdp_panel_meta.get("rows", 0)),
             },
-            validation_metrics=(
-                {"champion": match_base_summary, "candidate": match_cand_summary, "bootstrap_rps": match_bootstrap_rps}
-                if is_match_dom
-                else {"champion": summarize_player_eval(player_eval_base), "candidate": summarize_player_eval(player_eval_cand), "bootstrap_mae": player_bootstrap}
-            ),
+            validation_metrics=val_metrics_pack,
             instruction_summary=request.instruction_summary,
         )
         candidate_packs[eid] = pack.to_dict()
@@ -776,14 +897,13 @@ def run_engine4_calibration(
     any_promoted = len(promoted_engines) > 0
     status = "PROMOTION_CANDIDATE_READY" if any_promoted else "NO_SIGNIFICANT_IMPROVEMENT"
     logger.info(
-        "Engine 4 calibration finished: mode=%s status=%s promoted=%s rps=%s->%s player_mae=%s->%s",
+        "Engine 4 V6.0 calibration finished: mode=%s status=%s promoted=%s rps=%s->%s rl_mode=%s",
         mode_norm,
         status,
         promoted_engines,
         match_base_summary.get("mean_rps"),
         match_cand_summary.get("mean_rps"),
-        summarize_player_eval(player_eval_base).get("mae") if not player_eval_base.empty else None,
-        summarize_player_eval(player_eval_cand).get("mae") if not player_eval_cand.empty else None,
+        stage_e_res.get("policy_mode"),
     )
 
     return {
@@ -800,6 +920,8 @@ def run_engine4_calibration(
         "dataset_meta": {
             "match_panel": match_meta,
             "player_panel": player_meta,
+            "player_context_panel": ctx_panel_meta,
+            "player_mdp_panel": mdp_panel_meta,
             "n_match_folds": len(match_folds),
             "n_eval_matches": int(len(eval_match_df)),
         },
@@ -827,6 +949,28 @@ def run_engine4_calibration(
                 "slice_non_degradation": player_slices,
                 "physiological_monotone_ok": player_monotone_ok,
                 "domain_gate_passed": player_improved_stat,
+            },
+            "player_context_domain": {
+                "available": bool(stage_d_res.get("available", False)),
+                "evaluation_protocol": stage_d_res.get("evaluation_protocol", "not_run"),
+                "champion": stage_d_res.get("champion", {}),
+                "candidate": stage_d_res.get("candidate", {}),
+                "bootstrap_composite": stage_d_res.get("bootstrap_composite", {}),
+                "slice_non_degradation": stage_d_res.get("slice_non_degradation", {}),
+                "nested_fold_diagnostics": stage_d_res.get("nested_fold_diagnostics", []),
+                "stage_meta": stage_d_res.get("stage_meta", {}),
+                "domain_gate_passed": player_ctx_improved_stat,
+            },
+            "physical_rl_domain": {
+                "available": bool(stage_e_res.get("available", False)),
+                "policy_mode": stage_e_res.get("policy_mode", "CONSERVATIVE_RULE_FALLBACK"),
+                "evaluation_protocol": stage_e_res.get("evaluation_protocol", "not_run"),
+                "support_diagnostics": stage_e_res.get("support_diagnostics", {}),
+                "ope_summary": stage_e_res.get("ope_summary", {}),
+                "bootstrap_mbdp_vs_full": stage_e_res.get("bootstrap_mbdp_vs_full", {}),
+                "bootstrap_pevi_vs_full": stage_e_res.get("bootstrap_pevi_vs_full", {}),
+                "nested_fold_diagnostics": stage_e_res.get("nested_fold_diagnostics", []),
+                "domain_gate_passed": physical_rl_improved_stat,
             },
             "feature_ablation": feature_ablation,
             "strategy_comparison": strategy_comparison,
