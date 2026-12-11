@@ -347,6 +347,44 @@ class MatchRepository:
             return None
         return df.iloc[0].to_dict()
 
+    def upsert_timeline_events(self, rows: Sequence[Dict[str, Any]]) -> int:
+        return upsert_many(self.conn, "fact_match_timeline_events", rows)
+
+    def get_match_timeline_events(self, match_id: int) -> pd.DataFrame:
+        return self.conn.execute(
+            """
+            SELECT * FROM fact_match_timeline_events
+            WHERE match_id = ?
+            ORDER BY period ASC, minute ASC, COALESCE(overload_minute, 0) ASC, event_seq ASC
+            """,
+            [int(match_id)],
+        ).df()
+
+    def get_all_timeline_events(self, match_ids: Optional[Sequence[int]] = None) -> pd.DataFrame:
+        if match_ids is not None:
+            mids = sorted({int(m) for m in match_ids if m is not None})
+            if not mids:
+                return pd.DataFrame()
+            placeholders = ",".join("?" for _ in mids)
+            return self.conn.execute(
+                f"""
+                SELECT * FROM fact_match_timeline_events
+                WHERE match_id IN ({placeholders})
+                ORDER BY match_id ASC, period ASC, minute ASC, COALESCE(overload_minute, 0) ASC, event_seq ASC
+                """,
+                mids,
+            ).df()
+        return self.conn.execute(
+            """
+            SELECT * FROM fact_match_timeline_events
+            ORDER BY match_id ASC, period ASC, minute ASC, COALESCE(overload_minute, 0) ASC, event_seq ASC
+            """
+        ).df()
+
+    def get_timeline_match_ids(self) -> set[int]:
+        rows = self.conn.execute("SELECT DISTINCT match_id FROM fact_match_timeline_events").fetchall()
+        return {int(r[0]) for r in rows if r and r[0] is not None}
+
 
 
 class PlayerRepository:
@@ -557,15 +595,19 @@ class PlayerRepository:
         has_ctx = self.conn.execute("SELECT COUNT(*) FROM fact_team_match_context").fetchone()[0] > 0
         if has_ctx:
             ctx_sql = """
-                SELECT match_id, team_id, opponent_id, opponent_name, competition, kickoff_utc,
-                       is_home, npxg_for, npxg_against, possession_pct, total_duels_density, is_extra_time,
+                SELECT match_id, team_id, opponent_id, opponent_name, competition,
+                       COALESCE(competition_id, 0) AS competition_id, kickoff_utc,
+                       is_home, goals_for, goals_against,
+                       npxg_for, npxg_against, possession_pct, total_duels_density, is_extra_time,
                        red_card_mins_for, red_card_mins_against, total_mins, imputed_flag
                 FROM fact_team_match_context
             """
         else:
             ctx_sql = """
-                SELECT match_id, team_id, opponent_id, opponent_name, competition, kickoff_utc,
-                       is_home, npxg_for, npxg_against, possession_pct, total_duels_density, is_extra_time,
+                SELECT match_id, team_id, opponent_id, opponent_name, competition,
+                       COALESCE(competition_id, 0) AS competition_id, kickoff_utc,
+                       is_home, goals_for, goals_against,
+                       npxg_for, npxg_against, possession_pct, total_duels_density, is_extra_time,
                        red_card_mins_for, red_card_mins_against, total_mins, imputed_flag
                 FROM fact_matches_all_comps
             """
@@ -573,7 +615,8 @@ class PlayerRepository:
         df = self.conn.execute(f"""
             WITH mctx AS ({ctx_sql})
             SELECT p.*,
-                   m.opponent_id, m.opponent_name, m.competition, m.kickoff_utc, m.is_home,
+                   m.opponent_id, m.opponent_name, m.competition, m.competition_id, m.kickoff_utc, m.is_home,
+                   m.goals_for, m.goals_against,
                    m.npxg_for AS team_match_npxg_for, m.npxg_against AS team_match_npxg_against,
                    m.possession_pct, m.total_duels_density, m.is_extra_time,
                    m.red_card_mins_for, m.red_card_mins_against, m.total_mins, m.imputed_flag,
@@ -1249,6 +1292,41 @@ class PlayerRepository:
             for _, r in df.iterrows()
         ]
 
+    def find_invalid_optical_distance_rows(self, max_km: float = 22.0) -> List[Dict[str, Any]]:
+        """
+        Return any `fact_player_match` rows whose `distance_km` violates physical bounds:
+        must be NULL or strictly within (0, max_km] km, and never non-NULL when minutes_played <= 0.
+        Used by Gate 21 (`DUAL_CHANNEL_EFFORT_UNIT_GK_EXEMPT_AND_IFAB_GATE`) without raw SQL in app layer.
+        """
+        df = self.conn.execute(
+            """
+            SELECT match_id, player_id, player_name, COALESCE(minutes_played, 0) AS minutes_played, distance_km
+            FROM fact_player_match
+            WHERE distance_km IS NOT NULL
+              AND (
+                  distance_km < 0.0
+                  OR distance_km > ?
+                  OR (distance_km > 0.0 AND COALESCE(minutes_played, 0) <= 0)
+                  OR (COALESCE(tracking_available, FALSE) = TRUE AND distance_km <= 0.0)
+              )
+            ORDER BY match_id DESC, player_id ASC
+            LIMIT 50
+            """,
+            [float(max_km)],
+        ).df()
+        if df.empty:
+            return []
+        return [
+            {
+                "match_id": int(r["match_id"]),
+                "player_id": int(r["player_id"]),
+                "player_name": str(r["player_name"] or ""),
+                "minutes_played": int(r["minutes_played"]),
+                "distance_km": float(r["distance_km"]),
+            }
+            for _, r in df.iterrows()
+        ]
+
 
 class BaselineRepository:
     def __init__(self, conn: duckdb.DuckDBPyConnection):
@@ -1531,6 +1609,35 @@ class EnvironmentRepository:
             [int(team_id)],
         ).df()
         return df.to_dict("records") if not df.empty else []
+
+    def get_schedule_horizon_team_ids(self) -> set[int]:
+        rows = self.conn.execute("SELECT DISTINCT team_id FROM fact_schedule_horizon").fetchall()
+        return {int(r[0]) for r in rows if r and r[0] is not None}
+
+    def get_all_schedule_horizon(self, team_ids: Optional[Sequence[int]] = None) -> pd.DataFrame:
+        if team_ids is not None:
+            tids = sorted({int(t) for t in team_ids if t is not None})
+            if not tids:
+                return pd.DataFrame()
+            placeholders = ",".join("?" for _ in tids)
+            return self.conn.execute(
+                f"""
+                SELECT * FROM fact_schedule_horizon
+                WHERE team_id IN ({placeholders})
+                  AND competition_id != 489
+                  AND LOWER(COALESCE(competition_name, '')) NOT LIKE '%friendl%'
+                ORDER BY team_id ASC, kickoff_utc ASC, match_id ASC
+                """,
+                tids,
+            ).df()
+        return self.conn.execute(
+            """
+            SELECT * FROM fact_schedule_horizon
+            WHERE competition_id != 489
+              AND LOWER(COALESCE(competition_name, '')) NOT LIKE '%friendl%'
+            ORDER BY team_id ASC, kickoff_utc ASC, match_id ASC
+            """
+        ).df()
 
     def upsert_league_splits(self, rows: Sequence[Dict[str, Any]]) -> int:
         return upsert_many(self.conn, "fact_team_league_splits", rows)
@@ -1951,6 +2058,8 @@ class LakeRepository:
             "league_splits_rows": int(self.conn.execute("SELECT COUNT(*) FROM fact_team_league_splits").fetchone()[0]),
             "transfers_summary_rows": int(self.conn.execute("SELECT COUNT(*) FROM fact_team_transfers_summary").fetchone()[0]),
             "pre_odds_rows": int(self.conn.execute("SELECT COUNT(*) FROM fact_match_pre_odds").fetchone()[0]),
+            "timeline_event_rows": int(self.conn.execute("SELECT COUNT(*) FROM fact_match_timeline_events").fetchone()[0]),
+            "optical_tracking_rows": int(self.conn.execute("SELECT COUNT(*) FROM fact_player_match WHERE COALESCE(tracking_available, FALSE) = TRUE").fetchone()[0]),
         }
 
 

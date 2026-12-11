@@ -196,11 +196,16 @@ def sync_primary_team_all_comps_and_availability(
             ) if st_t.matches.count_team_matches(tid) > 0 else set()
             half_df = st_t.matches.get_team_half_stats(tid)
             cur_half_mids = set(int(x) for x in half_df["match_id"].dropna().unique()) if not half_df.empty else set()
+            cur_tl_mids = st_t.matches.get_timeline_match_ids()
 
         missing_fx = [
             fx for fx in all_official_fin
             if _to_int(fx.get("id"), 0) > 0
-            and (_to_int(fx.get("id"), 0) not in cur_team_mids or _to_int(fx.get("id"), 0) not in cur_half_mids)
+            and (
+                _to_int(fx.get("id"), 0) not in cur_team_mids
+                or _to_int(fx.get("id"), 0) not in cur_half_mids
+                or _to_int(fx.get("id"), 0) not in cur_tl_mids
+            )
         ]
 
         # Resolve missing matches (L1 raw first -> network fetch if needed)

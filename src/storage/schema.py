@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import duckdb
 
-DB_SCHEMA_VERSION = "5.0"
+DB_SCHEMA_VERSION = "6.0"
 
 
 def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
@@ -513,9 +513,26 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         source VARCHAR DEFAULT 'fotmob',
         captured_utc TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS fact_match_timeline_events (
+        match_id BIGINT,
+        event_seq INT,
+        period INT,
+        minute INT,
+        overload_minute INT,
+        continuous_min DOUBLE,
+        event_type VARCHAR,
+        team_id BIGINT,
+        is_home BOOLEAN,
+        player_id BIGINT,
+        home_score_after INT,
+        away_score_after INT,
+        is_own_goal BOOLEAN,
+        PRIMARY KEY (match_id, event_seq)
+    );
     """)
 
-    # Idempotent column migration for pre-V3.2/V4.0/V5.0 DuckDB files
+    # Idempotent column migration for pre-V3.2/V4.0/V5.0/V6.0 DuckDB files
     migrations = [
         ("age", "INT DEFAULT 0"),
         ("tactical_role", "VARCHAR DEFAULT ''"),
@@ -535,6 +552,17 @@ def init_schema(conn: duckdb.DuckDBPyConnection) -> None:
         ("injured_sub_out", "BOOLEAN DEFAULT FALSE"),
         ("usual_pos_id", "INT DEFAULT -1"),
         ("match_pos_id", "INT DEFAULT -1"),
+        ("top_speed_kmh", "DOUBLE"),
+        ("running_m", "DOUBLE"),
+        ("sprinting_m", "DOUBLE"),
+        ("walking_m", "DOUBLE"),
+        ("jogging_m", "DOUBLE"),
+        ("tracking_available", "BOOLEAN DEFAULT FALSE"),
+        ("npxg", "DOUBLE DEFAULT 0.0"),
+        ("crosses_total", "INT DEFAULT 0"),
+        ("long_balls_total", "INT DEFAULT 0"),
+        ("saves_inside_box", "INT DEFAULT 0"),
+        ("has_line_breaking_passes", "BOOLEAN DEFAULT TRUE"),
     ]
     for col, col_def in migrations:
         conn.execute(f"ALTER TABLE fact_player_match ADD COLUMN IF NOT EXISTS {col} {col_def}")
