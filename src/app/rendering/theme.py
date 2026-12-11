@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 STYLE_MAP: Dict[str, Dict[str, Any]] = {
     "baseline": {"stroke": "#64748B", "fill": "#64748B", "fill_opacity": 0.08, "width": 2.0, "dash": "6,4", "marker": "none"},
@@ -32,34 +32,99 @@ TIER_COLORS: Dict[str, str] = {
 }
 
 
+def clean_signed_zero(val: Any, tol: float = 0.05, digits: Optional[int] = None) -> float:
+    """Eliminate IEEE-754 '-0.0' / '(-0)' display artifacts on small deltas (including banker's rounding at -0.5)."""
+    try:
+        f = float(val)
+    except Exception:
+        return 0.0
+    if digits is not None:
+        r = round(f, int(digits))
+        return 0.0 if r == 0.0 else f
+    return 0.0 if abs(f) <= float(tol) + 1e-12 else f
+
+
+def resolve_starting_60m_protection_names(
+    player_dossier: Optional[Dict[str, Any]] = None,
+    pre_readiness_ctx: Optional[Dict[str, Any]] = None,
+    limit: int = 3,
+) -> list[str]:
+    """
+    Single source of truth for single-match 60-65' protective sub-off candidates:
+    NEVER includes bench players! Prefers Pass-1 depth-aware `ifab_top3_protection_slots`
+    (guaranteed projected outfield starters), then falls back to Pass-0
+    `rest_or_medical_red + sub_cap_60m_q2` strictly intersected with `projected_xi` (non-GK).
+    """
+    pdos = player_dossier if isinstance(player_dossier, dict) else {}
+    xi = pdos.get("projected_xi") or []
+    xi_names_l = {
+        str(p.get("player_name") or "").strip().lower()
+        for p in xi
+        if str(p.get("line") or "").upper() != "GK" and p.get("player_name")
+    }
+    out: list[str] = []
+    seen: set[str] = set()
+    rl_gov = pdos.get("rl_rotation_governance") if isinstance(pdos, dict) else None
+    if isinstance(rl_gov, dict) and rl_gov.get("available"):
+        for sl in (rl_gov.get("ifab_top3_protection_slots") or []):
+            nm = str(sl.get("player_name") or "").strip()
+            if nm and nm.lower() not in seen and (not xi_names_l or nm.lower() in xi_names_l):
+                out.append(nm)
+                seen.add(nm.lower())
+                if len(out) >= limit:
+                    return out
+    rot = (pre_readiness_ctx or {}).get("rotation_plan", {}) if isinstance(pre_readiness_ctx, dict) else {}
+    for x in list(rot.get("rest_or_medical_red") or []) + list(rot.get("sub_cap_60m_q2") or []):
+        nm = str(x.get("player_name") or "").strip()
+        if nm and nm.lower() not in seen and (not xi_names_l or nm.lower() in xi_names_l):
+            out.append(nm)
+            seen.add(nm.lower())
+            if len(out) >= limit:
+                return out
+    return out
+
+
 def fmt_val(val: Any, fmt: str = "{:.2f}") -> str:
     if val is None:
         return "—"
     try:
-        return fmt.format(float(val))
+        f = float(val)
+        if abs(f) < 1e-9:
+            f = 0.0
+        return fmt.format(f)
     except Exception:
         return str(val)
 
 
 def fmt_axis_raw(ax_key: str, val: float) -> str:
+    v = clean_signed_zero(val, tol=1e-4)
     if ax_key == "half_pitch_tilt":
-        return f"{val:.1%}"
+        return f"{v:.1%}"
     if ax_key in ("set_play_xg_diff", "finishing_edge", "gk_goals_prevented"):
-        return f"{val:+.2f}"
-    return f"{val:.2f}"
+        return f"{v:+.2f}"
+    return f"{v:.2f}"
 
 
 def fmt_axis_delta(ax_key: str, val: float) -> str:
+    v = clean_signed_zero(val, tol=0.0005 if ax_key == "half_pitch_tilt" else 0.005)
     if ax_key == "half_pitch_tilt":
-        return f"{val:+.1%}"
-    return f"{val:+.2f}"
+        return f"{v:+.1%}"
+    return f"{v:+.2f}"
 
 
 _QUADRANT_ZH: Dict[str, str] = {
-    "Q1_FRESH_STRONG": "充沛稳健",
-    "Q2_OVERLOAD_RISK": "负荷偏高",
-    "Q3_FATIGUE_COLLAPSE": "疲劳高危",
-    "Q4_NON_LOAD_DECLINE": "状态异常下滑",
+    "Q1_FRESH_STRONG": "体能预期充沛",
+    "Q2_OVERLOAD_RISK": "负荷逼近上限·预期受限（建议60-65m保护）",
+    "Q3_FATIGUE_COLLAPSE": "体能预期下调·透支高危（建议轮休/替补≤25m）",
+    "Q4_NON_LOAD_DECLINE": "负荷充沛但跑动预期异常偏低（第10项核查）",
+    "UNAVAILABLE_OUT": "伤停缺阵",
+}
+
+_QUADRANT_SHORT_ZH: Dict[str, str] = {
+    "Q1_FRESH_STRONG": "体能预期充沛",
+    "Q2_OVERLOAD_RISK": "负荷逼近上限",
+    "Q3_FATIGUE_COLLAPSE": "透支高危",
+    "Q4_NON_LOAD_DECLINE": "低负荷跑动偏低",
     "UNAVAILABLE_OUT": "伤停缺阵",
 }
 
@@ -67,6 +132,7 @@ _STATUS_ZH: Dict[str, str] = {
     "OVERPERFORMED": "超出预期",
     "UNDERPERFORMED": "低于预期",
     "ON_EXPECTATION": "符合预期",
+    "CONTEXT_CONSERVED": "情境留力·按部署执行",
 }
 
 _ROLE_ZH: Dict[str, str] = {
@@ -74,7 +140,11 @@ _ROLE_ZH: Dict[str, str] = {
     "CB": "中卫",
     "WB_FB": "边卫/翼卫",
     "FB_WB": "边卫/翼卫",
+    "FB_4BACK": "边后卫",
+    "WB_3BACK": "边翼卫",
     "CM_DM": "中前卫/后腰",
+    "DM_ANCHOR": "拖后后腰",
+    "CM_B2B": "全能中场",
     "DM": "后腰",
     "B2B_CM": "全能中场",
     "AM_W": "边锋/前腰",
@@ -173,18 +243,36 @@ def fmt_expected_return_zh(ret: Any) -> str:
     return s
 
 
+_AVAIL_SOURCE_ZH: Dict[str, str] = {
+    "fotmob_squad": "官方阵容伤停名单",
+    "fotmob_last_lineup": "近场官方缺阵名单",
+    "match_injured_sub_out": "上场因伤退场记录",
+    "latest_match_unavailable": "最近一场缺阵记录",
+    "transfermarkt_injury": "转会市场伤病库",
+    "transfermarkt": "转会市场伤病库",
+}
+
+
+def _localize_avail_sources_zh(s: str) -> str:
+    out = s
+    for raw_k, zh_v in sorted(_AVAIL_SOURCE_ZH.items(), key=lambda kv: -len(kv[0])):
+        if raw_k in out:
+            out = out.replace(raw_k, zh_v)
+    return out
+
+
 def fmt_injury_label_zh(label: Any) -> str:
-    """Localize embedded English status codes and return dates inside injury/ML driver strings."""
+    """Localize embedded English status codes, raw source keys, and return dates inside injury/ML driver strings."""
     s = str(label or "").strip()
     if not s:
         return "伤停缺阵"
     for code, zh in sorted(_AVAIL_STATUS_ZH.items(), key=lambda kv: -len(kv[0])):
         if code in s:
             s = s.replace(code, zh)
+    s = _localize_avail_sources_zh(s)
     marker = "预计复出:"
     if marker in s:
         prefix, rest = s.split(marker, 1)
-        # Handle either end-of-string ')'/'）' or mid-string '; ' (e.g. top_drivers with source tag)
         sep_idx = -1
         for sep in (";", "；", "）", ")"):
             idx = rest.find(sep)
@@ -276,6 +364,8 @@ def fmt_driver_zh(drv: Any) -> str:
     s = str(drv or "").strip()
     if not s:
         return "状态平稳"
+    if any(k in s for k in _AVAIL_SOURCE_ZH) or "来源:" in s or "官方伤停" in s:
+        return fmt_injury_label_zh(s)
     if "injuredPlayerOut" in s or "因伤被换下" in s:
         return "上一场因伤提前退场"
     if "恢复半衰期较长" in s or "τ=" in s:
@@ -302,7 +392,9 @@ def fmt_driver_zh(drv: Any) -> str:
         return "近期跑动覆盖与回追积极性充沛"
     if "近期赛程负荷偏高" in s or "ATL" in s or "ACWR" in s:
         return "近期连续出战负荷偏高，肌肉疲劳累积明显"
-    return s.split("(Z=")[0].split("(-")[0].split("(τ=")[0].split("(injuredPlayerOut")[0].strip() or s
+    return _localize_avail_sources_zh(
+        s.split("(Z=")[0].split("(-")[0].split("(τ=")[0].split("(injuredPlayerOut")[0].strip() or s
+    )
 
 
 def fmt_cap_zh(cap: Any) -> str:
@@ -453,13 +545,112 @@ _TACTICAL_ROLE_ZH = {
     "GK": "门将",
     "CB": "中卫",
     "WB_FB": "边卫/翼卫",
+    "FB_4BACK": "边后卫",
+    "WB_3BACK": "边翼卫",
     "CM_DM": "中前卫/后腰",
+    "DM_ANCHOR": "拖后后腰",
+    "CM_B2B": "全能中场",
     "AM_W": "边锋/前腰",
     "ST": "中锋",
     "DEF": "后卫",
     "MID": "中场",
     "FWD": "前锋",
     "SQUAD": "一线队",
+}
+
+# === V6.0 Single-Match Radar Axes, Dual-Channel Effort, RL Governance & Anti-Jargon Dictionaries ===
+SINGLE_MATCH_AXIS_COMPACT_ZH: Dict[str, str] = {
+    "finishing": "终结",
+    "creation": "创造",
+    "progression": "推进",
+    "off_duel": "突破",
+    "def_duel": "防守",
+    "aerial_pivot": "争顶",
+    "physical": "跑动",
+    "ball_security": "稳健",
+    "gk_shot_stopping": "扑救",
+    "gk_sweeping_claims": "出击",
+    "pass_accuracy": "出球",
+}
+
+SINGLE_MATCH_GK_AXIS_COMPACT_ZH: Dict[str, str] = {
+    "gk_shot_stopping": "扑救",
+    "gk_sweeping_claims": "出击",
+    "pass_accuracy": "出球",
+    "progression": "长传",
+    "ball_security": "稳健",
+}
+
+SINGLE_MATCH_AXIS_FULL_ZH: Dict[str, str] = {
+    "finishing": "终结效率",
+    "creation": "机会创造",
+    "progression": "传导推进",
+    "off_duel": "进攻对抗",
+    "def_duel": "防守对抗",
+    "aerial_pivot": "空中支点",
+    "physical": "跑动覆盖",
+    "ball_security": "控球稳健",
+    "gk_shot_stopping": "门线扑救",
+    "gk_sweeping_claims": "出击制空",
+    "pass_accuracy": "短传出球",
+}
+
+_EFFORT_CHANNEL_ZH: Dict[str, str] = {
+    "OPTICAL_DIRECT": "📡 光学追踪实测",
+    "EVENT_LOCOMOTOR_PROXY": "📊 赛事动作估算",
+    "GK_EXEMPT": "🟢 门将低代谢豁免",
+    "UNRATED_CAMEO": "短时登场样本不足",
+}
+
+_DIVERGENCE_CODE_ZH: Dict[str, str] = {
+    "CROSS_ROLE_BOOST_PRIMARY_SLIP": "⚖️ 功过并存·攻强守漏",
+    "CROSS_ROLE_BOOST_PRIMARY_SOLID": "✨ 兼顾有余·跨责加分",
+    "PRIMARY_OVERPERFORM": "🌟 主责突出",
+    "PRIMARY_UNDERPERFORM": "📉 主责吃紧",
+    "PRIMARY_TIGHT_PRESSURE": "➖ 局部承压·对抗偏紧",
+    "CONTEXT_CONSERVED_ON_PLAN": "🛡️ 情境留力·按部署执行",
+    "PRIMARY_SOLID_MATCH": "✅ 主责稳健",
+    "UNRATED_CAMEO": "短时亮相（不作主责评级）",
+}
+
+_RL_ACTION_ZH: Dict[str, str] = {
+    "A0_REST": "建议本轮轮休",
+    "A1_BENCH_SUB": "建议替补登场（≤30m）",
+    "A2_STARTER_TACTICAL_CAP": "建议首发·60m保护换下",
+    "A3_STARTER_FULL": "状态充沛·可打满90m",
+    "GK_AVAILABLE_90M": "门将低代谢豁免（可打满90m）",
+    "GK_MEDICAL_GATE10_CHECK": "门将伤情需队医复核",
+    "UNAVAILABLE_OUT": "伤停缺阵不可出战",
+}
+
+_RL_POLICY_MODE_ZH: Dict[str, str] = {
+    "OFFLINE_RL_MBDP_ACTIVE": "生理动力学规划模型生效",
+    "OFFLINE_RL_PEVI_ACTIVE": "保守策略价值模型生效",
+    "CONSERVATIVE_RULE_FALLBACK": "稳健体能规则护航",
+}
+
+_EFFORT_ALERT_ZH: Dict[str, str] = {
+    "OPTICAL_EFFORT_DROP_CONFIRMED": "光学跑动显著低于场景预期",
+    "EFFORT_DOWNGRADE_CONFIRMED": "持续跑动覆盖低于场景预期",
+    "PROXY_WATCH_SOFT": "单场覆盖偏低（软提醒·待观察）",
+    "ABOVE_CONTEXT_EXPECTATION": "跑动覆盖高于场景预期",
+    "CONSERVED_ON_PLAN": "按赛程/比分部署合理降速",
+    "ON_CONTEXT_EXPECTATION": "跑动覆盖贴合场景预期",
+    "EFFORT_NORMAL": "跑动覆盖处于正常区间",
+    "GK_EXEMPT": "门将低代谢豁免",
+    "UNRATED_CAMEO": "出场不足15m暂不评估",
+}
+
+_MATURITY_TIER_ZH: Dict[str, str] = {
+    "CORE_ESTABLISHED": "核心稳定样本",
+    "PROSPECT_SMALL_SAMPLE": "小样本观察",
+}
+
+_SAMPLE_RELIABILITY_ZH: Dict[str, str] = {
+    "HIGH": "完整时长样本",
+    "MEDIUM": "中等时长样本",
+    "LOW_SUB_SHRUNK": "短时替补收缩口径",
+    "UNRATED_CAMEO": "短时亮相（不作单场雷达评级）",
 }
 
 _ADHERENCE_ZH = {
@@ -470,6 +661,137 @@ _ADHERENCE_ZH = {
 }
 
 _MISSING_FACTOR_LOGGED: set = set()
+
+
+def fmt_quadrant_short_zh(quad: Any) -> str:
+    s = str(quad or "").strip()
+    return _QUADRANT_SHORT_ZH.get(s, fmt_quadrant_zh(s))
+
+
+def fmt_radar_axis_zh(axis_key: Any, *, is_gk: bool = False, compact: bool = True) -> str:
+    k = str(axis_key or "").strip()
+    if compact:
+        if is_gk and k in SINGLE_MATCH_GK_AXIS_COMPACT_ZH:
+            return SINGLE_MATCH_GK_AXIS_COMPACT_ZH[k]
+        return SINGLE_MATCH_AXIS_COMPACT_ZH.get(k, k)
+    if is_gk and k == "progression":
+        return "长传发动"
+    return SINGLE_MATCH_AXIS_FULL_ZH.get(k, k)
+
+
+def fmt_effort_channel_zh(channel: Any) -> str:
+    return _EFFORT_CHANNEL_ZH.get(str(channel or "").strip(), "📊 赛事动作估算")
+
+
+def fmt_divergence_code_zh(code: Any) -> str:
+    return _DIVERGENCE_CODE_ZH.get(str(code or "").strip(), "✅ 主责稳健")
+
+
+def fmt_rl_action_zh(action: Any) -> str:
+    return _RL_ACTION_ZH.get(str(action or "").strip(), "按常规体能节奏使用")
+
+
+def fmt_rl_policy_mode_zh(mode: Any) -> str:
+    return _RL_POLICY_MODE_ZH.get(str(mode or "").strip(), "稳健体能规则护航")
+
+
+def fmt_effort_alert_zh(code: Any) -> str:
+    return _EFFORT_ALERT_ZH.get(str(code or "").strip(), "跑动覆盖处于正常区间")
+
+
+def fmt_maturity_tier_zh(tier: Any) -> str:
+    return _MATURITY_TIER_ZH.get(str(tier or "").strip(), "常规样本")
+
+
+def fmt_sample_reliability_zh(rel: Any) -> str:
+    return _SAMPLE_RELIABILITY_ZH.get(str(rel or "").strip(), "常规样本")
+
+
+def fmt_depth_warning_zh(code: Any) -> str:
+    c = str(code or "").strip()
+    if c == "SEVERE_DEPTH_DROP_WARNING":
+        return "⚠️ 替补深度断层警示（慎做大幅轮换）"
+    return ""
+
+
+def fmt_fifa_window_alert_zh(active: Any) -> str:
+    return "🌍 国际比赛日窗口归队（赛前需队医核查国家队消耗）" if bool(active) else ""
+
+
+def fmt_cf_freshness_zh(cf_n: Any) -> str:
+    """Format 0m/30m/60m/90m counterfactual next-match freshness cleanly (never prints raw dicts)."""
+    if not isinstance(cf_n, dict) or not cf_n:
+        return "—"
+    parts: list[str] = []
+    for k in ("0m", "30m", "60m", "90m"):
+        entry = cf_n.get(k)
+        val = entry.get("next_freshness") if isinstance(entry, dict) else entry
+        if val is not None:
+            try:
+                parts.append(f"{float(val):.1f}")
+            except Exception:
+                parts.append("—")
+        else:
+            parts.append("—")
+    return " / ".join(parts)
+
+
+def is_sandwich_rotation(rot_starters: Any) -> bool:
+    """Return True iff rotated starters include a genuine sandwich/cup/congestion reason code."""
+    if not rot_starters:
+        return False
+    items = [rot_starters] if isinstance(rot_starters, dict) else list(rot_starters)
+    for r in items:
+        codes = (r.get("reason_codes") or []) if isinstance(r, dict) else []
+        if any(any(tok in str(c).upper() for tok in ("SANDWICH", "CUP", "CONGESTION")) for c in codes):
+            return True
+    return False
+
+
+def fmt_context_tag_zh(
+    *,
+    is_starter: bool,
+    minutes: int,
+    sub_on_min: int = 0,
+    entry_gd: Optional[float] = None,
+    w_lead2_plus: float = 0.0,
+    hours_to_next: Optional[float] = None,
+    next_opponent_name: str = "",
+    c_sched_player: float = 0.0,
+    is_prematch: bool = False,
+) -> str:
+    """Human-friendly Chinese context tag explaining schedule conservation & on-pitch game state."""
+    parts: list[str] = []
+    if is_prematch:
+        if not is_starter and minutes > 0:
+            est_on = max(90 - int(minutes), 55)
+            parts.append(f"预计{est_on}'替补")
+        elif int(minutes) < 45 and int(minutes) > 0:
+            parts.append("短时替补口径")
+    else:
+        if not is_starter:
+            gd_s = ""
+            if entry_gd is not None:
+                gd_i = int(round(float(entry_gd)))
+                if gd_i > 0:
+                    gd_s = f"(+{gd_i}领先)"
+                elif gd_i < 0:
+                    gd_s = f"({gd_i}落后)"
+                else:
+                    gd_s = "(平局)"
+            parts.append(f"{int(sub_on_min)}'入场{gd_s}")
+        elif int(minutes) < 55:
+            parts.append(f"首发{int(minutes)}m早换")
+        if w_lead2_plus >= 0.50:
+            parts.append("大比分领先控场")
+
+    if hours_to_next is not None and float(hours_to_next) <= 108.0 and c_sched_player >= 0.10:
+        opp_s = f"战{next_opponent_name}" if next_opponent_name else "迎下轮"
+        parts.append(f"{int(round(float(hours_to_next)))}h{opp_s}留力")
+    elif c_sched_player >= 0.16:
+        parts.append("多线赛程留力")
+
+    return " · ".join(parts) if parts else ("短时替补口径" if (int(minutes) < 45 and int(minutes) > 0) else "常规竞争局面")
 
 
 def fmt_style_code_zh(code: Any) -> str:
@@ -680,4 +1002,14 @@ def build_base_html_css(accent_hex: str = "#C8102E", header_gradient: str = "lin
   .timeline-list li.ev-goal {{ border-left-color: #16A34A; background: #F0FDF4; }}
   .timeline-list li.ev-warn {{ border-left-color: #DC2626; background: #FEF2F2; }}
   .wrap-cell {{ white-space: normal; min-width: 180px; }}
+  .radar-toolbar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }}
+  .radar-pills {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  .radar-pill {{ border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; }}
+  .radar-pill.active {{ background: var(--accent); color: #FFFFFF; border-color: var(--accent); }}
+  .radar-toggles {{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: #334155; }}
+  .radar-toggles label {{ display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }}
+  .radar-row-btn {{ cursor: pointer; }}
+  .radar-row-btn:hover {{ background: #F1F5F9; }}
+  .radar-row-btn.selected {{ background: #EFF6FF; }}
+  .badge-amber-contrast {{ background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }}
 """

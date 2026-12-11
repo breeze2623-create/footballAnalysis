@@ -42,6 +42,7 @@ def run_verify(cfg: Dict[str, Any], db_path: Optional[Path] = None) -> Dict[str,
         s_df = store.matches.get_team_shots(tid)
         p_df = store.players.get_team_appearances(tid, only_played=True)
         opp_n = store.baselines.count()
+        tl_mids = store.matches.get_timeline_match_ids()
 
     issues: List[str] = []
     if m_df.empty:
@@ -55,12 +56,24 @@ def run_verify(cfg: Dict[str, Any], db_path: Optional[Path] = None) -> Dict[str,
                 if (valid[col] > 0).mean() < 0.5:
                     issues.append(f"球队字段 {col} 非零覆盖率 <50%，请检查 database/raw/fotmob/matches/ 映射")
 
+    optical_rows = 0
     if p_df.empty:
         issues.append("fact_player_match 无出场记录")
     else:
         for col in ["rating", "passes_total", "dribbled_past", "possession_lost"]:
-            if (p_df[col] > 0).sum() == 0:
+            if (p_df[col].fillna(0) > 0).sum() == 0:
                 issues.append(f"球员字段 {col} 全为 0，请核对 playerStats 键名")
+        if "distance_km" in p_df.columns:
+            non_null_dist = p_df["distance_km"].dropna()
+            non_zero_dist = non_null_dist[non_null_dist > 0]
+            optical_rows = int(len(non_zero_dist))
+            bad_dist = non_zero_dist[(non_zero_dist <= 0.0) | (non_zero_dist > 22.0)]
+            if len(bad_dist) > 0:
+                issues.append(
+                    f"distance_km 存在超出 (0, 22] km 物理边界的异常值 ({len(bad_dist)} 行，max={float(bad_dist.max()):.2f})，请核对米→千米单位归一"
+                )
+        if not s_df.empty and "shots_in_box" in p_df.columns and (p_df["shots_in_box"].fillna(0) > 0).sum() == 0:
+            issues.append("球员 shots_in_box 全为 0，请检查 shotmap isFromInsideBox 聚合映射")
 
     bounds = {}
     if not s_df.empty:
@@ -77,6 +90,8 @@ def run_verify(cfg: Dict[str, Any], db_path: Optional[Path] = None) -> Dict[str,
             "shots": len(s_df),
             "player_appearances": len(p_df),
             "opponent_baselines": int(opp_n),
+            "timeline_matches": int(len(tl_mids)),
+            "optical_tracking_rows": int(optical_rows),
         },
         "shot_coord_bounds": bounds,
         "issues": issues,

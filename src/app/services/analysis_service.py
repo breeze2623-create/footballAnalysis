@@ -348,15 +348,17 @@ def _resolve_review_target(
 
 
 def _attach_snapshot_metadata(target: Dict[str, Any], eng: Dict[str, Any]) -> None:
-    """Attach declarative EngineRunSnapshot capabilities, factor_ledger, and engine_manifests to a briefing payload."""
+    """Attach declarative EngineRunSnapshot capabilities, factor_ledger, engine_manifests, and param_lineage."""
     snap = eng.get("engine_snapshot")
     if snap is None:
         return
+    mut = snap.to_mutable_dict()
     target["protocol_version"] = snap.protocol_version
     target["engine_version_fingerprint"] = snap.engine_version_fingerprint
     target["capabilities"] = sorted(snap.capabilities)
     target["factor_ledger"] = [fc.to_dict() for fc in snap.factor_ledger]
-    target["engine_manifests"] = snap.to_mutable_dict().get("engine_manifests", {})
+    target["engine_manifests"] = mut.get("engine_manifests", {})
+    target["param_lineage"] = mut.get("param_lineage", {})
 
 
 def _enrich_pre_match_preview(
@@ -380,6 +382,7 @@ def _enrich_pre_match_preview(
     rest_players_override: Optional[List[str]] = None,
     ref_utc: Optional[datetime] = None,
     sim_params: Optional[Dict[str, Any]] = None,
+    player_ctx_params: Optional[Dict[str, Any]] = None,
     is_live_preview: bool = True,
 ) -> Dict[str, Any]:
     """Attach V3.2 Broadcaster-Grade pre-match intelligence + Engine 3 Coach/Cross-Matchup/Env/What-If."""
@@ -450,6 +453,9 @@ def _enrich_pre_match_preview(
         projected_lineup=proj_lineup,
         ref_utc=ref_utc or ko_dt,
         sim_params=sim_params,
+        player_ctx_params=player_ctx_params,
+        match_simulation=match_simulation,
+        engine3_tactical=engine3_tactical,
     )
     tactical_matchup = build_pre_match_tactical_matchup(
         cfg,
@@ -491,6 +497,7 @@ def _enrich_pre_match_preview(
         our_tempo_weights_15m=(tact_field or {}).get("our_tempo_weights_15m"),
         opp_tempo_weights_15m=(tact_field or {}).get("opp_tempo_weights_15m"),
         sim_params=sim_params,
+        player_dossier=player_dossier,
     )
     cue_sheet = synthesize_pre_match_commentary(
         team_name=str(cfg.get("team_name", "我方")),
@@ -543,6 +550,7 @@ def _enrich_post_match_review(
     preopened_opp_conn=None,
     preopened_fetch_meta: Optional[Dict[str, Any]] = None,
     engine3_tactical: Optional[Dict[str, Any]] = None,
+    player_ctx_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Attach V3.2 Broadcaster-Grade post-match intelligence + Engine 3 Coach/Tactical Drift Audit."""
     if not isinstance(review, dict) or not review.get("available"):
@@ -597,6 +605,8 @@ def _enrich_post_match_review(
             physical_audit=physical_audit,
             corpus_conn=corpus_conn,
             opponent_conn=opp_conn,
+            player_ctx_params=player_ctx_params,
+            engine3_tactical=engine3_tactical,
         )
         tactical_review = build_post_match_tactical_review(
             team_conn,
@@ -673,6 +683,7 @@ def run_full_analysis(
     auto_fetch_opponent: Optional[bool] = None,
     snapshot_store: Optional[PreMatchSnapshotStore] = None,
     use_disk_opponent_db: Optional[bool] = None,
+    param_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Full dual-engine + Engine 2.5 + Engine 3 Tactical + Broadcaster Match Intelligence MECE analysis."""
     target_db, target_corpus = _resolve_db_paths(cfg, db_path, corpus_db_path)
@@ -728,6 +739,7 @@ def run_full_analysis(
                 use_cache=disk_cache,
                 feature_cache=feature_cache,
                 model_cache=model_cache,
+                param_overrides=param_overrides,
             )
             eng = facade.run_full_suite(
                 review_match_id=review_match_id,
@@ -769,10 +781,11 @@ def run_full_analysis(
                     fb_item["source"] = f"static_table_fallback (n={fb_item.get('matches_played', 0)})"
                     rev_opp_map[int(r_tgt["opponent_id"])] = fb_item
 
-            param_bundle = resolve_engine_params(cfg)
+            param_bundle = resolve_engine_params(cfg, overrides=param_overrides)
             eff_cfg = apply_engine1_prior_to_cfg(cfg, param_bundle)
             sched_params = param_bundle.for_engine("engine2_schedule_mod")
             sim_params = param_bundle.for_engine("engine_simulation")
+            player_ctx_params = param_bundle.for_engine("engine_player_context")
 
             radar_bundle = build_all_radar_outputs(
                 team_db.conn,
@@ -812,6 +825,7 @@ def run_full_analysis(
                 match_simulation=eng.get("match_simulation"),
                 what_if_scenarios=eng.get("what_if_scenarios"),
                 sim_params=sim_params,
+                player_ctx_params=player_ctx_params,
                 is_live_preview=True,
             )
             _attach_snapshot_metadata(radar_bundle["match_review"], rev_eng)
@@ -830,6 +844,7 @@ def run_full_analysis(
                 preopened_opp_conn=rev_opp_conn,
                 preopened_fetch_meta=rev_fetch_meta,
                 engine3_tactical=rev_e3,
+                player_ctx_params=player_ctx_params,
             )
         finally:
             if rev_opp_client is not None:
@@ -1042,6 +1057,7 @@ def run_match_briefing(
                 eff_cfg = apply_engine1_prior_to_cfg(cfg, param_bundle)
                 sched_params = param_bundle.for_engine("engine2_schedule_mod")
                 sim_params = param_bundle.for_engine("engine_simulation")
+                player_ctx_params = param_bundle.for_engine("engine_player_context")
                 prev_opp_map = _merge_opponent_baselines(active_team_conn, active_opp_conn, corpus_conn)
 
                 payload = build_pre_match_preview(
@@ -1094,18 +1110,20 @@ def run_match_briefing(
                     rest_players_override=rest_players_override,
                     ref_utc=eff_ref_utc,
                     sim_params=sim_params,
+                    player_ctx_params=player_ctx_params,
                     is_live_preview=(not is_causal_replay),
                 )
 
                 stem = f"{team_key}_match_preview"
                 chart_files: Dict[str, Optional[str]] = {}
-                svg_radar, svg_quadrant, svg_scoreline, svg_tempo = "", "", "", ""
+                svg_radar, svg_quadrant, svg_scoreline, svg_tempo, svg_player_radars = "", "", "", "", ""
                 if payload.get("available") and render_charts:
                     chart_files, svg_radar, svg_quadrant = generate_preview_charts(
                         team_name, stem, payload, engine2_ml, charts_dir
                     )
                     svg_scoreline = str(chart_files.get("_scoreline_svg_inline") or "")
                     svg_tempo = str(chart_files.get("_tempo_15m_svg_inline") or "")
+                    svg_player_radars = str(chart_files.get("_player_radars_svg_inline") or "")
                     payload["chart_files"] = _clean_chart_files_for_json(chart_files)
 
                 out_json = target_out / f"{stem}.json"
@@ -1126,6 +1144,7 @@ def run_match_briefing(
                             svg_quadrant=svg_quadrant,
                             svg_scoreline=svg_scoreline,
                             svg_tempo=svg_tempo,
+                            svg_player_radars=svg_player_radars,
                         ),
                         encoding="utf-8",
                     )
@@ -1205,6 +1224,7 @@ def run_match_briefing(
             eff_cfg = apply_engine1_prior_to_cfg(cfg, param_bundle)
             sched_params = param_bundle.for_engine("engine2_schedule_mod")
             sim_params = param_bundle.for_engine("engine_simulation")
+            player_ctx_params = param_bundle.for_engine("engine_player_context")
 
             payload = build_post_match_review(
                 active_rev_team_conn,
@@ -1233,16 +1253,18 @@ def run_match_briefing(
                 preopened_opp_conn=opp_conn,
                 preopened_fetch_meta=fetch_meta,
                 engine3_tactical=rev_e3,
+                player_ctx_params=player_ctx_params,
             )
 
             mid_tag = payload.get("match_info", {}).get("match_id", match_id or "latest")
             stem = f"{team_key}_match_review_{mid_tag}"
             chart_files = {}
-            svg_radar, svg_player_delta, svg_physical_shift = "", "", ""
+            svg_radar, svg_player_delta, svg_physical_shift, svg_player_radars = "", "", "", ""
             if payload.get("available") and render_charts:
                 chart_files, svg_radar = generate_review_charts(team_name, stem, payload, charts_dir)
                 svg_player_delta = str(chart_files.get("_player_delta_svg_inline") or "")
                 svg_physical_shift = str(chart_files.get("_physical_shift_svg_inline") or "")
+                svg_player_radars = str(chart_files.get("_player_radars_svg_inline") or "")
                 payload["chart_files"] = _clean_chart_files_for_json(chart_files)
 
             out_json = target_out / f"{stem}.json"
@@ -1261,6 +1283,7 @@ def run_match_briefing(
                         svg_radar=svg_radar,
                         svg_player_delta=svg_player_delta,
                         svg_physical_shift=svg_physical_shift,
+                        svg_player_radars=svg_player_radars,
                     ),
                     encoding="utf-8",
                 )
@@ -1285,6 +1308,7 @@ def run_fatigue_backtest_report(
     replay_players: Optional[List[str]] = None,
     use_cache: Optional[bool] = None,
     auto_sync_corpus: bool = True,
+    param_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Run Engine 2.5 Walk-Forward Backtest & Player Trajectory Replay on live online league corpus."""
     target_db, target_corpus = _resolve_db_paths(cfg, db_path, corpus_db_path)
@@ -1298,7 +1322,13 @@ def run_fatigue_backtest_report(
         corpus_client = DuckDBClient(target_corpus) if target_corpus is not None else None
         try:
             corpus_conn = corpus_client.conn if corpus_client is not None else None
-            facade = QuantEngineFacade(team_db.conn, cfg, corpus_conn=corpus_conn, use_cache=disk_cache)
+            facade = QuantEngineFacade(
+                team_db.conn,
+                cfg,
+                corpus_conn=corpus_conn,
+                use_cache=disk_cache,
+                param_overrides=param_overrides,
+            )
             out = facade.run_fatigue_backtest(replay_players=replay_players)
         finally:
             if corpus_client is not None:
@@ -1315,6 +1345,7 @@ def run_fatigue_backtest_report(
         "champion_model": ml_res.get("champion_model"),
         "conformal_q80_sigma": ml_res.get("conformal_q80_sigma"),
         "outfield_ridge_weights": ml_res.get("outfield_ridge_weights"),
+        "effort_rl_summary": ml_res.get("effort_rl_summary"),
         "walk_forward_backtest": ml_res.get("walk_forward_backtest"),
         "latest_readiness_board": ml_res.get("players", []),
         "player_replays": replays,

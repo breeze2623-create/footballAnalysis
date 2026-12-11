@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from src.app.rendering.charts_png import (
     save_player_delta_png,
+    save_player_radar_matrix_png,
     save_post_match_physical_png,
     save_radar_png,
     save_readiness_quadrant_png,
@@ -14,6 +15,7 @@ from src.app.rendering.charts_png import (
 )
 from src.app.rendering.charts_svg import (
     render_player_delta_svg,
+    render_player_radar_matrix_svg,
     render_post_match_physical_svg,
     render_radar_svg,
     render_readiness_quadrant_svg,
@@ -24,7 +26,7 @@ from src.app.rendering.charts_svg import (
 
 
 def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str) -> Dict[str, Dict[str, Any]]:
-    """Generate SVG + PNG charts for Team, Five Channels, Pre-Match (+Scoreline), Post-Match (+Player Delta), 4 Lines, Engine 2 & Engine 2.5."""
+    """Generate SVG + PNG charts for Team, Five Channels, Pre-Match (+Scoreline +Player Radars), Post-Match (+Player Delta +Player Radars), 4 Lines, Engine 2 & Engine 2.5."""
     charts_dir.mkdir(parents=True, exist_ok=True)
     artifacts: Dict[str, Dict[str, Any]] = {}
     team_name = report.get("team", team_key)
@@ -80,6 +82,22 @@ def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str)
                 "svg_inline": sc_svg,
             }
 
+        pdos = prev.get("player_dossier")
+        if isinstance(pdos, dict) and pdos.get("available") and pdos.get("all_players"):
+            pr_title = f"{team_name} vs {fx['opponent']} 赛前焦点球员多维期望雷达（2×3）"
+            pr_sub = f"{fx['competition']} ｜ {fx['venue_label']} ｜ 赛季常态点线 vs 本场赛程与对位情境期望虚线（★为核心主责维）"
+            pr_svg = render_player_radar_matrix_svg(pr_title, pr_sub, pdos["all_players"], mode="preview")
+            pr_svg_p = charts_dir / f"{team_key}_match_preview_player_radars.svg"
+            pr_png_p = charts_dir / f"{team_key}_match_preview_player_radars.png"
+            pr_svg_p.write_text(pr_svg, encoding="utf-8")
+            pr_png_ok = save_player_radar_matrix_png(pr_png_p, pr_title, pr_sub, pdos["all_players"], mode="preview")
+            artifacts["match_preview_player_radars"] = {
+                "title": pr_title,
+                "svg_rel": f"charts/{pr_svg_p.name}",
+                "png_rel": f"charts/{pr_png_p.name}" if pr_png_ok else None,
+                "svg_inline": pr_svg,
+            }
+
     rev = report.get("match_review", {})
     if rev.get("available"):
         mi = rev["match_info"]
@@ -93,7 +111,7 @@ def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str)
         pe = rev.get("player_evaluation")
         if isinstance(pe, dict) and pe.get("available") and pe.get("chart_rows"):
             pd_title = f"{team_name} vs {mi['opponent']} ({mi['score']}) 本场球员实测 vs 期望偏差图"
-            pd_sub = "严格零泄露赛前基线按实出分钟折算｜绿柱向右=超预期 ↑ · 红柱向左=低于预期 ↓"
+            pd_sub = "严格零泄露赛前基线按实出时段与留力情境折算｜绿柱=超预期 · 琥珀柱=攻强守漏 · 红柱=低于预期"
             pd_svg = render_player_delta_svg(pd_title, pd_sub, pe["chart_rows"])
             pd_svg_p = charts_dir / f"{team_key}_match_review_player_delta.svg"
             pd_png_p = charts_dir / f"{team_key}_match_review_player_delta.png"
@@ -104,6 +122,22 @@ def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str)
                 "svg_rel": f"charts/{pd_svg_p.name}",
                 "png_rel": f"charts/{pd_png_p.name}" if pd_png_ok else None,
                 "svg_inline": pd_svg,
+            }
+
+        if isinstance(pe, dict) and pe.get("available") and pe.get("all_players"):
+            mvp_id_rev = (pe.get("mvp") or {}).get("player_id")
+            rr_title = f"{team_name} vs {mi['opponent']} ({mi['score']}) 焦点球员多维期望 vs 实测雷达（2×3）"
+            rr_sub = "赛季常态（点线） vs 本场情境期望（虚线） vs 本场实测（红/琥珀实线｜★为核心主责维）"
+            rr_svg = render_player_radar_matrix_svg(rr_title, rr_sub, pe["all_players"], mode="review", mvp_id=mvp_id_rev)
+            rr_svg_p = charts_dir / f"{team_key}_match_review_player_radars.svg"
+            rr_png_p = charts_dir / f"{team_key}_match_review_player_radars.png"
+            rr_svg_p.write_text(rr_svg, encoding="utf-8")
+            rr_png_ok = save_player_radar_matrix_png(rr_png_p, rr_title, rr_sub, pe["all_players"], mode="review", mvp_id=mvp_id_rev)
+            artifacts["match_review_player_radars"] = {
+                "title": rr_title,
+                "svg_rel": f"charts/{rr_svg_p.name}",
+                "png_rel": f"charts/{rr_png_p.name}" if rr_png_ok else None,
+                "svg_inline": rr_svg,
             }
 
     plines = radars.get("player_line_radars", {})
@@ -141,10 +175,10 @@ def generate_all_charts(report: Dict[str, Any], charts_dir: Path, team_key: str)
 
     ml2 = report.get("engine2_ml_readiness", {})
     if isinstance(ml2, dict) and ml2.get("available") and ml2.get("players"):
-        ml_title = f"{team_name} 引擎2.5：生理负荷充沛度 vs 个体运动机能四象限图"
+        ml_title = f"{team_name} 引擎2.5：当前生理负荷余量 vs 下轮场景化体能预期四象限图"
         ml_sub = (
-            f"冠军模型: {ml2.get('champion_model', '—')} | 训练样本: 外场 {ml2.get('train_outfield_rows', 0)} / 门将 {ml2.get('train_gk_rows', 0)} | "
-            f"红灯 {ml2.get('summary_counts', {}).get('tiers', {}).get('RED_HIGH_RISK', 0)} / 黄灯 {ml2.get('summary_counts', {}).get('tiers', {}).get('AMBER_WATCH', 0)}"
+            f"训练样本: 外场 {ml2.get('train_outfield_rows', 0)} / 门将 {ml2.get('train_gk_rows', 0)} | "
+            f"高危红灯 {ml2.get('summary_counts', {}).get('tiers', {}).get('RED_HIGH_RISK', 0)} 人 / 警戒黄灯 {ml2.get('summary_counts', {}).get('tiers', {}).get('AMBER_WATCH', 0)} 人"
         )
         q_svg = render_readiness_quadrant_svg(ml_title, ml_sub, ml2["players"])
         q_svg_path = charts_dir / f"{team_key}_ml_readiness_quadrant.svg"
@@ -171,8 +205,10 @@ def generate_preview_charts(
     """
     Generate standalone Pre-Match charts (SVG + PNG):
       1) 7-Axis Expected vs Baseline Radar
-      2) Engine 2.5 Individual Readiness 4-Quadrant
-      3) Scoreline Probability Matrix & W/D/L Distribution (stored in chart_files['scoreline_*'])
+      2) Engine 2.5 Individual Physical Expectation 4-Quadrant
+      3) Scoreline Probability Matrix & W/D/L Distribution (scoreline_*)
+      4) 15-Minute Tempo & Sub Windows (tempo_15m_*)
+      5) 2x3 Focus Player Multi-Dimensional Expected Radar Matrix (player_radars_*)
     """
     charts_dir.mkdir(parents=True, exist_ok=True)
     chart_files: Dict[str, Optional[str]] = {}
@@ -230,9 +266,22 @@ def generate_preview_charts(
             chart_files["tempo_15m_png"] = f"charts/{t15_png_p.name}" if t15_png_ok else None
             chart_files["_tempo_15m_svg_inline"] = svg_t15
 
+    pdos = preview.get("player_dossier")
+    if isinstance(pdos, dict) and pdos.get("available") and pdos.get("all_players"):
+        pr_title = f"{team_name}（{fx['venue_label']}）vs {fx['opponent']} — 焦点球员多维期望雷达（2×3）"
+        pr_sub = f"{fx['competition']} ｜ 赛季常态点线 vs 赛程×对位情境期望虚线（★为各位置核心主责维）"
+        svg_pr = render_player_radar_matrix_svg(pr_title, pr_sub, pdos["all_players"], mode="preview")
+        pr_svg_p = charts_dir / f"{stem}_player_radars.svg"
+        pr_png_p = charts_dir / f"{stem}_player_radars.png"
+        pr_svg_p.write_text(svg_pr, encoding="utf-8")
+        pr_png_ok = save_player_radar_matrix_png(pr_png_p, pr_title, pr_sub, pdos["all_players"], mode="preview")
+        chart_files["player_radars_svg"] = f"charts/{pr_svg_p.name}"
+        chart_files["player_radars_png"] = f"charts/{pr_png_p.name}" if pr_png_ok else None
+        chart_files["_player_radars_svg_inline"] = svg_pr
+
     if isinstance(engine2_ml, dict) and engine2_ml.get("available") and engine2_ml.get("players"):
-        q_title = f"{team_name} 赛前球员体能与竞技状态分布"
-        q_sub = f"{fx['competition']} ｜ {fx['venue_label']} vs {fx['opponent']} ｜ 横轴体能储备 · 纵轴近期竞技活跃度"
+        q_title = f"{team_name} 赛前球员体能余量与场景化体能预期四象限"
+        q_sub = f"{fx['competition']} ｜ {fx['venue_label']} vs {fx['opponent']} ｜ 横轴当前生理负荷余量 · 纵轴下轮场景化体能预期"
         svg_quadrant = render_readiness_quadrant_svg(q_title, q_sub, engine2_ml["players"])
         q_svg_p = charts_dir / f"{stem}_readiness.svg"
         q_png_p = charts_dir / f"{stem}_readiness.png"
@@ -254,7 +303,8 @@ def generate_review_charts(
     Generate standalone Post-Match charts (SVG + PNG):
       1) 3-State Tactical Review Radar
       2) Player Actual vs Expected Performance Diverging Bar Chart (player_delta_*)
-      3) Post-Match Physical State & Pre->Post Shift Dumbbell Chart (physical_shift_*)
+      3) 2x3 Focus Player Multi-Dimensional Expected vs Actual Radar Matrix (player_radars_*)
+      4) Post-Match Physical State & Pre->Post Shift Dumbbell Chart (physical_shift_*)
     """
     charts_dir.mkdir(parents=True, exist_ok=True)
     chart_files: Dict[str, Optional[str]] = {}
@@ -281,8 +331,8 @@ def generate_review_charts(
 
     pe = review.get("player_evaluation")
     if isinstance(pe, dict) and pe.get("available") and pe.get("chart_rows"):
-        pd_title = f"{team_name}（{mi['venue_label']}）{mi['score']} {mi['opponent']} — 球员实测 vs 预期表现"
-        pd_sub = "对照赛前个人常态按出场时间折算 ｜ 绿柱向右 = 超出预期 · 红柱向左 = 低于预期"
+        pd_title = f"{team_name}（{mi['venue_label']}）{mi['score']} {mi['opponent']} — 球员实测 vs 情境预期表现"
+        pd_sub = "对照赛前常态按出场时段与赛程留力折算 ｜ 绿柱 = 超预期 · 琥珀柱 = 攻强守漏 · 红柱 = 低于预期"
         svg_pd = render_player_delta_svg(pd_title, pd_sub, pe["chart_rows"])
         pd_svg_p = charts_dir / f"{stem}_player_delta.svg"
         pd_png_p = charts_dir / f"{stem}_player_delta.png"
@@ -292,10 +342,23 @@ def generate_review_charts(
         chart_files["player_delta_png"] = f"charts/{pd_png_p.name}" if pd_png_ok else None
         chart_files["_player_delta_svg_inline"] = svg_pd
 
+    if isinstance(pe, dict) and pe.get("available") and pe.get("all_players"):
+        mvp_id = (pe.get("mvp") or {}).get("player_id")
+        rr_title = f"{team_name}（{mi['venue_label']}）{mi['score']} {mi['opponent']} — 焦点球员多维期望 vs 实测雷达（2×3）"
+        rr_sub = "赛季常态（点线） vs 本场情境期望（虚线） vs 本场实测（红/琥珀实线｜★为核心主责维）"
+        svg_rr = render_player_radar_matrix_svg(rr_title, rr_sub, pe["all_players"], mode="review", mvp_id=mvp_id)
+        rr_svg_p = charts_dir / f"{stem}_player_radars.svg"
+        rr_png_p = charts_dir / f"{stem}_player_radars.png"
+        rr_svg_p.write_text(svg_rr, encoding="utf-8")
+        rr_png_ok = save_player_radar_matrix_png(rr_png_p, rr_title, rr_sub, pe["all_players"], mode="review", mvp_id=mvp_id)
+        chart_files["player_radars_svg"] = f"charts/{rr_svg_p.name}"
+        chart_files["player_radars_png"] = f"charts/{rr_png_p.name}" if rr_png_ok else None
+        chart_files["_player_radars_svg_inline"] = svg_rr
+
     pa = review.get("post_match_physical_audit")
     if isinstance(pa, dict) and pa.get("available") and pa.get("player_audit_rows"):
         ph_title = f"{team_name}（{mi['venue_label']}）{mi['score']} {mi['opponent']} — 赛前→终场即时生理体能消耗"
-        ph_sub = "空心点 = 赛前开球新鲜度 ｜ 实心点 = 终场哨即时新鲜度（全员出场均呈真实消耗，伤退单独标红）"
+        ph_sub = "空心点 = 赛前开球余量 ｜ 实心点 = 终场哨即时余量（全员出场均呈真实物理消耗，伤退单独标红）"
         svg_ph = render_post_match_physical_svg(ph_title, ph_sub, pa["player_audit_rows"])
         ph_svg_p = charts_dir / f"{stem}_physical_shift.svg"
         ph_png_p = charts_dir / f"{stem}_physical_shift.png"
