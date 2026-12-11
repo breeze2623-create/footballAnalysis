@@ -82,7 +82,11 @@ def _extract_raw_athletic_components(
     if role in ("ST", "AM_W", "WB_FB"):
         w_terms.append((0.18, z(box_t / p90, "box_p90")))
     elif role == "CM_DM" and "prog_p90" in pri:
-        prog_tot = float(row.get("passes_final3rd") or 0.0) + float(row.get("line_breaking_passes") or 0.0)
+        _pf3_v = row.get("passes_final3rd")
+        _lbp_v = row.get("line_breaking_passes")
+        _pf3 = 0.0 if (_pf3_v is None or pd.isna(_pf3_v)) else float(_pf3_v)
+        _lbp = 0.0 if (_lbp_v is None or pd.isna(_lbp_v)) else float(_lbp_v)
+        prog_tot = _pf3 + _lbp
         if prog_tot > 0.0:
             w_terms.append((0.12, z(prog_tot / p90, "prog_p90")))
     w_sum_wt = sum(wt for wt, _ in w_terms)

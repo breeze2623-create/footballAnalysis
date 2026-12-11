@@ -271,6 +271,8 @@ class EngineCoordinator:
         eff_cfg = apply_engine1_prior_to_cfg(self.cfg, eff_bundle)
         sched_params = eff_bundle.for_engine("engine2_schedule_mod")
         ml_params = eff_bundle.for_engine("engine2_ml_readiness")
+        player_ctx_params = eff_bundle.for_engine("engine_player_context")
+        phys_rl_params = eff_bundle.for_engine("engine2_physical_rl")
         tact_params = eff_bundle.for_engine("engine3_tactical")
         sim_params = eff_bundle.for_engine("engine_simulation")
 
@@ -300,11 +302,17 @@ class EngineCoordinator:
             feature_cache=self.feature_cache,
             model_cache=self.model_cache,
             ml_params=ml_params,
+            player_ctx_params=player_ctx_params,
+            phys_rl_params=phys_rl_params,
         )
         if isinstance(engine2_ml, dict) and engine2_ml.get("available"):
             active_caps.add("players.ml_readiness")
             if (engine2_ml.get("squad_readiness_bridge") or {}).get("available"):
                 active_caps.add("squad.readiness_bridge")
+            if (engine2_ml.get("effort_rl_summary") or {}).get("available"):
+                active_caps.add("players.effort_model")
+                active_caps.add("players.physical_rl_qbase")
+                active_caps.add("players.counterfactual_freshness")
 
         physical_audit: Dict[str, Any] = {}
         if request.scenario in ("full_suite", "post_match"):
@@ -318,6 +326,8 @@ class EngineCoordinator:
                 feature_cache=self.feature_cache,
                 model_cache=self.model_cache,
                 ml_params=ml_params,
+                player_ctx_params=player_ctx_params,
+                phys_rl_params=phys_rl_params,
             )
             if isinstance(physical_audit, dict) and physical_audit.get("available"):
                 active_caps.add("match.physical_audit")
@@ -344,6 +354,8 @@ class EngineCoordinator:
                 engine3_tactical = tact_res.get("payload", tact_res)
                 for cap in tact_res.get("capabilities", ()):
                     active_caps.add(str(cap))
+                if ((engine3_tactical.get("projected_lineup") or {}).get("rl_rotation_governance") or {}).get("available"):
+                    active_caps.add("tactical.rl_rotation_governance")
                 for f_item in tact_res.get("factors", ()):
                     if isinstance(f_item, FactorContribution):
                         factors.append(f_item)
@@ -401,6 +413,7 @@ class EngineCoordinator:
             engine3_tactical=freeze_payload(engine3_tactical),
             match_simulation=freeze_payload(match_simulation),
             what_if_scenarios=tuple(freeze_payload(w) for w in what_if_list),
+            param_lineage=freeze_payload(param_lineage),
         )
 
     def _run_pass2_simulation(

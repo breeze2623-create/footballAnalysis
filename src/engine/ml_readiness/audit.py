@@ -30,17 +30,25 @@ def build_causal_match_physical_audit(
     feature_cache: Optional[FeatureCacheStore] = None,
     model_cache: Optional[ModelCacheStore] = None,
     ml_params: Optional[Dict[str, Any]] = None,
+    player_ctx_params: Optional[Dict[str, Any]] = None,
+    phys_rl_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Standard Engine 2.5 -> Post-Match Review Audit Contract (strictly zero future leakage).
-    For a completed match_id, produces a 3-timestamp physical state chain:
+    For a completed match_id, produces a 3-timestamp physical state chain + honest dual-channel effort audit:
       1) T_0 (pre_match, kickoff - 1s): pre_freshness, pre_atl, pre_trend, pre_readiness.
       2) T_FT (immediate_post_match, frozen historical windows): strictly monotone physical
          depletion (`immediate_post_freshness < pre_freshness` for every played player, `0.0` drain
          if 0m), with `injured_sub_out` decoupled via `availability_transition = "INJURED_SUB_OUT"`.
       3) T_next (next_match_projected after H recovery hours): projected next-match freshness,
-         trend, readiness, and quadrant migration.
+         trend, readiness, expected_physical_score, and quadrant migration.
     """
+    from src.common.math_utils import clamp as _clamp
+    from src.engine.context.effort_features import compute_optical_effort_z, compute_pure_locomotor_proxy_raw
+    from src.engine.context.schedule_conservation import compute_fixture_importance, compute_schedule_conservation
+    from src.engine.context.timeline import integrate_player_timeline
+    from src.engine.ml_readiness.effort_model import compute_single_match_effort_audit_row
+
     tid = int(cfg["fotmob_team_id"])
     team_key = str(cfg.get("team_key") or f"team_{tid}")
     league_slug = str(cfg.get("fotmob_league_slug") or "league")
@@ -87,18 +95,35 @@ def build_causal_match_physical_audit(
         feature_cache=feature_cache,
         model_cache=model_cache,
         ml_params=ml_params,
+        player_ctx_params=player_ctx_params,
+        phys_rl_params=phys_rl_params,
     )
     pre_bridge = pre_ml.get("squad_readiness_bridge", {"available": False}) if pre_ml.get("available") else {"available": False}
     pre_by_pid = {int(p["player_id"]): p for p in pre_ml.get("players", [])} if pre_ml.get("available") else {}
 
-    # 2) Post-match recovery horizon T_next: next upcoming kickoff if reviewing latest match, else standard +96h
+    # 2) Post-match recovery horizon T_next: next upcoming kickoff if reviewing latest match, else next match or +96h
     post_target_ko = m_ko + timedelta(days=4)
+    next_opp_name = ""
     if is_latest_match:
         df_up = store.matches.get_upcoming_fixture(tid)
         if not df_up.empty and pd.notna(df_up.iloc[0]["next_kickoff_utc"]):
             nko = df_up.iloc[0]["next_kickoff_utc"].to_pydatetime().replace(tzinfo=None)
             if nko > m_ko:
                 post_target_ko = nko
+                next_opp_name = str(df_up.iloc[0].get("next_opponent_name") or "")
+    else:
+        sub_after = df_m[df_m["kickoff_utc"] > mrow["kickoff_utc"]]
+        if not sub_after.empty:
+            post_target_ko = sub_after.iloc[0]["kickoff_utc"].to_pydatetime().replace(tzinfo=None)
+            next_opp_name = str(sub_after.iloc[0].get("opponent_name") or "")
+    if not next_opp_name:
+        hz_tmp = store.environment.get_lookahead_fixtures(tid, m_ko, target_match_id=mid, horizon_days=14)
+        if hz_tmp is not None and not hz_tmp.empty:
+            r_hz = hz_tmp.iloc[0]
+            h_ko = pd.Timestamp(r_hz["kickoff_utc"]).to_pydatetime().replace(tzinfo=None)
+            if h_ko > m_ko:
+                post_target_ko = h_ko
+                next_opp_name = str(r_hz.get("opponent_name") or "")
     next_recovery_hours = round(max((post_target_ko - m_ko).total_seconds() / 3600.0, 2.0), 1)
 
     # Compute/reuse post-match bundle ONCE for both `post_ml` and `m_rows` extraction
@@ -127,13 +152,70 @@ def build_causal_match_physical_audit(
         feature_cache=feature_cache,
         model_cache=model_cache,
         ml_params=ml_params,
+        player_ctx_params=player_ctx_params,
+        phys_rl_params=phys_rl_params,
     )
     post_bridge = post_ml.get("squad_readiness_bridge", {"available": False}) if post_ml.get("available") else {"available": False}
     post_by_pid = {int(p["player_id"]): p for p in post_ml.get("players", [])} if post_ml.get("available") else {}
 
-    # 3) Extract exact in-match observed physical load & athletic performance directly from post_bundle
+    # 3) Extract exact in-match observed physical load & dual-channel effort audit directly from post_bundle + raw player rows
     team_panel = post_bundle[0]
     m_rows = team_panel[(team_panel["team_id"] == tid) & (team_panel["match_id"] == mid)].copy()
+
+    # Load raw appearance rows for this match & strictly prior matches to build causal player effort baseline
+    all_app = store.players.get_team_appearances(tid, only_played=True)
+    raw_by_pid: Dict[int, Dict[str, Any]] = {}
+    prior_eff_base: Dict[int, float] = {}
+    if all_app is not None and not all_app.empty:
+        all_app["kickoff_utc"] = pd.to_datetime(all_app["kickoff_utc"]).dt.tz_localize(None)
+        this_raw = all_app[all_app["match_id"].astype(int) == mid]
+        for _, rr in this_raw.iterrows():
+            raw_by_pid[int(rr["player_id"])] = rr.to_dict()
+        prior_raw = all_app[(all_app["kickoff_utc"] < m_ko) & (all_app["minutes_played"] >= 15)]
+        if not prior_raw.empty:
+            for pid_k, grp in prior_raw.groupby("player_id"):
+                zs = []
+                for _, pr in grp.iterrows():
+                    oz = compute_optical_effort_z(pr.to_dict())
+                    if oz is not None:
+                        zs.append(float(oz))
+                    else:
+                        zs.append(float(compute_pure_locomotor_proxy_raw(pr.to_dict())[1]))
+                if zs:
+                    prior_eff_base[int(pid_k)] = float(sum(zs) / (len(zs) + 3.0))
+
+    tl_df = store.matches.get_match_timeline_events(mid)
+    tl_events = tl_df.to_dict("records") if (tl_df is not None and not tl_df.empty) else []
+    m_is_home = bool(mrow.get("is_home", True))
+    m_poss = float(mrow.get("possession_pct") or 50.0)
+    m_tot_mins = int(mrow.get("total_mins") or 90)
+    m_gf = int(mrow.get("goals_for") or 0)
+    m_ga = int(mrow.get("goals_against") or 0)
+    dens_vals = df_m[df_m["kickoff_utc"] <= mrow["kickoff_utc"]]["total_duels_density"].dropna().astype(float).tolist() if "total_duels_density" in df_m.columns else []
+    dens_mu = float(np.mean(dens_vals)) if len(dens_vals) >= 4 else 155.0
+    dens_sd = max(float(np.std(dens_vals)) if len(dens_vals) >= 4 else 25.0, 10.0)
+    raw_dens_m = float(mrow.get("total_duels_density") or dens_mu)
+
+    hz_m = store.environment.get_lookahead_fixtures(tid, m_ko, target_match_id=mid, horizon_days=10)
+    h_next_m: Optional[float] = None
+    u_next_m = 0.55
+    up10_m = int(len(hz_m)) if (hz_m is not None and not hz_m.empty) else 0
+    if hz_m is not None and not hz_m.empty:
+        r0 = hz_m.iloc[0]
+        f0 = pd.Timestamp(r0["kickoff_utc"]).to_pydatetime().replace(tzinfo=None)
+        h_next_m = max((f0 - m_ko).total_seconds() / 3600.0, 24.0)
+        u_next_m = compute_fixture_importance(
+            competition_id=int(r0.get("competition_id") or 0),
+            competition_name=str(r0.get("competition_name") or ""),
+            opp_strength_pct=0.60,
+            is_home=bool(r0.get("is_home", True)),
+        )
+    u_curr_m = compute_fixture_importance(
+        competition_id=int(mrow.get("competition_id") or 0),
+        competition_name=str(mrow.get("competition") or ""),
+        opp_strength_pct=0.50,
+        is_home=m_is_home,
+    )
 
     quad_rank = {
         "Q1_FRESH_STRONG": 4,
@@ -184,6 +266,53 @@ def build_causal_match_physical_audit(
         acute_drain = float(imm_state["acute_freshness_drain"])
         pre_atl = float(imm_state["pre_atl"])
         imm_post_atl = float(imm_state["immediate_post_atl"])
+
+        # V6.0 Honest Dual-Channel Single-Match Effort Observation vs Tactical Context Expectation
+        raw_p = raw_by_pid.get(pid) or r.to_dict()
+        tl_ctx = integrate_player_timeline(
+            tl_events,
+            is_home=m_is_home,
+            sub_on_min=int(raw_p.get("sub_on_min") or 0),
+            sub_off_min=int(raw_p.get("sub_off_min") or mins_played),
+            minutes_played=mins_played,
+            total_mins=m_tot_mins,
+            is_starter=bool(raw_p.get("is_starter", False)),
+            player_id=pid,
+            exclude_player_goal_id=pid,
+            fallback_goals_for=m_gf,
+            fallback_goals_against=m_ga,
+        )
+        cs_res = compute_schedule_conservation(
+            u_curr=u_curr_m,
+            u_next=u_next_m,
+            hours_to_next=h_next_m,
+            upcoming_matches_10d=up10_m,
+            w_lead2_plus=float(tl_ctx["w_lead2_plus"]),
+            w_lead1=float(tl_ctx["w_lead1"]),
+            w_trail=float(tl_ctx["w_trail"]),
+            player_elasticity=0.90 if bool(raw_p.get("is_starter", False)) else 0.70,
+            params=player_ctx_params,
+        )
+        p_dd = float(raw_p.get("duels_total") or 0.0) + float(raw_p.get("defensive_actions_total") or 0.0)
+        z_dens_lpo = float(_clamp((max(raw_dens_m - p_dd, 40.0) - dens_mu) / dens_sd, -2.5, 2.5))
+        eff_audit = compute_single_match_effort_audit_row(
+            raw_p,
+            base_effort_z=prior_eff_base.get(pid, 0.0),
+            tl_ctx=tl_ctx,
+            c_sched_player=float(cs_res["c_sched_player"]),
+            z_duels_density_lpo=z_dens_lpo,
+            poss_pct=m_poss,
+            ctx_params=player_ctx_params,
+            rl_params=phys_rl_params,
+        )
+        if (
+            post_p is not None
+            and str(post_p.get("effort_alert_code") or "") in ("EFFORT_DOWNGRADE_CONFIRMED", "OPTICAL_EFFORT_DROP_CONFIRMED")
+            and float(eff_audit.get("effort_deficit_z") or 0.0) <= -0.50
+            and str(eff_audit.get("effort_surprise_code") or "") not in ("GK_EXEMPT", "UNRATED_CAMEO", "OPTICAL_EFFORT_DROP_CONFIRMED")
+        ):
+            eff_audit["effort_surprise_code"] = str(post_p["effort_alert_code"])
+            eff_audit["effort_alert_code"] = str(post_p["effort_alert_code"])
 
         pre_rd = float(pre_p["readiness_score"]) if (pre_p and float(pre_p.get("readiness_score") or 0.0) > 0.0) else None
         pre_tr = float(pre_p["athletic_trend_score"]) if (pre_p and float(pre_p.get("athletic_trend_score") or 0.0) > 0.0) else None
@@ -236,11 +365,16 @@ def build_causal_match_physical_audit(
             "immediate_post_freshness": imm_post_fr,
             "acute_freshness_drain": acute_drain,
             "immediate_post_atl": imm_post_atl,
+            # V6.0 In-match honest dual-channel effort vs tactical expectation
+            **eff_audit,
             # T_next projected recovery after next_match_recovery_hours (L1 additive + backward-compat aliases)
             "next_match_recovery_hours": next_recovery_hours,
             "next_match_freshness": next_fr,
             "next_match_trend": next_tr,
             "next_match_readiness": next_rd,
+            "next_expected_physical_score": float(post_p.get("expected_physical_score")) if (post_p and post_p.get("expected_physical_score") is not None) else next_rd,
+            "post_effort_mu_hat": float(post_p.get("effort_mu_hat", 0.0)) if post_p else 0.0,
+            "rl_recommended_action_base": str(post_p.get("rl_recommended_action_base") or "") if post_p else "",
             "delta_trend": delta_tr,
             "post_readiness": post_rd,
             "post_freshness": next_fr,
@@ -269,6 +403,7 @@ def build_causal_match_physical_audit(
         "match_id": mid,
         "kickoff_utc": m_ko.isoformat(),
         "opponent": str(mrow["opponent_name"]),
+        "next_opponent_name": next_opp_name,
         "next_match_recovery_hours": next_recovery_hours,
         "pre_match_squad_bridge": pre_bridge,
         "post_match_squad_bridge": post_bridge,

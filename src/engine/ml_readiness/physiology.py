@@ -79,19 +79,40 @@ def compute_match_equivalent_load(row: Dict[str, Any]) -> float:
     intensity += _clamp((density - 140.0) / 400.0, -0.08, 0.10)
 
     p90 = max(mins / 90.0, 1e-6)
-    duels_tot = float(row.get("duels_total") or 0.0)
-    if duels_tot <= 0.0:
-        duels_tot = float(row.get("duels_won") or 0.0) + float(row.get("duels_lost") or 0.0)
-    ind_actions_p90 = (
-        float(row.get("recoveries") or 0.0)
-        + duels_tot
-        + float(row.get("tackles_won") or 0.0)
-        + float(row.get("interceptions") or 0.0)
-        + float(row.get("blocks") or 0.0)
-    ) / p90
-    role_norm = ROLE_ACTION_NORM_P90.get(role, 20.0)
-    intensity += _clamp((ind_actions_p90 - role_norm) / 60.0, -0.08, 0.12)
-    intensity = _clamp(intensity, 0.82, 1.45)
+    has_optical = (
+        bool(row.get("tracking_available"))
+        and row.get("distance_km") is not None
+        and not math.isnan(float(row.get("distance_km") or 0.0))
+        and float(row.get("distance_km") or 0.0) > 0.0
+    )
+    if has_optical:
+        from src.engine.context.effort_features import _OPTICAL_DIST_PRIORS, _OPTICAL_HSR_PRIORS
+
+        dist_p90 = float(row["distance_km"]) / p90
+        mu_d, _ = _OPTICAL_DIST_PRIORS.get(role, (10.5, 0.90))
+        spr_raw = row.get("sprints")
+        if spr_raw is not None and not math.isnan(float(spr_raw)):
+            spr_p90 = float(spr_raw) / p90
+            mu_s, _ = _OPTICAL_HSR_PRIORS.get(role, (16.0, 5.5))
+            opt_ratio = (dist_p90 + 0.04 * spr_p90) / max(mu_d + 0.04 * mu_s, 1.0)
+        else:
+            opt_ratio = dist_p90 / max(mu_d, 1.0)
+        phi_opt = _clamp(opt_ratio, 0.82, 1.30)
+        intensity = _clamp(intensity * phi_opt, 0.82, 1.45)
+    else:
+        duels_tot = float(row.get("duels_total") or 0.0)
+        if duels_tot <= 0.0:
+            duels_tot = float(row.get("duels_won") or 0.0) + float(row.get("duels_lost") or 0.0)
+        ind_actions_p90 = (
+            float(row.get("recoveries") or 0.0)
+            + duels_tot
+            + float(row.get("tackles_won") or 0.0)
+            + float(row.get("interceptions") or 0.0)
+            + float(row.get("blocks") or 0.0)
+        ) / p90
+        role_norm = ROLE_ACTION_NORM_P90.get(role, 20.0)
+        intensity += _clamp((ind_actions_p90 - role_norm) / 60.0, -0.08, 0.12)
+        intensity = _clamp(intensity, 0.82, 1.45)
 
     w_mult = compute_weather_multiplier(
         row.get("temperature"), row.get("relative_humidity"), row.get("precipitation")

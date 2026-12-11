@@ -70,6 +70,8 @@ def run_engine2_ml_readiness(
     feature_cache: Optional[FeatureCacheStore] = None,
     model_cache: Optional[ModelCacheStore] = None,
     ml_params: Optional[Dict[str, Any]] = None,
+    player_ctx_params: Optional[Dict[str, Any]] = None,
+    phys_rl_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Engine 2.5 — Public-Data Individual Fatigue & Athletic Readiness ML Engine.
@@ -444,6 +446,22 @@ def run_engine2_ml_readiness(
                 "top_drivers": [f"官方伤停/缺阵池({u_status}{ret_txt}; 本季尚未出场; 来源:{','.join(u_sources)})"],
             })
 
+    # 6b. V6.0 Pass-0 Dual-Channel Effort Kalman Filter & Neutral-Baseline RL Q_base (zero Engine 3.5 dep!)
+    from src.engine.ml_readiness.effort_model import build_team_effort_and_rl_pass0
+
+    effort_rl_summary = build_team_effort_and_rl_pass0(
+        conn=conn,
+        cfg=cfg,
+        team_players_ml=players_out,
+        target_ko=target_ko,
+        cutoff_utc=now_utc if team_cache_cut is not None else None,
+        player_ctx_params=player_ctx_params,
+        phys_rl_params=phys_rl_params,
+        model_cache=model_cache,
+        ver_fp=ver_tag,
+        corpus_conn=corpus_conn,
+    )
+
     # Sort healthy/available players first by readiness ascending (riskiest healthy first), unavailable at end
     players_out.sort(key=lambda x: (0 if x["is_available_for_selection"] else 1, x["readiness_score"], -x["eq_mins_28d"]))
 
@@ -479,17 +497,19 @@ def run_engine2_ml_readiness(
             "manual_gate_10_triggers": [p["player_name"] for p in players_out if p["triggers_manual_gate_10"]],
         },
         "unavailable_ledger": unavailable_ledger,
+        "effort_rl_summary": effort_rl_summary,
         "walk_forward_backtest": bt_clean,
         "players": players_out,
     }
     result["squad_readiness_bridge"] = summarize_squad_readiness_for_match(result, ml_params=ml_params)
     logger.info(
-        "Engine 2.5 complete: team=%s, players=%d (avail=%d, unavail=%d), champion=%s, source=%s",
+        "Engine 2.5 complete: team=%s, players=%d (avail=%d, unavail=%d), champion=%s, rl_mode=%s, source=%s",
         team_key,
         len(players_out),
         result["summary_counts"]["available_players"],
         len(unavailable_ledger),
         champion,
+        effort_rl_summary.get("policy_mode"),
         train_source,
     )
     return result

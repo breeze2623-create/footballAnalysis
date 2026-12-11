@@ -31,6 +31,11 @@ from src.engine.ml_readiness.constants import (  # noqa: F401
     ROLE_METABOLIC_WEIGHT,
     ROLE_METRIC_PRIORS,
 )
+from src.engine.ml_readiness.effort_model import (  # noqa: F401
+    build_team_effort_and_rl_pass0,
+    compute_single_match_effort_audit_row,
+    load_cached_rl_artifact,
+)
 from src.engine.ml_readiness.models import (  # noqa: F401
     MonotoneHistGBMReadiness,
     SignConstrainedHierarchicalRidge,
@@ -44,3 +49,10 @@ from src.engine.ml_readiness.physiology import (  # noqa: F401
     resolve_tactical_role,
 )
 from src.engine.ml_readiness.pipeline import run_engine2_ml_readiness  # noqa: F401
+from src.engine.ml_readiness.rl_policy import (  # noqa: F401
+    ACTION_NOMINAL_MINS,
+    RL_ACTIONS,
+    evaluate_banister_mdp_q_base,
+    evaluate_pevi_q_base_single,
+    simulate_counterfactual_freshness,
+)

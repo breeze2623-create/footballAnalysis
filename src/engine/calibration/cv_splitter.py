@@ -94,3 +94,64 @@ def build_purged_expanding_folds(
                 )
             )
     return folds
+
+
+def purge_mdp_transitions(
+    df: pd.DataFrame,
+    val_start_utc: pd.Timestamp,
+    *,
+    injury_window_days: float = 10.5,
+) -> pd.DataFrame:
+    """
+    Strictly causal Stage-E MDP transition purging (R2-P0-1):
+      - NEVER silently falls back to embargo=0.
+      - Retains absorbing terminal injury transitions (`new_injury_onset_t == True`, `done_t == 1`)
+        whenever `injury_obs_utc < val_start_utc` — EVEN WHEN `ko_next is NaT` (season-ending injuries!).
+      - Retains healthy transitions (`done_t == 0`) iff:
+          1) `ko_t < val_start_utc`
+          2) `not injury_label_censored_t` (recomputed dynamically against `val_start_utc`)
+          3) `team_next_ko < val_start_utc` (strictly using team's next official fixture timestamp)
+          4) `not has_unobserved_intervening_match`
+    """
+    if df is None or df.empty:
+        return pd.DataFrame() if df is None else df.copy()
+
+    cut = pd.Timestamp(val_start_utc).tz_localize(None)
+    ko_t = pd.to_datetime(df["kickoff_utc"]).dt.tz_localize(None)
+    team_next_ko = pd.to_datetime(df["team_next_ko"], errors="coerce").dt.tz_localize(None)
+
+    inj_sub = df["injured_sub_out"].fillna(False).astype(bool) if "injured_sub_out" in df.columns else pd.Series(False, index=df.index)
+    inj_unav = df["inj_unavail_within_10_5d"].fillna(False).astype(bool) if "inj_unavail_within_10_5d" in df.columns else pd.Series(False, index=df.index)
+    inj_obs_ts = pd.to_datetime(df["injury_obs_utc"], errors="coerce").dt.tz_localize(None) if "injury_obs_utc" in df.columns else ko_t
+
+    # Strictly causal new injury observation strictly before cutoff
+    inj_unav_before_cut = inj_unav & inj_obs_ts.notna() & (inj_obs_ts < cut)
+    new_inj_before_cut = (inj_sub & (ko_t < cut)) | inj_unav_before_cut
+
+    # Decoupled right-censoring (never requires ko_next to be non-null)
+    horizon_gap_days = (cut - ko_t).dt.total_seconds() / 86400.0
+    inj_censored = (~inj_sub) & (~inj_unav_before_cut) & (horizon_gap_days < float(injury_window_days))
+
+    has_gap = (
+        df["has_unobserved_intervening_match"].fillna(False).astype(bool)
+        if "has_unobserved_intervening_match" in df.columns
+        else pd.Series(False, index=df.index)
+    )
+
+    keep_terminal_injury = new_inj_before_cut & (ko_t < cut)
+    keep_healthy = (
+        (~new_inj_before_cut)
+        & (ko_t < cut)
+        & (~inj_censored)
+        & team_next_ko.notna()
+        & (team_next_ko < cut)
+        & (~has_gap)
+    )
+
+    out = df[keep_terminal_injury | keep_healthy].copy()
+    if not out.empty:
+        out["new_injury_onset"] = keep_terminal_injury.loc[out.index].astype(bool)
+        out["done_t"] = out["new_injury_onset"].astype(int)
+        out["injury_label_censored"] = False
+    return out
+

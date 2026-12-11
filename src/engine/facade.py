@@ -7,12 +7,35 @@ import pandas as pd
 
 from src.common.logging_setup import get_logger
 from src.contracts.engine_protocol import EngineRequest, EngineRunSnapshot, TacticalOverrides
+from src.engine.context import (
+    compute_fixture_importance,
+    compute_injury_excluded_start_share,
+    compute_optical_effort_z,
+    compute_player_conservation_elasticity,
+    compute_pure_locomotor_proxy_raw,
+    compute_schedule_conservation,
+    infer_competition_tier_weight,
+    integrate_mc_player_context,
+    integrate_player_timeline,
+    integrate_team_timeline,
+    rebuild_causal_standings_and_strength,
+)
 from src.engine.coordinator import EngineCoordinator
 from src.engine.ml_readiness.audit import build_causal_match_physical_audit
 from src.engine.ml_readiness.backtest import replay_team_player_trajectories
 from src.engine.ml_readiness.bridge import summarize_squad_readiness_for_match
 from src.engine.ml_readiness.causal_panel import build_causal_feature_panel_bundle
+from src.engine.ml_readiness.effort_model import (
+    build_team_effort_and_rl_pass0,
+    compute_single_match_effort_audit_row,
+)
 from src.engine.ml_readiness.pipeline import _resolve_cache_cutoff, run_engine2_ml_readiness
+from src.engine.ml_readiness.rl_policy import (
+    ACTION_NOMINAL_MINS,
+    RL_ACTIONS,
+    evaluate_banister_mdp_q_base,
+    simulate_counterfactual_freshness,
+)
 from src.engine.params import (
     ParamRegistry,
     ParamStore,
@@ -35,6 +58,16 @@ from src.engine.simulation.player_budget import (
     conserve_team_xg_xa_budget,
     estimate_causal_xa_to_npxg_ratio,
     resolve_budget_role,
+)
+from src.engine.simulation.player_expectation_context import (
+    compute_context_expected_rating,
+    compute_context_multipliers,
+    compute_postmatch_player_context,
+    compute_prematch_mc_player_context,
+)
+from src.engine.simulation.player_radar_expectation import (
+    classify_fine_tactical_role,
+    compute_player_multidim_radar,
 )
 from src.engine.simulation.scoreline import (
     compute_mc_timeline_15m,
@@ -284,6 +317,8 @@ class QuantEngineFacade:
     def run_review_audit(self, match_id: Optional[int] = None) -> Dict[str, Any]:
         corpus_panel = self._get_corpus_panel(cutoff_utc=None)
         ml_params = self._coordinator._param_bundle.for_engine("engine2_ml_readiness")
+        player_ctx_params = self._coordinator._param_bundle.for_engine("engine_player_context")
+        phys_rl_params = self._coordinator._param_bundle.for_engine("engine2_physical_rl")
         return build_causal_match_physical_audit(
             self.conn,
             self.cfg,
@@ -293,6 +328,8 @@ class QuantEngineFacade:
             feature_cache=self.feature_cache,
             model_cache=self.model_cache,
             ml_params=ml_params,
+            player_ctx_params=player_ctx_params,
+            phys_rl_params=phys_rl_params,
         )
 
     def run_review_engines(
@@ -330,6 +367,8 @@ class QuantEngineFacade:
         team_bundle = self._get_latest_team_bundle(ref_utc=now_utc)
         corpus_panel = self._get_corpus_panel(cutoff_utc=now_utc)
         ml_params = self._coordinator._param_bundle.for_engine("engine2_ml_readiness")
+        player_ctx_params = self._coordinator._param_bundle.for_engine("engine_player_context")
+        phys_rl_params = self._coordinator._param_bundle.for_engine("engine2_physical_rl")
 
         ml_res = run_engine2_ml_readiness(
             self.conn,
@@ -342,6 +381,8 @@ class QuantEngineFacade:
             feature_cache=self.feature_cache,
             model_cache=self.model_cache,
             ml_params=ml_params,
+            player_ctx_params=player_ctx_params,
+            phys_rl_params=phys_rl_params,
         )
         players_target = replay_players if replay_players is not None else self.cfg.get("default_replay_players")
         replays = replay_team_player_trajectories(
@@ -417,8 +458,15 @@ __all__ = [
     "get_param_registry",
     "get_param_store",
     "resolve_engine_params",
+    "apply_engine1_prior_to_cfg",
     "get_engine_health_contracts",
     "summarize_squad_readiness_for_match",
+    "build_team_effort_and_rl_pass0",
+    "compute_single_match_effort_audit_row",
+    "RL_ACTIONS",
+    "ACTION_NOMINAL_MINS",
+    "evaluate_banister_mdp_q_base",
+    "simulate_counterfactual_freshness",
     "compute_baseline_from_matches",
     "compute_fatigue_multipliers",
     "compute_rest_diff_adjustment",
@@ -435,4 +483,22 @@ __all__ = [
     "estimate_causal_xa_to_npxg_ratio",
     "allocate_990m_five_sub_minutes",
     "conserve_team_xg_xa_budget",
+    # V6.0 Stage-0 context & Pass-2 player context / multi-dim radar
+    "compute_fixture_importance",
+    "compute_injury_excluded_start_share",
+    "compute_optical_effort_z",
+    "compute_player_conservation_elasticity",
+    "compute_pure_locomotor_proxy_raw",
+    "compute_schedule_conservation",
+    "infer_competition_tier_weight",
+    "integrate_mc_player_context",
+    "integrate_player_timeline",
+    "integrate_team_timeline",
+    "rebuild_causal_standings_and_strength",
+    "compute_context_multipliers",
+    "compute_context_expected_rating",
+    "compute_prematch_mc_player_context",
+    "compute_postmatch_player_context",
+    "classify_fine_tactical_role",
+    "compute_player_multidim_radar",
 ]

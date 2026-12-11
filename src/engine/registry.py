@@ -169,7 +169,7 @@ def build_default_engine_registry() -> EngineRegistry:
     reg.register(
         EngineManifest(
             engine_id="engine2_ml_readiness",
-            version="2.7.0",
+            version="2.8.0",
             stage=EngineStage.PASS_0_PRIOR,
             provides=frozenset(
                 {
@@ -177,18 +177,21 @@ def build_default_engine_registry() -> EngineRegistry:
                     "squad.readiness_bridge",
                     "match.physical_audit",
                     "players.availability_decoupled",
+                    "players.effort_model",
+                    "players.physical_rl_qbase",
+                    "players.counterfactual_freshness",
                 }
             ),
             requires=frozenset(),
             exported_modifiers=frozenset({"ml_attack_delta", "ml_defense_delta", "ml_press_delta", "ml_gk_delta"}),
-            param_space_version="1.0.0",
+            param_space_version="6.0.0",
             output_contract_version="3.2.0",
         )
     )
     reg.register(
         EngineManifest(
             engine_id="engine3_tactical",
-            version="3.6.0",
+            version="3.7.0",
             stage=EngineStage.PASS_1_TACTICAL,
             provides=frozenset(
                 {
@@ -201,6 +204,7 @@ def build_default_engine_registry() -> EngineRegistry:
                     "tactical.availability_truth",
                     "tactical.personnel_impact",
                     "tactical.half_stats_drift",
+                    "tactical.rl_rotation_governance",
                 }
             ),
             requires=frozenset({"team.talent_v21", "schedule.fatigue_v21", "players.ml_readiness"}),
@@ -222,7 +226,7 @@ def build_default_engine_registry() -> EngineRegistry:
     reg.register(
         EngineManifest(
             engine_id="engine_simulation",
-            version="3.3.0",
+            version="3.4.0",
             stage=EngineStage.PASS_2_PROJECTION,
             provides=frozenset(
                 {
@@ -231,18 +235,20 @@ def build_default_engine_registry() -> EngineRegistry:
                     "simulation.mc_timeline_15m",
                     "simulation.what_if",
                     "simulation.player_budget",
+                    "simulation.player_context_expectation",
+                    "simulation.player_multidim_radar",
                 }
             ),
             requires=frozenset({"team.talent_v21", "schedule.fatigue_v21", "tactical.cross_matchup"}),
             exported_modifiers=frozenset({"our_gk_lambda_delta", "opp_gk_lambda_delta"}),
-            param_space_version="1.0.0",
+            param_space_version="6.0.0",
             output_contract_version="3.2.0",
         )
     )
     reg.register(
         EngineManifest(
             engine_id="engine4_calibration",
-            version="5.0.0",
+            version="6.0.0",
             stage=EngineStage.PASS_2_PROJECTION,
             provides=frozenset(
                 {
@@ -252,13 +258,16 @@ def build_default_engine_registry() -> EngineRegistry:
                     "calibration.nested_purged_cv",
                     "calibration.feature_ablation",
                     "calibration.strategy_comparison",
+                    "calibration.stage_d_player_context",
+                    "calibration.stage_e_physical_rl",
+                    "calibration.four_domain_router",
                 }
             ),
             requires=frozenset({"players.ml_readiness", "tactical.cross_matchup", "simulation.scoreline_poisson"}),
             exported_modifiers=frozenset(),
-            param_space_version="1.0.0",
+            param_space_version="6.0.0",
             output_contract_version="4.0.0",
-            strategy_id="optuna_tpe_nested_v5",
+            strategy_id="optuna_tpe_nested_rl_v6",
         )
     )
     return reg

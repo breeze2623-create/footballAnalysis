@@ -12,8 +12,10 @@ from scipy.optimize import linear_sum_assignment
 
 from src.common.math_utils import clamp
 from src.contracts.engine_protocol import ConfidenceTier, FactorContribution, FactorDomain
+from src.engine.context.schedule_conservation import compute_injury_excluded_start_share
 from src.engine.ml_readiness.constants import ROLE_METABOLIC_WEIGHT
 from src.engine.ml_readiness.physiology import age_recovery_tau_days
+from src.engine.ml_readiness.rl_policy import ACTION_NOMINAL_MINS, RL_ACTIONS
 from src.engine.tactical.environment import classify_competition_tier
 from src.storage.repositories import StorageFacade
 
@@ -1090,7 +1092,10 @@ def project_match_lineup_and_impact(
     #   (3) projected_xi               : available_candidates, use_comp_tier=True,               apply_rotation_discount=True
     # =========================================================================
     n_league_team_matches = len(tier_matches_by_tier.get("DOMESTIC_LEAGUE", []))
-    anchor_baseline_to_league = bool(target_tier == "SECONDARY_OR_DOMESTIC_CUP" and n_league_team_matches >= 3)
+    anchor_baseline_to_league = bool(
+        (target_tier == "SECONDARY_OR_DOMESTIC_CUP" or (target_tier == "DOMESTIC_LEAGUE" and rot_prop < 0.25))
+        and n_league_team_matches >= 3
+    )
     ideal_full_strength_xi, _ = _solve_hungarian_xi(
         slots=slots,
         candidates=all_candidates,
@@ -1259,7 +1264,7 @@ def project_match_lineup_and_impact(
             rcodes.append(sandwich_code)
         if target_tier == "SECONDARY_OR_DOMESTIC_CUP" and float(rcand.get("target_tier_start_rate", 1.0)) <= 0.35 and int(rcand.get("target_tier_eligible", 0)) >= 2:
             rcodes.append("COACH_CUP_ROTATION_TIER_AFFINITY")
-        if float(rcand.get("atl_eq", 0.0)) >= 90.0 or float(rcand.get("raw_mins_14d", 0.0)) >= 180.0 or rcand.get("quadrant") == "Q2_OVERLOAD_RISK":
+        if float(rcand.get("atl_eq", 0.0)) >= 90.0 or float(rcand.get("raw_mins_14d", 0.0)) >= 225.0 or rcand.get("quadrant") == "Q2_OVERLOAD_RISK":
             rcodes.append("HIGH_RECENT_LOAD")
         if int(rcand.get("age", 26)) >= 31:
             rcodes.append("VETERAN_RECOVERY_PROTECTION")
@@ -1362,6 +1367,266 @@ def project_match_lineup_and_impact(
             )
         )
 
+    # =========================================================================
+    # V6.0 PASS-1 O(1) CLOSED-FORM VORP RE-WEIGHTING OVER PASS-0 `rl_q_base`
+    # Strictly preserves Pass 0 -> Pass 1 DAG (zero backward cycle into Engine 2.5!)
+    # =========================================================================
+    _ctx_start_share = compute_injury_excluded_start_share(
+        all_pm,
+        unavail_hist_df,
+        tid,
+        competition_id=dom_lg_id if dom_lg_id > 0 else None,
+        before_utc=cutoff_utc,
+    )
+    rl_gov_players: List[Dict[str, Any]] = []
+    a2_candidates: List[Dict[str, Any]] = []
+    r_rep_neutral = 0.85
+
+    def _flank_side_fit(sl_code: str, b_cand: Dict[str, Any]) -> float:
+        """Left/right flank and exact position token alignment for natural bench backup matching."""
+        sc_u = str(sl_code or "").upper()
+        toks = [str(t).upper() for t in (b_cand.get("pos_tokens") or [])]
+        by = float(b_cand.get("avg_pos_y") or 0.5)
+        bx = float(b_cand.get("avg_pos_x") or 0.0)
+        adj = 0.0
+        if sc_u in ("LWB", "LB", "LW", "LM"):
+            if any(t in toks for t in ("LB", "LWB", "LM")):
+                adj += 0.18
+            elif any(t in toks for t in ("RB", "RWB", "RM", "RW")) and not any(t in toks for t in ("LB", "LWB", "LM", "LW")):
+                adj -= 0.16
+            if bx > 0.05:
+                adj += 0.06 if by <= 0.45 else (-0.08 if by >= 0.58 else 0.0)
+        elif sc_u in ("RWB", "RB", "RW", "RM"):
+            if any(t in toks for t in ("RB", "RWB", "RM")):
+                adj += 0.18
+            elif any(t in toks for t in ("LB", "LWB", "LM", "LW")) and not any(t in toks for t in ("RB", "RWB", "RM", "RW")):
+                adj -= 0.16
+            if bx > 0.05:
+                adj += 0.06 if by >= 0.55 else (-0.08 if by <= 0.42 else 0.0)
+        elif sc_u in ("LCB", "CCB", "RCB", "CB") and "CB" in toks:
+            adj += 0.12
+        elif sc_u in ("ST", "LST", "RST", "CF") and any(t in toks for t in ("ST", "CF")):
+            adj += 0.12
+        return adj
+
+    for slot_row in projected_xi:
+        spid = int(slot_row["player_id"])
+        sc = str(slot_row["slot_code"])
+        sl_obj = slot_by_code.get(sc)
+        cand_s = cand_avail_map.get(spid) or {}
+        ml_s = ml_by_pid.get(spid) or {}
+        is_gk = (str(slot_row.get("expected_role") or "") == "GK") or (str(slot_row.get("tactical_role") or "") == "GK")
+
+        if is_gk:
+            gk_code = str(ml_s.get("gk_governance_code") or "GK_AVAILABLE_90M")
+            if gk_code not in ("GK_AVAILABLE_90M", "GK_MEDICAL_GATE10_CHECK"):
+                gk_code = "GK_AVAILABLE_90M"
+            slot_row["rl_recommended_action"] = gk_code
+            slot_row["rl_protection_gain"] = 0.0
+            slot_row["qualified_backup_available"] = True
+            slot_row["replacement_player_name"] = ""
+            slot_row["estimated_replacement_drop_pct"] = 0.0
+            slot_row["depth_warning_code"] = ""
+            rl_gov_players.append(
+                {
+                    "player_id": spid,
+                    "player_name": str(slot_row["player_name"]),
+                    "slot_code": sc,
+                    "tactical_role": "GK",
+                    "rl_recommended_action": gk_code,
+                    "rl_protection_gain": 0.0,
+                    "qualified_backup_available": True,
+                    "replacement_player_name": "",
+                    "estimated_replacement_drop_pct": 0.0,
+                    "depth_warning_code": "",
+                    "ifab_protection_rank": None,
+                    "counterfactual_freshness_next": {},
+                }
+            )
+            continue
+
+        # Identify best qualified flank-compatible senior bench backup for this starter's slot
+        qual_backups: List[Tuple[float, float, Dict[str, Any]]] = []
+        any_backups: List[Tuple[float, float, Dict[str, Any]]] = []
+        for b_cand in projected_bench:
+            if sl_obj is None:
+                continue
+            rc = _compute_role_compat(sl_obj, b_cand)
+            if rc < 0.25:
+                continue
+            flank_adj = _flank_side_fit(sc, b_cand)
+            eff_rc = clamp(rc + 0.50 * flank_adj, 0.10, 1.15)
+            b_val = _player_impact_value(b_cand)
+            rank_sc = eff_rc * 0.22 + b_val + 0.10 * flank_adj
+            any_backups.append((rank_sc, clamp(eff_rc, 0.15, 1.0), b_cand))
+            if _is_qualified_senior_backup(sl_obj, b_cand, spid, proj_pids):
+                qual_backups.append((rank_sc, clamp(eff_rc, 0.15, 1.0), b_cand))
+        qual_backups.sort(key=lambda x: -x[0])
+        any_backups.sort(key=lambda x: -x[0])
+
+        qual_avail = len(qual_backups) > 0
+        best_tuple = qual_backups[0] if qual_backups else (any_backups[0] if any_backups else None)
+        best_bk = best_tuple[2] if best_tuple else None
+        best_bk_rc = float(best_tuple[1]) if best_tuple else 0.0
+        bk_name = str(best_bk["player_name"]) if best_bk else ""
+        v_star = _player_impact_value(cand_s)
+        if best_bk is not None:
+            v_rep_raw = _player_impact_value(best_bk)
+            v_rep = v_rep_raw * (0.78 + 0.22 * clamp(best_bk_rc, 0.25, 1.0)) - (0.015 if best_bk_rc < 0.70 else 0.0)
+        else:
+            v_rep = max(v_star - 0.045, 0.0)
+        vorp_i = clamp(v_star - v_rep, 0.0, 0.08)
+        drop_pct = round(-vorp_i * 100.0, 1)
+        if abs(drop_pct) < 0.05:
+            drop_pct = 0.0
+        severe_drop = (not qual_avail) or (abs(drop_pct) >= 3.5)
+        depth_warn = "SEVERE_DEPTH_DROP_WARNING" if severe_drop else ""
+
+        q_base = dict(ml_s.get("rl_q_base") or {})
+        if not q_base or not all(a in q_base for a in RL_ACTIONS):
+            # Clean deterministic fallback when ml_s unavailable (e.g., opponent projection)
+            atl_s = float(cand_s.get("atl_eq") or 0.0)
+            pen = clamp((atl_s - 95.0) / 150.0, 0.0, 0.45)
+            q_base = {
+                "A0_REST": round(-0.02 + 0.15 * pen, 5),
+                "A1_BENCH_SUB": round(0.03 + 0.10 * pen, 5),
+                "A2_STARTER_TACTICAL_CAP": round(0.09 + 0.05 * pen, 5),
+                "A3_STARTER_FULL": round(0.11 - 0.25 * pen, 5),
+            }
+
+        # O(1) closed-form VORP re-weighting (higher drop -> lower r_rep_i -> stronger incentive to keep starter on pitch)
+        r_rep_i = clamp(0.88 - vorp_i * 3.0, 0.65, 0.88)
+        q_eff: Dict[str, float] = {}
+        for act in RL_ACTIONS:
+            m_frac = ACTION_NOMINAL_MINS[act] / 90.0
+            adj = m_frac * (r_rep_neutral - r_rep_i)
+            # Extra thin-depth guardrail against full A0_REST when no qualified senior backup exists
+            if (not qual_avail) and act == "A0_REST":
+                adj -= 0.08
+            q_eff[act] = round(float(q_base[act]) + adj, 5)
+
+        rec_act = max(RL_ACTIONS, key=lambda a: q_eff[a])
+        best_prot = max(q_eff["A0_REST"], q_eff["A1_BENCH_SUB"], q_eff["A2_STARTER_TACTICAL_CAP"])
+        prot_gain = round(float(best_prot - q_eff["A3_STARTER_FULL"]), 4)
+
+        # Preserve Pass-0 conservative physiological governance coherence on projected starters
+        s_quad = str(ml_s.get("quadrant") or slot_row.get("quadrant") or "Q1_FRESH_STRONG")
+        s_fresh = float(ml_s.get("physiological_freshness") or 75.0)
+        s_exp_phys = float(ml_s.get("expected_physical_score") or slot_row.get("readiness_score") or 70.0)
+        s_base_act = str(ml_s.get("rl_recommended_action_base") or "")
+        pol_m = str(((engine2_ml or {}).get("effort_rl_summary") or {}).get("policy_mode") or "CONSERVATIVE_RULE_FALLBACK")
+        if pol_m == "CONSERVATIVE_RULE_FALLBACK":
+            if s_quad == "Q3_FATIGUE_COLLAPSE" and rec_act == "A3_STARTER_FULL":
+                rec_act = "A1_BENCH_SUB" if not severe_drop else "A2_STARTER_TACTICAL_CAP"
+                if prot_gain <= 0.0:
+                    prot_gain = 0.08
+            elif s_quad in ("Q2_OVERLOAD_RISK", "Q4_NON_LOAD_DECLINE"):
+                # Starter selected into projected_xi under Q2/Q4 receives 60m tactical cap (coherent with §4.1 minutes)
+                if rec_act in ("A3_STARTER_FULL", "A0_REST", "A1_BENCH_SUB"):
+                    rec_act = "A2_STARTER_TACTICAL_CAP"
+                if prot_gain <= 0.0:
+                    prot_gain = round(max(0.02, (72.0 - min(s_exp_phys, 70.0)) * 0.004), 4)
+            elif s_base_act == "A2_STARTER_TACTICAL_CAP" and rec_act == "A3_STARTER_FULL" and not severe_drop:
+                rec_act = "A2_STARTER_TACTICAL_CAP"
+                if prot_gain <= 0.0:
+                    prot_gain = 0.02
+            elif s_quad == "Q1_FRESH_STRONG" and s_fresh >= 72.0 and s_exp_phys >= 65.0:
+                if s_base_act == "A3_STARTER_FULL" and prot_gain < 0.025:
+                    rec_act = "A3_STARTER_FULL"
+                elif rec_act in ("A0_REST", "A1_BENCH_SUB"):
+                    rec_act = "A2_STARTER_TACTICAL_CAP" if prot_gain >= 0.025 else "A3_STARTER_FULL"
+
+        cf_next = dict(ml_s.get("counterfactual_freshness_next") or {})
+
+        slot_row["rl_recommended_action"] = rec_act
+        slot_row["rl_protection_gain"] = prot_gain
+        slot_row["qualified_backup_available"] = bool(qual_avail)
+        slot_row["replacement_player_name"] = bk_name
+        slot_row["estimated_replacement_drop_pct"] = drop_pct
+        slot_row["depth_warning_code"] = depth_warn
+        slot_row["injury_excluded_start_share"] = float(_ctx_start_share.get(spid, slot_row.get("league_start_share", 0.0)))
+
+        gov_row = {
+            "player_id": spid,
+            "player_name": str(slot_row["player_name"]),
+            "slot_code": sc,
+            "tactical_role": str(slot_row.get("tactical_role") or ""),
+            "quadrant": s_quad,
+            "readiness_score": float(slot_row.get("readiness_score") or 70.0),
+            "expected_physical_score": s_exp_phys,
+            "rl_q_eff": q_eff,
+            "rl_recommended_action": rec_act,
+            "rl_protection_gain": prot_gain,
+            "qualified_backup_available": bool(qual_avail),
+            "replacement_player_name": bk_name,
+            "estimated_replacement_drop_pct": drop_pct,
+            "depth_warning_code": depth_warn,
+            "ifab_protection_rank": None,
+            "counterfactual_freshness_next": cf_next,
+        }
+        rl_gov_players.append(gov_row)
+        needs_prot = (
+            rec_act in ("A2_STARTER_TACTICAL_CAP", "A1_BENCH_SUB", "A0_REST")
+            or s_quad in ("Q2_OVERLOAD_RISK", "Q3_FATIGUE_COLLAPSE", "Q4_NON_LOAD_DECLINE")
+            or prot_gain >= 0.015
+        )
+        if needs_prot:
+            a2_candidates.append(gov_row)
+
+    # Enforce IFAB 5-sub practical governance: Top-3 mandatory protection slots + <=5 total A2 priority cap
+    a2_candidates.sort(key=lambda x: (-float(x["rl_protection_gain"]), float(x["expected_physical_score"])))
+    a2_priority_list = a2_candidates[:5]
+    ifab_top3 = a2_priority_list[:3]
+    top3_pids = {int(x["player_id"]): idx + 1 for idx, x in enumerate(ifab_top3)}
+    cap5_pids = {int(x["player_id"]) for x in a2_priority_list}
+    for g_row in rl_gov_players:
+        gpid = int(g_row["player_id"])
+        if gpid in top3_pids:
+            g_row["ifab_protection_rank"] = top3_pids[gpid]
+        elif g_row["rl_recommended_action"] == "A2_STARTER_TACTICAL_CAP" and gpid not in cap5_pids:
+            # Cap A2 starters strictly <= 5 to respect IFAB 5-sub ceiling
+            g_row["rl_recommended_action"] = "A3_STARTER_FULL"
+    for slot_row in projected_xi:
+        spid = int(slot_row["player_id"])
+        slot_row["ifab_protection_rank"] = top3_pids.get(spid)
+        if slot_row.get("rl_recommended_action") == "A2_STARTER_TACTICAL_CAP" and spid not in cap5_pids:
+            slot_row["rl_recommended_action"] = "A3_STARTER_FULL"
+
+    rl_rotation_governance = {
+        "available": len(rl_gov_players) > 0,
+        "policy_mode": str(((engine2_ml or {}).get("effort_rl_summary") or {}).get("policy_mode") or "CONSERVATIVE_RULE_FALLBACK"),
+        "ifab_max_subs": 5,
+        "ifab_reserved_tactical_subs": 2,
+        "ifab_top3_protection_slots": [
+            {
+                "rank": idx + 1,
+                "player_id": int(x["player_id"]),
+                "player_name": x["player_name"],
+                "slot_code": x["slot_code"],
+                "rl_recommended_action": x["rl_recommended_action"],
+                "rl_protection_gain": x["rl_protection_gain"],
+                "replacement_player_name": x["replacement_player_name"],
+                "estimated_replacement_drop_pct": x["estimated_replacement_drop_pct"],
+                "depth_warning_code": x["depth_warning_code"],
+            }
+            for idx, x in enumerate(ifab_top3)
+        ],
+        "a2_priority_list": [
+            {
+                "player_id": int(x["player_id"]),
+                "player_name": x["player_name"],
+                "slot_code": x["slot_code"],
+                "rl_recommended_action": x["rl_recommended_action"],
+                "rl_protection_gain": x["rl_protection_gain"],
+                "replacement_player_name": x["replacement_player_name"],
+                "estimated_replacement_drop_pct": x["estimated_replacement_drop_pct"],
+                "depth_warning_code": x["depth_warning_code"],
+            }
+            for x in a2_priority_list
+        ],
+        "players": rl_gov_players,
+    }
+
     rotated_pid_set = {int(x["player_id"]) for x in rotated_out_healthy}
     # Sort bench with strategically rotated starters cleanly visible at the top
     projected_bench.sort(
@@ -1401,6 +1666,7 @@ def project_match_lineup_and_impact(
         "unavailable_ledger": unavailable_ledger,
         "missing_first_choice_starters": missing_starters,
         "rotated_out_healthy_starters": rotated_out_healthy,
+        "rl_rotation_governance": rl_rotation_governance,
         "personnel_impact": {
             "attack_mod": round(1.0 + att_mod_delta, 4),
             "defense_mod": round(1.0 + def_mod_delta, 4),
