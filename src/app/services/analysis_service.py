@@ -520,6 +520,12 @@ def _enrich_pre_match_preview(
         preview["match_simulation"] = match_simulation
     if what_if_scenarios:
         preview["what_if_scenarios"] = list(what_if_scenarios)
+    if isinstance(engine3_tactical, dict) and engine3_tactical.get("available"):
+        from src.app.match_intel.pattern_viewmodel import build_tactical_patterns_viewmodel
+
+        tp_vm = build_tactical_patterns_viewmodel(engine3_tactical, mode="preview")
+        if tp_vm.get("available"):
+            preview["tactical_patterns_view"] = tp_vm
 
     if save_snapshot and (snapshot_store is not None or disk_enabled):
         sstore = snapshot_store if snapshot_store is not None else PreMatchSnapshotStore()
@@ -660,6 +666,11 @@ def _enrich_post_match_review(
         review["engine3_tactical"] = engine3_tactical
         if isinstance(engine3_tactical.get("post_match_drift"), dict) and engine3_tactical["post_match_drift"].get("available"):
             review["tactical_drift"] = engine3_tactical["post_match_drift"]
+        from src.app.match_intel.pattern_viewmodel import build_tactical_patterns_viewmodel
+
+        tp_vm = build_tactical_patterns_viewmodel(engine3_tactical, mode="review")
+        if tp_vm.get("available"):
+            review["tactical_patterns_view"] = tp_vm
     return review
 
 

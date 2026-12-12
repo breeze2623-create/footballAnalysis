@@ -1461,6 +1461,7 @@ def render_match_preview_html(
           </div>
           {coach_env_html}
           {opp_kp_html}
+          {__import__('src.app.rendering.tactical_pattern_section', fromlist=['render_tactical_patterns_html_section']).render_tactical_patterns_html_section(preview.get('tactical_patterns_view'))}
         </section>
         """
 
@@ -2077,6 +2078,7 @@ def render_match_review_html(
             </div>
           </div>
           {drift_html}
+          {__import__('src.app.rendering.tactical_pattern_section', fromlist=['render_tactical_patterns_html_section']).render_tactical_patterns_html_section(review.get('tactical_patterns_view'))}
         </section>
         """
 

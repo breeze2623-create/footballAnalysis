@@ -1,0 +1,167 @@
+{
+  "purged_pre_match_audit": {
+    "ac_milan": {
+      "total_matches_kept": 23,
+      "max_kickoff_utc": "2026-12-06 19:45:00",
+      "removed_rows": {
+        "fact_match_half_stats": 1,
+        "fact_match_referee_venue": 1,
+        "fact_match_substitutions": 10,
+        "fact_match_tactical_meta": 2,
+        "fact_match_timeline_events": 13,
+        "fact_match_weather": 1,
+        "fact_matches_all_comps": 1,
+        "fact_player_match": 22,
+        "fact_player_unavailable": 8,
+        "fact_schedule_horizon": 28,
+        "fact_shot_events": 22,
+        "fact_team_match_context": 1
+      },
+      "match_6112256_count": 0
+    },
+    "sunderland": {
+      "total_matches_kept": 14,
+      "max_kickoff_utc": "2026-12-06 14:00:00",
+      "removed_rows": {
+        "fact_match_half_stats": 1,
+        "fact_match_referee_venue": 1,
+        "fact_match_substitutions": 10,
+        "fact_match_tactical_meta": 2,
+        "fact_match_timeline_events": 13,
+        "fact_match_weather": 1,
+        "fact_matches_all_comps": 1,
+        "fact_player_match": 23,
+        "fact_player_unavailable": 7,
+        "fact_schedule_horizon": 29,
+        "fact_shot_events": 22,
+        "fact_team_match_context": 1
+      },
+      "match_6112256_count": 0
+    }
+  },
+  "preview": {
+    "fixture": {
+      "match_id": null,
+      "opponent": "Sunderland",
+      "opponent_id": 8472,
+      "competition": "Serie A",
+      "kickoff_utc": null,
+      "is_home": true,
+      "venue_label": "主场"
+    },
+    "expected": {
+      "npxg_for": null,
+      "npxg_against": null
+    },
+    "outcome_probs": {
+      "win": 0.4785,
+      "draw": 0.251,
+      "loss": 0.2705,
+      "win_pct": 47.9,
+      "draw_pct": 25.1,
+      "loss_pct": 27.0
+    },
+    "top3_scores": [
+      {
+        "score": "1-1",
+        "goals_for": 1,
+        "goals_against": 1,
+        "prob": 0.1174,
+        "prob_pct": 11.7,
+        "outcome": "D",
+        "rank": 1
+      },
+      {
+        "score": "2-1",
+        "goals_for": 2,
+        "goals_against": 1,
+        "prob": 0.095,
+        "prob_pct": 9.5,
+        "outcome": "W",
+        "rank": 2
+      },
+      {
+        "score": "1-0",
+        "goals_for": 1,
+        "goals_against": 0,
+        "prob": 0.0826,
+        "prob_pct": 8.3,
+        "outcome": "W",
+        "rank": 3
+      }
+    ],
+    "tactical_patterns_available": true,
+    "patterns_sample_n": 19,
+    "net_ev_summary": {
+      "attack_net_ev": 1.261,
+      "defense_net_ev": -0.9648,
+      "overall_net_ev": 0.2594,
+      "key_levers": [
+        {
+          "pattern_id": "ATT_SHORT_BUILD",
+          "side": "attack",
+          "label_zh": "阵地短传渗透",
+          "net_ev": 0.4532068827799544,
+          "recommendation_zh": "主攻",
+          "sample_n": 19
+        },
+        {
+          "pattern_id": "ATT_DIRECT_LONG",
+          "side": "attack",
+          "label_zh": "直接长传二点",
+          "net_ev": 0.31077589672832545,
+          "recommendation_zh": "主攻",
+          "sample_n": 19
+        },
+        {
+          "pattern_id": "DEF_MID_BLOCK",
+          "side": "defense",
+          "label_zh": "中位拦截陷阱",
+          "net_ev": -0.2996693244860382,
+          "recommendation_zh": "弃用",
+          "sample_n": 19
+        }
+      ],
+      "mode_badge_zh": "代理"
+    },
+    "html_has_tp_dashboard": true,
+    "html_svg_count": 10
+  },
+  "review": {
+    "match_info": {
+      "match_id": 6112256,
+      "opponent": "Sunderland",
+      "opponent_id": 8472,
+      "competition": "Europa League",
+      "kickoff_utc": "2026-12-10T20:00:00",
+      "is_home": true,
+      "venue_label": "主场",
+      "score": "3-0",
+      "goals_for": 3,
+      "goals_against": 0,
+      "total_mins": 90,
+      "close_game_mins": 34,
+      "close_game_ratio": 0.378,
+      "red_card_mins_for": 0,
+      "red_card_mins_against": 0,
+      "s11_shots_analyzed": 22,
+      "imputed_flag": 0,
+      "prior_matches_count": 19,
+      "pre_match_rest_hours": 96.2
+    },
+    "verdict_banner": "实至名归·过程与结果双赢",
+    "pre_vs_post_source": "causal_reconstructed_zero_leakage",
+    "tactical_patterns_available": true,
+    "dual_track_summary": {
+      "available": true,
+      "process_hit_count": 7,
+      "result_hit_count": 9,
+      "total_patterns": 10,
+      "max_deviation_pattern": "ATT_SHORT_BUILD",
+      "max_deviation_label": "POSSESSION_SHORT_BUILD",
+      "max_deviation_attribution": "RANDOM_VARIANCE"
+    },
+    "html_has_tp_dashboard": true,
+    "html_svg_count": 9
+  }
+}

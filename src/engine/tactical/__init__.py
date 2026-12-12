@@ -12,6 +12,7 @@ from src.engine.tactical.coach_profiler import build_coach_tactical_profile, for
 from src.engine.tactical.cross_matchup import build_cross_matchup_state
 from src.engine.tactical.drift_audit import build_post_match_tactical_drift, decompose_player_two_stage_delta
 from src.engine.tactical.environment import build_environment_context
+from src.engine.tactical.patterns import build_tactical_patterns_payload, compute_spatial_grid_5x4
 from src.storage.repositories import StorageFacade
 
 logger = get_logger("engine.tactical")
@@ -575,6 +576,34 @@ def run_engine3_tactical(
         if post_drift.get("available"):
             capabilities.add("tactical.post_drift")
 
+    # 3. Universal offensive/defensive pattern & Net EV analysis (L1_ADDITIVE, strictly causal)
+    pat_mode = "review" if request.scenario == "post_match" else "preview"
+    pat_is_home = (
+        bool(rev_row.get("is_home", True))
+        if (request.scenario == "post_match" and rev_row is not None)
+        else (bool(request.is_home) if request.is_home is not None else bool(up.get("next_is_home", True)))
+    )
+    pat_match_id = int(rev_row["match_id"]) if (request.scenario == "post_match" and rev_row is not None) else prev_mid
+    tactical_patterns = build_tactical_patterns_payload(
+        conn=conn,
+        our_team_id=tid,
+        opp_team_id=prev_opp_id,
+        cutoff_utc=prev_cutoff,
+        our_coach=our_coach,
+        opp_coach=opp_coach,
+        env_ctx=env_ctx,
+        tact_field=tact_field,
+        our_lineup=our_lineup,
+        is_home=pat_is_home,
+        mode=pat_mode,
+        match_id=pat_match_id,
+        eb_k_shrink=float((tactical_params or {}).get("eb_k_shrink", 8.0)),
+    )
+    if tactical_patterns.get("available"):
+        capabilities.add("tactical.patterns_net_ev")
+        if (tactical_patterns.get("dual_track_summary") or {}).get("available"):
+            capabilities.add("tactical.patterns_dual_track")
+
     payload = {
         "available": True,
         "our_coach_profile": our_coach,
@@ -585,6 +614,7 @@ def run_engine3_tactical(
         "opp_projected_lineup": opp_lineup,
         "what_if_candidates": what_if_candidates,
         "post_match_drift": post_drift,
+        "tactical_patterns": tactical_patterns,
     }
     logger.info(
         "Engine 3.5 complete: team=%s coach=%s(%s) vs opp_coach=%s(%s) clash=%s env_posture=%s unavail=%d missing_starters=%d",
@@ -611,6 +641,8 @@ __all__ = [
     "build_environment_context",
     "build_cross_matchup_state",
     "build_post_match_tactical_drift",
+    "build_tactical_patterns_payload",
+    "compute_spatial_grid_5x4",
     "decompose_player_two_stage_delta",
     "run_tactical_walk_forward_backtest",
     "formation_family",

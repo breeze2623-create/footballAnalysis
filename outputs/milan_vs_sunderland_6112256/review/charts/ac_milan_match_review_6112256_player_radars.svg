@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 880" width="1260" height="880" role="img" aria-label="AC Milan（主场）3-0 Sunderland — 焦点球员多维期望 vs 实测雷达（2×3）">
+<defs><style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; }</style></defs>
+<rect x="0" y="0" width="1260" height="880" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="630.0" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">AC Milan（主场）3-0 Sunderland — 焦点球员多维期望 vs 实测雷达（2×3）</text>
+<text x="630.0" y="50" text-anchor="middle" font-size="11.5" fill="#475569">赛季常态（点线） vs 本场情境期望（虚线） vs 本场实测（红/琥珀实线｜★为核心主责维）</text>
+<line x1="250.0" y1="74.0" x2="276.0" y2="74.0" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="2,3"/>
+<text x="282.0" y="78.0" font-size="11" font-weight="600" fill="#1E293B">赛季常态基线（点线）</text>
+<line x1="465.0" y1="74.0" x2="491.0" y2="74.0" stroke="#2563EB" stroke-width="2.1" stroke-dasharray="6,3"/>
+<text x="497.0" y="78.0" font-size="11" font-weight="600" fill="#1E293B">本场情境期望（虚线）</text>
+<line x1="680.0" y1="74.0" x2="706.0" y2="74.0" stroke="#C8102E" stroke-width="2.4"/>
+<text x="712.0" y="78.0" font-size="11" font-weight="600" fill="#1E293B">本场实测（红实线）</text>
+<line x1="885.0" y1="74.0" x2="911.0" y2="74.0" stroke="#D97706" stroke-width="2.4"/>
+<text x="917.0" y="78.0" font-size="11" font-weight="600" fill="#1E293B">功过并存·攻强守漏（琥珀实线）</text>
+<rect x="20.0" y="92.0" width="396.0" height="375.0" rx="10" fill="#FAFCFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32.0" y="114.0" font-size="13.0" font-weight="700" fill="#0F172A">Ardon Jashari <tspan font-size="10.2" font-weight="600" fill="#475569">(拖后后腰)</tspan></text>
+<rect x="342.0" y="100.0" width="64.0" height="19" rx="9" fill="#DCFCE7"/>
+<text x="374.0" y="113.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">兼顾跨责</text>
+<text x="32.0" y="132.0" font-size="9.8" fill="#475569">84m｜主责 -0.6 · 跨责 +10.2｜动作估算</text>
+<polygon points="218.0,268.9 239.6,277.9 248.6,299.5 239.6,321.1 218.0,330.1 196.4,321.1 187.4,299.5 196.4,277.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,249.3 253.5,264.0 268.2,299.5 253.5,335.0 218.0,349.7 182.5,335.0 167.8,299.5 182.5,264.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,229.7 267.3,250.2 287.8,299.5 267.3,348.8 218.0,369.3 168.7,348.8 148.2,299.5 168.7,250.2" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,210.1 281.2,236.3 307.4,299.5 281.2,362.7 218.0,388.9 154.8,362.7 128.6,299.5 154.8,236.3" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,190.5 295.1,222.4 327.0,299.5 295.1,376.6 218.0,408.5 140.9,376.6 109.0,299.5 140.9,222.4" fill="none" stroke="#CBD5E1" stroke-width="1.0"/>
+<line x1="218.0" y1="288.5" x2="218.0" y2="190.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="218.0" y="172.0" text-anchor="middle" font-size="10.2" font-weight="500" fill="#64748B">终结</text>
+<line x1="225.8" y1="291.7" x2="295.1" y2="222.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="306.7" y="208.8" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">创造</text>
+<line x1="229.0" y1="299.5" x2="327.0" y2="299.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="343.5" y="302.5" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">推进★</text>
+<line x1="225.8" y1="307.3" x2="295.1" y2="376.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="306.7" y="394.2" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">突破</text>
+<line x1="218.0" y1="310.5" x2="218.0" y2="408.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="218.0" y="431.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">防守★</text>
+<line x1="210.2" y1="307.3" x2="140.9" y2="376.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="129.3" y="394.2" text-anchor="end" font-size="10.2" font-weight="500" fill="#64748B">争顶</text>
+<line x1="207.0" y1="299.5" x2="109.0" y2="299.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="92.5" y="302.5" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">跑动★</text>
+<line x1="210.2" y1="291.7" x2="140.9" y2="222.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="129.3" y="208.8" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">稳健★</text>
+<polygon points="218.0,240.3 255.0,262.5 284.0,299.5 258.3,339.8 218.0,345.5 180.6,336.9 171.3,299.5 165.3,246.8" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+<polygon points="218.0,241.5 254.1,263.4 290.0,299.5 257.9,339.4 218.0,345.4 180.6,336.9 175.3,299.5 163.5,245.0" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>
+<polygon points="218.0,212.2 255.3,262.2 274.5,299.5 263.6,345.1 218.0,352.6 179.0,338.5 172.7,299.5 163.5,245.0" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.2"/>
+<circle cx="218.0" cy="212.2" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="255.3" cy="262.2" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="274.5" cy="299.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="263.6" cy="345.1" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="218.0" cy="352.6" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="179.0" cy="338.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="172.7" cy="299.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="163.5" cy="245.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<text x="218.0" y="459.0" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>
+<rect x="432.0" y="92.0" width="396.0" height="375.0" rx="10" fill="#FAFCFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="444.0" y="114.0" font-size="13.0" font-weight="700" fill="#0F172A">Koni De Winter <tspan font-size="10.2" font-weight="600" fill="#475569">(中卫)</tspan></text>
+<rect x="754.0" y="100.0" width="64.0" height="19" rx="9" fill="#F1F5F9"/>
+<text x="786.0" y="113.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">主责稳健</text>
+<text x="444.0" y="132.0" font-size="9.8" fill="#475569">90m｜主责 +8.2 · 跨责 -0.1｜动作估算</text>
+<polygon points="630.0,268.9 651.6,277.9 660.6,299.5 651.6,321.1 630.0,330.1 608.4,321.1 599.4,299.5 608.4,277.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,249.3 665.5,264.0 680.2,299.5 665.5,335.0 630.0,349.7 594.5,335.0 579.8,299.5 594.5,264.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,229.7 679.3,250.2 699.8,299.5 679.3,348.8 630.0,369.3 580.7,348.8 560.2,299.5 580.7,250.2" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,210.1 693.2,236.3 719.4,299.5 693.2,362.7 630.0,388.9 566.8,362.7 540.6,299.5 566.8,236.3" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,190.5 707.1,222.4 739.0,299.5 707.1,376.6 630.0,408.5 552.9,376.6 521.0,299.5 552.9,222.4" fill="none" stroke="#CBD5E1" stroke-width="1.0"/>
+<line x1="630.0" y1="288.5" x2="630.0" y2="190.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="630.0" y="172.0" text-anchor="middle" font-size="10.2" font-weight="500" fill="#64748B">终结</text>
+<line x1="637.8" y1="291.7" x2="707.1" y2="222.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="718.7" y="208.8" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">创造</text>
+<line x1="641.0" y1="299.5" x2="739.0" y2="299.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="755.5" y="302.5" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">推进★</text>
+<line x1="637.8" y1="307.3" x2="707.1" y2="376.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="718.7" y="394.2" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">突破</text>
+<line x1="630.0" y1="310.5" x2="630.0" y2="408.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="630.0" y="431.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">防守★</text>
+<line x1="622.2" y1="307.3" x2="552.9" y2="376.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="541.3" y="394.2" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">争顶★</text>
+<line x1="619.0" y1="299.5" x2="521.0" y2="299.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="504.5" y="302.5" text-anchor="end" font-size="10.2" font-weight="500" fill="#64748B">跑动</text>
+<line x1="622.2" y1="291.7" x2="552.9" y2="222.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="541.3" y="208.8" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">稳健★</text>
+<polygon points="630.0,242.3 667.9,261.6 682.3,299.5 675.0,344.5 630.0,364.1 591.9,337.6 569.9,299.5 579.3,248.8" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+<polygon points="630.0,243.1 667.5,262.0 685.6,299.5 674.0,343.5 630.0,364.2 591.9,337.6 577.0,299.5 577.0,246.5" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>
+<polygon points="630.0,246.0 665.8,263.7 673.6,299.5 673.5,343.0 630.0,378.8 578.1,351.4 572.6,299.5 574.9,244.4" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.2"/>
+<circle cx="630.0" cy="246.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="665.8" cy="263.7" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="673.6" cy="299.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="673.5" cy="343.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="630.0" cy="378.8" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="578.1" cy="351.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="572.6" cy="299.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="574.9" cy="244.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<text x="630.0" y="459.0" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>
+<rect x="844.0" y="92.0" width="396.0" height="375.0" rx="10" fill="#FAFCFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="856.0" y="114.0" font-size="13.0" font-weight="700" fill="#0F172A">Davide Bartesaghi <tspan font-size="10.2" font-weight="600" fill="#475569">(边翼卫)</tspan></text>
+<rect x="1166.0" y="100.0" width="64.0" height="19" rx="9" fill="#FEE2E2"/>
+<text x="1198.0" y="113.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">主责吃紧</text>
+<text x="856.0" y="132.0" font-size="9.8" fill="#475569">90m｜主责 -10.2 · 跨责 -11.2｜动作估算</text>
+<polygon points="1042.0,268.9 1063.6,277.9 1072.6,299.5 1063.6,321.1 1042.0,330.1 1020.4,321.1 1011.4,299.5 1020.4,277.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,249.3 1077.5,264.0 1092.2,299.5 1077.5,335.0 1042.0,349.7 1006.5,335.0 991.8,299.5 1006.5,264.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,229.7 1091.3,250.2 1111.8,299.5 1091.3,348.8 1042.0,369.3 992.7,348.8 972.2,299.5 992.7,250.2" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,210.1 1105.2,236.3 1131.4,299.5 1105.2,362.7 1042.0,388.9 978.8,362.7 952.6,299.5 978.8,236.3" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,190.5 1119.1,222.4 1151.0,299.5 1119.1,376.6 1042.0,408.5 964.9,376.6 933.0,299.5 964.9,222.4" fill="none" stroke="#CBD5E1" stroke-width="1.0"/>
+<line x1="1042.0" y1="288.5" x2="1042.0" y2="190.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1042.0" y="172.0" text-anchor="middle" font-size="10.2" font-weight="500" fill="#64748B">终结</text>
+<line x1="1049.8" y1="291.7" x2="1119.1" y2="222.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1130.7" y="208.8" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">创造★</text>
+<line x1="1053.0" y1="299.5" x2="1151.0" y2="299.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1167.5" y="302.5" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">推进</text>
+<line x1="1049.8" y1="307.3" x2="1119.1" y2="376.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1130.7" y="394.2" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">突破★</text>
+<line x1="1042.0" y1="310.5" x2="1042.0" y2="408.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1042.0" y="431.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">防守★</text>
+<line x1="1034.2" y1="307.3" x2="964.9" y2="376.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="953.3" y="394.2" text-anchor="end" font-size="10.2" font-weight="500" fill="#64748B">争顶</text>
+<line x1="1031.0" y1="299.5" x2="933.0" y2="299.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="916.5" y="302.5" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">跑动★</text>
+<line x1="1034.2" y1="291.7" x2="964.9" y2="222.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="953.3" y="208.8" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">稳健★</text>
+<polygon points="1042.0,242.9 1082.3,259.2 1100.8,299.5 1083.9,341.4 1042.0,358.4 1002.8,338.7 991.1,299.5 992.3,249.8" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+<polygon points="1042.0,244.0 1080.7,260.8 1105.2,299.5 1082.8,340.3 1042.0,358.5 1002.8,338.7 995.5,299.5 990.6,248.1" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>
+<polygon points="1042.0,249.0 1073.6,267.9 1086.3,299.5 1076.5,334.0 1042.0,340.5 1010.1,331.4 1008.3,299.5 988.4,245.9" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.2"/>
+<circle cx="1042.0" cy="249.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1073.6" cy="267.9" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1086.3" cy="299.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1076.5" cy="334.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1042.0" cy="340.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1010.1" cy="331.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1008.3" cy="299.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="988.4" cy="245.9" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<text x="1042.0" y="459.0" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>
+<rect x="20.0" y="483.0" width="396.0" height="375.0" rx="10" fill="#FAFCFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="32.0" y="505.0" font-size="13.0" font-weight="700" fill="#0F172A">Luka Modrić <tspan font-size="10.2" font-weight="600" fill="#475569">(拖后后腰)</tspan></text>
+<rect x="342.0" y="491.0" width="64.0" height="19" rx="9" fill="#F1F5F9"/>
+<text x="374.0" y="504.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">主责稳健</text>
+<text x="32.0" y="523.0" font-size="9.8" fill="#475569">23m｜主责 +7.7 · 跨责 -2.9｜动作估算·短时收缩</text>
+<polygon points="218.0,659.9 239.6,668.9 248.6,690.5 239.6,712.1 218.0,721.1 196.4,712.1 187.4,690.5 196.4,668.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,640.3 253.5,655.0 268.2,690.5 253.5,726.0 218.0,740.7 182.5,726.0 167.8,690.5 182.5,655.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,620.7 267.3,641.2 287.8,690.5 267.3,739.8 218.0,760.3 168.7,739.8 148.2,690.5 168.7,641.2" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,601.1 281.2,627.3 307.4,690.5 281.2,753.7 218.0,779.9 154.8,753.7 128.6,690.5 154.8,627.3" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="218.0,581.5 295.1,613.4 327.0,690.5 295.1,767.6 218.0,799.5 140.9,767.6 109.0,690.5 140.9,613.4" fill="none" stroke="#CBD5E1" stroke-width="1.0"/>
+<line x1="218.0" y1="679.5" x2="218.0" y2="581.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="218.0" y="563.0" text-anchor="middle" font-size="10.2" font-weight="500" fill="#64748B">终结</text>
+<line x1="225.8" y1="682.7" x2="295.1" y2="613.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="306.7" y="599.8" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">创造</text>
+<line x1="229.0" y1="690.5" x2="327.0" y2="690.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="343.5" y="693.5" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">推进★</text>
+<line x1="225.8" y1="698.3" x2="295.1" y2="767.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="306.7" y="785.2" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">突破</text>
+<line x1="218.0" y1="701.5" x2="218.0" y2="799.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="218.0" y="822.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">防守★</text>
+<line x1="210.2" y1="698.3" x2="140.9" y2="767.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="129.3" y="785.2" text-anchor="end" font-size="10.2" font-weight="500" fill="#64748B">争顶</text>
+<line x1="207.0" y1="690.5" x2="109.0" y2="690.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="92.5" y="693.5" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">跑动★</text>
+<line x1="210.2" y1="682.7" x2="140.9" y2="613.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="129.3" y="599.8" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">稳健★</text>
+<polygon points="218.0,638.3 258.4,650.1 295.0,690.5 260.5,733.0 218.0,733.5 184.2,724.3 176.8,690.5 163.7,636.2" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+<polygon points="218.0,639.1 256.1,652.4 302.7,690.5 259.1,731.6 218.0,734.3 184.1,724.4 182.8,690.5 160.1,632.6" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>
+<polygon points="218.0,640.0 253.4,655.1 296.6,690.5 255.6,728.1 218.0,753.8 186.1,722.4 160.5,690.5 163.5,636.0" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.2"/>
+<circle cx="218.0" cy="640.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="253.4" cy="655.1" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="296.6" cy="690.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="255.6" cy="728.1" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="218.0" cy="753.8" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="186.1" cy="722.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="160.5" cy="690.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="163.5" cy="636.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<text x="218.0" y="850.0" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>
+<rect x="432.0" y="483.0" width="396.0" height="375.0" rx="10" fill="#FAFCFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="444.0" y="505.0" font-size="13.0" font-weight="700" fill="#0F172A">Mike Maignan <tspan font-size="10.2" font-weight="600" fill="#475569">(门将)</tspan></text>
+<rect x="748.0" y="491.0" width="70.0" height="19" rx="9" fill="#EFF6FF"/>
+<text x="783.0" y="504.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">门将专项5维</text>
+<text x="444.0" y="523.0" font-size="9.8" fill="#475569">90m｜主责 +4.8 · 跨责 -9.9｜门将豁免</text>
+<polygon points="630.0,659.9 659.1,681.0 648.0,715.3 612.0,715.3 600.9,681.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,640.3 677.7,675.0 659.5,731.1 600.5,731.1 582.3,675.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,620.7 696.4,668.9 671.0,747.0 589.0,747.0 563.6,668.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,601.1 715.0,662.9 682.5,762.8 577.5,762.8 545.0,662.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="630.0,581.5 733.7,656.8 694.1,778.7 565.9,778.7 526.3,656.8" fill="none" stroke="#CBD5E1" stroke-width="1.0"/>
+<line x1="630.0" y1="679.5" x2="630.0" y2="581.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="630.0" y="563.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">扑救★</text>
+<line x1="640.5" y1="687.1" x2="733.7" y2="656.8" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="749.3" y="654.7" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">出击★</text>
+<line x1="636.5" y1="699.4" x2="694.1" y2="778.7" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="703.8" y="798.0" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">出球★</text>
+<line x1="623.5" y1="699.4" x2="565.9" y2="778.7" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="556.2" y="798.0" text-anchor="end" font-size="10.2" font-weight="500" fill="#64748B">长传</text>
+<line x1="619.5" y1="687.1" x2="526.3" y2="656.8" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="510.7" y="654.7" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">稳健★</text>
+<polygon points="630.0,621.4 692.4,670.2 665.0,738.7 594.0,740.1 577.5,673.4" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+<polygon points="630.0,621.4 692.4,670.2 665.0,738.7 591.5,743.5 575.9,672.9" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>
+<polygon points="630.0,610.0 686.4,672.2 667.5,742.0 597.2,735.6 572.7,671.9" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.2"/>
+<circle cx="630.0" cy="610.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="686.4" cy="672.2" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="667.5" cy="742.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="597.2" cy="735.6" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="572.7" cy="671.9" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<text x="630.0" y="850.0" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>
+<rect x="844.0" y="483.0" width="396.0" height="375.0" rx="10" fill="#FAFCFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="856.0" y="505.0" font-size="13.0" font-weight="700" fill="#0F172A">Omari Hutchinson <tspan font-size="10.2" font-weight="600" fill="#475569">(边翼卫)</tspan></text>
+<rect x="1166.0" y="491.0" width="64.0" height="19" rx="9" fill="#F1F5F9"/>
+<text x="1198.0" y="504.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">主责稳健</text>
+<text x="856.0" y="523.0" font-size="9.8" fill="#475569">67m｜主责 +1.7 · 跨责 -7.0｜动作估算</text>
+<polygon points="1042.0,659.9 1063.6,668.9 1072.6,690.5 1063.6,712.1 1042.0,721.1 1020.4,712.1 1011.4,690.5 1020.4,668.9" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,640.3 1077.5,655.0 1092.2,690.5 1077.5,726.0 1042.0,740.7 1006.5,726.0 991.8,690.5 1006.5,655.0" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,620.7 1091.3,641.2 1111.8,690.5 1091.3,739.8 1042.0,760.3 992.7,739.8 972.2,690.5 992.7,641.2" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,601.1 1105.2,627.3 1131.4,690.5 1105.2,753.7 1042.0,779.9 978.8,753.7 952.6,690.5 978.8,627.3" fill="none" stroke="#E2E8F0" stroke-width="0.7"/>
+<polygon points="1042.0,581.5 1119.1,613.4 1151.0,690.5 1119.1,767.6 1042.0,799.5 964.9,767.6 933.0,690.5 964.9,613.4" fill="none" stroke="#CBD5E1" stroke-width="1.0"/>
+<line x1="1042.0" y1="679.5" x2="1042.0" y2="581.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1042.0" y="563.0" text-anchor="middle" font-size="10.2" font-weight="500" fill="#64748B">终结</text>
+<line x1="1049.8" y1="682.7" x2="1119.1" y2="613.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1130.7" y="599.8" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">创造★</text>
+<line x1="1053.0" y1="690.5" x2="1151.0" y2="690.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1167.5" y="693.5" text-anchor="start" font-size="10.2" font-weight="500" fill="#64748B">推进</text>
+<line x1="1049.8" y1="698.3" x2="1119.1" y2="767.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1130.7" y="785.2" text-anchor="start" font-size="10.2" font-weight="700" fill="#0F172A">突破★</text>
+<line x1="1042.0" y1="701.5" x2="1042.0" y2="799.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="1042.0" y="822.0" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">防守★</text>
+<line x1="1034.2" y1="698.3" x2="964.9" y2="767.6" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="953.3" y="785.2" text-anchor="end" font-size="10.2" font-weight="500" fill="#64748B">争顶</text>
+<line x1="1031.0" y1="690.5" x2="933.0" y2="690.5" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="916.5" y="693.5" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">跑动★</text>
+<line x1="1034.2" y1="682.7" x2="964.9" y2="613.4" stroke="#E2E8F0" stroke-width="0.8"/>
+<text x="953.3" y="599.8" text-anchor="end" font-size="10.2" font-weight="700" fill="#0F172A">稳健★</text>
+<polygon points="1042.0,624.4 1081.0,651.5 1091.3,690.5 1091.6,740.1 1042.0,732.6 1009.2,723.3 978.8,690.5 990.5,639.0" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3"/>
+<polygon points="1042.0,626.3 1079.8,652.7 1094.3,690.5 1090.0,738.5 1042.0,732.4 1009.3,723.2 981.3,690.5 989.2,637.7" fill="#2563EB" fill-opacity="0.11" stroke="#2563EB" stroke-width="1.9" stroke-dasharray="5,3"/>
+<polygon points="1042.0,629.5 1084.1,648.4 1081.0,690.5 1103.5,752.0 1042.0,729.4 1012.1,720.4 986.6,690.5 984.3,632.8" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.2"/>
+<circle cx="1042.0" cy="629.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1084.1" cy="648.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1081.0" cy="690.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1103.5" cy="752.0" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1042.0" cy="729.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="1012.1" cy="720.4" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="986.6" cy="690.5" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<circle cx="984.3" cy="632.8" r="2.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="1.6"/>
+<text x="1042.0" y="850.0" text-anchor="middle" font-size="8.8" fill="#94A3B8">★ 为该位置核心主责维度（轴标分值 0–100，同位置分层标化）</text>
+</svg>

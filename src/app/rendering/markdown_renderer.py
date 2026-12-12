@@ -920,6 +920,9 @@ def render_match_preview_markdown(
 
     if tact:
         lines.extend(["## 2. 双方双向战术分析", ""])
+        tp_md = __import__("src.app.rendering.tactical_pattern_section", fromlist=["render_tactical_patterns_markdown_section"]).render_tactical_patterns_markdown_section(preview.get("tactical_patterns_view"))
+        if tp_md:
+            lines.extend([tp_md, ""])
         lines.append(f"- **阵型对位**：{team_name} 预计 **{tact.get('our_formation', '—')}** vs {fx['opponent']} 常用 **{tact.get('opp_formation', '—')}**")
         if opp_prof.get("style_tags"):
             lines.append(f"- **对手球风特征**：{' · '.join(opp_prof['style_tags'])}")
@@ -1638,6 +1641,11 @@ def render_match_review_markdown(
             "",
             "## 3. 双向战术复盘与进攻通道拆解",
             "",
+        ])
+        tp_rev_md = __import__("src.app.rendering.tactical_pattern_section", fromlist=["render_tactical_patterns_markdown_section"]).render_tactical_patterns_markdown_section(review.get("tactical_patterns_view"))
+        if tp_rev_md:
+            lines.extend([tp_rev_md, ""])
+        lines.extend([
             f"- **全场场面镜像**：{bm.get('our_team', team_name)}（{bm.get('our_formation', '—')}，控球 {bm.get('our_possession_pct', '—')}%，非点球机会 {fmt_val(bm.get('our_npxg'), '{:.2f}')}，禁区触球 {bm.get('our_box_touches', '—')} 次）"
             f" vs {bm.get('opp_team', mi['opponent'])}（{bm.get('opp_formation', '—')}，控球 {bm.get('opp_possession_pct', '—')}%，非点球机会 {fmt_val(bm.get('opp_npxg'), '{:.2f}')}，禁区触球 {bm.get('opp_box_touches', '—')} 次）",
             "",
