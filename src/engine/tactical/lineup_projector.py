@@ -1638,6 +1638,36 @@ def project_match_lineup_and_impact(
         )
     )
 
+    avail_full_xi_slim = [
+        {
+            "player_id": int(r["player_id"]),
+            "player_name": str(r["player_name"]),
+            "slot_code": str(r["slot_code"]),
+            "expected_role": str(r["expected_role"]),
+            "position_line": str(r.get("position_line") or ""),
+            "pos_x": round(float(r.get("pos_x", 0.5)), 3),
+            "pos_y": round(float(r.get("pos_y", 0.5)), 3),
+            "p_start": round(float(r.get("p_start", 0.8)), 3),
+            "readiness_score": round(float(r.get("readiness_score", 75.0)), 1),
+        }
+        for r in available_full_strength_xi
+    ]
+    rotation_swap_ledger: List[Dict[str, Any]] = []
+    for sl_code, fs_r in avail_nr_by_slot.items():
+        pr_r = proj_by_slot.get(sl_code)
+        if pr_r is not None and int(fs_r["player_id"]) != int(pr_r["player_id"]):
+            rotation_swap_ledger.append(
+                {
+                    "slot_code": str(sl_code),
+                    "expected_role": str(fs_r.get("expected_role") or ""),
+                    "full_strength_player_id": int(fs_r["player_id"]),
+                    "full_strength_player_name": str(fs_r["player_name"]),
+                    "projected_player_id": int(pr_r["player_id"]),
+                    "projected_player_name": str(pr_r["player_name"]),
+                    "swap_reason_code": "CUP_OR_CONGESTION_ROTATION" if rot_prop >= 0.35 else "READINESS_OR_MATCHUP_SWAP",
+                }
+            )
+
     payload = {
         "available": len(projected_xi) == 11,
         "team_id": tid,
@@ -1647,6 +1677,8 @@ def project_match_lineup_and_impact(
         "rotation_propensity_applied": round(rot_prop, 3),
         "qualified_rotation_depth_available": bool(qualified_rotation_depth_available),
         "projected_xi": projected_xi,
+        "available_full_strength_xi": avail_full_xi_slim,
+        "rotation_swap_ledger": rotation_swap_ledger,
         "projected_bench": [
             {
                 "player_id": int(b["player_id"]),

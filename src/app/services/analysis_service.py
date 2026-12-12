@@ -267,6 +267,7 @@ def _resolve_preview_target(
     cfg: Dict[str, Any],
     opponent_override: Optional[str],
     is_home_override: Optional[bool],
+    ref_utc: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Resolve upcoming fixture metadata (opponent_id, name, kickoff, comp) BEFORE running Engine Facade."""
     tid = int(cfg["fotmob_team_id"])
@@ -276,25 +277,38 @@ def _resolve_preview_target(
 
     opp_id: Optional[int] = None
     next_mid: Optional[int] = None
+    comp_id: Optional[int] = None
     opp_name = opponent_override
     comp_name = ""
     ko_dt: Optional[datetime] = None
     is_home = True if is_home_override is None else bool(is_home_override)
+    matches_upcoming = False
 
-    if opponent_override is None and not df_up.empty:
+    def _name_matches(a: str, b: str) -> bool:
+        al, bl = a.strip().lower(), b.strip().lower()
+        return bool(al and bl and (al == bl or al in bl or bl in al))
+
+    if not df_up.empty:
         u = df_up.iloc[0]
-        if u["next_match_id"] is not None and int(u["next_match_id"]) > 0:
-            next_mid = int(u["next_match_id"])
-        if u["next_opponent_id"] is not None and int(u["next_opponent_id"]) > 0:
-            opp_id = int(u["next_opponent_id"])
-        opp_name = str(u["next_opponent_name"] or "")
-        comp_name = str(u["next_competition"] or "")
-        if u["next_kickoff_utc"] is not None:
-            try:
-                ko_dt = u["next_kickoff_utc"].to_pydatetime().replace(tzinfo=None)
-            except Exception:
-                ko_dt = None
-        is_home = bool(u["next_is_home"]) if is_home_override is None else bool(is_home_override)
+        u_opp_name = str(u.get("next_opponent_name") or "")
+        if opponent_override is None or _name_matches(str(opponent_override), u_opp_name):
+            matches_upcoming = True
+            if u["next_match_id"] is not None and int(u["next_match_id"]) > 0:
+                next_mid = int(u["next_match_id"])
+            if u["next_opponent_id"] is not None and int(u["next_opponent_id"]) > 0:
+                opp_id = int(u["next_opponent_id"])
+            opp_name = u_opp_name or (opponent_override or "")
+            comp_name = str(u["next_competition"] or "")
+            if u["next_kickoff_utc"] is not None:
+                try:
+                    ko_dt = u["next_kickoff_utc"].to_pydatetime().replace(tzinfo=None)
+                except Exception:
+                    ko_dt = None
+            is_home = bool(u["next_is_home"]) if is_home_override is None else bool(is_home_override)
+            if next_mid:
+                cid_h = store.environment.get_match_competition_id(tid, next_mid)
+                if cid_h > 0:
+                    comp_id = cid_h
 
     if opp_name and not opp_id:
         low_t = opp_name.strip().lower()
@@ -303,18 +317,34 @@ def _resolve_preview_target(
             if tn == low_t or low_t in tn:
                 opp_id = int(oid_c)
                 break
-        if not opp_id and not df_up.empty:
-            u = df_up.iloc[0]
-            if str(u.get("next_opponent_name") or "").strip().lower() == low_t and u.get("next_opponent_id"):
-                opp_id = int(u["next_opponent_id"])
+
+    # Fallback: if overridden to a future opponent in fact_schedule_horizon, recover real fixture metadata
+    if opponent_override is not None and not matches_upcoming:
+        sched = store.environment.find_scheduled_fixture_vs_opponent(
+            tid,
+            opponent_id=opp_id,
+            opponent_name=opp_name,
+            after_utc=ref_utc,
+        )
+        if sched is not None:
+            matches_upcoming = True
+            next_mid = sched.get("match_id")
+            comp_id = sched.get("competition_id")
+            comp_name = str(sched.get("competition_name") or "")
+            opp_id = sched.get("opponent_id") or opp_id
+            opp_name = str(sched.get("opponent_name") or opp_name or "")
+            ko_dt = sched.get("kickoff_utc")
+            is_home = bool(sched.get("is_home", True)) if is_home_override is None else bool(is_home_override)
 
     return {
         "opponent_id": opp_id,
         "opponent_name": opp_name or "",
         "match_id": next_mid,
+        "competition_id": comp_id,
         "competition_name": comp_name,
         "kickoff_utc": ko_dt,
         "is_home": is_home,
+        "matches_upcoming_fixture": matches_upcoming,
     }
 
 
@@ -384,6 +414,7 @@ def _enrich_pre_match_preview(
     sim_params: Optional[Dict[str, Any]] = None,
     player_ctx_params: Optional[Dict[str, Any]] = None,
     is_live_preview: bool = True,
+    verified_intel: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Attach V3.2 Broadcaster-Grade pre-match intelligence + Engine 3 Coach/Cross-Matchup/Env/What-If."""
     if not isinstance(preview, dict) or not preview.get("available"):
@@ -520,12 +551,30 @@ def _enrich_pre_match_preview(
         preview["match_simulation"] = match_simulation
     if what_if_scenarios:
         preview["what_if_scenarios"] = list(what_if_scenarios)
+    tp_vm: Optional[Dict[str, Any]] = None
     if isinstance(engine3_tactical, dict) and engine3_tactical.get("available"):
         from src.app.match_intel.pattern_viewmodel import build_tactical_patterns_viewmodel
 
         tp_vm = build_tactical_patterns_viewmodel(engine3_tactical, mode="preview")
         if tp_vm.get("available"):
             preview["tactical_patterns_view"] = tp_vm
+
+    from src.app.match_intel.broadcast_desk import build_pre_match_broadcast_desk
+
+    desk_vm, pred_ledger = build_pre_match_broadcast_desk(
+        cfg=cfg,
+        preview=preview,
+        engine2=engine2,
+        engine3_tactical=engine3_tactical,
+        opp_profile=opp_profile,
+        player_dossier=player_dossier,
+        scoreline_forecast=scoreline_forecast,
+        tactical_patterns_view=tp_vm,
+        cue_sheet=cue_sheet,
+        verified_intel=verified_intel,
+    )
+    preview["broadcast_desk"] = desk_vm
+    preview["prediction_ledger"] = pred_ledger
 
     if save_snapshot and (snapshot_store is not None or disk_enabled):
         sstore = snapshot_store if snapshot_store is not None else PreMatchSnapshotStore()
@@ -671,6 +720,13 @@ def _enrich_post_match_review(
         tp_vm = build_tactical_patterns_viewmodel(engine3_tactical, mode="review")
         if tp_vm.get("available"):
             review["tactical_patterns_view"] = tp_vm
+
+    from src.app.match_intel.post_match_scorecard import build_post_match_prediction_scorecard
+
+    review["post_match_scorecard"] = build_post_match_prediction_scorecard(
+        review=review,
+        saved_snapshot=saved_snap,
+    )
     return review
 
 
@@ -936,6 +992,7 @@ def run_match_briefing(
     as_of_utc: Optional[datetime] = None,
     param_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
     use_disk_opponent_db: Optional[bool] = None,
+    verified_intel: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Dedicated Broadcaster-Grade Pre-Match Preview or Post-Match Review briefing orchestration (V3.2)."""
     target_db, target_corpus = _resolve_db_paths(cfg, db_path, corpus_db_path)
@@ -981,7 +1038,7 @@ def run_match_briefing(
                 if replay_fixture is not None:
                     p_tgt = dict(replay_fixture)
                 else:
-                    p_tgt = _resolve_preview_target(team_db.conn, cfg, opponent, is_home)
+                    p_tgt = _resolve_preview_target(team_db.conn, cfg, opponent, is_home, ref_utc=ref_utc)
 
                 opp_client, fetch_meta = _prepare_opponent_connection(
                     opp_id=p_tgt["opponent_id"],
@@ -1053,6 +1110,7 @@ def run_match_briefing(
                     opponent_id=p_tgt["opponent_id"],
                     opponent_name=p_tgt["opponent_name"] or None,
                     is_home=eff_is_home,
+                    competition_id=p_tgt.get("competition_id"),
                     competition_name=p_tgt["competition_name"] or None,
                     target_kickoff_utc=p_tgt["kickoff_utc"],
                     tactical_overrides=overrides,
@@ -1094,9 +1152,10 @@ def run_match_briefing(
                 _attach_snapshot_metadata(payload, eng)
 
                 # Only persist frozen pre-match snapshots for real upcoming baseline fixtures (never ad-hoc What-If or historical replays)
+                is_adhoc_opp = bool(opponent) and not bool(p_tgt.get("matches_upcoming_fixture"))
                 should_save_snap = not (
                     is_causal_replay
-                    or bool(opponent)
+                    or is_adhoc_opp
                     or bool(formation_override)
                     or bool(rest_players_override)
                 )
@@ -1123,6 +1182,7 @@ def run_match_briefing(
                     sim_params=sim_params,
                     player_ctx_params=player_ctx_params,
                     is_live_preview=(not is_causal_replay),
+                    verified_intel=verified_intel,
                 )
 
                 stem = f"{team_key}_match_preview"

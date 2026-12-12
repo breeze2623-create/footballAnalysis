@@ -108,20 +108,59 @@ def _compute_1d_marginal_adaptation(
             "behavioral_formation_preference": None,
         }
 
-    # Compute base expected per historical game using causal own mean + venue offset
-    # (strictly removing venue effect before slicing by tactical family)
+    # Compute base expected per historical game using causal own mean + venue offset + opponent baseline excess
+    # (strictly removing venue AND opponent quality effects before slicing by tactical family)
     own_mean_f = float(valid["npxg_for"].mean())
     own_mean_a = float(valid["npxg_against"].mean())
     valid["tilt"] = valid["opp_half_passes_for"] / (valid["opp_half_passes_for"] + valid["opp_half_passes_against"]).clip(lower=1)
     own_mean_tilt = float(valid["tilt"].mean())
 
-    # Venue-adjusted residuals (orthogonal to home/away baseline shift)
+    prior_f = float((cfg or {}).get("league_prior_npxg", 1.32) or 1.32)
+    prior_a = float((cfg or {}).get("league_prior_npxga", 1.32) or 1.32)
+    opp_base_map: Dict[int, Tuple[float, float]] = {}
+    if cutoff_utc is None:
+        try:
+            raw_om = StorageFacade(conn).baselines.get_opponent_map()
+            for oid_k, oinfo in raw_om.items():
+                opp_base_map[int(oid_k)] = (
+                    float(oinfo.get("smoothed_xg_for_pm", prior_f)),
+                    float(oinfo.get("smoothed_xg_against_pm", prior_a)),
+                )
+        except Exception:
+            opp_base_map = {}
+
+    def _causal_opp_excess(row) -> Tuple[float, float]:
+        oid_r = int(row.get("opp_team_id") or 0)
+        if oid_r <= 0:
+            return 0.0, 0.0
+        if corpus_conn is not None:
+            try:
+                r_ko = pd.to_datetime(row["kickoff_utc"]).to_pydatetime().replace(tzinfo=None)
+                oh = StorageFacade(corpus_conn).matches.get_team_recent_contexts(oid_r, limit=12, before_utc=r_ko)
+                if len(oh) >= 3:
+                    n_o = len(oh)
+                    k_o = 5.0
+                    sm_f = (n_o * float(oh["npxg_for"].mean()) + k_o * prior_f) / (n_o + k_o)
+                    sm_a = (n_o * float(oh["npxg_against"].mean()) + k_o * prior_a) / (n_o + k_o)
+                    return clamp(sm_a - prior_a, -0.45, 0.45), clamp(sm_f - prior_f, -0.45, 0.45)
+            except Exception:
+                pass
+        if oid_r in opp_base_map:
+            sm_f, sm_a = opp_base_map[oid_r]
+            return clamp(sm_a - prior_a, -0.45, 0.45), clamp(sm_f - prior_f, -0.45, 0.45)
+        return 0.0, 0.0
+
+    # Venue- and opponent-strength-adjusted residuals (strictly orthogonal to home/away & opponent quality)
+    opp_ex_list = [_causal_opp_excess(r) for _, r in valid.iterrows()]
+    valid["opp_def_ex"] = [x[0] for x in opp_ex_list]
+    valid["opp_att_ex"] = [x[1] for x in opp_ex_list]
+
     valid["res_att"] = valid.apply(
-        lambda r: float(r["npxg_for"]) - (own_mean_f + (v_res_att if bool(r["is_home"]) else -v_res_att)),
+        lambda r: float(r["npxg_for"]) - (own_mean_f + float(r["opp_def_ex"]) + (v_res_att if bool(r["is_home"]) else -v_res_att)),
         axis=1,
     )
     valid["res_def"] = valid.apply(
-        lambda r: float(r["npxg_against"]) - (own_mean_a - (v_res_def if bool(r["is_home"]) else -v_res_def)),
+        lambda r: float(r["npxg_against"]) - (own_mean_a + float(r["opp_att_ex"]) - (v_res_def if bool(r["is_home"]) else -v_res_def)),
         axis=1,
     )
     valid["res_tilt"] = valid.apply(
@@ -409,10 +448,14 @@ def build_cross_matchup_state(
     our_is_poss = "POSSESSION_TERRITORIAL_CONTROL" in our_styles
     opp_is_high_press = "HIGH_INTENSITY_PRESS" in opp_styles
 
+    our_env_tier = str(((environment_ctx or {}).get("our_environment") or {}).get("competition_tier") or "")
+    is_cross_league = our_env_tier in ("UEFA_UCL", "UEFA_SECONDARY_CUP")
+    cross_league_scale = 0.55 if is_cross_league else 1.0
+
     if our_is_poss and opp_is_low_block:
         # Low-block compact 3/5-back compresses open-play box space slightly while conceding territory (tilt)
         clash_code = "POSSESSION_VS_COMPACT_LOW_BLOCK"
-        style_att_delta -= 0.035
+        style_att_delta -= 0.020 if is_cross_league else 0.035
         style_tilt_delta += 0.035
     elif our_is_poss and opp_is_high_press:
         clash_code = "POSSESSION_VS_HIGH_PRESS"
@@ -422,11 +465,11 @@ def build_cross_matchup_state(
         clash_code = "COUNTER_ATTACK_VS_POSSESSION"
         style_tilt_delta -= 0.035
 
-    # Combine residual 1D adaptation + structural clash (strictly clamped to [0.85, 1.15])
-    raw_att_mod = 1.0 + float(our_adapt.get("residual_attack_delta", 0.0)) + style_att_delta
-    raw_def_mod = 1.0 + float(our_adapt.get("residual_defense_delta", 0.0)) + style_def_delta
+    # Combine residual 1D adaptation (dampened across leagues) + structural clash (clamped to [0.85, 1.15])
+    raw_att_mod = 1.0 + cross_league_scale * float(our_adapt.get("residual_attack_delta", 0.0)) + style_att_delta
+    raw_def_mod = 1.0 + cross_league_scale * float(our_adapt.get("residual_defense_delta", 0.0)) + style_def_delta
     # If opponent historically over-performs in attack vs our formation family, reflect gently on our conceded mod
-    opp_att_vs_us = float(opp_adapt.get("residual_attack_delta", 0.0))
+    opp_att_vs_us = cross_league_scale * float(opp_adapt.get("residual_attack_delta", 0.0))
     if abs(opp_att_vs_us) >= 0.01:
         raw_def_mod += 0.5 * opp_att_vs_us
 

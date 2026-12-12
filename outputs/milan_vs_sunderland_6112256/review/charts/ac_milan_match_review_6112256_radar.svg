@@ -37,7 +37,7 @@
 <line x1="344.4" y1="265.5" x2="231.0" y2="175.1" stroke="#E2E8F0" stroke-width="1"/>
 <text x="212.2" y="156.2" text-anchor="end" font-size="12" font-weight="600" fill="#1E293B">门将兜底</text>
 <text x="212.2" y="170.2" text-anchor="end" font-size="10" fill="#64748B">GK Prevented</text>
-<polygon points="360.0,180.7 439.9,214.3 450.7,298.7 416.2,394.8 292.9,417.3 263.5,300.0 286.3,219.2" fill="#64748B" fill-opacity="0.06" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<polygon points="360.0,176.2 439.9,214.3 450.7,298.7 416.2,394.8 292.9,417.3 262.5,300.3 286.3,219.2" fill="#64748B" fill-opacity="0.06" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6,4"/>
 <polygon points="360.0,113.0 427.6,224.1 460.5,300.9 391.3,343.0 294.9,413.2 223.9,309.1 254.8,194.1" fill="#C8102E" fill-opacity="0.18" stroke="#C8102E" stroke-width="2.6" stroke-linejoin="round"/>
 <circle cx="360.0" cy="113.0" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
 <circle cx="427.6" cy="224.1" r="3.6" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>

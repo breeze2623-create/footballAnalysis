@@ -138,9 +138,11 @@ def _format_spatial_chain_zh(chain: Sequence[str]) -> str:
     for tok in chain:
         if ":" in tok:
             zn, ch = tok.split(":", 1)
-            parts.append(f"{ZONE_ZH_MAP.get(zn, zn)}·{CHANNEL_ZH_MAP.get(ch, ch)}")
+            lbl = f"{ZONE_ZH_MAP.get(zn, zn)}·{CHANNEL_ZH_MAP.get(ch, ch)}"
         else:
-            parts.append(tok)
+            lbl = str(tok)
+        if not parts or parts[-1] != lbl:
+            parts.append(lbl)
     return " → ".join(parts) if parts else "—"
 
 
@@ -285,22 +287,63 @@ def build_tactical_patterns_viewmodel(
             }
         )
 
-    dt_sum = raw.get("dual_track_summary") or {}
+    dt_sum = dict(raw.get("dual_track_summary") or {})
+    if dt_sum.get("max_deviation_pattern"):
+        dt_sum["max_deviation_label"] = _PATTERN_LABEL_ZH.get(
+            str(dt_sum["max_deviation_pattern"]),
+            str(dt_sum.get("max_deviation_label") or dt_sum["max_deviation_pattern"]),
+        )
     ctx = raw.get("context_slice") or {}
     spatial = raw.get("spatial_grid_5x4_actual") if (mode == "review" and raw.get("spatial_grid_5x4_actual")) else (raw.get("spatial_grid_5x4") or {})
 
-    # Concise <=3-sentence headline summary
+    def _s2(val: Any) -> str:
+        f = float(val or 0.0)
+        if abs(f) < 0.005:
+            f = 0.0
+        return f"{f:+.2f}"
+
+    # Concise <=3-sentence human-readable headline summary (zero AI jargon)
     top_lever = key_levers_vm[0] if key_levers_vm else None
     summary_lines: List[str] = [
-        f"整场 Net EV {float(nev_sum.get('overall_net_ev') or 0.0):+.2f}（进攻 {float(nev_sum.get('attack_net_ev') or 0.0):+.2f} / 防守 {float(nev_sum.get('defense_net_ev') or 0.0):+.2f}，n={int(raw.get('sample_n') or 0)}，{_MODE_BADGE_ZH.get('proxy', '代理')}）",
+        f"整场攻防净值 {_s2(nev_sum.get('overall_net_ev'))}（进攻 {_s2(nev_sum.get('attack_net_ev'))} / 防守 {_s2(nev_sum.get('defense_net_ev'))}，近 {int(raw.get('sample_n') or 0)} 场样本）",
     ]
     if top_lever:
-        summary_lines.append(f"头号胜负手：{top_lever['label_zh']}（{top_lever['recommendation_zh']}，{top_lever['net_ev']:+.2f}）。")
+        summary_lines.append(f"头号胜负手在「{top_lever['label_zh']}」（建议{top_lever['recommendation_zh']}，净值 {_s2(top_lever['net_ev'])}）。")
     if mode == "review" and dt_sum.get("available"):
         summary_lines.append(
-            f"双轨达标：过程 {dt_sum.get('process_hit_count', 0)}/{dt_sum.get('total_patterns', 0)}｜结果 {dt_sum.get('result_hit_count', 0)}/{dt_sum.get('total_patterns', 0)}；"
-            f"最大偏差：{dt_sum.get('max_deviation_label') or '—'}（{_ATTR_ZH.get(str(dt_sum.get('max_deviation_attribution') or ''), '—')}）。"
+            f"10 套主干攻防里过程达标 {dt_sum.get('process_hit_count', 0)} 套、结果达标 {dt_sum.get('result_hit_count', 0)} 套；"
+            f"偏差最明显在「{dt_sum.get('max_deviation_label') or '—'}」（{_ATTR_ZH.get(str(dt_sum.get('max_deviation_attribution') or ''), '—')}）。"
         )
+
+    # Shape concrete pattern outcomes (attack: shots/sot/goals; defense: attacks_stopped/shots_blocked/shots_contested)
+    po_raw = raw.get("pattern_outcomes") or {}
+    att_out_vm: List[Dict[str, Any]] = []
+    for r in (po_raw.get("attack") or []):
+        pid_r = str(r.get("pattern_id") or "")
+        att_out_vm.append(
+            {
+                **dict(r),
+                "label_zh": _PATTERN_LABEL_ZH.get(pid_r, pid_r),
+                "mode_badge_zh": _MODE_BADGE_ZH.get(str(r.get("measurement_mode") or "proxy"), "代理"),
+            }
+        )
+    def_out_vm: List[Dict[str, Any]] = []
+    for r in (po_raw.get("defense") or []):
+        pid_r = str(r.get("pattern_id") or "")
+        def_out_vm.append(
+            {
+                **dict(r),
+                "label_zh": _PATTERN_LABEL_ZH.get(pid_r, pid_r),
+                "mode_badge_zh": _MODE_BADGE_ZH.get(str(r.get("measurement_mode") or "proxy"), "代理"),
+            }
+        )
+    po_vm = {
+        "available": bool(att_out_vm or def_out_vm),
+        "is_review": mode == "review" and bool(att_out_vm and "act_shots" in att_out_vm[0]),
+        "attack": att_out_vm,
+        "defense": def_out_vm,
+        "totals": dict(po_raw.get("totals") or {}),
+    }
 
     return {
         "available": True,
@@ -318,6 +361,7 @@ def build_tactical_patterns_viewmodel(
         "summary_lines": summary_lines[:3],
         "attack_patterns": att_cards,
         "defense_patterns": def_cards,
+        "pattern_outcomes": po_vm,
         "primary_attack_pattern": primary_att,
         "primary_defense_pattern": primary_def,
         "spatial_grid": spatial,

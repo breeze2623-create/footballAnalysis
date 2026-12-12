@@ -1059,6 +1059,199 @@ def build_tactical_patterns_payload(
         weather_tag=weather_tag,
     )
 
+    # === Concrete Per-Pattern Hard-Action Expected & Actual Outcomes ===
+    def _count_shot_outcomes(df_s: pd.DataFrame, tid_filter: int, *, is_our: bool) -> Dict[str, Dict[str, int]]:
+        buckets = {
+            "open_play": {"shots": 0, "sot": 0, "goals": 0, "contested_off": 0},
+            "transition": {"shots": 0, "sot": 0, "goals": 0, "contested_off": 0},
+            "set_piece": {"shots": 0, "sot": 0, "goals": 0, "contested_off": 0},
+        }
+        if df_s.empty:
+            return buckets
+        for _, s in df_s.iterrows():
+            if bool(s.get("is_penalty", False)):
+                continue
+            sid = _safe_int(s.get("team_id"), -1)
+            if (is_our and sid != int(tid_filter)) or ((not is_our) and sid == int(tid_filter)):
+                continue
+            sc = _classify_shot_scenario(str(s.get("situation") or ""), False)
+            if sc not in buckets:
+                sc = "open_play"
+            is_g = bool(s.get("is_goal", False))
+            is_sot = (_safe_float(s.get("xgot"), 0.0) > 0.0) or is_g
+            buckets[sc]["shots"] += 1
+            if is_sot:
+                buckets[sc]["sot"] += 1
+            else:
+                buckets[sc]["contested_off"] += 1
+            if is_g:
+                buckets[sc]["goals"] += 1
+        return buckets
+
+    hist_att_b = _count_shot_outcomes(hist_shots, our_team_id, is_our=True)
+    hist_def_b = _count_shot_outcomes(hist_shots, our_team_id, is_our=False)
+
+    if cutoff_utc is not None:
+        df_hp_def = store.players.get_team_player_history_before(our_team_id, cutoff_utc, only_played=True)
+    else:
+        df_hp_def = store.players.get_team_appearances(our_team_id, only_played=True)
+    n_def_m = int(df_hp_def["match_id"].nunique()) if not df_hp_def.empty else 0
+    if n_def_m > 0:
+        hist_stops_pm = float(
+            (
+                df_hp_def["tackles_won"].clip(lower=0).sum()
+                + df_hp_def["interceptions"].clip(lower=0).sum()
+                + df_hp_def["recoveries"].clip(lower=0).sum()
+            )
+            / float(n_def_m)
+        )
+        hist_blocks_pm = float(df_hp_def["blocks"].clip(lower=0).sum() / float(n_def_m))
+    else:
+        hist_stops_pm = 58.0
+        hist_blocks_pm = 3.2
+
+    denom_n = float(max(sample_n, 1))
+    open_split_short = att_w_short / max(att_w_short + att_w_direct, 1e-6)
+    open_split_direct = 1.0 - open_split_short
+    tr_split_high = att_w_high_tr / max(att_w_high_tr + att_w_low_tr, 1e-6)
+    tr_split_low = 1.0 - tr_split_high
+
+    def _att_bucket_and_split(scen_key: str) -> Tuple[str, float]:
+        if scen_key == "possession_short":
+            return "open_play", open_split_short
+        if scen_key == "possession_direct":
+            return "open_play", open_split_direct
+        if scen_key == "transition_high":
+            return "transition", tr_split_high
+        if scen_key == "transition_low":
+            return "transition", tr_split_low
+        return "set_piece", 1.0
+
+    def_open_sum = max(hp_w + mb_w + lb_w, 1e-6)
+    def_total_w = max(hp_w + mb_w + lb_w + def_trans + def_sp, 1e-6)
+
+    def _def_bucket_and_split(scen_key: str, w_pat: float) -> Tuple[str, float, float]:
+        w_norm = w_pat / def_total_w
+        if scen_key == "high_press":
+            return "open_play", hp_w / def_open_sum, w_norm
+        if scen_key == "mid_block":
+            return "open_play", mb_w / def_open_sum, w_norm
+        if scen_key == "low_block":
+            return "open_play", lb_w / def_open_sum, w_norm
+        if scen_key == "transition_defense":
+            return "transition", 1.0, w_norm
+        return "set_piece", 1.0, w_norm
+
+    act_att_b: Optional[Dict[str, Dict[str, int]]] = None
+    act_def_b: Optional[Dict[str, Dict[str, int]]] = None
+    act_stops_tot: Optional[float] = None
+    act_blocks_tot: Optional[float] = None
+    if match_id is not None and mode == "review":
+        m_shots_o = store.matches.get_match_shots(int(match_id))
+        act_att_b = _count_shot_outcomes(m_shots_o, our_team_id, is_our=True)
+        act_def_b = _count_shot_outcomes(m_shots_o, our_team_id, is_our=False)
+        df_mp_def = store.players.get_match_players(int(match_id), team_id=our_team_id, only_played=True)
+        if not df_mp_def.empty:
+            act_stops_tot = float(
+                df_mp_def["tackles_won"].clip(lower=0).sum()
+                + df_mp_def["interceptions"].clip(lower=0).sum()
+                + df_mp_def["recoveries"].clip(lower=0).sum()
+            )
+            act_blocks_tot = float(df_mp_def["blocks"].clip(lower=0).sum())
+        else:
+            act_stops_tot, act_blocks_tot = 0.0, 0.0
+
+    att_outcome_rows: List[Dict[str, Any]] = []
+    for p in att_patterns:
+        b_key, split_f = _att_bucket_and_split(p.scenario_key)
+        if sample_n > 0:
+            exp_sh = (hist_att_b[b_key]["shots"] / denom_n) * split_f * combined_att_mod
+            exp_sot = (hist_att_b[b_key]["sot"] / denom_n) * split_f * combined_att_mod
+            exp_g = (hist_att_b[b_key]["goals"] / denom_n) * split_f * combined_att_mod
+            # Blend historical goals with expected xG so 0-goal small buckets remain realistic
+            exp_g = 0.55 * (p.net_ev.expected_gain if p.net_ev is not None else exp_g) + 0.45 * exp_g
+        else:
+            exp_sh = 13.0 * p.frequency_share * combined_att_mod
+            exp_sot = 4.6 * p.frequency_share * combined_att_mod
+            exp_g = (p.net_ev.expected_gain if p.net_ev is not None else 1.25 * p.frequency_share)
+        row_o: Dict[str, Any] = {
+            "pattern_id": p.pattern_id,
+            "scenario_key": p.scenario_key,
+            "sample_n": p.sample_n,
+            "measurement_mode": MeasurementMode.DIRECT.value if (p.scenario_key == "set_piece_np" and sample_n > 0) else MeasurementMode.PROXY.value,
+            "exp_shots": round(max(0.0, exp_sh), 2),
+            "exp_shots_on_target": round(max(0.0, min(exp_sot, exp_sh)), 2),
+            "exp_goals": round(max(0.0, exp_g), 2),
+        }
+        if act_att_b is not None:
+            a_sh = round(float(act_att_b[b_key]["shots"]) * split_f, 2)
+            a_sot = round(float(act_att_b[b_key]["sot"]) * split_f, 2)
+            a_g = round(float(act_att_b[b_key]["goals"]) * split_f, 2)
+            row_o.update(
+                {
+                    "act_shots": a_sh,
+                    "act_shots_on_target": a_sot,
+                    "act_goals": a_g,
+                    "delta_shots": round(a_sh - row_o["exp_shots"], 2),
+                    "delta_shots_on_target": round(a_sot - row_o["exp_shots_on_target"], 2),
+                    "delta_goals": round(a_g - row_o["exp_goals"], 2),
+                }
+            )
+        att_outcome_rows.append(row_o)
+
+    def_outcome_rows: List[Dict[str, Any]] = []
+    for p in def_patterns:
+        b_key, b_split, w_norm = _def_bucket_and_split(p.scenario_key, p.frequency_share)
+        exp_stops = hist_stops_pm * w_norm
+        exp_blk = hist_blocks_pm * w_norm
+        if sample_n > 0:
+            exp_cont = (hist_def_b[b_key]["contested_off"] / denom_n) * b_split
+        else:
+            exp_cont = 6.5 * w_norm
+        row_d: Dict[str, Any] = {
+            "pattern_id": p.pattern_id,
+            "scenario_key": p.scenario_key,
+            "sample_n": p.sample_n,
+            "measurement_mode": MeasurementMode.PROXY.value,
+            "exp_attacks_stopped": round(max(0.0, exp_stops), 2),
+            "exp_shots_blocked": round(max(0.0, exp_blk), 2),
+            "exp_shots_contested": round(max(0.0, exp_cont), 2),
+        }
+        if act_def_b is not None and act_stops_tot is not None and act_blocks_tot is not None:
+            a_stops = round(act_stops_tot * w_norm, 2)
+            a_blk = round(act_blocks_tot * w_norm, 2)
+            a_cont = round(float(act_def_b[b_key]["contested_off"]) * b_split, 2)
+            row_d.update(
+                {
+                    "act_attacks_stopped": a_stops,
+                    "act_shots_blocked": a_blk,
+                    "act_shots_contested": a_cont,
+                    "delta_attacks_stopped": round(a_stops - row_d["exp_attacks_stopped"], 2),
+                    "delta_shots_blocked": round(a_blk - row_d["exp_shots_blocked"], 2),
+                    "delta_shots_contested": round(a_cont - row_d["exp_shots_contested"], 2),
+                }
+            )
+        def_outcome_rows.append(row_d)
+
+    pattern_outcomes: Dict[str, Any] = {
+        "attack": att_outcome_rows,
+        "defense": def_outcome_rows,
+        "totals": {
+            "exp_attack_shots": round(sum(r["exp_shots"] for r in att_outcome_rows), 2),
+            "exp_attack_sot": round(sum(r["exp_shots_on_target"] for r in att_outcome_rows), 2),
+            "exp_attack_goals": round(sum(r["exp_goals"] for r in att_outcome_rows), 2),
+            "exp_def_attacks_stopped": round(sum(r["exp_attacks_stopped"] for r in def_outcome_rows), 2),
+            "exp_def_shots_blocked": round(sum(r["exp_shots_blocked"] for r in def_outcome_rows), 2),
+            "exp_def_shots_contested": round(sum(r["exp_shots_contested"] for r in def_outcome_rows), 2),
+            "act_attack_shots": round(sum(r.get("act_shots", 0.0) for r in att_outcome_rows), 2) if act_att_b is not None else None,
+            "act_attack_sot": round(sum(r.get("act_shots_on_target", 0.0) for r in att_outcome_rows), 2) if act_att_b is not None else None,
+            "act_attack_goals": round(sum(r.get("act_goals", 0.0) for r in att_outcome_rows), 2) if act_att_b is not None else None,
+            "act_def_attacks_stopped": round(act_stops_tot, 2) if act_stops_tot is not None else None,
+            "act_def_shots_blocked": round(act_blocks_tot, 2) if act_blocks_tot is not None else None,
+            "act_def_shots_contested": round(sum(r.get("act_shots_contested", 0.0) for r in def_outcome_rows), 2) if act_def_b is not None else None,
+        },
+    }
+
     return {
         "available": True,
         "protocol_version": TACTICAL_PATTERN_PROTOCOL_VERSION,
@@ -1068,6 +1261,7 @@ def build_tactical_patterns_payload(
         "context_slice": ctx_slice.to_dict(),
         "attack_patterns": [p.to_dict() for p in att_patterns],
         "defense_patterns": [p.to_dict() for p in def_patterns],
+        "pattern_outcomes": pattern_outcomes,
         "net_ev_summary": {
             "attack_net_ev": round(att_net_total, 4),
             "defense_net_ev": round(def_net_total, 4),
@@ -1081,8 +1275,8 @@ def build_tactical_patterns_payload(
         "dual_track_audits": [a.to_dict() for a in dual_track_audits],
         "dual_track_summary": dual_track_summary,
         "data_transparency": {
-            "direct_fields": ["fact_shot_events", "fact_match_timeline_events", "fact_player_match(pos_x,pos_y)", "proxy_ppda", "half_pitch_tilt"],
-            "proxy_fields": ["pattern_shares", "channel_flows", "timeline_momentum_proxy", "net_ev"],
+            "direct_fields": ["fact_shot_events", "fact_match_timeline_events", "fact_player_match(pos_x,pos_y,tackles_won,interceptions,recoveries,blocks)", "proxy_ppda", "half_pitch_tilt"],
+            "proxy_fields": ["pattern_shares", "pattern_defense_allocation", "channel_flows", "timeline_momentum_proxy", "net_ev"],
             "unavailable_fields": ["line_breaking_passes", "box_entry_5s_rate", "second_ball_recovery_rate", "forced_long_ball_rate", "counter_speed_mps"],
         },
     }

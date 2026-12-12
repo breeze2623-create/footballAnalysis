@@ -1594,6 +1594,60 @@ class EnvironmentRepository:
         ).fetchone()
         return int(row[0]) if row and row[0] is not None else 0
 
+    def find_scheduled_fixture_vs_opponent(
+        self,
+        team_id: int,
+        *,
+        opponent_id: Optional[int] = None,
+        opponent_name: Optional[str] = None,
+        after_utc: Optional[datetime] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Find nearest scheduled competitive fixture vs a specific opponent from fact_schedule_horizon."""
+        params: list[Any] = [int(team_id)]
+        where = (
+            "WHERE team_id = ? AND competition_id != 489 "
+            "AND LOWER(COALESCE(competition_name, '')) NOT LIKE '%friendl%'"
+        )
+        if after_utc is not None:
+            where += " AND kickoff_utc >= ?"
+            params.append(after_utc.replace(tzinfo=None))
+        if opponent_id is not None:
+            where += " AND opponent_id = ?"
+            params.append(int(opponent_id))
+        elif opponent_name:
+            where += " AND LOWER(COALESCE(opponent_name, '')) LIKE ?"
+            params.append(f"%{str(opponent_name).strip().lower()}%")
+        else:
+            return None
+        df = self.conn.execute(
+            f"""
+            SELECT match_id, competition_id, competition_name, opponent_id, opponent_name, kickoff_utc, is_home
+            FROM fact_schedule_horizon
+            {where}
+            ORDER BY kickoff_utc ASC
+            LIMIT 1
+            """,
+            params,
+        ).df()
+        if df.empty:
+            return None
+        r = df.iloc[0]
+        ko = None
+        if r.get("kickoff_utc") is not None and pd.notna(r.get("kickoff_utc")):
+            try:
+                ko = pd.to_datetime(r["kickoff_utc"]).to_pydatetime().replace(tzinfo=None)
+            except Exception:
+                ko = None
+        return {
+            "match_id": int(r["match_id"]) if pd.notna(r.get("match_id")) else None,
+            "competition_id": int(r["competition_id"]) if pd.notna(r.get("competition_id")) else None,
+            "competition_name": str(r.get("competition_name") or ""),
+            "opponent_id": int(r["opponent_id"]) if pd.notna(r.get("opponent_id")) else None,
+            "opponent_name": str(r.get("opponent_name") or ""),
+            "kickoff_utc": ko,
+            "is_home": bool(r.get("is_home", True)),
+        }
+
     def get_finished_schedule_match_ids(self, team_id: int) -> List[Dict[str, Any]]:
         """Return all finished official fixtures recorded in fact_schedule_horizon for `team_id`."""
         df = self.conn.execute(

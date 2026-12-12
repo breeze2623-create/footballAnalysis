@@ -1767,6 +1767,7 @@ def render_match_preview_html(
   <h1>{team}（{escape(fx['venue_label'])}）vs {escape(fx['opponent'])} — 赛前深度前瞻</h1>
   <div class="sub">{escape(fx['competition'])} ｜ 开球时间：{escape(fmt_kickoff_zh(fx.get('kickoff_utc')))} ｜ 预期非点球机会 <strong>{hl['expected_npxg_for']:.2f} - {hl['expected_npxg_against']:.2f}</strong>（净值 {hl['expected_net_npxg']:+.2f}）{replay_html_tag}</div>
 </header>
+{__import__('src.app.rendering.broadcast_section', fromlist=['render_broadcast_desk_html']).render_broadcast_desk_html(preview.get('broadcast_desk'))}
 {cue_html}
 {spot_html}
 {scoreline_html}
@@ -2160,6 +2161,7 @@ def render_match_review_html(
   <div class="sub">{escape(mi['competition'])} ｜ {escape(fmt_kickoff_zh(mi.get('kickoff_utc')))} ｜ 实测机会 {hl['actual_npxg_for']:.2f}-{hl['actual_npxg_against']:.2f} → 含金量修正 <strong>{hl['adjusted_npxg_for']:.2f}-{hl['adjusted_npxg_against']:.2f}</strong></div>
 </header>
 {desk_html}
+{__import__('src.app.rendering.broadcast_section', fromlist=['render_post_match_scorecard_html']).render_post_match_scorecard_html(review.get('post_match_scorecard'))}
 <section>
   <h2>1. 赛前预测 vs 赛后实况对比（七维技战术雷达）</h2>
   {diff_box}

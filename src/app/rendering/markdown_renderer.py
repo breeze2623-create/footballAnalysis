@@ -740,6 +740,10 @@ def render_match_preview_markdown(
         "",
     ]
 
+    bd_md = __import__("src.app.rendering.broadcast_section", fromlist=["render_broadcast_desk_markdown"]).render_broadcast_desk_markdown(preview.get("broadcast_desk"))
+    if bd_md:
+        lines.extend([bd_md, ""])
+
     # =========================================================================
     # LAYER 1: 60-SECOND BROADCAST BRIEFING & SPOTLIGHTS
     # =========================================================================
@@ -1452,6 +1456,10 @@ def render_match_review_markdown(
             f"- **🚑 伤退动态**：{vb.get('injury_alert_text', '—')}",
             "",
         ])
+
+    sc_md = __import__("src.app.rendering.broadcast_section", fromlist=["render_post_match_scorecard_markdown"]).render_post_match_scorecard_markdown(review.get("post_match_scorecard"))
+    if sc_md:
+        lines.extend([sc_md, ""])
 
     if insights:
         lines.extend(["### 💡 核心 Insights", ""])

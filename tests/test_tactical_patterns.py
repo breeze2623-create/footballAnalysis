@@ -200,3 +200,50 @@ def test_empty_db_graceful_fallback():
     assert payload["sample_n"] == 0
     assert payload["spatial_grid_5x4"]["measurement_mode"] == "unavailable"
     assert math.isfinite(payload["net_ev_summary"]["overall_net_ev"])
+
+
+def test_pattern_outcomes_conservation_and_review_rendering():
+    conn = _build_synthetic_conn()
+    cutoff = datetime(2026, 9, 29, 17, 59, 59)
+    lineup = _sample_lineup()
+    payload = build_tactical_patterns_payload(
+        conn=conn,
+        our_team_id=8564,
+        opp_team_id=9004,
+        cutoff_utc=cutoff,
+        our_coach={"avg_half_pitch_tilt": 0.55, "avg_proxy_ppda": 8.0, "five_channels": {}},
+        opp_coach={"avg_proxy_ppda": 10.0, "style_code": "MID_BLOCK", "primary_formation": "4-4-2"},
+        env_ctx={},
+        tact_field={"tactical_deltas": {"att_mod": 1.0, "def_mod": 1.0, "personnel_att_mod": 1.0, "personnel_def_mod": 1.0}},
+        our_lineup=lineup,
+        is_home=True,
+        mode="review",
+        match_id=1004,
+    )
+    po = payload["pattern_outcomes"]
+    assert len(po["attack"]) == 5
+    assert len(po["defense"]) == 5
+    for r in po["attack"]:
+        assert {"exp_shots", "exp_shots_on_target", "exp_goals", "act_shots", "act_shots_on_target", "act_goals"}.issubset(r.keys())
+        assert r["exp_shots_on_target"] <= r["exp_shots"] + 1e-6
+    for r in po["defense"]:
+        assert {
+            "exp_attacks_stopped", "exp_shots_blocked", "exp_shots_contested",
+            "act_attacks_stopped", "act_shots_blocked", "act_shots_contested",
+        }.issubset(r.keys())
+    # Match 1004 has 3 our non-penalty shots (1 goal) -> conserved exactly across attack patterns
+    assert abs(po["totals"]["act_attack_shots"] - 3.0) < 0.05
+    assert abs(po["totals"]["act_attack_goals"] - 1.0) < 0.05
+
+    vm = build_tactical_patterns_viewmodel({"available": True, "projected_lineup": lineup, "tactical_patterns": payload}, mode="review")
+    assert vm["pattern_outcomes"]["available"] is True
+    assert vm["pattern_outcomes"]["is_review"] is True
+    html = render_tactical_patterns_html_section(vm)
+    md = render_tactical_patterns_markdown_section(vm)
+    from src.app.services.acceptance_service import _V60_JARGON_RE, _strip_markup_visible_text
+
+    for tok in ("成功射门", "成功射正", "成功进球", "成功阻断进攻", "成功阻断射门", "成功干扰射门"):
+        assert tok in html and tok in md
+    assert _V60_JARGON_RE.findall(_strip_markup_visible_text(html)) == []
+    assert _V60_JARGON_RE.findall(md) == []
+

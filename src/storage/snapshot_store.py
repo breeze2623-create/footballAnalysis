@@ -134,6 +134,7 @@ class PreMatchSnapshotStore:
                 for p in (preview_payload.get("player_dossier") or {}).get("all_players", [])
             ],
             "pre_match_readiness_context": preview_payload.get("pre_match_readiness_context"),
+            "prediction_ledger": preview_payload.get("prediction_ledger"),
         }
 
         target.write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")

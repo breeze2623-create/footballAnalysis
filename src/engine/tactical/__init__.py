@@ -7,6 +7,7 @@ import pandas as pd
 
 from src.common.logging_setup import get_logger
 from src.contracts.engine_protocol import EngineRequest, FactorContribution
+from src.engine.tactical.action_metrics import build_action_metrics_payload, build_story_facts_payload
 from src.engine.tactical.backtest import run_tactical_walk_forward_backtest
 from src.engine.tactical.coach_profiler import build_coach_tactical_profile, formation_family
 from src.engine.tactical.cross_matchup import build_cross_matchup_state
@@ -145,9 +146,17 @@ def run_engine3_tactical(
 
         prev_opp_name = str(request.opponent_name or up.get("next_opponent") or up_opp_name or "")
         if is_opp_override:
-            prev_ko = request.target_kickoff_utc
-            prev_mid = request.match_id
-            prev_comp_name = str(request.competition_name or "")
+            sched_hit = store.environment.find_scheduled_fixture_vs_opponent(
+                tid,
+                opponent_id=prev_opp_id,
+                opponent_name=prev_opp_name or None,
+                after_utc=request.ref_utc,
+            )
+            prev_ko = request.target_kickoff_utc or (sched_hit.get("kickoff_utc") if sched_hit else None)
+            prev_mid = request.match_id or (sched_hit.get("match_id") if sched_hit else None)
+            prev_comp_name = str(request.competition_name or (sched_hit.get("competition_name") if sched_hit else "") or "")
+            if prev_opp_id is None and sched_hit and sched_hit.get("opponent_id"):
+                prev_opp_id = int(sched_hit["opponent_id"])
         else:
             prev_ko = request.target_kickoff_utc or _parse_dt(up.get("next_kickoff_utc")) or up_ko
             prev_mid = request.match_id or up_mid
@@ -604,6 +613,32 @@ def run_engine3_tactical(
         if (tactical_patterns.get("dual_track_summary") or {}).get("available"):
             capabilities.add("tactical.patterns_dual_track")
 
+    action_metrics = build_action_metrics_payload(
+        conn=conn,
+        our_team_id=tid,
+        cutoff_utc=prev_cutoff,
+        our_lineup=our_lineup,
+        tact_field=tact_field,
+        mode=pat_mode,
+        match_id=pat_match_id,
+    )
+    if action_metrics.get("available"):
+        capabilities.add("tactical.action_metrics")
+
+    story_facts = build_story_facts_payload(
+        conn=conn,
+        opp_conn=opp_source_conn,
+        cfg=cfg,
+        our_team_id=tid,
+        opp_team_id=prev_opp_id,
+        cutoff_utc=prev_cutoff,
+        tact_field=tact_field,
+        our_lineup=our_lineup,
+        opp_lineup=opp_lineup,
+        env_ctx=env_ctx,
+        is_home=pat_is_home,
+    )
+
     payload = {
         "available": True,
         "our_coach_profile": our_coach,
@@ -615,6 +650,8 @@ def run_engine3_tactical(
         "what_if_candidates": what_if_candidates,
         "post_match_drift": post_drift,
         "tactical_patterns": tactical_patterns,
+        "action_metrics": action_metrics,
+        "story_facts": story_facts,
     }
     logger.info(
         "Engine 3.5 complete: team=%s coach=%s(%s) vs opp_coach=%s(%s) clash=%s env_posture=%s unavail=%d missing_starters=%d",
@@ -637,6 +674,8 @@ def run_engine3_tactical(
 
 __all__ = [
     "run_engine3_tactical",
+    "build_action_metrics_payload",
+    "build_story_facts_payload",
     "build_coach_tactical_profile",
     "build_environment_context",
     "build_cross_matchup_state",

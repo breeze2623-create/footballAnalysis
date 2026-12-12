@@ -1,8 +1,9 @@
 {
-  "purged_pre_match_audit": {
+  "purged_audit": {
     "ac_milan": {
       "total_matches_kept": 23,
       "max_kickoff_utc": "2026-12-06 19:45:00",
+      "match_6112256_count": 0,
       "removed_rows": {
         "fact_match_half_stats": 1,
         "fact_match_referee_venue": 1,
@@ -13,15 +14,14 @@
         "fact_matches_all_comps": 1,
         "fact_player_match": 22,
         "fact_player_unavailable": 8,
-        "fact_schedule_horizon": 28,
         "fact_shot_events": 22,
         "fact_team_match_context": 1
-      },
-      "match_6112256_count": 0
+      }
     },
     "sunderland": {
       "total_matches_kept": 14,
       "max_kickoff_utc": "2026-12-06 14:00:00",
+      "match_6112256_count": 0,
       "removed_rows": {
         "fact_match_half_stats": 1,
         "fact_match_referee_venue": 1,
@@ -32,136 +32,216 @@
         "fact_matches_all_comps": 1,
         "fact_player_match": 23,
         "fact_player_unavailable": 7,
-        "fact_schedule_horizon": 29,
         "fact_shot_events": 22,
         "fact_team_match_context": 1
-      },
-      "match_6112256_count": 0
+      }
     }
   },
-  "preview": {
+  "sunderland_preview": {
     "fixture": {
-      "match_id": null,
-      "opponent": "Sunderland",
-      "opponent_id": 8472,
-      "competition": "Serie A",
-      "kickoff_utc": null,
-      "is_home": true,
-      "venue_label": "主场"
-    },
-    "expected": {
-      "npxg_for": null,
-      "npxg_against": null
-    },
-    "outcome_probs": {
-      "win": 0.4785,
-      "draw": 0.251,
-      "loss": 0.2705,
-      "win_pct": 47.9,
-      "draw_pct": 25.1,
-      "loss_pct": 27.0
-    },
-    "top3_scores": [
-      {
-        "score": "1-1",
-        "goals_for": 1,
-        "goals_against": 1,
-        "prob": 0.1174,
-        "prob_pct": 11.7,
-        "outcome": "D",
-        "rank": 1
-      },
-      {
-        "score": "2-1",
-        "goals_for": 2,
-        "goals_against": 1,
-        "prob": 0.095,
-        "prob_pct": 9.5,
-        "outcome": "W",
-        "rank": 2
-      },
-      {
-        "score": "1-0",
-        "goals_for": 1,
-        "goals_against": 0,
-        "prob": 0.0826,
-        "prob_pct": 8.3,
-        "outcome": "W",
-        "rank": 3
-      }
-    ],
-    "tactical_patterns_available": true,
-    "patterns_sample_n": 19,
-    "net_ev_summary": {
-      "attack_net_ev": 1.261,
-      "defense_net_ev": -0.9648,
-      "overall_net_ev": 0.2594,
-      "key_levers": [
-        {
-          "pattern_id": "ATT_SHORT_BUILD",
-          "side": "attack",
-          "label_zh": "阵地短传渗透",
-          "net_ev": 0.4532068827799544,
-          "recommendation_zh": "主攻",
-          "sample_n": 19
-        },
-        {
-          "pattern_id": "ATT_DIRECT_LONG",
-          "side": "attack",
-          "label_zh": "直接长传二点",
-          "net_ev": 0.31077589672832545,
-          "recommendation_zh": "主攻",
-          "sample_n": 19
-        },
-        {
-          "pattern_id": "DEF_MID_BLOCK",
-          "side": "defense",
-          "label_zh": "中位拦截陷阱",
-          "net_ev": -0.2996693244860382,
-          "recommendation_zh": "弃用",
-          "sample_n": 19
-        }
-      ],
-      "mode_badge_zh": "代理"
-    },
-    "html_has_tp_dashboard": true,
-    "html_svg_count": 10
-  },
-  "review": {
-    "match_info": {
       "match_id": 6112256,
       "opponent": "Sunderland",
       "opponent_id": 8472,
       "competition": "Europa League",
       "kickoff_utc": "2026-12-10T20:00:00",
       "is_home": true,
-      "venue_label": "主场",
-      "score": "3-0",
-      "goals_for": 3,
-      "goals_against": 0,
-      "total_mins": 90,
-      "close_game_mins": 34,
-      "close_game_ratio": 0.378,
-      "red_card_mins_for": 0,
-      "red_card_mins_against": 0,
-      "s11_shots_analyzed": 22,
-      "imputed_flag": 0,
-      "prior_matches_count": 19,
-      "pre_match_rest_hours": 96.2
+      "venue_label": "主场"
     },
-    "verdict_banner": "实至名归·过程与结果双赢",
-    "pre_vs_post_source": "causal_reconstructed_zero_leakage",
-    "tactical_patterns_available": true,
-    "dual_track_summary": {
-      "available": true,
-      "process_hit_count": 7,
-      "result_hit_count": 9,
-      "total_patterns": 10,
-      "max_deviation_pattern": "ATT_SHORT_BUILD",
-      "max_deviation_label": "POSSESSION_SHORT_BUILD",
-      "max_deviation_attribution": "RANDOM_VARIANCE"
+    "snapshot_saved": true,
+    "our_env_posture": "STRATEGIC_ROTATION_LIKELY",
+    "rotation_propensity": 0.93,
+    "attack_mod": 0.9367,
+    "expected_headline": {
+      "expected_npxg_for": 1.64,
+      "expected_npxg_against": 1.07,
+      "expected_net_npxg": 0.56,
+      "base_expected_npxg_for": 1.833,
+      "base_expected_npxg_against": 1.193
     },
-    "html_has_tp_dashboard": true,
-    "html_svg_count": 9
+    "outcome_probs": {
+      "win": 0.4966,
+      "draw": 0.252,
+      "loss": 0.2514,
+      "win_pct": 49.7,
+      "draw_pct": 25.2,
+      "loss_pct": 25.1
+    },
+    "show_dual_xi": true,
+    "watchlist_count": 8,
+    "news_headline": "AC Milan 携 5 连胜坐镇 San Siro！Sunderland 近年首度上门踢馆",
+    "media_overlay_count": 3,
+    "action_team_expected": {
+      "shots": 11.62,
+      "shots_on_target": 4.25,
+      "assists": 1.29,
+      "key_passes": 8.9,
+      "tackles_won": 15.84,
+      "possession_lost": 9.86,
+      "dribbled_past": 7.03,
+      "errors_led_shot": 0.27,
+      "misplaced_passes": 69.28
+    },
+    "pattern_outcomes_totals": {
+      "exp_attack_shots": 12.3,
+      "exp_attack_sot": 4.43,
+      "exp_attack_goals": 1.76,
+      "exp_def_attacks_stopped": 70.95,
+      "exp_def_shots_blocked": 2.35,
+      "exp_def_shots_contested": 7.95,
+      "act_attack_shots": null,
+      "act_attack_sot": null,
+      "act_attack_goals": null,
+      "act_def_attacks_stopped": null,
+      "act_def_shots_blocked": null,
+      "act_def_shots_contested": null
+    },
+    "editorial_audit": {
+      "jargon_md": [],
+      "jargon_html": [],
+      "ai_buzzwords_md": [],
+      "ai_buzzwords_html": [],
+      "has_ext_url": false,
+      "svg_count": 10
+    }
+  },
+  "sunderland_review": {
+    "scorecard_source": "FROZEN_SNAPSHOT_LEDGER",
+    "overall_accuracy_pct": 70.5,
+    "overall_takeaway": "赛前解说台综合吻合度 70%（直接对照开球前冻结的赛前解说台）：首发命中 8/11，重点数据达标 4/8，过程机会净差比赛前多出 +1.55 球（实际打得比赛前预估顺得多）；临门一脚与门线合计波动 +0.80 球（射门脚风顺 + 门将超常发挥多赚了 0.80 球）。",
+    "lineup_diff": {
+      "hits": 8,
+      "full_strength_hits": 6,
+      "missed_actual_starters": [
+        "Filippo Terracciano",
+        "Gonçalo Ramos",
+        "Yunus Musah"
+      ],
+      "wrong_predicted_starters": [
+        "Fikayo Tomori",
+        "Christian Comotto",
+        "Diego Moreira"
+      ]
+    },
+    "watchlist_summary": {
+      "hits": 4,
+      "evaluated": 8,
+      "rate_pct": 50.0
+    },
+    "calibration_diagnostics": {
+      "primary_cause_code": "TACTICAL_MODIFIER_BIAS",
+      "process_gap": 1.55,
+      "finishing_and_gk_variance": 0.8,
+      "xi_hits": 8
+    },
+    "media_audit_count": 3,
+    "action_team_expected": {
+      "shots": 11.06,
+      "shots_on_target": 4.05,
+      "assists": 1.22,
+      "key_passes": 8.47,
+      "tackles_won": 15.84,
+      "possession_lost": 9.86,
+      "dribbled_past": 7.03,
+      "errors_led_shot": 0.27,
+      "misplaced_passes": 69.28
+    },
+    "action_team_actual": {
+      "shots": 14.0,
+      "shots_on_target": 7.0,
+      "assists": 2.0,
+      "key_passes": 11.0,
+      "tackles_won": 15.0,
+      "possession_lost": 6.0,
+      "dribbled_past": 10.0,
+      "errors_led_shot": 0.0,
+      "misplaced_passes": 75.0
+    },
+    "pattern_outcomes_totals": {
+      "exp_attack_shots": 11.71,
+      "exp_attack_sot": 4.21,
+      "exp_attack_goals": 1.67,
+      "exp_def_attacks_stopped": 70.95,
+      "exp_def_shots_blocked": 2.35,
+      "exp_def_shots_contested": 7.95,
+      "act_attack_shots": 14.0,
+      "act_attack_sot": 7.0,
+      "act_attack_goals": 3.0,
+      "act_def_attacks_stopped": 80.0,
+      "act_def_shots_blocked": 0.0,
+      "act_def_shots_contested": 4.0
+    },
+    "editorial_audit": {
+      "jargon_md": [],
+      "jargon_html": [],
+      "ai_buzzwords_md": [],
+      "ai_buzzwords_html": [],
+      "has_ext_url": false,
+      "svg_count": 9
+    }
+  },
+  "napoli_preview": {
+    "fixture": {
+      "match_id": 5749787,
+      "opponent": "Napoli",
+      "opponent_id": 9875,
+      "competition": "Serie A",
+      "kickoff_utc": "2026-12-13T19:45:00",
+      "is_home": false,
+      "venue_label": "客场"
+    },
+    "our_env_posture": "FULL_STRENGTH",
+    "rotation_propensity": 0.0,
+    "expected_headline": {
+      "expected_npxg_for": 1.3,
+      "expected_npxg_against": 1.84,
+      "expected_net_npxg": -0.55,
+      "base_expected_npxg_for": 1.283,
+      "base_expected_npxg_against": 1.865
+    },
+    "outcome_probs": {
+      "win": 0.278,
+      "draw": 0.2332,
+      "loss": 0.4888,
+      "win_pct": 27.8,
+      "draw_pct": 23.3,
+      "loss_pct": 48.9
+    },
+    "show_dual_xi": false,
+    "watchlist_count": 8,
+    "news_headline": "AC Milan 携 5 连胜客战 Napoli！Serie A 客场硬仗正面交锋",
+    "media_overlay_count": 1,
+    "action_team_expected": {
+      "shots": 12.4,
+      "shots_on_target": 4.63,
+      "assists": 1.39,
+      "key_passes": 9.51,
+      "tackles_won": 15.8,
+      "possession_lost": 9.2,
+      "dribbled_past": 7.05,
+      "errors_led_shot": 0.25,
+      "misplaced_passes": 66.25
+    },
+    "pattern_outcomes_totals": {
+      "exp_attack_shots": 12.31,
+      "exp_attack_sot": 4.54,
+      "exp_attack_goals": 1.78,
+      "exp_def_attacks_stopped": 71.33,
+      "exp_def_shots_blocked": 2.24,
+      "exp_def_shots_contested": 7.75,
+      "act_attack_shots": null,
+      "act_attack_sot": null,
+      "act_attack_goals": null,
+      "act_def_attacks_stopped": null,
+      "act_def_shots_blocked": null,
+      "act_def_shots_contested": null
+    },
+    "editorial_audit": {
+      "jargon_md": [],
+      "jargon_html": [],
+      "ai_buzzwords_md": [],
+      "ai_buzzwords_html": [],
+      "has_ext_url": false,
+      "svg_count": 10
+    }
   }
 }

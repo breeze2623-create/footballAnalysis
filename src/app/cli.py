@@ -150,6 +150,7 @@ def cmd_match(
     formation_override: Optional[str] = None,
     rest_players_override: Optional[List[str]] = None,
     as_of_utc: Optional[str] = None,
+    verified_intel: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     parsed_as_of = None
     if as_of_utc:
@@ -171,6 +172,7 @@ def cmd_match(
         formation_override=formation_override,
         rest_players_override=rest_players_override,
         as_of_utc=parsed_as_of,
+        verified_intel=verified_intel,
     )
 
 
@@ -461,6 +463,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_match.add_argument("--format", choices=["all", "json", "md", "html"], default="all")
     p_match.add_argument("--no-charts", action="store_true", help="跳过图表渲染")
     p_match.add_argument("--no-fetch-opponent", action="store_true", help="禁用对手细粒度数据自动联网抓取（纯离线模式）")
+    p_match.add_argument("--intel-note", action="append", default=None, help="可选：已确认的场外/媒体信息（格式 '来源|内容' 或纯文本，可多次传入；绝不入模）")
+    p_match.add_argument("--intel-json", type=str, default=None, help="可选：已确认场外信息的 JSON 文件路径（绝不入模）")
 
     p_bt = sub.add_parser("backtest-fatigue", help="在联网联赛语料库上运行 Engine 2.5 ML 个体体能模型 Walk-Forward 回测")
     p_bt.add_argument("--team", default="ac_milan")
@@ -619,6 +623,24 @@ def main(argv=None):
                 auto_fetch_opponent=(False if args.no_fetch_opponent else True),
             )
         elif args.cmd == "match":
+            intel_items: List[Dict[str, Any]] = []
+            if getattr(args, "intel_json", None):
+                ij_p = Path(args.intel_json)
+                if ij_p.exists():
+                    loaded = json.loads(ij_p.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        intel_items.extend([x for x in loaded if isinstance(x, dict)])
+                    elif isinstance(loaded, dict):
+                        intel_items.append(loaded)
+            for raw_n in (getattr(args, "intel_note", None) or []):
+                s_n = str(raw_n or "").strip()
+                if not s_n:
+                    continue
+                if "|" in s_n:
+                    src_p, txt_p = s_n.split("|", 1)
+                    intel_items.append({"source": src_p.strip(), "summary": txt_p.strip()})
+                else:
+                    intel_items.append({"source": "已确认公开消息", "summary": s_n})
             cmd_match(
                 cfg,
                 mode=args.mode,
@@ -632,6 +654,7 @@ def main(argv=None):
                 formation_override=args.formation,
                 rest_players_override=args.rest_players,
                 as_of_utc=args.as_of,
+                verified_intel=(intel_items or None),
             )
         elif args.cmd == "backtest-fatigue":
             cmd_backtest_fatigue(

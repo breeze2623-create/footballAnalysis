@@ -140,14 +140,33 @@ def build_pre_match_preview(
     kickoff_utc_str = None
     is_home = True if is_home_override is None else bool(is_home_override)
 
-    if opponent_name_override is None and not df_up.empty:
+    def _nm_match(a: str, b: str) -> bool:
+        al, bl = a.strip().lower(), b.strip().lower()
+        return bool(al and bl and (al == bl or al in bl or bl in al))
+
+    matched_upcoming = False
+    if not df_up.empty:
         u = df_up.iloc[0]
-        next_match_id = int(u["next_match_id"]) if pd.notna(u["next_match_id"]) and int(u["next_match_id"]) > 0 else None
-        opp_id = int(u["next_opponent_id"]) if pd.notna(u["next_opponent_id"]) else None
-        opp_name = str(u["next_opponent_name"])
-        competition = str(u["next_competition"] or "").strip()
-        kickoff_utc_str = u["next_kickoff_utc"].to_pydatetime().isoformat() if pd.notna(u["next_kickoff_utc"]) else None
-        is_home = bool(u["next_is_home"]) if is_home_override is None else bool(is_home_override)
+        u_name = str(u.get("next_opponent_name") or "")
+        if opponent_name_override is None or _nm_match(str(opponent_name_override), u_name):
+            matched_upcoming = True
+            next_match_id = int(u["next_match_id"]) if pd.notna(u["next_match_id"]) and int(u["next_match_id"]) > 0 else None
+            opp_id = int(u["next_opponent_id"]) if pd.notna(u["next_opponent_id"]) else None
+            opp_name = u_name or str(opponent_name_override or "")
+            competition = str(u["next_competition"] or "").strip()
+            kickoff_utc_str = u["next_kickoff_utc"].to_pydatetime().isoformat() if pd.notna(u["next_kickoff_utc"]) else None
+            is_home = bool(u["next_is_home"]) if is_home_override is None else bool(is_home_override)
+
+    if opponent_name_override is not None and not matched_upcoming:
+        sched = store.environment.find_scheduled_fixture_vs_opponent(tid, opponent_name=str(opponent_name_override))
+        if sched is not None:
+            next_match_id = sched.get("match_id")
+            opp_id = sched.get("opponent_id") or opp_id
+            opp_name = str(sched.get("opponent_name") or opponent_name_override)
+            competition = str(sched.get("competition_name") or "").strip()
+            ko_s = sched.get("kickoff_utc")
+            kickoff_utc_str = ko_s.isoformat() if ko_s is not None else None
+            is_home = bool(sched.get("is_home", True)) if is_home_override is None else bool(is_home_override)
 
     if not opp_name:
         return {

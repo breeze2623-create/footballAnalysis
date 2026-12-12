@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" width="780" height="430" role="img" aria-label="AC Milan（客场）vs Napoli — 比分概率分布">
+<defs><style>text { font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Zen Hei', sans-serif; }</style></defs>
+<rect x="0" y="0" width="780" height="430" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="390.0" y="28" text-anchor="middle" font-size="16.5" font-weight="700" fill="#0F172A">AC Milan（客场）vs Napoli — 比分概率分布</text>
+<text x="390.0" y="48" text-anchor="middle" font-size="11.5" fill="#475569">Serie A ｜ 预期进球 1.42 - 1.93</text>
+<text x="206.0" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">比分联合概率矩阵 (AC Milan 竖轴 vs Napoli 横轴)</text>
+<text x="102.0" y="94.0" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">0球</text>
+<text x="154.0" y="94.0" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">1球</text>
+<text x="206.0" y="94.0" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">2球</text>
+<text x="258.0" y="94.0" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">3球</text>
+<text x="310.0" y="94.0" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">4+球</text>
+<text x="66.0" y="132.0" text-anchor="end" font-size="11" font-weight="600" fill="#475569">0球</text>
+<text x="66.0" y="184.0" text-anchor="end" font-size="11" font-weight="600" fill="#475569">1球</text>
+<text x="66.0" y="236.0" text-anchor="end" font-size="11" font-weight="600" fill="#475569">2球</text>
+<text x="66.0" y="288.0" text-anchor="end" font-size="11" font-weight="600" fill="#475569">3球</text>
+<text x="66.0" y="340.0" text-anchor="end" font-size="11" font-weight="600" fill="#475569">4+球</text>
+<rect x="76.0" y="102.0" width="50.0" height="50.0" rx="5" fill="#BEC6D2" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="101.0" y="131.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">4.1%</text>
+<rect x="128.0" y="102.0" width="50.0" height="50.0" rx="5" fill="#E97E7E" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="153.0" y="131.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">6.2%</text>
+<rect x="180.0" y="102.0" width="50.0" height="50.0" rx="5" fill="#E87878" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="205.0" y="131.0" text-anchor="middle" font-size="11" font-weight="500" fill="#FFFFFF">6.6%</text>
+<rect x="232.0" y="102.0" width="50.0" height="50.0" rx="5" fill="#F0A3A3" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="257.0" y="131.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">4.2%</text>
+<rect x="284.0" y="102.0" width="50.0" height="50.0" rx="5" fill="#F3B7B7" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="309.0" y="131.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">3.1%</text>
+<rect x="76.0" y="154.0" width="50.0" height="50.0" rx="5" fill="#97B6F6" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="101.0" y="183.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">4.4%</text>
+<rect x="128.0" y="154.0" width="50.0" height="50.0" rx="5" fill="#74829A" stroke="#334155" stroke-width="2.2"/>
+<text x="153.0" y="183.0" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">10.2%</text>
+<rect x="180.0" y="154.0" width="50.0" height="50.0" rx="5" fill="#DF4545" stroke="#B91C1C" stroke-width="2.2"/>
+<text x="205.0" y="183.0" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">9.3%</text>
+<rect x="232.0" y="154.0" width="50.0" height="50.0" rx="5" fill="#EA8383" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="257.0" y="183.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">6.0%</text>
+<rect x="284.0" y="154.0" width="50.0" height="50.0" rx="5" fill="#EF9F9F" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="309.0" y="183.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">4.4%</text>
+<rect x="76.0" y="206.0" width="50.0" height="50.0" rx="5" fill="#A8C3F8" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="101.0" y="235.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">3.5%</text>
+<rect x="128.0" y="206.0" width="50.0" height="50.0" rx="5" fill="#6893F1" stroke="#1D4ED8" stroke-width="2.2"/>
+<text x="153.0" y="235.0" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">6.8%</text>
+<rect x="180.0" y="206.0" width="50.0" height="50.0" rx="5" fill="#A0ABBB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="205.0" y="235.0" text-anchor="middle" font-size="11" font-weight="500" fill="#FFFFFF">6.6%</text>
+<rect x="232.0" y="206.0" width="50.0" height="50.0" rx="5" fill="#EFA3A3" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="257.0" y="235.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">4.2%</text>
+<rect x="284.0" y="206.0" width="50.0" height="50.0" rx="5" fill="#F3B7B7" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="309.0" y="235.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">3.1%</text>
+<rect x="76.0" y="258.0" width="50.0" height="50.0" rx="5" fill="#CDDDFB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="101.0" y="287.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">1.7%</text>
+<rect x="128.0" y="258.0" width="50.0" height="50.0" rx="5" fill="#AFC7F8" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="153.0" y="287.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">3.2%</text>
+<rect x="180.0" y="258.0" width="50.0" height="50.0" rx="5" fill="#B1C9F8" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="205.0" y="287.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">3.1%</text>
+<rect x="232.0" y="258.0" width="50.0" height="50.0" rx="5" fill="#D8DEE6" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="257.0" y="287.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">2.0%</text>
+<rect x="284.0" y="258.0" width="50.0" height="50.0" rx="5" fill="#F9D6D6" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="309.0" y="287.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">1.5%</text>
+<rect x="76.0" y="310.0" width="50.0" height="50.0" rx="5" fill="#DFEAFD" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="101.0" y="339.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">0.8%</text>
+<rect x="128.0" y="310.0" width="50.0" height="50.0" rx="5" fill="#D0DFFB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="153.0" y="339.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">1.6%</text>
+<rect x="180.0" y="310.0" width="50.0" height="50.0" rx="5" fill="#D1E0FC" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="205.0" y="339.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">1.5%</text>
+<rect x="232.0" y="310.0" width="50.0" height="50.0" rx="5" fill="#DCE8FD" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="257.0" y="339.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">1.0%</text>
+<rect x="284.0" y="310.0" width="50.0" height="50.0" rx="5" fill="#E8EDF2" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="309.0" y="339.0" text-anchor="middle" font-size="11" font-weight="500" fill="#0F172A">0.7%</text>
+<text x="206.0" y="380.0" text-anchor="middle" font-size="10" fill="#64748B">粗框为 Top-3 最热比分｜蓝=我胜 · 灰=平 · 红=我负</text>
+<text x="382.0" y="76" font-size="12" font-weight="700" fill="#1E293B">胜 / 平 / 负概率分布 (W / D / L)</text>
+<rect x="382.0" y="88.0" width="102.9" height="28.0" rx="4" fill="#16A34A"/>
+<rect x="484.9" y="88.0" width="86.2" height="28.0" fill="#64748B"/>
+<rect x="571.1" y="88.0" width="180.9" height="28.0" rx="4" fill="#DC2626"/>
+<text x="433.4" y="106.0" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">胜 27.8%</text>
+<text x="528.0" y="106.0" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">平 23.3%</text>
+<text x="661.5" y="106.0" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">负 48.9%</text>
+<text x="382.0" y="132.0" font-size="10.5" fill="#475569">我胜 27.8% ｜ 平局 23.3% ｜ 对手胜 48.9%</text>
+<text x="382.0" y="158.0" font-size="12" font-weight="700" fill="#1E293B">Top-6 最可能比分</text>
+<text x="428.0" y="185.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">1-1</text>
+<rect x="438.0" y="174.0" width="260.0" height="15" rx="4" fill="#F1F5F9"/>
+<rect x="438.0" y="174.0" width="260.0" height="15" rx="4" fill="#64748B" fill-opacity="0.88"/>
+<text x="704.0" y="185.0" font-size="11" font-weight="600" fill="#64748B">10.2%</text>
+<text x="428.0" y="213.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">1-2</text>
+<rect x="438.0" y="202.0" width="260.0" height="15" rx="4" fill="#F1F5F9"/>
+<rect x="438.0" y="202.0" width="237.1" height="15" rx="4" fill="#DC2626" fill-opacity="0.88"/>
+<text x="681.1" y="213.0" font-size="11" font-weight="600" fill="#DC2626">9.3%</text>
+<text x="428.0" y="241.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">2-1</text>
+<rect x="438.0" y="230.0" width="260.0" height="15" rx="4" fill="#F1F5F9"/>
+<rect x="438.0" y="230.0" width="173.3" height="15" rx="4" fill="#2563EB" fill-opacity="0.88"/>
+<text x="617.3" y="241.0" font-size="11" font-weight="600" fill="#2563EB">6.8%</text>
+<text x="428.0" y="269.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">2-2</text>
+<rect x="438.0" y="258.0" width="260.0" height="15" rx="4" fill="#F1F5F9"/>
+<rect x="438.0" y="258.0" width="168.2" height="15" rx="4" fill="#64748B" fill-opacity="0.88"/>
+<text x="612.2" y="269.0" font-size="11" font-weight="600" fill="#64748B">6.6%</text>
+<text x="428.0" y="297.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">0-2</text>
+<rect x="438.0" y="286.0" width="260.0" height="15" rx="4" fill="#F1F5F9"/>
+<rect x="438.0" y="286.0" width="168.2" height="15" rx="4" fill="#DC2626" fill-opacity="0.88"/>
+<text x="612.2" y="297.0" font-size="11" font-weight="600" fill="#DC2626">6.6%</text>
+<text x="428.0" y="325.0" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">0-1</text>
+<rect x="438.0" y="314.0" width="260.0" height="15" rx="4" fill="#F1F5F9"/>
+<rect x="438.0" y="314.0" width="158.0" height="15" rx="4" fill="#DC2626" fill-opacity="0.88"/>
+<text x="602.0" y="325.0" font-size="11" font-weight="600" fill="#DC2626">6.2%</text>
+<rect x="382.0" y="354.0" width="370.0" height="52" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="394.0" y="374.0" font-size="11" font-weight="600" fill="#1E293B">期望进球 λ: 1.42 - 1.93 (总计 3.34)</text>
+<text x="394.0" y="394.0" font-size="10.5" fill="#475569">大2.5球 64.8% ｜ 双方进球 65.3% ｜ 我方零封 14.6%</text>
+</svg>
