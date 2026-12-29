@@ -32,6 +32,15 @@ test("接了大模型：打字问教练，写明话会发给谁", async ({ app, 
   expect(seen).toEqual([{ kind: "ask", scene: "A", text: "为什么不传给 9 号？" }]);
 });
 
+test("网络卡住也不会一直等：5 秒后改用规则版", async ({ app, page }) => {
+  await page.route("**/api/coach", () => {});
+  await app.open("/lesson", { step: 4 });
+  await app.skip();
+  await page.getByLabel("讲给教练听").fill("11 号走了，2 号空了");
+  await app.button("讲完了").click();
+  await expect(page.getByRole("heading", { name: "2 分" })).toBeVisible({ timeout: 8000 });
+});
+
 test("大模型打分：显示它的追问；出错时退回规则版", async ({ app, page }) => {
   let ok = true;
   await withModel(page, () => (ok ? { score: 2, hit: ["left", "open"], say: "11 号去逼谁了？" } : null));

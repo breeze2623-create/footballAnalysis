@@ -9,14 +9,16 @@ import { grade, type Point } from "./grade";
  */
 export type Verdict = { score: number; hit: Point[]; say: string | null; by: "model" | "rules" };
 
-let ready: Promise<boolean> | null = null;
-function modelReady(): Promise<boolean> {
-  ready ??= fetch("/api/coach", { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : { model: false }))
-    .then((j: { model?: boolean }) => j.model === true)
-    .catch(() => false);
-  return ready;
+async function check(): Promise<boolean> {
+  try {
+    const r = await fetch("/api/coach", { cache: "no-store", signal: AbortSignal.timeout(5_000) });
+    return r.ok && ((await r.json()) as { model?: boolean }).model === true;
+  } catch {
+    return false;
+  }
 }
+let ready: Promise<boolean> | null = null;
+const modelReady = () => (ready ??= check());
 
 export function useModel(): boolean {
   const [on, setOn] = useState(false);
