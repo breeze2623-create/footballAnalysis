@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: "《读懂比赛》样课：中卫拿球时，10 秒内看出哪个队友空着。约 15 分钟。",
   appleWebApp: { title: "读懂比赛", capable: true },
   formatDetection: { telephone: false },
+  // 只给自己和朋友用，不让搜索引擎收录
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
